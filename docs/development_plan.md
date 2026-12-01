@@ -8558,6 +8558,33 @@ module is absent rather than broken when they are missing.
   and against the xTB row, with the interval of rule 4. The potential becomes a default source
   only where it beats xTB at a lower cost per molecule; otherwise it is recorded as a third
   charge source.
+  **Done 1 December 2026.** `cmfqsar/mlip.py` (NumPy at import; the model needs `fairchem-core`,
+  ASE and a GPU, in the WSL environment) relaxes a conformation on UMA (`uma-s-1p2p1`, task `omol`;
+  FIRE, at most 150 steps, largest force below 0.05 eV/Å, at most 0.1 Å per step, fixed before any
+  run) and fits the result back onto the starting positions by a rigid rotation over the heavy
+  atoms (`superpose`). **UMA has no charge output**, so `ChargeHead` is a ridge regression from the
+  384 invariant features of an atom (the form of `cmfqsar/pretrained.py`) to the Hirshfeld charge
+  of ORCA, trained on 338 molecules and 9,481 atoms of the repository (Hammett, phenazine,
+  corrosion, benzimidazole); the charges of a molecule are shifted to sum to its formal charge.
+  Held-out molecules: correlation 0.996, mean absolute error 0.0044 e (GFN2-xTB 0.0196 e,
+  Gasteiger 0.0279 e); a whole calculation left out: 0.0051 to 0.0125 e. Only one training molecule
+  is charged. 14 tests. `benchmarks/uma_relax_wsl.py` runs in WSL; `benchmarks/run_mlip.py`
+  (stages dump, relax, head, gain) has seven rows of ridge regression on the five fields: Gasteiger
+  (`base`), GFN2 (`xtb`), readout charges (`uma_q`), relaxed geometry with Gasteiger, GFN2 or
+  readout charges, and an MMFF-relaxed control that is not part of the gate.
+  **The gate is not met.** Source A (`uma_q`, one forward pass, 0.12 to 0.16 s per molecule) beats
+  xTB on 1 series of 8 (COX2, +0.015, interval +0.005 to +0.026). Source B (`uma_geom_q`, the
+  relaxation, 6 to 18 s per molecule against 0.2 to 1.0 s for xtb) has an interval above zero on
+  ACE (+0.035) and COX2 (+0.020) but fails the cost condition everywhere, so it beats xTB on 0
+  series. The potential is recorded as a third source of geometries and charges and is a default
+  nowhere. **Mean q2 over the eight series:** `base` 0.577, `xtb` 0.572, `uma_q` 0.566,
+  `uma_geom` 0.602, `uma_geom_xtb` 0.591, `uma_geom_q` 0.582, MMFF control 0.548. The relaxed
+  geometry with Gasteiger charges is above `base` with an interval above zero on ACE only
+  (+0.026) and below it on GPB (-0.027); the control is above it nowhere. More accurate charges do
+  not give a better model. 14 % of the molecules converged in 150 steps on ACE and 19 % on THER.
+  **Open:** a longer relaxation limit; a training set with charged molecules; another potential
+  (MACE, ANI); the pretraining target for ND4a is the readout and the hidden states, not a charge
+  head of the potential.
 * **ND6. Amortised alignment.** Superposition is the step that scales worst, and the one that
   ND4a to ND4c still need. The pose protocol of C1 and the pocket placement of C3 produce a
   judged pose for every training molecule, and those poses are a training set. An equivariant
@@ -8679,8 +8706,8 @@ module is absent rather than broken when they are missing.
   charges were measured; otherwise it is a sixth view.
 
 **Order.** ND7 is done, taken before ND5 because it needed no computation beyond the kernels.
-ND5 next, because it changes inputs the existing benchmarks score at once and gives ND4a its
-pretraining target. Then ND6, the item that makes the method usable on a library. ND8 to ND10
+ND5 is done (1 December 2026; its gate was not met), and it gives ND4a its pretraining target.
+Next is ND6, the item that makes the method usable on a library. ND8 to ND10
 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible
@@ -10986,14 +11013,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 9 | ND3, ND4a, ND4b, ND4c, ND4d, ND5, ND6, ND9, ND10, ND13 |
+| H. Deep learning | 19 | 10 | ND3, ND4a, ND4b, ND4c, ND4d, ND6, ND9, ND10, ND13 |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 160 finished, 10 partly, 18 open.**
+**188 items: 161 finished, 10 partly, 17 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

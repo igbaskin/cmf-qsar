@@ -1,0 +1,7 @@
+  DHFR   base          q2 +0.651  RMSEcv 0.770  alpha 5 lambda 1
+  DHFR   xtb           q2 +0.663  RMSEcv 0.757  alpha 5 lambda 1
+  DHFR   uma_q         q2 +0.664  RMSEcv 0.756  alpha 5 lambda 1
+  DHFR   uma_geom      q2 +0.664  RMSEcv 0.755  alpha 5 lambda 0.1
+  DHFR   uma_geom_xtb  q2 +0.671  RMSEcv 0.748  alpha 5 lambda 0.1
+  DHFR   uma_geom_q    q2 +0.670  RMSEcv 0.749  alpha 5 lambda 0.1
+  DHFR   mmff_geom     q2 +0.661  RMSEcv 0.759  alpha 1 lambda 1

@@ -35,6 +35,8 @@ benchmarks/results/am_eu/orca/
 # xtb scratch of the cheap quantum stage: one job directory per molecule, 233 MB for the
 # whole collection. The annotated results are in the .json files, which are kept.
 benchmarks/results/xtb/work/
+# xtb scratch of the relaxed geometries of the potential (item ND5), 83 MB
+benchmarks/results/mlip/work/
 
 # the trajectories benchmarks/run_trajectory.py writes for itself, rebuilt by one command
 benchmarks/results/trajectory/work/

@@ -6715,6 +6715,26 @@ python benchmarks/run_fieldflow.py --stage sutherland
 python benchmarks/run_fieldflow.py --report      # results/fieldflow/table.md
 ```
 
+### A machine-learned potential as a source of geometries and charges
+
+`cmfqsar/mlip.py` relaxes a conformation on the potential UMA (checkpoint `uma-s-1p2p1`, task
+`omol`; the model runs in WSL on a GPU) and gives charges from a ridge readout of its hidden
+states. UMA has no charge output, so the readout was trained on 338 ORCA Hirshfeld calculations;
+on held-out molecules it has a mean absolute error of 0.0044 e, against 0.0196 e for GFN2-xTB and
+0.0279 e for Gasteiger. Plan item ND5 compared the five fields from these charges and geometries
+with the Gasteiger reference and with the xTB row on the eight Sutherland series
+(`benchmarks/run_mlip.py`). The gate is not met. The charges alone beat xTB on one series of
+eight (COX2, +0.015, interval +0.005 to +0.026). The relaxed geometry with the readout charges
+has an interval above zero on two (ACE and COX2) but takes 6 to 18 s per molecule against
+0.2 to 1.0 s for xtb, so it never beats xTB at a lower cost. An MMFF-relaxed control gives no
+gain. The potential is recorded as a third source of geometries and charges and is not a default
+anywhere.
+
+```bash
+python benchmarks/run_mlip.py --stage gain       # the seven rows of every series
+python benchmarks/run_mlip.py --report           # results/mlip/table.md
+```
+
 ### A simulation as a conformational ensemble
 
 The ensemble mode does not care where the conformations come from. `cmfqsar/trajectory.py` (plan

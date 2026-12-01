@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 148 modules, 283 classes with 890 public methods, and 1542 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 149 modules, 284 classes with 895 public methods, and 1548 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -111,6 +111,7 @@ for.
 | [cmfqsar.md](#cmfqsarmd) | Short ligand-in-pocket simulations, for plan item D8. |
 | [cmfqsar.mil](#cmfqsarmil) | Multi-instance learning over conformations: let the model choose the pose. |
 | [cmfqsar.mixing](#cmfqsarmixing) | A posterior over the field weights (plan item E6). |
+| [cmfqsar.mlip](#cmfqsarmlip) | A machine-learned interatomic potential as a source of geometries and charges (plan item ND5). |
 | [cmfqsar.mmd](#cmfqsarmmd) | Is this set of molecules like that one? |
 | [cmfqsar.model](#cmfqsarmodel) | CMF regression models: kernel ridge regression (KRR, the method of the 2013 paper), kernel partial least squares (KPLS, the kernel form of the PLS that CoMFA uses), support vector regression and a Gaussian-process view of KRR that provides predictive variances. |
 | [cmfqsar.molcrystal](#cmfqsarmolcrystal) | Molecules inside crystals: bond and charge perception across the cell boundary (plan item M8). |
@@ -12730,6 +12731,112 @@ Two ways to get at a series' likelihood from its draws:
 
 The draws must come from the prior of width `prior_sd` centred at equal shares, which is
 what `sample_mixing` uses by default.
+
+## cmfqsar.mlip
+
+Source: `cmfqsar/mlip.py`
+
+A machine-learned interatomic potential as a source of geometries and charges (plan item ND5).
+
+The fields of this program are computed from conformations and partial charges that come from a
+force field (MMFF) or a charge increment (Gasteiger). `cmfqsar/xtb.py` and `cmfqsar/orca.py`
+add quantum-chemical charges as `prop:` fields. This module adds a third source: the
+machine-learned potential UMA (the checkpoint and the task head of `cmfqsar/pretrained.py`),
+which gives forces of density-functional quality on a GPU in a fraction of a second.
+
+What the potential gives, and what it does not
+----------------------------------------------
+UMA returns an energy, forces and a stress. It has **no head for partial charges**: the task
+`omol` lists those three outputs and no others. So the item has two parts.
+
+* **Geometry.** `relax_molecules` moves the atoms of a molecule to a minimum of the
+  potential (FIRE, a small number of steps) and returns the new positions. A superimposed series
+  stops being superimposed when every molecule is relaxed alone. `superpose` therefore
+  fits the relaxed molecule back onto its starting positions by a rigid rotation and move
+  (the method of Kabsch) and reports how far the heavy atoms are from where they were.
+* **Charges.** `ChargeHead` is a ridge regression from the hidden state of an atom to a
+  partial charge. The hidden states are the rotation-invariant features of
+  `cmfqsar/pretrained.py`, 384 numbers per atom. The training targets are Hirshfeld charges of
+  density-functional (ORCA) calculations that the repository already holds. The charges of one
+  molecule are then shifted by one number so that they sum to the formal charge of the molecule
+  (`conserve_charge`). The head is a readout trained on top of the potential. It is not
+  part of the potential.
+
+The functions that run the model (`relax_molecules`, `atom_features`) need
+`fairchem-core` and a GPU. In this project they run in the WSL environment of
+`examples/corrosion_fe110` through `benchmarks/uma_relax_wsl.py`, which loads this file on
+its own, so the top of this file imports NumPy only. Everything else here needs NumPy, and
+RDKit for the two functions that handle a molecule.
+
+### `class ChargeHead  (dataclass)`
+
+A ridge regression from the invariant features of an atom to its partial charge.
+
+`fit` standardises every feature on the training atoms, so that the one ridge setting
+`lam` means the same for all of them. `predict` gives the charges of the atoms of one
+molecule, shifted to sum to the formal charge of the molecule.
+
+Attributes:
+
+- `lam: float` = `10.0`
+- `mean_: Optional[np.ndarray]` = `None`
+- `scale_: Optional[np.ndarray]` = `None`
+- `coef_: Optional[np.ndarray]` = `None`
+- `bias_: float` = `0.0`
+- `n_atoms_: int` = `0`
+
+#### `ChargeHead.fit(features: np.ndarray, charges: np.ndarray) -> 'ChargeHead'`
+
+#### `ChargeHead.raw(features: np.ndarray) -> np.ndarray`
+
+#### `ChargeHead.predict(features: np.ndarray, total: float=0.0) -> np.ndarray`
+
+The charges of the atoms of one molecule, summing to `total`.
+
+#### `ChargeHead.save(path: str) -> None`
+
+#### `ChargeHead.load(path: str) -> 'ChargeHead'`  (class method)
+
+### `superpose(moving: np.ndarray, reference: np.ndarray, mask: Optional[np.ndarray]=None)`
+
+Fit `moving` onto `reference` by a rigid rotation and move (the method of Kabsch).
+
+The fit uses the atoms where `mask` is true (default: all). Returns `(fitted, rmsd)`:
+the coordinates of *all* atoms of `moving` after the fit, and the root-mean-square distance
+of the masked atoms from their reference positions after the fit. A mirror image is never
+produced: the rotation has a determinant of +1.
+
+### `with_geometry(mol, positions: np.ndarray)`
+
+A copy of an RDKit molecule with the coordinates of its first conformer replaced.
+
+### `conserve_charge(q: np.ndarray, total: float=0.0) -> np.ndarray`
+
+Shift the charges of one molecule by one number so that they sum to `total`.
+
+### `annotate_charges(mol, charges: np.ndarray, name: str=PROP)`
+
+A copy of an RDKit molecule with the charges as the atom property `name`.
+
+### `atom_features(molecules: Sequence[dict], model: str=MODEL, task: str=TASK, device: str='cuda', log=None) -> List[np.ndarray]`
+
+The invariant features of every atom of every molecule, at the positions given.
+
+A molecule is a dictionary with `numbers`, `positions` (in Å) and optionally `charge`.
+Returns one array of shape (atoms, 384) per molecule.
+
+### `relax_molecules(molecules: Sequence[dict], model: str=MODEL, task: str=TASK, device: str='cuda', fmax: float=FMAX, max_steps: int=MAX_STEPS, max_move: float=MAX_MOVE, log=None) -> List[dict]`
+
+Relax every molecule on the potential and return what the model says about it.
+
+For each molecule the result has `positions` (after the relaxation), `energy_start` and
+`energy_end` (eV), `steps`, `converged` (the largest force fell below `fmax`),
+`seconds` (the whole molecule), `seconds_single` (the first forward pass, which gives the
+energy and the features at the given positions), and the invariant `features_start` and `features_end` of its atoms at the
+two geometries. A molecule that makes the model fail is returned with `error` set; the
+run goes on with the next one. With `max_steps=0` the atoms do not move: the result holds
+the features at the given positions (both feature arrays are the same) and the time of one
+forward pass.
 
 ## cmfqsar.mmd
 

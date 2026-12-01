@@ -1,0 +1,14 @@
+  train: running the model in WSL
+338 molecules in 54 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/train_uma.npz
+  ACE: running the model in WSL
+114 molecules in 2081 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/ACE_uma.npz
+  AChE: running the model in WSL
+111 molecules in 1415 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/AChE_uma.npz
+  BZR: running the model in WSL
+147 molecules in 1167 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/BZR_uma.npz
+  GPB: running the model in WSL
+66 molecules in 804 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/GPB_uma.npz
+  THER: running the model in WSL
+76 molecules in 865 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/THER_uma.npz
+  THR: running the model in WSL
+88 molecules in 690 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/THR_uma.npz

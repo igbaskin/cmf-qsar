@@ -1788,6 +1788,25 @@ def registry() -> List[Benchmark]:
                   report=lambda: _write_table(
                       "pretrained", _mod("run_pretrained").write_table()),
                   tables=["pretrained/table.md"]),
+        Benchmark("mlip",
+                  "a machine-learned potential as a third source of geometries and charges "
+                  "(plan item ND5): UMA relaxes the conformations of the eight Sutherland "
+                  "series and a ridge readout of its hidden states, trained on 338 ORCA "
+                  "Hirshfeld calculations, gives the charges; the five fields from the "
+                  "charges, from the relaxed geometry and from both, against the Gasteiger "
+                  "reference, the xTB charges and an MMFF-relaxed control, with the cost per "
+                  "molecule (this runs the last stage, from the relaxed positions and charges "
+                  "kept in the repository; the relaxation needs the UMA environment in WSL "
+                  "and a GPU, and the xtb runs of the xtb benchmark)",
+                  "run_mlip.py", "mlip",
+                  compute=[["--stage", "gain"]],
+                  needs="xtb", minutes="120",
+                  prepare=["run_mlip.py --stage dump, then --stage relax --sets train and "
+                           "--stage relax --sets ACE AChE BZR COX2 DHFR GPB THER THR (the model, "
+                           "in WSL, about 2 hours with two processes on one GPU), then "
+                           "--stage head"],
+                  report=lambda: _write_table("mlip", _mod("run_mlip").write_table()),
+                  tables=["mlip/table.md"]),
         Benchmark("fieldflow",
                   "a normalizing flow on the landmark features as the density of a series "
                   "(plan item ND12): the negative log-likelihood against the Gaussian-process "

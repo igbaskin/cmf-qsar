@@ -1,0 +1,7 @@
+  GPB    base          q2 +0.593  RMSEcv 0.711  alpha 5 lambda 1
+  GPB    xtb           q2 +0.588  RMSEcv 0.715  alpha 5 lambda 1
+  GPB    uma_q         q2 +0.591  RMSEcv 0.713  alpha 5 lambda 1
+  GPB    uma_geom      q2 +0.566  RMSEcv 0.734  alpha 5 lambda 1
+  GPB    uma_geom_xtb  q2 +0.559  RMSEcv 0.740  alpha 5 lambda 1
+  GPB    uma_geom_q    q2 +0.559  RMSEcv 0.740  alpha 5 lambda 1
+  GPB    mmff_geom     q2 +0.525  RMSEcv 0.768  alpha 5 lambda 1

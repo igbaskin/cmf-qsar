@@ -1,0 +1,7 @@
+  AChE   base          q2 +0.547  RMSEcv 0.832  alpha 2 lambda 0.1
+  AChE   xtb           q2 +0.539  RMSEcv 0.839  alpha 5 lambda 0.1
+  AChE   uma_q         q2 +0.523  RMSEcv 0.853  alpha 5 lambda 0.1
+  AChE   uma_geom      q2 +0.584  RMSEcv 0.797  alpha 1 lambda 0.1
+  AChE   uma_geom_xtb  q2 +0.562  RMSEcv 0.818  alpha 1 lambda 0.1
+  AChE   uma_geom_q    q2 +0.546  RMSEcv 0.832  alpha 2 lambda 0.1
+  AChE   mmff_geom     q2 +0.585  RMSEcv 0.796  alpha 5 lambda 0.1

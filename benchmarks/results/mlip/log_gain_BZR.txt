@@ -1,0 +1,7 @@
+  BZR    base          q2 +0.424  RMSEcv 0.580  alpha 2 lambda 0.1
+  BZR    xtb           q2 +0.410  RMSEcv 0.587  alpha 5 lambda 0.1
+  BZR    uma_q         q2 +0.395  RMSEcv 0.594  alpha 5 lambda 0.1
+  BZR    uma_geom      q2 +0.478  RMSEcv 0.552  alpha 1 lambda 0.1
+  BZR    uma_geom_xtb  q2 +0.444  RMSEcv 0.570  alpha 5 lambda 0.1
+  BZR    uma_geom_q    q2 +0.428  RMSEcv 0.578  alpha 5 lambda 0.1
+  BZR    mmff_geom     q2 +0.447  RMSEcv 0.568  alpha 0.5 lambda 0.1

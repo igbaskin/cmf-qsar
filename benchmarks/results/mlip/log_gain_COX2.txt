@@ -1,0 +1,7 @@
+  COX2   base          q2 +0.552  RMSEcv 0.779  alpha 5 lambda 1
+  COX2   xtb           q2 +0.544  RMSEcv 0.786  alpha 2 lambda 1
+  COX2   uma_q         q2 +0.559  RMSEcv 0.773  alpha 2 lambda 1
+  COX2   uma_geom      q2 +0.558  RMSEcv 0.775  alpha 5 lambda 1
+  COX2   uma_geom_xtb  q2 +0.548  RMSEcv 0.783  alpha 2 lambda 1
+  COX2   uma_geom_q    q2 +0.564  RMSEcv 0.769  alpha 2 lambda 1
+  COX2   mmff_geom     q2 +0.544  RMSEcv 0.786  alpha 0.5 lambda 1

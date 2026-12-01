@@ -1,0 +1,8 @@
+[43/76] zgpollzncrys_min: FAILED -- XtbError: the output carries no per-atom table
+  THER   base          q2 +0.498  RMSEcv 1.436  alpha 1 lambda 0.1
+  THER   xtb           q2 +0.506  RMSEcv 1.425  alpha 5 lambda 0.1
+  THER   uma_q         q2 +0.459  RMSEcv 1.492  alpha 0.5 lambda 0.1
+  THER   uma_geom      q2 +0.585  RMSEcv 1.306  alpha 0.5 lambda 0.01
+  THER   uma_geom_xtb  q2 +0.573  RMSEcv 1.325  alpha 1 lambda 0.1
+  THER   uma_geom_q    q2 +0.509  RMSEcv 1.421  alpha 1 lambda 0.1
+  THER   mmff_geom     q2 +0.431  RMSEcv 1.530  alpha 0.1 lambda 0.01

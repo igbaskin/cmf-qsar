@@ -9609,6 +9609,144 @@ scorer = ff.FlowScorer(kind="ocflow", dim=8, landmarks=200).fit(K_train)
 score = -scorer.log_density(K_test_train, k_self_test)       # large = far from the series
 ```
 
+## A machine-learned potential as a source of geometries and charges
+
+The five fields are computed from conformations and from Gasteiger charges, which are cheap
+estimates. The xTB study of plan item D3 replaced them by GFN2 charges and found that this
+helps a minority of series. Plan item ND5 asks whether a *machine-learned interatomic
+potential* is a better source. Such a potential is a neural network trained on density
+functional theory (DFT) calculations. It gives energies and forces of DFT quality on a GPU in a
+fraction of a second per molecule. The potential used here is UMA (checkpoint `uma-s-1p2p1`,
+task `omol`). `cmfqsar/mlip.py` holds the method. The model runs in the WSL environment of
+`examples/corrosion_fe110` and needs `fairchem-core`, ASE and a GPU. The rest of the program
+does not need them, and the file can be imported without them.
+
+**UMA gives no charges.** The task `omol` returns an energy, forces and a stress. So the charges
+come from a *readout*, which is a small model added after the potential. The readout is a ridge
+regression from the 384 invariant features of an atom to its Hirshfeld charge. The features
+are the hidden state of the potential, in the form that `cmfqsar/pretrained.py` already uses
+(plan item ND8): for each of 128 channels, the number of degree 0 and the lengths of the
+vectors of degree 1 and 2. The training labels are the Hirshfeld charges of ORCA calculations
+that the repository already holds: 338 molecules and 9,481 atoms from the Hammett, phenazine,
+corrosion and benzimidazole series. The charges of a molecule are shifted by one common
+number, so that they sum to its formal charge (`conserve_charge`). The readout is part of this
+program and not of the potential. Its weights are in `benchmarks/results/mlip/head.npz`.
+
+| Source of the charge | Correlation with the Hirshfeld charge | Mean absolute error (e) |
+|---|---:|---:|
+| Readout on the hidden state of UMA (whole molecules held out) | 0.996 | 0.0044 |
+| GFN2-xTB (best straight line) | 0.948 | 0.0196 |
+| Gasteiger (best straight line) | 0.851 | 0.0279 |
+
+A harder test leaves out a whole calculation and trains on the other three. The mean absolute
+error is 0.0076 e for the corrosion series, 0.0051 e for the Hammett series and 0.0125 e for the
+phenazine series. So the readout is a good estimate of a Hirshfeld charge, and it is more
+accurate than xTB and Gasteiger for these molecules.
+
+**The relaxation.** A conformation is relaxed on the potential with the FIRE optimiser of ASE:
+at most 150 steps, a largest force below 0.05 eV/Å as the stop rule, and no atom moves more
+than 0.1 Å in a step. These settings were fixed before any run and are the same for every
+molecule. The relaxed molecule is then fitted back onto its starting positions by a rigid
+rotation and move over its heavy atoms (`superpose`, which never gives a mirror image). So the
+series stays superimposed, as the fields require. A molecule that has not converged in 150
+steps keeps the positions it reached. Its share is reported for every series, and it is large
+for two of them: 14 % of the molecules converged for ACE and 19 % for THER. The heavy atoms
+move by a median of 0.06 to 0.34 Å (90th percentile 0.08 to 0.54 Å), and the largest move is
+1.22 Å.
+
+**Seven rows.** Each row is a ridge regression on the five fields, with the grid and the ten
+folds of `run_xtb.py`. Every row of one series uses the same molecules.
+
+| Row | Charges | Geometry |
+|---|---|---|
+| `base` | Gasteiger | of the file (the reference of rule 1) |
+| `xtb` | GFN2 | of the file |
+| `uma_q` | readout | of the file |
+| `uma_geom` | Gasteiger | relaxed on UMA |
+| `uma_geom_xtb` | GFN2 | relaxed on UMA |
+| `uma_geom_q` | readout | relaxed on UMA |
+| `mmff_geom` | Gasteiger | relaxed by MMFF (200 steps); a control, not part of the gate |
+
+The control tells whether any relaxation gives the same change as the potential does.
+
+**The gate** (written in the docstring of `benchmarks/run_mlip.py` before any run). Two sources
+are tested against the row `xtb` on each of the eight Sutherland series. Source A is `uma_q`,
+which costs one forward pass of the model. Source B is `uma_geom_q`, which costs the
+relaxation. A source *beats xTB on a series* when the 95 % paired bootstrap interval (2,000
+resamples of the molecules, the interval of rule 4) of its q2 minus the q2 of `xtb` lies above
+zero, **and** its mean seconds per molecule is lower than that of xtb on the same series. The
+gate is met when a source beats xTB on at least two series. Then that source is a default only
+on those series. Otherwise the potential is recorded as a third source of charges.
+
+**What was measured** (cross-validated q2, 1,244 molecules in the eight series):
+
+| Series | `base` | `xtb` | `uma_q` | `uma_geom` | `uma_geom_q` |
+|---|---:|---:|---:|---:|---:|
+| ACE | 0.651 | 0.649 | 0.657 | 0.677 | 0.684 |
+| AChE | 0.547 | 0.539 | 0.523 | 0.584 | 0.546 |
+| BZR | 0.424 | 0.410 | 0.395 | 0.478 | 0.428 |
+| COX2 | 0.552 | 0.544 | 0.559 | 0.558 | 0.564 |
+| DHFR | 0.651 | 0.663 | 0.664 | 0.664 | 0.670 |
+| GPB | 0.593 | 0.588 | 0.591 | 0.566 | 0.559 |
+| THER | 0.498 | 0.506 | 0.459 | 0.585 | 0.509 |
+| THR | 0.701 | 0.674 | 0.681 | 0.706 | 0.696 |
+| Mean | 0.577 | 0.572 | 0.566 | 0.602 | 0.582 |
+
+On ACE the rows `base` and `xtb` reproduce the values of plan item D3 (0.651 and 0.649). The mean of `mmff_geom` is 0.548.
+
+* **Source A (charges only) beats xTB on 1 series of 8.** The series is COX2: +0.015 against
+  `xtb`, interval +0.005 to +0.026. On AChE the difference is -0.016 (interval -0.038 to
+  -0.000). On the other six the interval includes zero. The source is cheap, at 0.12 to
+  0.16 s per molecule against 0.23 to 0.95 s for xtb, so cost is not the limit.
+* **Source B (geometry and charges) beats xTB on 0 series of 8.** Its interval is above zero
+  on two series: ACE (+0.035, interval +0.009 to +0.062) and COX2 (+0.020, interval +0.009 to
+  +0.033). But the relaxation takes 6 to 18 s per molecule, which is 8 to 52 times the time of
+  xtb. So source B fails the cost condition on every series. The times are for a GPU that two
+  processes shared.
+* **The gate is not met.** The potential is recorded as a third source of geometries and
+  charges. It is not a default source on any series.
+* **The relaxed geometry is not a gain that holds.** `uma_geom` is above `base` with an
+  interval above zero on ACE only (+0.026, interval +0.001 to +0.053), and below it on GPB
+  (-0.027, interval -0.062 to -0.004). It is above `base` on AChE, BZR and THER too (+0.037,
+  +0.054, +0.087) but the intervals include zero. The MMFF control is above `base` on no
+  series with an interval above zero and below it on THR (-0.152, interval -0.243 to -0.084).
+  So the effect is not that any relaxation helps, and it is not large enough to be sure of.
+* **More accurate charges do not give a better model.** `uma_geom_xtb` (GFN2 charges on the
+  relaxed geometry) has a higher mean q2 than `uma_geom_q` (0.591 against 0.582), although the
+  readout charges are closer to the Hirshfeld charges. The fields from the Gasteiger charges
+  and the relaxed geometry (`uma_geom`, mean 0.602) are the best row.
+
+**Limits.** (1) Only one molecule of the 338 training molecules is charged, and several series
+have carboxylates or amidines. The readout is not tested for charged groups, and `uma_q` is
+worse than `xtb` on THER (-0.047) with a wide interval. (2) The relaxation does not converge in
+150 steps for most flexible molecules (ACE, THER). A longer limit costs more time, and was not
+tried. (3) The time of the model depends on the GPU and on what else runs on it. The time of xtb
+is that of one processor core. (4) The eight Sutherland series have 66 to 361 molecules. Their
+intervals are wide, and a gain below 0.03 in q2 is not resolved on most of them. (5) The
+potential and the checkpoint are fixed. Another potential (MACE, ANI) was not tested.
+
+**Cost.** One forward pass takes 0.12 to 0.16 s per molecule. The relaxation takes 6.2 to
+18.2 s per molecule and 53 to 144 steps on average. The whole run of 1,244 molecules took
+about two hours of wall time with two processes on one GPU (an RTX 4070 Laptop GPU with 8 GB).
+The last stage (seven rows and the intervals) calls xtb on the relaxed geometries.
+
+```bash
+python benchmarks/run_mlip.py --stage dump                      # molecules for the model
+python benchmarks/run_mlip.py --stage relax --sets train        # features of the 338 molecules (WSL, GPU)
+python benchmarks/run_mlip.py --stage relax --sets ACE AChE     # relaxation, also BZR COX2 DHFR GPB THER THR
+python benchmarks/run_mlip.py --stage head                      # readout and the charges of the series
+python benchmarks/run_mlip.py --stage gain                      # the seven rows of every series
+python benchmarks/run_mlip.py --report                          # results/mlip/table.md
+```
+
+```python
+from cmfqsar import mlip
+mols = [{"numbers": [8, 1, 1], "positions": [[0, 0, 0], [0.96, 0, 0], [-0.24, 0.93, 0]]}]
+out = mlip.relax_molecules(mols)[0]               # needs fairchem-core, ASE and a GPU
+head = mlip.ChargeHead.load("benchmarks/results/mlip/head.npz")
+q = head.predict(out["features_end"], total=0.0)  # one charge per atom, summing to 0
+```
+
 ## Screening a library that does not fit in memory
 
 Everything above loads a data set, builds every molecule's fields and keeps them. That is right

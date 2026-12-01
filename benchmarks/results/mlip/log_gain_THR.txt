@@ -1,0 +1,7 @@
+  THR    base          q2 +0.701  RMSEcv 0.550  alpha 0.1 lambda 0.01
+  THR    xtb           q2 +0.674  RMSEcv 0.575  alpha 1 lambda 0.01
+  THR    uma_q         q2 +0.681  RMSEcv 0.568  alpha 0.1 lambda 0.01
+  THR    uma_geom      q2 +0.706  RMSEcv 0.546  alpha 0.1 lambda 0.01
+  THR    uma_geom_xtb  q2 +0.695  RMSEcv 0.555  alpha 0.1 lambda 0.01
+  THR    uma_geom_q    q2 +0.696  RMSEcv 0.554  alpha 0.1 lambda 0.01
+  THR    mmff_geom     q2 +0.549  RMSEcv 0.676  alpha 1 lambda 0.1

@@ -1,0 +1,4 @@
+  DHFR: running the model in WSL
+361 molecules in 3909 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/DHFR_uma.npz
+  COX2: running the model in WSL
+282 molecules in 1754 s, 0 failed -> /mnt/c/Users/baski/work/claude/cmf/benchmarks/cache/mlip/COX2_uma.npz

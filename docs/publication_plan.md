@@ -343,7 +343,7 @@ development plan (stages ND1 to ND3). ND1 was measured on 20 November 2026
 (`results/featuriser/`), ND2 on 21 November 2026 (`results/learnable/`), ND14c on
 22 November 2026 (`results/device/`, `results/device_hops/`) and ND14a on 23 November 2026
 (`results/amplitudes/`) ND14b on 23 November 2026 (`results/deviceview/`), ND8 on 1 December 2026
-(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`); it becomes paper 19 when they are compared with the published networks
+(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`); it becomes paper 19 when they are compared with the published networks
 on COMPAS-1.
 
 ### 1. Software paper
@@ -1066,7 +1066,10 @@ kernel) to 0.031 eV, and adds nothing on the Sutherland series. ND12 was measure
 1 December 2026: a normalizing flow on the landmark features as the density of a series does
 not order the errors of the ridge model better than the best one-class score on any of
 COMPAS-1D, 2D and 3D, and from 800 molecules on it is worse than a plain Gaussian on the same
-coordinates. The comparison with the
+coordinates. ND5 was measured on 1 December 2026: a ridge readout of the hidden states of
+UMA gives Hirshfeld charges with a mean absolute error of 0.0044 e, but the five fields from these
+charges beat the xTB charges on one Sutherland series of eight, and the UMA-relaxed geometry costs
+8 to 52 times as much as xtb. The comparison with the
 published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series
