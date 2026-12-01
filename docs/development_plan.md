@@ -8613,6 +8613,40 @@ module is absent rather than broken when they are missing.
   cached embedding per molecule; `benchmarks/run_pretrained.py`. *Gate:* as ND7, with one extra
   comparison against ND7, because the two views carry overlapping information; where they tie,
   the cheaper one (ND7) is kept.
+  **Done 1 December 2026.** `cmfqsar/pretrained.py` (NumPy) makes a rotation-invariant vector of
+  384 numbers per molecule from the hidden states of the potential UMA (checkpoint
+  `uma-s-1p2p1`, task head `omol`; for each of 128 channels the number of degree 0 and the
+  lengths of the vectors of degree 1 and 2, pooled by the mean over the atoms) and a Gaussian
+  kernel on it with the width 1 times the median distance (`embedding_kernel`). The model runs
+  once per molecule in the WSL environment, through `benchmarks/uma_embed_wsl.py`
+  (`embed_molecules`); the vectors are kept in `results/pretrained/embeddings/`. The default
+  settings of the fairchem package return the embedding of the first molecule for every later
+  one; the program uses `inference_settings="batch"`. The vectors hold no activity, so the
+  evidence of E6 is a fair judge, unlike in ND14b. `benchmarks/run_pretrained.py` follows ND7.
+  **The check of EC5:** the kernel correlates at 0.19 to 0.55 with the equal-weight kernel of the
+  five fields on a Sutherland series (0.19 on COMPAS-1D) and at 0.54 to 0.89 with the graph
+  kernel of ND7 (0.61 on COMPAS-1D); it is a different description.
+  **COMPAS-1D** (2,000 molecules of ND7, ten folds; mean absolute error in eV, q2): fields 0.239
+  and 0.439; fields + invariant 0.095 and 0.904; fields + graph 0.093 and 0.908; **fields +
+  pretrained 0.031 and 0.987** (against fields + invariant -0.0644 eV, 95 % interval -0.0679 to
+  -0.0609; against fields + graph -0.062, interval -0.065 to -0.058). The evidence gives the
+  pretrained kernel 99 % of the joint kernel.
+  **The eight Sutherland series** (mean q2): fields 0.584; fields + invariant 0.622; fields +
+  graph 0.599; fields + pretrained 0.608; fields + invariant + pretrained 0.630. Against fields +
+  invariant the error is resolved higher in BZR (+0.049) and lower in no series; on DHFR it is
+  +0.011 (interval -0.014 to +0.036). Against fields + graph it is lower in COX2 and higher in
+  DHFR. The width and the pooling change little.
+  **The gate** (named before any run: fields + pretrained against fields + invariant on COMPAS-1D
+  and DHFR, interval excludes zero on both) **is not met**: it is met on COMPAS-1D and not on
+  DHFR. The extra comparison with ND7: the two views tie on the Sutherland series, so the graph
+  kernel, which needs no model, is kept there; on COMPAS-1D the pretrained view is far better.
+  **What it says:** on COMPAS-1D the pretrained view is the only view that is clearly better than
+  both the invariant kernel and the graph kernel, with no training on the series; on a
+  congeneric series it adds nothing the invariant kernel does not give. It stays an option.
+  **Open:** whether the molecules of COMPAS-1D are in the data the model was trained on; whether
+  the gain comes from quantum-chemical training data (a second model would test it); other layers,
+  models and poolings; the sum and the widths on COMPAS-1D; a scaffold split; the paper of the
+  model was not read.
 * **ND9. Diffusion models guided by the co-field, for inverse QSAR.** E11 (iii) decodes a field
   into pseudo-atoms and then matches fragments to them. A 3D diffusion model over atom positions
   and types (an EDM- or DiffSBDD-type generator) can instead be steered during denoising by the
@@ -10915,15 +10949,15 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
-| H. Physical organic | 9 | 9 | -- |
-| H. Deep learning | 19 | 7 | ND3, ND4a, ND4b, ND4c, ND4d, ND5, ND6, ND8, ND9, ND10, ND12, ND13 |
+| H. Physical organic | 10 | 10 | -- |
+| H. Deep learning | 19 | 8 | ND3, ND4a, ND4b, ND4c, ND4d, ND5, ND6, ND9, ND10, ND12, ND13 |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**186 items: 156 finished, 10 partly, 20 open.**
+**188 items: 159 finished, 10 partly, 19 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

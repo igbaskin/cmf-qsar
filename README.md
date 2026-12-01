@@ -6673,6 +6673,28 @@ python benchmarks/run_deviceview.py --stage sutherland --stage compas
 python benchmarks/run_deviceview.py --report      # results/deviceview/table.md
 ```
 
+### A pretrained 3D representation as a kernel view
+
+`cmfqsar/pretrained.py` turns the hidden states of a pretrained interatomic potential (UMA,
+checkpoint `uma-s-1p2p1`, run once per molecule in the WSL environment through
+`benchmarks/uma_embed_wsl.py`) into one rotation-invariant vector of 384 numbers per molecule,
+and makes a Gaussian kernel on it as one more view for the mixing with weights. The model is not
+trained on the series, so the evidence is a fair judge of the view.
+
+Plan item ND8 measured it with the protocol of plan item ND7 (`benchmarks/run_pretrained.py`).
+On 2,000 molecules of COMPAS-1D the cross-validated error is 0.031 eV with the pretrained view
+against 0.095 eV with the rotation-invariant kernel and 0.093 eV with the graph kernel (test
+q2 0.987, 0.904 and 0.908). On the eight Sutherland series it adds nothing that the invariant
+kernel does not give (mean q2 0.608 against 0.622; worse in BZR, better in none), and it ties
+the graph kernel. The gate of the item (COMPAS-1D and DHFR) is not met, because DHFR is not
+resolved. The view stays an option, and for a quantum-chemical property of a large set it is the
+first one to try.
+
+```bash
+python benchmarks/run_pretrained.py --stage check --stage sutherland --stage kernels
+python benchmarks/run_pretrained.py --report      # results/pretrained/table.md
+```
+
 ### A simulation as a conformational ensemble
 
 The ensemble mode does not care where the conformations come from. `cmfqsar/trajectory.py` (plan

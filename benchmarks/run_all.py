@@ -1767,6 +1767,27 @@ def registry() -> List[Benchmark]:
                   report=lambda: _write_table(
                       "deviceview", _mod("run_deviceview").write_table()),
                   tables=["deviceview/table.md"]),
+        Benchmark("pretrained",
+                  "a pretrained 3D representation as a kernel view (plan item ND8): the "
+                  "hidden states of the potential UMA, pooled into a rotation-invariant "
+                  "vector of 384 numbers per molecule, as a Gaussian kernel stacked under the "
+                  "field kernels with weights by the evidence, against the fields alone, the "
+                  "fields with the invariant kernel and the fields with the graph kernel of "
+                  "the gntk benchmark, with the kernel-correlation check, on the eight "
+                  "Sutherland sets and 2,000 molecules of COMPAS-1D (the vectors are kept in "
+                  "the repository, and --stage embed remakes them and needs the UMA "
+                  "environment in WSL and a GPU; needs the COMPAS data of the compas "
+                  "benchmark)",
+                  "run_pretrained.py", "pretrained",
+                  compute=[["--stage", "check"], ["--stage", "sutherland"],
+                           ["--stage", "kernels"], ["--stage", "compas"]],
+                  minutes="300",       # measured: about 90 the COMPAS-1D kernels (with other
+                                       # programs running), 29 to 51 each of the five fits
+                                       # there, 2 s a Sutherland variant; the model takes 10
+                                       # more minutes when the vectors are made again
+                  report=lambda: _write_table(
+                      "pretrained", _mod("run_pretrained").write_table()),
+                  tables=["pretrained/table.md"]),
         Benchmark("warped", "a monotone transform of the activity learned with the GP: q2, "
                   "coverage and width of its interval against the plain process and the "
                   "conformal interval, on the eight Sutherland sets",

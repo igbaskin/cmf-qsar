@@ -9330,6 +9330,137 @@ width, ridge, _ = dv.choose_width(d["collectors"], d["y"], d["train"], d["valid"
 K_view = dv.gaussian_view(d["collectors"], d["train"], width)   # one more view for the mixing
 ```
 
+### A pretrained 3D representation as a kernel view
+
+Plan item ND7 stacked a kernel from the bond graph under the field kernels. Plan item ND14b did
+the same with the molecule vector of a device that was trained on the series, and found that
+such a vector is fitted to the activities of the training molecules, so that the evidence of
+plan item E6 trusts it too much. Plan item ND8 uses a vector that holds no activity of the
+series: the hidden states of a model that was *pretrained on other data* and is not trained
+again. `cmfqsar/pretrained.py` holds the method. The model is UMA, a machine-learned
+interatomic potential of the fairchem package (checkpoint `uma-s-1p2p1`, task head `omol`, the
+head for molecules). The program does not contain the model and does not describe how it was
+trained. The model runs once per molecule, in the WSL environment of the corrosion examples,
+through `benchmarks/uma_embed_wsl.py`, and the vectors are stored in
+`benchmarks/results/pretrained/embeddings/`, so that the benchmark runs without the model.
+
+**The vector of a molecule.** Every atom has a hidden state of 128 channels, and in each channel
+the state has 9 numbers: one that does not change when the molecule is rotated (degree 0), three
+that rotate like a vector (degree 1) and five that rotate like a quadrupole (degree 2). The
+*invariant features* of an atom are, for each channel, the number of degree 0 and the lengths of
+the vector of degree 1 and of degree 2. They are 3 x 128 = 384 numbers per atom. A check
+confirms that they do not depend on the frame: the full state of a methanol molecule differed
+by up to 0.94 after the molecule was rotated, and the pooled invariant vectors of three molecules
+changed by at most $5 \cdot 10^{-7}$ after a rotation and a move. A molecule gets the mean of
+the features over its atoms, or the sum. The kernel is a Gaussian on this vector, with the
+width 1 times the median distance of two molecules (`embedding_kernel`). The width is the only
+parameter of the view.
+
+**A trap in the settings of the model.** The default settings of the fairchem package keep one
+compiled system, and they return the embedding of the *first* molecule for every later one.
+The program uses `inference_settings="batch"`. The frame check does not find this fault, so
+`embed_molecules` compares the number of embedded atoms with the number of atoms of every
+molecule.
+
+**What was measured** (`benchmarks/run_pretrained.py`). The protocol is that of plan item ND7:
+the weights and the ridge by the evidence on the whole set, ten folds, the same folds for
+every variant, and paired differences with a 95 % bootstrap interval over the molecules. The
+sets are the eight Sutherland series and the 2,000 molecules of COMPAS-1D of ND7. The kernel
+correlation of plan item EC5 was computed first, from kernels with equal weights. The gate
+was named before any run: *fields + pretrained* must have a smaller absolute error than *fields +
+invariant* on COMPAS-1D and on DHFR, with an interval that excludes zero on both. The plan
+adds one comparison, against the graph kernel of ND7: where the two views tie, the cheaper one,
+which needs no model, is kept. Cross-validated $q^2$:
+
+| Variant | COMPAS-1D | Mean of the eight Sutherland series |
+|---|---:|---:|
+| Fields | 0.439 | 0.584 |
+| Fields + invariant kernel | 0.904 | 0.622 |
+| Fields + graph kernel (ND7) | 0.908 | 0.599 |
+| Fields + pretrained | 0.987 | 0.608 |
+| Fields + invariant kernel + pretrained | 0.987 | 0.630 |
+| Fields + pretrained, sum over the atoms | not run | 0.607 |
+| Fields + pretrained, half width | not run | 0.603 |
+| Fields + pretrained, double width | not run | 0.610 |
+
+The mean absolute error of COMPAS-1D is 0.239 eV for the fields, 0.095 eV with the invariant
+kernel, 0.093 eV with the graph kernel and 0.031 eV with the pretrained view.
+
+* **The pretrained kernel is a different description from the fields, and it is close to the
+  graph kernel.** Its correlation with the equal-weight kernel of the five fields is 0.19 to
+  0.55 on a Sutherland series and 0.19 on COMPAS-1D. With the kernel of the fields plus the
+  invariant kernel it is 0.22 to 0.59 and 0.35, and with the graph kernel 0.54 to 0.89 and
+  0.61. So the check of plan item EC5 does not predict "adds nothing".
+* **On COMPAS-1D the gain is large.** The error of *fields + pretrained* is 0.064 eV lower than
+  that of *fields + invariant* (interval 0.061 to 0.068), 0.062 eV lower than that of *fields +
+  graph* (interval 0.058 to 0.065), and 0.208 eV lower than that of the fields. The evidence
+  gives the pretrained kernel 99 % of the joint kernel. The vector holds no activity, so this
+  weight is a fair judgement, unlike the weights of ND14b. For comparison, the best errors on
+  COMPAS-1D so far are 0.029 to 0.035 eV (plan item ND1: a network on the CMF vector joined with
+  the device, and the device with message passing), from one split of 8,678 molecules with 6,074
+  training molecules. The 0.031 eV here is from cross-validation on 2,000 molecules, with about
+  1,800 training molecules in each fold. The protocols differ, so the numbers are not a
+  ranking.
+* **On the Sutherland series the view does not beat the invariant kernel.** Against *fields +
+  invariant* the error of *fields + pretrained* is resolved higher in one series (BZR, +0.049,
+  interval +0.005 to +0.089), is resolved lower in none, and is not resolved in the other
+  seven. On DHFR the difference is +0.011 (interval -0.014 to +0.036). Against the fields alone
+  the view is resolved better in one series (COX2, -0.037, interval -0.058 to -0.018) and
+  worse in none. The evidence gives it 1 to 41 % of the joint kernel. With the invariant kernel
+  also in the stack, the view lowers the error in one series (COX2, -0.035) and raises it in
+  none; the mean $q^2$ rises from 0.622 to 0.630.
+* **Against the graph kernel the result is mixed.** *Fields + pretrained* is better in COX2
+  (-0.038, interval -0.057 to -0.018), worse in DHFR (+0.025, interval +0.005 to +0.045) and
+  not resolved in the other six series. On the Sutherland series the two views tie, so the
+  cheaper one, the graph kernel, is kept there. On COMPAS-1D the pretrained view is far better.
+* **The width and the pooling do not matter much.** The width 0.5 changes the error of no series
+  in a resolved way. The width 2 raises it in COX2 (+0.016, interval +0.006 to +0.026) and
+  lowers it in none. The sum over the atoms raises it in THR (+0.023, interval +0.002 to +0.043)
+  and lowers it in none. The mean and the width 1 were fixed before any run, and they are
+  kept.
+
+**The gate is not met.** It is met on COMPAS-1D (-0.0644 eV, interval -0.0679 to -0.0609) and
+not on DHFR (+0.0108, interval -0.0137 to +0.0357). The gate needs both.
+
+**What this says.** On COMPAS-1D the pretrained view is the only view that is clearly better
+than both the invariant kernel and the graph kernel, and it does so without any training on
+the series. On a congeneric series of tens to hundreds of molecules it adds nothing that the
+invariant kernel does not give, and it ties the cheaper graph kernel. The view stays in the
+library as an option. Where the property is a quantum-chemical one of a large set, it is the
+first view to try; the reason for its gain on COMPAS-1D was not tested (see the limits).
+
+**Limits.** (1) The model was not trained on the series, but it was trained on other molecules,
+and it was not checked whether the molecules of COMPAS-1D or of the Sutherland sets are among
+them. The activities are not outputs of the model. (2) The gain on COMPAS-1D may come from the
+fact that the model was trained on quantum-chemical data and the gap is a quantum-chemical
+property; this was not tested, for example with a second model. (3) One model, one task head,
+one pooling and three widths were used. Other layers of the model were not tried. (4) The
+geometries are those the fields use, not relaxed ones. (5) The weights and the ridge are
+chosen by the evidence on the whole set, as in ND7, so the cross-validated numbers are
+slightly optimistic for every variant alike. (6) The COMPAS-1D arm has 2,000 molecules and one
+set of ten folds; the Sutherland series are small (66 to 361 molecules). (7) The splits are
+random, so the numbers say nothing about a new scaffold. (8) The variants with the sum and with
+other widths were not run on COMPAS-1D. (9) No reference to the paper of the model is given
+here; it was not read for this item.
+
+**Cost.** The model takes 0.3 s per molecule on the GPU (RTX 4070 Laptop): 36 s for a Sutherland
+series of 114 molecules and 242 s for the 2,000 molecules of COMPAS-1D. The kernels of COMPAS-1D
+took about 90 minutes while other programs used the processor. The fit of a variant on COMPAS-1D took
+29 to 51 minutes, with five fits running at once. A Sutherland variant takes 2 seconds.
+
+```bash
+python benchmarks/run_pretrained.py --stage dump --stage embed     # the model, in WSL, on the GPU
+python benchmarks/run_pretrained.py --stage check --stage sutherland --stage kernels
+python benchmarks/run_pretrained.py --stage compas --variants "fields + pretrained"
+python benchmarks/run_pretrained.py --report                       # results/pretrained/table.md
+```
+
+```python
+from cmfqsar import pretrained as pt
+e = pt.read_embeddings("benchmarks/results/pretrained/embeddings/DHFR.npz")
+K_view = pt.embedding_kernel(e["mean"])            # one more view for the mixing
+```
+
 ## Screening a library that does not fit in memory
 
 Everything above loads a data set, builds every molecule's fields and keeps them. That is right

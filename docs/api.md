@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 146 modules, 280 classes with 880 public methods, and 1531 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 147 modules, 280 classes with 880 public methods, and 1538 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -129,6 +129,7 @@ for.
 | [cmfqsar.pocketalign](#cmfqsarpocketalign) | Aligning a molecule inside the pocket (plan item C3). |
 | [cmfqsar.polymer](#cmfqsarpolymer) | Polymers as oligomers: a repeat unit written as SMILES becomes a capped chain in 3D, and the field autocorrelation of one repeat unit inside that chain becomes the descriptor of the polymer. |
 | [cmfqsar.poses](#cmfqsarposes) | A protocol that can judge an alignment, because q2 cannot. |
+| [cmfqsar.pretrained](#cmfqsarpretrained) | A pretrained 3D representation as a kernel view (plan item ND8). |
 | [cmfqsar.probes](#cmfqsarprobes) | GRID-like probe fields, written as sums of Gaussians so that CMF can keep its algebra. |
 | [cmfqsar.project](#cmfqsarproject) | Projects (plan item G2): a session that can be saved and reopened, the poses before every alignment step so that a step can be undone, and two models compared on one set of molecules. |
 | [cmfqsar.protein](#cmfqsarprotein) | Protein structures for display behind the molecules, their fields and the co-fields. |
@@ -17194,6 +17195,88 @@ C1 found for the rigid search and what the field-graph module was written for.
 ### `table(scores: Dict[str, PoseScore], title: str='') -> str`
 
 The protocol's answer as a table: where the poses went and what they predict.
+
+## cmfqsar.pretrained
+
+Source: `cmfqsar/pretrained.py`
+
+A pretrained 3D representation as a kernel view (plan item ND8).
+
+Plan item ND7 stacked a kernel from the bond graph under the field kernels. Plan item ND14b did
+the same with the molecule vector of a device trained on the series, and found that such a
+vector is fitted to the activities of the training molecules. This module takes the other
+route: the embedding of a model that was *pretrained on other data* and is not trained again.
+The embedding then holds no activity of the series, so the evidence of plan item E6 can judge
+its kernel like any other.
+
+The model is UMA, a machine-learned interatomic potential of the fairchem package (checkpoint
+`uma-s-1p2p1`), with its task head for molecules (`omol`). Every atom has a hidden state of 128
+channels. The state is a set of spherical-harmonic coefficients, for degrees 0, 1 and 2, so
+the state of an atom has 9 numbers in each channel. A rotation of the molecule rotates the
+coefficients of degree 1 and 2 and leaves those of degree 0 unchanged. The *invariant features*
+of an atom are therefore, for every channel, the coefficient of degree 0 and the lengths of the
+vectors of degree 1 and degree 2. They are 3 x 128 = 384 numbers that do not change when the
+molecule is rotated or moved. A molecule gets the mean over its atoms, or the sum.
+
+What the module holds
+---------------------
+* `invariant_features` and `pool` make the vector of a molecule from the hidden
+  states of its atoms. They need only NumPy.
+* `embed_molecules` runs the model. It needs `fairchem-core` and a GPU, and in this
+  project it runs in the WSL environment of `examples/corrosion_fe110` (see the manual),
+  through `benchmarks/uma_embed_wsl.py`, which loads this file on its own: the environment
+  has no RDKit, so the package `cmfqsar` does not import there. The
+  settings are `inference_settings="batch"`: the settings that are the default of the
+  package keep one compiled system and return the embedding of the first molecule for every
+  later one.
+* `write_embeddings` and `read_embeddings` store the vectors in a `.npz` file, so
+  that the model runs once per molecule.
+* `embedding_kernel` makes the Gaussian kernel of the stored vectors. It is the kernel of
+  plan item ND14b (`cmfqsar.deviceview.gaussian_view`) with every molecule as a training
+  molecule, because nothing was trained on the activities.
+
+The model is not part of this program, and the kernel has one parameter, the width of the
+Gaussian.
+
+### `invariant_features(state: np.ndarray) -> np.ndarray`
+
+The rotation-invariant features of the hidden states of atoms.
+
+`state` has the shape `(atoms, 9, channels)`: the coefficients of degree 0 (one), of
+degree 1 (three) and of degree 2 (five) in every channel. The result has the shape
+`(atoms, 3 * channels)`: the coefficient of degree 0, then the length of the vector of
+degree 1, then the length of the vector of degree 2, each for all channels.
+
+### `pool(features: np.ndarray, how: str='mean') -> np.ndarray`
+
+One vector for a molecule from the features of its atoms: `mean` or `sum`.
+
+### `write_embeddings(path: str, names: Sequence[str], mean: np.ndarray, total: np.ndarray, **extra) -> None`
+
+Store the pooled vectors of a set of molecules (`mean` and `sum` over the atoms).
+
+### `read_embeddings(path: str) -> Dict[str, np.ndarray]`
+
+The file that `write_embeddings` made: `names`, `mean`, `sum` and the rest.
+
+### `embedding_kernel(vectors: np.ndarray, width: float=1.0) -> np.ndarray`
+
+The Gaussian kernel of molecule vectors, over all molecules, with a diagonal of one.
+
+The vectors are centred on the mean over all molecules and divided by one number for the
+whole block; the width is `width` times the median distance of two molecules.
+
+### `electrons_and_spin(numbers: Sequence[int], charge: int) -> int`
+
+The spin multiplicity 1 (even number of electrons) or 2 (odd) of a molecule.
+
+### `embed_molecules(molecules: Sequence[dict], model: str=MODEL, task: str=TASK, device: str='cuda', log=None) -> Dict[str, np.ndarray]`
+
+The pooled invariant embedding of every molecule.
+
+Every molecule is a dictionary with `numbers` (atomic numbers), `positions` (in Å) and
+optionally `charge`. Returns `mean` and `sum` (molecules, 384), the `energy` the
+model gives, and `atoms` (the number of atoms). Needs `fairchem-core` and a GPU.
 
 ## cmfqsar.probes
 
