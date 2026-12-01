@@ -6695,6 +6695,26 @@ python benchmarks/run_pretrained.py --stage check --stage sutherland --stage ker
 python benchmarks/run_pretrained.py --report      # results/pretrained/table.md
 ```
 
+### A flow as the density of a series
+
+`cmfqsar/fieldflow.py` (PyTorch, optional) trains a normalizing flow on the landmark features of
+a series, so that a new molecule gets a likelihood, and `FlowScorer` has the interface of the
+one-class scores. Plan item ND12 tested it as an estimate of the error of the ridge model, with
+the protocol of plan item E5 (`benchmarks/run_fieldflow.py`; COMPAS-1D, 2D and 3D, 50 to 3,200
+training molecules, ten repeats). The gate is not met. The flow beats the Gaussian-process
+variance on COMPAS-2D (+0.080 at 3,200 molecules, interval +0.050 to +0.112) and never beats the
+best one-class score, which is the distance to the centroid. On COMPAS-1D it passes at 100 to 400
+molecules, where it is the plain Gaussian on the same coordinates, and fails from 800 molecules
+on: a better likelihood gave a worse ordering of the errors. The module stays an option and is
+not in the command line or the window.
+
+```bash
+python benchmarks/run_fieldflow.py --stage sweep --set 1D      # also 2D and 3D
+python benchmarks/run_fieldflow.py --stage size
+python benchmarks/run_fieldflow.py --stage sutherland
+python benchmarks/run_fieldflow.py --report      # results/fieldflow/table.md
+```
+
 ### A simulation as a conformational ensemble
 
 The ensemble mode does not care where the conformations come from. `cmfqsar/trajectory.py` (plan

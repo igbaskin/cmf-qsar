@@ -1788,6 +1788,21 @@ def registry() -> List[Benchmark]:
                   report=lambda: _write_table(
                       "pretrained", _mod("run_pretrained").write_table()),
                   tables=["pretrained/table.md"]),
+        Benchmark("fieldflow",
+                  "a normalizing flow on the landmark features as the density of a series "
+                  "(plan item ND12): the negative log-likelihood against the Gaussian-process "
+                  "variance and the five one-class scores as an estimate of the held-out error, "
+                  "for training sets of 50 to 3,200 molecules on COMPAS-1D, 2D and 3D (ten "
+                  "repeats each), on the size-extrapolation splits and on the eight Sutherland "
+                  "series; needs PyTorch and the COMPAS kernels of the compas benchmark",
+                  "run_fieldflow.py", "fieldflow",
+                  compute=[["--stage", "sweep", "--set", "1D"], ["--stage", "sweep", "--set", "2D"],
+                           ["--stage", "sweep", "--set", "3D"], ["--stage", "size"],
+                           ["--stage", "sutherland"]],
+                  minutes="390",
+                  report=lambda: _write_table(
+                      "fieldflow", _mod("run_fieldflow").write_table()),
+                  tables=["fieldflow/table.md"]),
         Benchmark("warped", "a monotone transform of the activity learned with the GP: q2, "
                   "coverage and width of its interval against the plain process and the "
                   "conformal interval, on the eight Sutherland sets",

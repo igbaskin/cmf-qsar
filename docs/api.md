@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 147 modules, 280 classes with 880 public methods, and 1538 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 148 modules, 283 classes with 890 public methods, and 1542 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -80,6 +80,7 @@ for.
 | [cmfqsar.fastkernel](#cmfqsarfastkernel) | A compiled, threaded atom-pair loop for the field kernels (plan item B5). |
 | [cmfqsar.fieldae](#cmfqsarfieldae) | A field autoencoder with an analytic decoder (plan item E11). |
 | [cmfqsar.fielddiff](#cmfqsarfielddiff) | What one molecule's fields have that another's do not. |
+| [cmfqsar.fieldflow](#cmfqsarfieldflow) | A normalizing flow on the landmark features: the density of a series in field space (plan item ND12). |
 | [cmfqsar.fieldgraph](#cmfqsarfieldgraph) | Field-point graphs: an alignment that needs neither a common substructure nor a model. |
 | [cmfqsar.fields](#cmfqsarfields) | Parameterisation of continuous molecular fields. |
 | [cmfqsar.flexalign](#cmfqsarflexalign) | Flexible alignment by confidence: the rigid-body search of 2019, with the torsions. |
@@ -6671,6 +6672,199 @@ Tversky's index over all fields together, with the mixing coefficients applied.
 
 The counterpart of `overall_similarity`, which is the cosine of the same three
 quantities; `alpha = beta = 1` gives the Tanimoto index of the mixed fields.
+
+## cmfqsar.fieldflow
+
+Source: `cmfqsar/fieldflow.py`
+
+A normalizing flow on the landmark features: the density of a series in field space (plan item ND12).
+
+Four scores of `cmfqsar.oneclass` and the one-class SVM tell how far a molecule is from the
+training molecules: a boundary, a distance, a subspace residual.  None of them is a probability
+density.  A density has a property the others lack: the numbers of two molecules can be compared
+on one scale, and the number says how often a molecule like this one occurs in the series.  This
+module fits a density to the training molecules and gives every new molecule its log-likelihood.
+
+**The features.**  A kernel on molecules has no fixed number of coordinates, and a flow needs
+a fixed number.  The Nystrom feature map of plan item B6 (`cmfqsar.lowrank`) gives one.
+Take `m` of the training molecules as landmarks `Z`.  The feature row of a molecule is
+`phi(x) = K(x, Z) W` with `W W^T = K(Z, Z)^+`, so that `phi(x) . phi(y)` is the Nystrom
+approximation of `K(x, y)`.  The rows of the training molecules that are not landmarks are
+centred, rotated to their principal axes, cut to the first `dim` axes and scaled to unit
+variance.  The number of axes is small (8 by default) because a flow cannot learn a density in
+a hundred dimensions from a few hundred molecules.  One more coordinate is added: the distance of
+the molecule from the span of the landmarks, `sqrt(K(x, x) - |phi(x)|^2)`.  A molecule that is
+unlike every landmark has a kernel row of zeros and so a feature row of zeros, which is the
+middle of the cloud; only this distance tells that it is not.  The density is fitted to the
+training molecules that are not landmarks, because they are approximated by the landmarks as a
+new molecule is, while a landmark is reproduced exactly.
+
+**The flow.**  A normalizing flow is an invertible map `z = f(x)` from the features to a
+standard normal variable.  The density of `x` is then known exactly,
+
+    log p(x) = log N(f(x); 0, I) + log |det df/dx|.
+
+The map here is a stack of affine coupling layers (RealNVP; Dinh, Sohl-Dickstein and Bengio,
+ICLR 2017).  Each layer keeps half of the coordinates and shifts and scales the other half by
+amounts that a small network computes from the half it keeps.  The last layer of every network
+starts at zero, so the untrained flow is the identity and its density is the Gaussian of the
+whitened features.  Training starts from that Gaussian and stops when the likelihood of a held-out
+tenth of the training molecules stops improving.  The stored flow is the best one seen,
+and the Gaussian is one of the candidates, so a flow that learns nothing useful is not worse
+than the Gaussian on the held-out tenth.
+
+**The score.**  `FlowScorer` has the interface of `cmfqsar.oneclass.OneClassScorer`:
+`fit(K)` on the kernel of the training molecules, `decision(K_test_train, k_test_self)` for
+new molecules, a decision value that is at or above zero inside the description, with the offset
+placed so that a fraction `nu` of the training molecules falls outside.  It is not a kernel
+expansion, so it has no co-field, and `FlowScorer.is_linear` says so.  The kernel should be
+cosine-normalised, as every one-class kernel is; the scorer does not renormalise it.
+
+**Limits.**  PyTorch is optional.  Without it `available` is false and `FlowScorer`
+raises an error that names the package.  The density lives in the reduced space, so a molecule
+that differs from the series only in the directions that were cut off looks typical.  The
+measurement that says when the flow beats the Gaussian, the Gaussian process variance and the
+one-class scores, and from which training-set size, is `benchmarks/run_fieldflow.py`.
+
+### `class FeatureMap  (dataclass)`
+
+The reduced feature space of one training set: Nystrom features, centred, cut and scaled.
+
+`landmarks` are rows of the training kernel and `rows` are the other training molecules, the
+ones the density is fitted to.  `transform` takes the kernel of new molecules to the training
+molecules, `K(x, train)`, and their self-kernels `K(x, x)`, and returns one row of
+`dim` principal coordinates each, followed by one more coordinate when `residual` is set: the
+distance of the molecule from the span of the landmarks, `sqrt(K(x,x) - |phi(x)|^2)`.
+
+The residual is there because a molecule that is unlike every landmark has an all-zero kernel
+row, so its features are all zero, which is the middle of the cloud after centring.  Without
+the residual such a molecule would look typical.
+
+Attributes:
+
+- `landmarks: np.ndarray`
+- `rows: np.ndarray`
+- `W: np.ndarray`
+- `mean: np.ndarray`
+- `axes: np.ndarray`
+- `scale: np.ndarray`
+- `residual: bool` = `True`
+- `rho_mean: float` = `0.0`
+- `rho_scale: float` = `1.0`
+
+#### `FeatureMap.dim` -> int  (property)
+
+The number of coordinates a molecule gets, the residual included.
+
+#### `FeatureMap.transform(K_test_train: np.ndarray, k_test_self: Optional[np.ndarray]=None) -> np.ndarray`
+
+The coordinates of new molecules; `k_test_self` is taken as 1 (a normalised kernel) if omitted.
+
+### `class FieldFlow  (dataclass)`
+
+A normalizing flow on points of a low-dimensional space, fitted by maximum likelihood.
+
+The coordinates are expected to be whitened already (zero mean and unit variance), which is
+what `FeatureMap` gives.  `layers` couplings with `hidden` units each; at most
+`max_steps` Adam steps, stopped when the likelihood of the held-out `val_fraction` of the points
+has not improved for `patience` steps.  `threads` limits the CPU threads PyTorch uses, because
+the flows are small and one thread per flow is faster than many.
+
+Attributes:
+
+- `layers: int` = `6`
+- `hidden: int` = `64`
+- `max_steps: int` = `1500`
+- `patience: int` = `200`
+- `lr: float` = `0.002`
+- `weight_decay: float` = `0.0001`
+- `val_fraction: float` = `0.1`
+- `batch: int` = `256`
+- `seed: int` = `0`
+- `threads: int` = `1`
+- `net_: object` = `None`
+- `steps_: int` = `0`
+- `best_step_: int` = `0`
+- `n_train_: int` = `0`
+- `n_val_: int` = `0`
+- `gaussian_val_: float` = `float('nan')`
+- `best_val_: float` = `float('nan')`
+
+#### `FieldFlow.learned` -> bool  (property)
+
+True when the stored flow differs from the Gaussian it started from.
+
+#### `FieldFlow.fit(X: np.ndarray) -> 'FieldFlow'`
+
+#### `FieldFlow.log_prob(X: np.ndarray) -> np.ndarray`
+
+Log-density of every row of `X`.
+
+### `class FlowScorer  (dataclass)`
+
+The log-likelihood under a flow on the landmark features, as a one-class description.
+
+`kind="gaussian"` keeps the whitened features and skips the flow: the density is the
+Gaussian of the reduced space.  It is the null that the flow has to beat.  A reduced space of
+one coordinate cannot carry a coupling flow, and the Gaussian is used there.
+
+Attributes:
+
+- `kind: str` = `'ocflow'`
+- `nu: float` = `0.1`
+- `dim: int` = `DIM`
+- `landmarks: int` = `LANDMARKS`
+- `layers: int` = `6`
+- `hidden: int` = `64`
+- `max_steps: int` = `1500`
+- `seed: int` = `0`
+- `threads: int` = `1`
+- `residual: bool` = `True`
+- `features_: Optional[FeatureMap]` = `None`
+- `flow_: Optional[FieldFlow]` = `None`
+- `offset_: float` = `0.0`
+
+#### `FlowScorer.fit(K: np.ndarray) -> 'FlowScorer'`
+
+#### `FlowScorer.dimension` -> int  (property)
+
+The number of axes of the reduced space the density lives in.
+
+#### `FlowScorer.log_density_of_features(X: np.ndarray) -> np.ndarray`
+
+#### `FlowScorer.log_density(K_test_train: np.ndarray, k_test_self: Optional[np.ndarray]=None) -> np.ndarray`
+
+Log-likelihood of new molecules from their kernel to the training molecules.
+
+`k_test_self` is the self-kernel of the new molecules, 1 for a normalised kernel.
+
+#### `FlowScorer.decision(K_test_train: np.ndarray, k_test_self: Optional[np.ndarray]=None, training: bool=False) -> np.ndarray`
+
+Decision value of new molecules; at or above zero is inside the description.
+
+`training` is accepted for the interface of the other scorers and not used.
+
+### `available() -> bool`
+
+True when PyTorch is installed, so that a flow can be fitted.
+
+### `whitener(K_zz: np.ndarray, rcond: float=RCOND) -> np.ndarray`
+
+`W` with `W W^T = K(Z, Z)^+`; a direction with a tiny eigenvalue is dropped, not divided by.
+
+### `fit_features(K: np.ndarray, dim: int=DIM, landmarks: int=LANDMARKS, seed: int=0, residual: bool=True) -> FeatureMap`
+
+The feature map of the training kernel `K` (n by n).
+
+The number of landmarks is the smaller of `landmarks` and half of the training molecules.
+The centre, the principal axes and the scales are taken from the **other** training molecules,
+and so is the density later on.  A landmark is spanned exactly by the landmarks, so its
+features look better than those of any new molecule; a training molecule that is not a
+landmark is approximated as a new molecule is.
+
+### `gaussian_log_density(X: np.ndarray) -> np.ndarray`
+
+Log-density of the standard normal in `X`'s coordinates: the flow before any training.
 
 ## cmfqsar.fieldgraph
 

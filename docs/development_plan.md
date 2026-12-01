@@ -8742,6 +8742,42 @@ because the fourth-dimension verdict says ensembles do not help, so it has nothi
   the likelihood ranks the held-out errors better than the GP variance and the best one-class
   score, with the interval of rule 4, on the sets where it is trained on more than a stated
   number of molecules; below that number the item is not used, and the number is recorded.
+  **Done 1 December 2026.** `cmfqsar/fieldflow.py` (PyTorch optional) makes the landmark features of
+  B6 (at most 200 random training molecules, 8 directions of largest variance, standardised), adds
+  one coordinate, the distance of the molecule from the span of the landmarks, and trains a
+  RealNVP flow on them (six couplings of 64 units, double precision, the last layer of each coupling
+  starts at zero, so the untrained flow is the standard normal distribution; 10 % of the molecules
+  are held out for early stopping, and the untrained state is one of the candidates). The extra
+  coordinate is needed: a molecule unlike every landmark has a kernel row of zeros, and its
+  features then look like the most typical molecule. The density is fitted on the training
+  molecules that are not landmarks, which are reproduced exactly. `FlowScorer` has the interface
+  of the scorers of `cmfqsar/oneclass.py`; `kind="gaussian"` gives the same coordinates with a
+  plain Gaussian as the null. It is not in the command line or the window. 21 tests.
+  `benchmarks/run_fieldflow.py` follows E5: the error of a ridge model on the stored joint kernel,
+  and the efficiency, Spearman and two-bin RMSE of each estimate. *Data:* the docked series of C1
+  have 25 ligands and are too small for a flow, so COMPAS-1D, 2D and 3D (stored kernels) are the
+  large sets: training sizes 50 to 3,200 (nested), ten repeats, 1,000 test molecules each. The
+  extra checks are the size-extrapolation splits of COMPAS and the eight Sutherland series. The
+  gate was written in the docstring before any run.
+  **The gate is not met.** The flow passes at no size from which it keeps passing, on none of the
+  three sets (it needs two); the Gaussian null passes on none either. No number is recorded,
+  because there is no size above which the item can be used. **COMPAS-1D:** the flow passes at 100,
+  200 and 400 molecules (at 100: +0.134 above the GP variance, interval +0.105 to +0.163, and
+  +0.045 above the distance to the centroid, interval +0.016 to +0.077). There it beats the plain
+  Gaussian on its held-out tenth in 0 to 80 % of the fits, and where it does not it is the
+  Gaussian, so the gain is from the coordinates. From 800 molecules the flow fits the density
+  better in every fit and orders the errors worse: -0.124 against the Gaussian at 800 (interval
+  -0.170 to -0.076), -0.159 at 3,200 (-0.180 to -0.137). **COMPAS-2D:** above the GP variance from
+  400 molecules (+0.080 at 3,200, interval +0.050 to +0.112), below the best one-class score at
+  every size (-0.071 at 3,200, interval -0.095 to -0.047). **COMPAS-3D:** every efficiency is
+  between -0.07 and +0.03. **Size extrapolation** (9 splits): the flow is above the GP variance in
+  5, above the best one-class score in 1, above the Gaussian in 5. **Sutherland** (mean
+  efficiency): GP variance +0.198, best one-class +0.220, Gaussian +0.053, flow +0.105.
+  **What it says:** a probability density does not order the errors better than a distance in the
+  same space; a better likelihood is not a better ordering. The module stays an option under rule 5.
+  **Open:** other architectures and settings (depth, width, learning rate were not varied); other
+  learners than the ridge model; a larger series of a measured activity (none exists in the
+  program); a better choice of landmarks than a random subset.
 * **ND13. Flow matching as the generator of ND9, with design in latent space.** An equivariant
   flow over atom positions and types is invertible, so the ridge model on the decoded field is a
   differentiable function of the latent code, and design becomes gradient ascent of the
@@ -10950,14 +10986,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 8 | ND3, ND4a, ND4b, ND4c, ND4d, ND5, ND6, ND9, ND10, ND12, ND13 |
+| H. Deep learning | 19 | 9 | ND3, ND4a, ND4b, ND4c, ND4d, ND5, ND6, ND9, ND10, ND13 |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 159 finished, 10 partly, 19 open.**
+**188 items: 160 finished, 10 partly, 18 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

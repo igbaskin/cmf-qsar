@@ -9461,6 +9461,154 @@ e = pt.read_embeddings("benchmarks/results/pretrained/embeddings/DHFR.npz")
 K_view = pt.embedding_kernel(e["mean"])            # one more view for the mixing
 ```
 
+## A flow as the density of a series
+
+The estimate of the error of a prediction (plan item E5) can come from the Gaussian-process
+variance or from a one-class score. A one-class score is a distance or a boundary. It is not a
+*probability density*, which is a function that gives every point a likelihood and integrates
+to 1. Plan item ND12 tests whether a probability density learned by a *normalizing flow* is a
+better estimate of the error. A normalizing flow is a neural network that turns the data into
+a standard normal distribution by an invertible map. The density of a point is then the normal
+density of its image times the change of volume of the map. `cmfqsar/fieldflow.py` holds the
+method. It needs PyTorch, which is optional; the rest of the program does not.
+
+**The coordinates.** A flow needs vectors of a fixed length. The kernel of a series gives them
+by the Nyström method (landmark features, plan item B6). The landmarks are a random subset of
+the training molecules, at most 200 and at most half of them. A molecule becomes its kernel
+with the landmarks, multiplied by the inverse square root of the kernel among the landmarks.
+The program keeps the 8 directions of largest variance and scales every coordinate to mean 0
+and standard deviation 1. One more coordinate is the *distance from the span of the
+landmarks*: the square root of what the kernel of the molecule with itself has and the
+landmarks cannot reproduce. It is needed because a molecule that is unlike every landmark has
+a kernel row of zeros. Its landmark features are then zero too, and after centring it looks
+like the most typical molecule. The extra coordinate is large for such a molecule. A test in
+`tests/test_fieldflow.py` checks this. The density is fitted on the training molecules that
+are not landmarks, because a landmark is reproduced exactly and has distance 0.
+
+**The flow.** It has six coupling layers (RealNVP) with 64 hidden units and a bounded scale, in
+double precision. The last layer of every coupling starts at zero, so the untrained flow is
+the standard normal distribution. The flow is trained on 90 % of the molecules and stopped when
+the log-likelihood of the other 10 % no longer improves, with at most 1,500 steps. The state
+with the best held-out likelihood is kept, and the untrained state counts as one of the
+candidates. So the flow is never worse than the plain Gaussian on its own held-out tenth. The
+score of a molecule is the negative log-likelihood, so a large score means a large expected
+error, as for every estimate of E5. `FlowScorer` has the interface of the five scorers of
+`cmfqsar/oneclass.py`. It is not in the command line or the window, because of the result
+below.
+
+**A fair comparison needs a null.** The same coordinates with a plain Gaussian
+(`kind="gaussian"`) tell how much of any gain comes from the coordinates and how much from the
+flow.
+
+**What was measured** (`benchmarks/run_fieldflow.py`, the protocol of plan item E5). The error
+to predict is the absolute error of a ridge model on the same joint kernel. The measures are
+the risk-coverage efficiency (1 means the estimate orders the errors as the errors do, 0 means
+no better than ignoring the estimate), the Spearman correlation and the RMSE in two bins; the
+tables use the efficiency. The data are COMPAS-1D, COMPAS-2D and COMPAS-3D, with the kernels
+stored by the `compas` benchmark. The docked series of plan item C1 have 25 ligands and are too
+small for a flow. Training sets of 50, 100, 200, 400, 800, 1,600 and 3,200 molecules were
+nested. Every size has ten repeats, each with its own 1,000 test molecules. The gate was
+written before any run. The flow *passes at a size* when its efficiency exceeds both the GP
+variance and the best one-class score at that size, with the 95 % paired bootstrap interval
+above zero for both differences. *N\** is the smallest size from which the flow keeps passing
+at every larger size. The gate is met when N\* exists on two of the three sets, and the largest
+N\* is then the number below which the item is not used. Mean efficiency on COMPAS-1D:
+
+| Training molecules | Flow | GP variance | Best one-class score | Gaussian null |
+|---:|---:|---:|---:|---:|
+| 100 | +0.177 | +0.043 | +0.132 | +0.177 |
+| 400 | +0.157 | -0.037 | +0.126 | +0.163 |
+| 800 | +0.041 | -0.023 | +0.141 | +0.165 |
+| 3,200 | -0.005 | +0.038 | +0.146 | +0.154 |
+
+* **COMPAS-1D: the flow passes at 100 to 400 molecules and then fails.** At 100 molecules it
+  is +0.134 above the GP variance (interval +0.105 to +0.163) and +0.045 above the best
+  one-class score, the distance to the centroid (interval +0.016 to +0.077). At 800 molecules it
+  is 0.100 *below* the best one-class score (interval -0.147 to -0.055), and at 3,200 molecules
+  it is 0.152 below (interval -0.173 to -0.131). So N\* does not exist.
+* **The gain at small sizes is not from the flow.** The flow beats the plain Gaussian on its
+  held-out tenth in 0 % of the fits at 50 and 100 molecules, in 20 % at 200 and in 80 % at 400.
+  Where it does not, it *is* the Gaussian, and the difference between the two is +0.000 at 50
+  and 100 molecules. The gain over the one-class scores comes from the coordinates (eight axes
+  and the distance from the span), not from the flow.
+* **A better density gives a worse ordering of the errors.** From 800 molecules on, the flow
+  beats the Gaussian on its held-out tenth in every fit. Its efficiency is then lower than that
+  of the Gaussian: 0.124 lower at 800 molecules (interval -0.170 to -0.076) and 0.159 lower at
+  3,200 molecules (interval -0.180 to -0.137). The likelihood of the data and the error of the
+  prediction are different quantities, and a flow that fits the first better does not order the
+  second better.
+* **COMPAS-2D: the flow beats the GP variance and never the best one-class score.** From 400
+  molecules on the difference to the GP variance is +0.050 (interval +0.011 to +0.088), and it
+  is +0.080 at 3,200 molecules (interval +0.050 to +0.112). The best one-class score, the
+  distance to the centroid, has +0.136 at 3,200 molecules and the flow has +0.065, so the flow
+  is 0.071 below it (interval -0.095 to -0.047). At every size the difference to the best
+  one-class score is negative and its interval is below zero.
+* **COMPAS-3D: no estimate works.** Every efficiency is between -0.07 and +0.03. The flow is
+  above the GP variance at most sizes, and at no size is it above the best one-class score with
+  an interval above zero. The test RMSE (0.30 to 0.41 eV) is small, so there is little error to
+  order.
+* **Four and sixteen axes, and no distance coordinate,** change the result in no consistent
+  direction. Four axes are worse than eight on COMPAS-1D at every size up to 1,600 molecules.
+  Sixteen axes are better on COMPAS-2D up to 400 molecules and worse at 3,200.
+
+**The gate is not met.** The flow passes from some size on none of the three sets, and the gate
+needs two. The Gaussian null passes on none either. No number is recorded, because there is
+no size above which the item can be used. Under rule 5 of the plan the module stays in the
+library as an option and the item is not used.
+
+**Two checks that are not part of the gate.**
+
+* *Small molecules for training, larger ones for the test* (the size-extrapolation splits of
+  the `compas` benchmark, three flow seeds, 87 to 3,200 training molecules). The flow is above
+  the GP variance in 5 of 9 splits and above the best one-class score in 1 of 9 (COMPAS-3D,
+  8 rings: +0.199 against +0.130). It is above the Gaussian in 5 of 9 splits and below it in
+  4 (the three of COMPAS-1D and the 8-ring split of COMPAS-2D). The largest value of any
+  estimate is +0.419, the GP variance of COMPAS-1D with 10 rings, where the test molecules are
+  the most different from the training molecules.
+* *The eight Sutherland series* (66 to 361 molecules, five random 70/30 splits). The mean
+  efficiency is +0.198 for the GP variance, +0.220 for the best one-class score of each series,
+  +0.053 for the Gaussian null and +0.105 for the flow. The flow is above the Gaussian in six
+  of eight series, and below the GP variance in seven of eight (DHFR +0.225 against +0.315,
+  AChE +0.193 against +0.380). On these small sets the flow is mostly its starting point, the
+  Gaussian, and the GP variance and the one-class scores stay the better estimates. The GP
+  variance computed in `run_fieldflow.py` agrees with that of E5 (correlation 1.000).
+
+**What this says.** A probability density in the coordinates of the landmarks does not order the
+errors better than a distance does. A flow cannot be trained on fewer than a few hundred
+molecules, and above that number its better likelihood does not give a better ordering. A
+distance to the centroid in the same space is as good as any density. This agrees with plan
+item E5, where a distance to the training set was a useful estimate of the error.
+
+**Limits.** (1) One architecture, one set of training settings and eight axes were used for
+the gate. The extra rows (four and sixteen axes, no distance coordinate) did not change the
+conclusion, but the depth, the width and the learning rate were not varied. (2) The error is
+that of one learner, the kernel ridge model on the stored joint kernel with its stored ridge
+setting. A different learner has different errors. (3) The data are COMPAS and the Sutherland
+series. The docked series of C1 are too small, and no larger series of a measured activity
+exists in the program. A flow may be better on a set of a different kind. (4) The efficiency of
+every estimate is below 0.2 on COMPAS and the errors are small (0.17 to 0.64 eV), so the
+differences are between small numbers. (5) The landmarks are a random subset of the training
+molecules, which is not the best choice. (6) The Sutherland and size-extrapolation checks have
+few splits (five and three seeds) and no interval.
+
+**Cost.** The step with 3,200 training molecules takes 4 to 6 minutes per repeat on one
+processor thread per flow; no GPU is needed. The whole sweep of 30 runs took 5.4 hours of
+summed run time, six runs at a time. The speed of the processor varied by a factor of ten
+between runs.
+
+```bash
+python benchmarks/run_fieldflow.py --stage sweep --set 1D    # also 2D and 3D; seeds 0 to 9
+python benchmarks/run_fieldflow.py --stage size
+python benchmarks/run_fieldflow.py --stage sutherland
+python benchmarks/run_fieldflow.py --report                  # results/fieldflow/table.md
+```
+
+```python
+from cmfqsar import fieldflow as ff
+scorer = ff.FlowScorer(kind="ocflow", dim=8, landmarks=200).fit(K_train)
+score = -scorer.log_density(K_test_train, k_self_test)       # large = far from the series
+```
+
 ## Screening a library that does not fit in memory
 
 Everything above loads a data set, builds every molecule's fields and keeps them. That is right

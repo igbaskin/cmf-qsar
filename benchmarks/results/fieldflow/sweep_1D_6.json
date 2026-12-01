@@ -1,0 +1,720 @@
+{
+ "set": "1D",
+ "seed": 6,
+ "records": [
+  {
+   "n_train": 50,
+   "n_test": 1000,
+   "scores": {
+    "flow, no distance": {
+     "efficiency": 0.24987332984452612,
+     "spearman": 0.19197361197361199,
+     "rmse_trusted": 0.2303879044438436,
+     "rmse_doubted": 0.32288562126037423,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.24602469247553418,
+     "spearman": 0.1834931314931315,
+     "rmse_trusted": 0.2445007372712367,
+     "rmse_doubted": 0.31233491704346017,
+     "constant": false
+    },
+    "Gaussian, 8 axes": {
+     "efficiency": 0.23907391898040387,
+     "spearman": 0.16645097845097845,
+     "rmse_trusted": 0.23709275603137858,
+     "rmse_doubted": 0.3179948678330653,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": 0.23907391898040387,
+     "spearman": 0.16645097845097845,
+     "rmse_trusted": 0.23709275603137858,
+     "rmse_doubted": 0.3179948678330653,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.2230531630960394,
+     "spearman": 0.14457829257829258,
+     "rmse_trusted": 0.24540717304135665,
+     "rmse_doubted": 0.31162321856782926,
+     "constant": false
+    },
+    "distance to the centroid": {
+     "efficiency": 0.22076048751492441,
+     "spearman": 0.170015702015702,
+     "rmse_trusted": 0.2397385546707737,
+     "rmse_doubted": 0.316004962516559,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": 0.20687698990211595,
+     "spearman": 0.23812900612900614,
+     "rmse_trusted": 0.23631712277246297,
+     "rmse_doubted": 0.31857170058758844,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": 0.16960563274858245,
+     "spearman": 0.12366426366426368,
+     "rmse_trusted": 0.2443364175146145,
+     "rmse_doubted": 0.31246347947695813,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": 0.13407039834971463,
+     "spearman": 0.16289447489447492,
+     "rmse_trusted": 0.2565504697105622,
+     "rmse_doubted": 0.30251540030552715,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": 0.11909039993854668,
+     "spearman": 0.12034015234015234,
+     "rmse_trusted": 0.24915833808046428,
+     "rmse_doubted": 0.3086321977624896,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": 0.07547768356638476,
+     "spearman": 0.06688357888357889,
+     "rmse_trusted": 0.26864575194941204,
+     "rmse_doubted": 0.2918272963419605,
+     "constant": false
+    },
+    "random": {
+     "efficiency": 0.03549194119689303,
+     "spearman": 0.041152325152325156,
+     "rmse_trusted": 0.27068201603157965,
+     "rmse_doubted": 0.2899395749596856,
+     "constant": false
+    }
+   },
+   "seconds": 32.1,
+   "lam": 3.0,
+   "rmse": 0.28047612280791695,
+   "mae": 0.21786977174785993,
+   "flow": {
+    "steps": 200,
+    "best_step": 0,
+    "learned": false,
+    "gain_val": 0.0,
+    "n_rows": 25,
+    "dim": 9
+   }
+  },
+  {
+   "n_train": 100,
+   "n_test": 1000,
+   "scores": {
+    "flow, no distance": {
+     "efficiency": 0.20784117069490068,
+     "spearman": 0.17499624699624702,
+     "rmse_trusted": 0.2235047491912763,
+     "rmse_doubted": 0.29640396077855347,
+     "constant": false
+    },
+    "distance to the centroid": {
+     "efficiency": 0.18991247885810295,
+     "spearman": 0.11609646809646809,
+     "rmse_trusted": 0.23041181845312753,
+     "rmse_doubted": 0.29106713107699494,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.18613818424912623,
+     "spearman": 0.10395948795948798,
+     "rmse_trusted": 0.23713217107189818,
+     "rmse_doubted": 0.28561865191019575,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.17807660893537727,
+     "spearman": 0.1101975261975262,
+     "rmse_trusted": 0.2375884106537344,
+     "rmse_doubted": 0.2852392469477194,
+     "constant": false
+    },
+    "Gaussian, 8 axes": {
+     "efficiency": 0.1753138512309159,
+     "spearman": 0.1299009819009819,
+     "rmse_trusted": 0.23167350865463657,
+     "rmse_doubted": 0.29006390031149965,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": 0.1753138512309159,
+     "spearman": 0.1299009819009819,
+     "rmse_trusted": 0.23167350865463657,
+     "rmse_doubted": 0.29006390031149965,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": 0.112842782419461,
+     "spearman": 0.09242416442416443,
+     "rmse_trusted": 0.24189440952458058,
+     "rmse_doubted": 0.28159683151098147,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": 0.11101475269268465,
+     "spearman": 0.11831840231840234,
+     "rmse_trusted": 0.23007634784572784,
+     "rmse_doubted": 0.29133237897329783,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": 0.04113031944571522,
+     "spearman": -0.039084711084711087,
+     "rmse_trusted": 0.25480711126795935,
+     "rmse_doubted": 0.2699685480265198,
+     "constant": false
+    },
+    "random": {
+     "efficiency": 0.008452282118005942,
+     "spearman": -0.005827409827409828,
+     "rmse_trusted": 0.2617654143057624,
+     "rmse_doubted": 0.26322718087158503,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": -0.029475170260795665,
+     "spearman": -0.0066742986742986754,
+     "rmse_trusted": 0.2612417439012866,
+     "rmse_doubted": 0.26374690921351884,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": -0.061680960669487014,
+     "spearman": 0.005047325047325048,
+     "rmse_trusted": 0.2680918020702916,
+     "rmse_doubted": 0.25678096997046557,
+     "constant": false
+    }
+   },
+   "seconds": 26.6,
+   "lam": 1.0,
+   "rmse": 0.26249731510652596,
+   "mae": 0.20158077725815454,
+   "flow": {
+    "steps": 200,
+    "best_step": 0,
+    "learned": false,
+    "gain_val": 0.0,
+    "n_rows": 50,
+    "dim": 9
+   }
+  },
+  {
+   "n_train": 200,
+   "n_test": 1000,
+   "scores": {
+    "flow, no distance": {
+     "efficiency": 0.25384880294580603,
+     "spearman": 0.16631518631518633,
+     "rmse_trusted": 0.21344160527773084,
+     "rmse_doubted": 0.2803322235689418,
+     "constant": false
+    },
+    "Gaussian, 8 axes": {
+     "efficiency": 0.24422559466556845,
+     "spearman": 0.15857767457767458,
+     "rmse_trusted": 0.2172415743216752,
+     "rmse_doubted": 0.27739786015916185,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": 0.24422559466556845,
+     "spearman": 0.15857767457767458,
+     "rmse_trusted": 0.2172415743216752,
+     "rmse_doubted": 0.27739786015916185,
+     "constant": false
+    },
+    "distance to the centroid": {
+     "efficiency": 0.23950100199733063,
+     "spearman": 0.14351888351888353,
+     "rmse_trusted": 0.21453005885148335,
+     "rmse_doubted": 0.2795001400425784,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.219457764600825,
+     "spearman": 0.12155444555444556,
+     "rmse_trusted": 0.21539475679539202,
+     "rmse_doubted": 0.2788343113386438,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.20458290877785912,
+     "spearman": 0.12961286161286162,
+     "rmse_trusted": 0.220222454584084,
+     "rmse_doubted": 0.2750373518844357,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": 0.1593458670328096,
+     "spearman": 0.160976740976741,
+     "rmse_trusted": 0.21267369554520774,
+     "rmse_doubted": 0.2809152428363155,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": 0.11035943459392147,
+     "spearman": 0.0435963075963076,
+     "rmse_trusted": 0.23355145984582257,
+     "rmse_doubted": 0.26381279354596693,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": 0.10888788406471823,
+     "spearman": 0.1432273192273192,
+     "rmse_trusted": 0.21829252345993613,
+     "rmse_doubted": 0.2765715976671051,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": 0.05268820099880333,
+     "spearman": 0.10427598827598829,
+     "rmse_trusted": 0.23517521875999609,
+     "rmse_doubted": 0.2623663296153487,
+     "constant": false
+    },
+    "random": {
+     "efficiency": 0.012985534791579831,
+     "spearman": 0.015491823491823495,
+     "rmse_trusted": 0.24450945533809976,
+     "rmse_doubted": 0.2536899696182481,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": 0.010941939892083946,
+     "spearman": 0.05053171453171454,
+     "rmse_trusted": 0.24164498626579778,
+     "rmse_doubted": 0.2564199193651777,
+     "constant": false
+    }
+   },
+   "seconds": 29.8,
+   "lam": 0.1,
+   "rmse": 0.2491420021138967,
+   "mae": 0.19467293493328433,
+   "flow": {
+    "steps": 200,
+    "best_step": 0,
+    "learned": false,
+    "gain_val": 0.0,
+    "n_rows": 100,
+    "dim": 9
+   }
+  },
+  {
+   "n_train": 400,
+   "n_test": 1000,
+   "scores": {
+    "flow, no distance": {
+     "efficiency": 0.21877522641961014,
+     "spearman": 0.15226592026592028,
+     "rmse_trusted": 0.1955771488458514,
+     "rmse_doubted": 0.24714157977670115,
+     "constant": false
+    },
+    "distance to the centroid": {
+     "efficiency": 0.18299647546483522,
+     "spearman": 0.12054300054300054,
+     "rmse_trusted": 0.19871783877143456,
+     "rmse_doubted": 0.24462338841412115,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": 0.17311918709109647,
+     "spearman": 0.13863591063591063,
+     "rmse_trusted": 0.19946839908007183,
+     "rmse_doubted": 0.2440117607281031,
+     "constant": false
+    },
+    "Gaussian, 8 axes": {
+     "efficiency": 0.1712317722603966,
+     "spearman": 0.1331992691992692,
+     "rmse_trusted": 0.20148754296330657,
+     "rmse_doubted": 0.2423471717099367,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": 0.14722753611746547,
+     "spearman": 0.10030967230967232,
+     "rmse_trusted": 0.2056175705833112,
+     "rmse_doubted": 0.23885308512266043,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.1430463335386475,
+     "spearman": 0.07442088242088242,
+     "rmse_trusted": 0.20741710632025379,
+     "rmse_doubted": 0.23729206815847928,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.12042715929587387,
+     "spearman": 0.08514159714159715,
+     "rmse_trusted": 0.2071023381571568,
+     "rmse_doubted": 0.2375668393000894,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": 0.11572308320941674,
+     "spearman": 0.15426071826071827,
+     "rmse_trusted": 0.2004622606877244,
+     "rmse_doubted": 0.24319593673653894,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": 0.025766555655899318,
+     "spearman": 0.08571582171582172,
+     "rmse_trusted": 0.2178208878987655,
+     "rmse_doubted": 0.22777937220079714,
+     "constant": false
+    },
+    "random": {
+     "efficiency": 0.013117921076493204,
+     "spearman": -0.03171060771060771,
+     "rmse_trusted": 0.21991763636927808,
+     "rmse_doubted": 0.22575565290584823,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": -0.012758843738114811,
+     "spearman": 0.030589314589314593,
+     "rmse_trusted": 0.22004982958927036,
+     "rmse_doubted": 0.2256268027139704,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": -0.036362969438544585,
+     "spearman": 0.02244081444081444,
+     "rmse_trusted": 0.22094742280589147,
+     "rmse_doubted": 0.22474789867900982,
+     "constant": false
+    }
+   },
+   "seconds": 38.9,
+   "lam": 0.1,
+   "rmse": 0.22285576232756002,
+   "mae": 0.1756114264003728,
+   "flow": {
+    "steps": 208,
+    "best_step": 8,
+    "learned": true,
+    "gain_val": 0.2085122756551172,
+    "n_rows": 200,
+    "dim": 9
+   }
+  },
+  {
+   "n_train": 800,
+   "n_test": 1000,
+   "scores": {
+    "Gaussian, 8 axes": {
+     "efficiency": 0.1971796113944713,
+     "spearman": 0.15007786207786208,
+     "rmse_trusted": 0.18698207620664398,
+     "rmse_doubted": 0.23440060021610676,
+     "constant": false
+    },
+    "distance to the centroid": {
+     "efficiency": 0.17061571300932762,
+     "spearman": 0.16092538092538095,
+     "rmse_trusted": 0.18760057254385215,
+     "rmse_doubted": 0.23390588574346988,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.14414175816363897,
+     "spearman": 0.11786128586128587,
+     "rmse_trusted": 0.1932790940723182,
+     "rmse_doubted": 0.22923597012424185,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.12693989524649005,
+     "spearman": 0.12196164196164197,
+     "rmse_trusted": 0.19886811645791083,
+     "rmse_doubted": 0.22440456871619424,
+     "constant": false
+    },
+    "flow, no distance": {
+     "efficiency": 0.004499131753780258,
+     "spearman": 0.05704151704151704,
+     "rmse_trusted": 0.2045399425007854,
+     "rmse_doubted": 0.21924723516157218,
+     "constant": false
+    },
+    "random": {
+     "efficiency": -0.006260817770047262,
+     "spearman": -0.04872292872292873,
+     "rmse_trusted": 0.2120134266155657,
+     "rmse_doubted": 0.21202887807783274,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": -0.0070129123383916156,
+     "spearman": 0.07495892695892696,
+     "rmse_trusted": 0.2021306495312406,
+     "rmse_doubted": 0.221470401463259,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": -0.011322910963307222,
+     "spearman": 0.05510649110649111,
+     "rmse_trusted": 0.20088919561365112,
+     "rmse_doubted": 0.22259710081202438,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": -0.03291197096474585,
+     "spearman": 0.03753018153018154,
+     "rmse_trusted": 0.20654071788552497,
+     "rmse_doubted": 0.2173634515265856,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": -0.03571909708031906,
+     "spearman": 0.025231141231141233,
+     "rmse_trusted": 0.2111392444240045,
+     "rmse_doubted": 0.21289940739297236,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": -0.039789381527349864,
+     "spearman": -0.009264033264033264,
+     "rmse_trusted": 0.21383476054740172,
+     "rmse_doubted": 0.21019189657513843,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": -0.07081177922514822,
+     "spearman": -0.027104583104583104,
+     "rmse_trusted": 0.21846994683310475,
+     "rmse_doubted": 0.2053699601571727,
+     "constant": false
+    }
+   },
+   "seconds": 82.9,
+   "lam": 0.03,
+   "rmse": 0.2120211524874562,
+   "mae": 0.16667466112995602,
+   "flow": {
+    "steps": 333,
+    "best_step": 132,
+    "learned": true,
+    "gain_val": 1.0656057528698408,
+    "n_rows": 600,
+    "dim": 9
+   }
+  },
+  {
+   "n_train": 1600,
+   "n_test": 1000,
+   "scores": {
+    "distance to the centroid": {
+     "efficiency": 0.15156733798744468,
+     "spearman": 0.09985196785196787,
+     "rmse_trusted": 0.17263956318958518,
+     "rmse_doubted": 0.2146599272842282,
+     "constant": false
+    },
+    "Gaussian, 8 axes": {
+     "efficiency": 0.14645039195914447,
+     "spearman": 0.10651475851475851,
+     "rmse_trusted": 0.18210190136481985,
+     "rmse_doubted": 0.2066934945257792,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.13191354702123637,
+     "spearman": 0.07805616605616605,
+     "rmse_trusted": 0.1802945409885943,
+     "rmse_doubted": 0.20827189356625392,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.10194030965226761,
+     "spearman": 0.08843251643251644,
+     "rmse_trusted": 0.18415233109526274,
+     "rmse_doubted": 0.20486879243101336,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": 0.04759469481413047,
+     "spearman": 0.03378467778467779,
+     "rmse_trusted": 0.18473773660450046,
+     "rmse_doubted": 0.20434106741966268,
+     "constant": false
+    },
+    "random": {
+     "efficiency": 0.00782210515756157,
+     "spearman": -0.035287751287751294,
+     "rmse_trusted": 0.19282153345504524,
+     "rmse_doubted": 0.19673118562141026,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": 0.0045862724096376786,
+     "spearman": 0.034415686415686424,
+     "rmse_trusted": 0.19074706273157627,
+     "rmse_doubted": 0.19874320420894148,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": 0.003932679580594147,
+     "spearman": 0.004724368724368724,
+     "rmse_trusted": 0.19035365044910424,
+     "rmse_doubted": 0.19912004148417894,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": -0.05686263155972542,
+     "spearman": -0.0059647979647979655,
+     "rmse_trusted": 0.1947305730571456,
+     "rmse_doubted": 0.19484174880347535,
+     "constant": false
+    },
+    "flow, no distance": {
+     "efficiency": -0.05900694708829825,
+     "spearman": -0.0064570744570744566,
+     "rmse_trusted": 0.19192622905152296,
+     "rmse_doubted": 0.19760472100135473,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": -0.06133128488630554,
+     "spearman": 0.004500220500220501,
+     "rmse_trusted": 0.19097697235239072,
+     "rmse_doubted": 0.19852228890246834,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": -0.10968581320889458,
+     "spearman": -0.06624502224502225,
+     "rmse_trusted": 0.20350912996488454,
+     "rmse_doubted": 0.18565381003603623,
+     "constant": false
+    }
+   },
+   "seconds": 135.4,
+   "lam": 0.001,
+   "rmse": 0.1947861688621152,
+   "mae": 0.15378605628789258,
+   "flow": {
+    "steps": 530,
+    "best_step": 330,
+    "learned": true,
+    "gain_val": 2.0473910665509223,
+    "n_rows": 1400,
+    "dim": 9
+   }
+  },
+  {
+   "n_train": 3200,
+   "n_test": 1000,
+   "scores": {
+    "Gaussian, 8 axes": {
+     "efficiency": 0.16965258920556026,
+     "spearman": 0.15061810261810263,
+     "rmse_trusted": 0.16110723575284017,
+     "rmse_doubted": 0.19342252936015988,
+     "constant": false
+    },
+    "distance to the centroid": {
+     "efficiency": 0.16856060500315634,
+     "spearman": 0.13490925890925892,
+     "rmse_trusted": 0.15476645592378785,
+     "rmse_doubted": 0.19853251722776644,
+     "constant": false
+    },
+    "1-SVM": {
+     "efficiency": 0.1421230609603799,
+     "spearman": 0.10917066117066117,
+     "rmse_trusted": 0.16115748000259256,
+     "rmse_doubted": 0.19338066841134127,
+     "constant": false
+    },
+    "one-class GP": {
+     "efficiency": 0.1159981898586154,
+     "spearman": 0.1057851217851218,
+     "rmse_trusted": 0.1654222111096368,
+     "rmse_doubted": 0.18974537767124103,
+     "constant": false
+    },
+    "GP variance": {
+     "efficiency": 0.08392036195009034,
+     "spearman": 0.05238842838842839,
+     "rmse_trusted": 0.1644406096788973,
+     "rmse_doubted": 0.190596700297869,
+     "constant": false
+    },
+    "distance to the 5th neighbour": {
+     "efficiency": 0.05867084127375542,
+     "spearman": 0.07151273951273952,
+     "rmse_trusted": 0.16347312625446836,
+     "rmse_doubted": 0.19142714872398273,
+     "constant": false
+    },
+    "distance from the kernel-PCA subspace": {
+     "efficiency": 0.05526307823957329,
+     "spearman": 0.023172395172395173,
+     "rmse_trusted": 0.16926973826326103,
+     "rmse_doubted": 0.18632115280957834,
+     "constant": false
+    },
+    "random": {
+     "efficiency": 0.015826333104700014,
+     "spearman": -0.0010331650331650332,
+     "rmse_trusted": 0.17506215501101016,
+     "rmse_doubted": 0.18088962977159356,
+     "constant": false
+    },
+    "flow": {
+     "efficiency": -0.016408436126003203,
+     "spearman": 0.01493953493953494,
+     "rmse_trusted": 0.1712745269259872,
+     "rmse_doubted": 0.18447995203349993,
+     "constant": false
+    },
+    "flow, 16 axes": {
+     "efficiency": -0.017048736515015595,
+     "spearman": -0.024253440253440256,
+     "rmse_trusted": 0.1770365990488646,
+     "rmse_doubted": 0.17895770135206443,
+     "constant": false
+    },
+    "flow, 4 axes": {
+     "efficiency": -0.018051262697754457,
+     "spearman": 0.01465087465087465,
+     "rmse_trusted": 0.17720650747244238,
+     "rmse_doubted": 0.1787894571428147,
+     "constant": false
+    },
+    "flow, no distance": {
+     "efficiency": -0.03193418598728033,
+     "spearman": 0.011668019668019667,
+     "rmse_trusted": 0.17862370474723538,
+     "rmse_doubted": 0.1773735842181006,
+     "constant": false
+    }
+   },
+   "seconds": 333.1,
+   "lam": 0.0001,
+   "rmse": 0.17799974196049154,
+   "mae": 0.1394165925292175,
+   "flow": {
+    "steps": 1364,
+    "best_step": 1155,
+    "learned": true,
+    "gain_val": 3.4771797021090247,
+    "n_rows": 3000,
+    "dim": 9
+   }
+  }
+ ]
+}

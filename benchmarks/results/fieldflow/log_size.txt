@@ -1,0 +1,9 @@
+1D size8: n_train 179, n_test 440, rmse 0.269
+1D size9: n_train 619, n_test 1500, rmse 0.251
+1D size10: n_train 2270, n_test 1500, rmse 0.282
+2D size8: n_train 2910, n_test 1500, rmse 0.522
+2D size9: n_train 3200, n_test 1500, rmse 0.494
+2D size10: n_train 3200, n_test 1120, rmse 0.507
+3D size8: n_train 87, n_test 329, rmse 0.458
+3D size9: n_train 416, n_test 1500, rmse 0.408
+3D size10: n_train 1953, n_test 1500, rmse 0.384

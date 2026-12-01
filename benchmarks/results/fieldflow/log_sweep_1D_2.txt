@@ -1,0 +1,8 @@
+1D seed 2: kernel of 4200 molecules in 1 s
+  n    50: rmse 0.281  efficiency GP +0.179  flow +0.225  Gaussian +0.225  (20 s)
+  n   100: rmse 0.241  efficiency GP +0.020  flow +0.162  Gaussian +0.162  (27 s)
+  n   200: rmse 0.237  efficiency GP +0.034  flow +0.084  Gaussian +0.122  (31 s)
+  n   400: rmse 0.226  efficiency GP +0.021  flow +0.195  Gaussian +0.213  (32 s)
+  n   800: rmse 0.200  efficiency GP -0.086  flow +0.104  Gaussian +0.245  (90 s)
+  n  1600: rmse 0.188  efficiency GP -0.018  flow -0.129  Gaussian +0.178  (161 s)
+  n  3200: rmse 0.166  efficiency GP +0.027  flow -0.006  Gaussian +0.151  (342 s)
