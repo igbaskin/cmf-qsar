@@ -1,0 +1,375 @@
+"""A network that predicts the pose of a molecule in the frame of a series (plan item ND6)."""
+import os
+import sys
+
+import numpy as np
+import pytest
+from rdkit import Chem
+from rdkit.Chem import AllChem
+from scipy.spatial.transform import Rotation
+
+from cmfqsar import posenet as PN
+from cmfqsar.fields import AtomTable, FieldSet, build_fields
+from cmfqsar.kernels import atom_kernel_block
+
+needs_torch = pytest.mark.skipif(not PN.available(), reason="PyTorch is not installed")
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIELDS = ["electrostatic", "steric", "hydrophobic", "hba", "hbd"]
+
+
+def _fieldset():
+    return FieldSet.create(physchem=FIELDS, alpha=0.5, charge_model="gasteiger",
+                           param_scheme="rdkit")
+
+
+@pytest.fixture(scope="module")
+def series():
+    mols = [m for m in Chem.SDMolSupplier(os.path.join(ROOT, "examples", "openff", "jnk1.sdf"),
+                                          removeHs=False) if m is not None][:8]
+    fs = _fieldset()
+    return fs, mols, [PN.featurise(m, fs, f"m{i}") for i, m in enumerate(mols)]
+
+
+def _rot(seed=0):
+    return Rotation.random(random_state=seed).as_matrix()
+
+
+# ------------------------------------------------------------------ the molecule as the network sees it
+
+def test_featurise_gives_the_invariant_features_of_the_heavy_atoms(series):
+    fs, mols, pms = series
+    pm = pms[0]
+    n_heavy = sum(1 for a in mols[0].GetAtoms() if a.GetAtomicNum() > 1)
+    assert pm.feats.shape == (n_heavy, PN.N_FEAT)
+    assert pm.n_atoms == mols[0].GetNumAtoms() and pm.n_heavy == n_heavy
+    assert pm.wall.shape == (pm.n_atoms, PN.N_FIELDS)
+    assert np.allclose(pm.feats[:, :len(PN.ELEMENTS) + 1].sum(1), 1.0)      # one element each
+    assert np.allclose(pm.xheavy, pm.xall[pm.heavy])
+
+
+def test_featurise_does_not_depend_on_the_pose_of_the_molecule(series):
+    fs, mols, pms = series
+    m = Chem.Mol(mols[1])
+    x = np.array(m.GetConformer().GetPositions()) @ _rot(2).T + 7.0
+    m.GetConformer().SetPositions(x)
+    again = PN.featurise(m, fs, "moved")
+    assert np.allclose(again.feats, pms[1].feats, atol=1e-6)
+    assert np.allclose(again.wall, pms[1].wall, atol=1e-9)
+
+
+def test_featurise_refuses_other_field_sets_and_huge_molecules():
+    fs = FieldSet.create(physchem=["electrostatic", "steric"], alpha=0.5)
+    m = Chem.AddHs(Chem.MolFromSmiles("CCO"))
+    AllChem.EmbedMolecule(m, randomSeed=1)
+    with pytest.raises(ValueError):
+        PN.featurise(m, fs)
+    big = Chem.AddHs(Chem.MolFromSmiles("C" * (PN.MAX_HEAVY + 5)))
+    AllChem.EmbedMolecule(big, randomSeed=1)
+    with pytest.raises(ValueError):
+        PN.featurise(big, _fieldset())
+
+
+def test_generated_conformations_have_the_atoms_of_the_molecule(series):
+    fs, mols, _ = series
+    pm = PN.featurise(mols[0], fs, "x", conformers=2)
+    assert len(pm.conformers) == 2
+    assert all(c.shape == pm.xall.shape for c in pm.conformers)
+    assert not np.allclose(pm.conformers[0], pm.xall)
+
+
+def test_with_coords_checks_the_shape(series):
+    _, _, pms = series
+    moved = pms[0].with_coords(pms[0].xall + 1.0)
+    assert np.allclose(moved.xall, pms[0].xall + 1.0)
+    with pytest.raises(ValueError):
+        pms[0].with_coords(pms[0].xall[:-1])
+
+
+# ------------------------------------------------------------------ the geometry
+
+@needs_torch
+def test_kabsch_recovers_a_rigid_motion_exactly():
+    import torch
+    rng = np.random.RandomState(0)
+    y = rng.normal(size=(2, 12, 3)) * 2
+    R = np.stack([_rot(1), _rot(2)])
+    t = np.einsum("bij,bnj->bni", R, y) + np.array([[3.0, -1.0, 2.0], [0.5, 0.5, -4.0]])[:, None]
+    Rp, yb, tb = PN.weighted_kabsch(torch.tensor(y), torch.tensor(t), torch.ones(2, 12))
+    back = PN.apply_motion(torch.tensor(y), Rp, yb, tb).numpy()
+    assert np.allclose(back, t, atol=1e-9)
+    assert np.allclose(torch.linalg.det(Rp).numpy(), 1.0)
+
+
+@needs_torch
+def test_kabsch_never_returns_a_mirror_image():
+    import torch
+    rng = np.random.RandomState(1)
+    y = rng.normal(size=(1, 10, 3)) * 2
+    t = y * np.array([1.0, 1.0, -1.0])                  # the mirror image of y
+    Rp, _, _ = PN.weighted_kabsch(torch.tensor(y), torch.tensor(t), torch.ones(1, 10))
+    assert float(torch.linalg.det(Rp)) == pytest.approx(1.0)
+
+
+@needs_torch
+def test_kabsch_ignores_atoms_of_weight_zero():
+    import torch
+    rng = np.random.RandomState(2)
+    y = rng.normal(size=(1, 14, 3)) * 2
+    R = _rot(5)
+    t = y @ R.T + 1.0
+    t[:, -3:] += 9.0                                     # three atoms are somewhere else
+    w = np.ones((1, 14))
+    w[:, -3:] = 0.0
+    Rp, yb, tb = PN.weighted_kabsch(torch.tensor(y), torch.tensor(t), torch.tensor(w))
+    back = PN.apply_motion(torch.tensor(y), Rp, yb, tb).numpy()
+    assert np.allclose(back[:, :-3], t[:, :-3], atol=1e-9)
+
+
+@needs_torch
+def test_the_kernel_is_the_kernel_of_the_engine(series):
+    import torch
+    fs, mols, pms = series
+    a, b = pms[0], pms[1]
+    mfa, mfb = build_fields(mols[0], fs, "a"), build_fields(mols[1], fs, "b")
+    ref = atom_kernel_block(mfa.coords, mfa.weights, mfa.radii,
+                            AtomTable.from_molecules([mfb]), fs.specs).sum(axis=1)[:, 0]
+    T = lambda v: torch.as_tensor(np.asarray(v)[None], dtype=torch.float64)  # noqa: E731
+    got = PN.field_kernel(T(a.xall), T(a.wall), T(a.rall), T(b.xall), T(b.wall), T(b.rall), 0.5,
+                          [s.kind for s in fs.specs])[0].numpy()
+    assert np.allclose(got, ref, rtol=1e-10)
+
+
+@needs_torch
+def test_the_kernel_distance_is_zero_for_the_same_pose_and_grows_with_the_move(series):
+    import torch
+    fs, _, pms = series
+    pm = pms[2]
+    kinds = [s.kind for s in fs.specs]
+    T = lambda v: torch.as_tensor(np.asarray(v)[None], dtype=torch.float64)  # noqa: E731
+    d = []
+    for shift in (0.0, 0.5, 1.5, 4.0):
+        moved = pm.xall + np.array([shift, 0.0, 0.0])
+        d.append(float(PN.kernel_distance(T(moved), T(pm.xall), T(pm.wall), T(pm.rall), 0.5,
+                                          kinds)))
+    assert d[0] == pytest.approx(0.0, abs=1e-12)
+    assert d[0] < d[1] < d[2] < d[3] <= 1.0 + 1e-9
+
+
+@needs_torch
+def test_the_kernel_distance_has_the_gradient_of_a_finite_difference(series):
+    import torch
+    fs, _, pms = series
+    pm = pms[3]
+    kinds = [s.kind for s in fs.specs]
+    T = lambda v: torch.as_tensor(np.asarray(v)[None], dtype=torch.float64)  # noqa: E731
+    x = T(pm.xall + 0.7).clone().requires_grad_(True)
+    d = PN.kernel_distance(x, T(pm.xall), T(pm.wall), T(pm.rall), 0.5, kinds)
+    d.backward()
+    g = x.grad[0, 0, 0].item()
+    h = 1e-5
+    up = x.detach().clone()
+    up[0, 0, 0] += h
+    dn = x.detach().clone()
+    dn[0, 0, 0] -= h
+    num = (float(PN.kernel_distance(up, T(pm.xall), T(pm.wall), T(pm.rall), 0.5, kinds)) -
+           float(PN.kernel_distance(dn, T(pm.xall), T(pm.wall), T(pm.rall), 0.5, kinds))) / (2 * h)
+    assert g == pytest.approx(num, rel=1e-5, abs=1e-9)
+
+
+@needs_torch
+def test_the_kernel_distance_supports_only_gauss_and_steric_fields():
+    import torch
+    z = torch.zeros(1, 2, 3)
+    with pytest.raises(ValueError):
+        PN.field_kernel(z, torch.zeros(1, 2, 1), torch.ones(1, 2), z, torch.zeros(1, 2, 1),
+                        torch.ones(1, 2), 0.5, ["efield"])
+
+
+# ------------------------------------------------------------------ the network
+
+@needs_torch
+def test_the_predicted_pose_does_not_depend_on_the_pose_the_molecule_arrives_in(series):
+    import torch
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=3)
+    net.net.double()                       # in single precision the noise is 1e-3 A; the exact
+    net.dtype = torch.float64              # property is tested in double precision
+    q, t = pms[3], pms[0]
+    moved = q.xall @ _rot(4).T + np.array([5.0, -3.0, 8.0])
+    p1, c1 = net.predict([q], t)
+    p2, c2 = net.predict([q], t, coords=[moved])
+    assert np.abs(p1[0] - p2[0]).max() < 1e-8
+    assert abs(c1[0] - c2[0]) < 1e-8
+
+
+@needs_torch
+def test_the_prediction_is_a_rigid_placement_of_the_molecule(series):
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=3)
+    q = pms[4]
+    p, _ = net.predict([q], pms[0])
+    d0 = np.linalg.norm(q.xall[:, None] - q.xall[None], axis=2)
+    d1 = np.linalg.norm(p[0][:, None] - p[0][None], axis=2)
+    assert np.abs(d0 - d1).max() < 1e-3                  # every distance inside the molecule is kept
+
+
+@needs_torch
+def test_a_molecule_gets_the_same_answer_alone_and_in_a_batch(series):
+    fs, _, pms = series
+    import torch
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=1)
+    net.net.double()                                       # in single precision the noise of the
+    net.dtype = torch.float64                              # fit (0.01 A) hides a leak of the mask
+    alone, c_alone = net.predict([pms[1]], pms[0])
+    many, c_many = net.predict([pms[5], pms[1], pms[6]], pms[0])
+    assert np.abs(alone[0] - many[1]).max() < 1e-8        # padding does not change the answer
+    assert abs(c_alone[0] - c_many[1]) < 1e-8
+
+
+@needs_torch
+def test_training_lowers_the_kernel_distance(series):
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=0)
+    net.fit([pms], epochs=12, pairs_per_epoch=40, batch=8, lr=3e-3, seed=0)
+    first, last = net.history[0].kernel_distance, net.history[-1].kernel_distance
+    assert last < 0.7 * first
+    assert all(np.isfinite(h.loss) for h in net.history)
+
+
+@needs_torch
+def test_the_state_survives_a_round_trip_through_a_file(series, tmp_path):
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=2)
+    net.threshold = 0.123
+    path = str(tmp_path / "net.pt")
+    net.save(path)
+    again = PN.PoseNetwork.load(path, fs)
+    a, ca = net.predict([pms[1]], pms[0])
+    b, cb = again.predict([pms[1]], pms[0])
+    assert again.threshold == pytest.approx(0.123)
+    assert np.allclose(a[0], b[0], atol=1e-6) and np.allclose(ca, cb, atol=1e-6)
+
+
+@needs_torch
+def test_place_in_frame_sets_the_coordinates_of_rdkit_molecules(series):
+    fs, mols, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=2)
+    m = Chem.Mol(mols[2])
+    before = np.array(m.GetConformer().GetPositions())
+    conf = PN.place_in_frame([m], net, pms[0], fs)
+    after = np.array(m.GetConformer().GetPositions())
+    assert len(conf) == 1 and np.isfinite(conf[0])
+    assert not np.allclose(before, after)
+    assert np.allclose(np.linalg.norm(before[:, None] - before[None], axis=2),
+                       np.linalg.norm(after[:, None] - after[None], axis=2), atol=1e-3)
+
+
+@needs_torch
+def test_training_refuses_a_set_with_no_pair():
+    fs = _fieldset()
+    net = PN.PoseNetwork(fs, dim=16, layers=1, cross=1, heads=2, iters=1)
+    with pytest.raises(ValueError):
+        net.fit([[]], epochs=1)
+
+
+# ------------------------------------------------------------------ the confidence threshold
+
+@needs_torch
+def test_the_threshold_is_the_largest_confidence_that_keeps_the_precision():
+    fs = _fieldset()
+    net = PN.PoseNetwork(fs, dim=16, layers=1, cross=1, heads=2, iters=1)
+    conf = np.linspace(0.0, 1.0, 100)
+    correct = conf < 0.5                                  # right below 0.5, wrong above
+    thr = net.calibrate(conf, correct, precision=0.95, min_share=0.10)
+    assert 0.45 <= thr <= 0.55
+    assert net.threshold == thr
+
+
+@needs_torch
+def test_no_threshold_when_no_confidence_reaches_the_precision():
+    fs = _fieldset()
+    net = PN.PoseNetwork(fs, dim=16, layers=1, cross=1, heads=2, iters=1)
+    conf = np.linspace(0.0, 1.0, 100)
+    thr = net.calibrate(conf, np.zeros(100, bool))
+    assert thr == PN.CONFIDENCE_FLOOR
+    thr2 = net.calibrate(conf, np.arange(100) == 0, precision=0.95, min_share=0.10)
+    assert thr2 == PN.CONFIDENCE_FLOOR                    # right, but for less than 10 % of the poses
+
+
+# ------------------------------------------------------------------ the benchmark
+
+@pytest.fixture(scope="module")
+def bench():
+    sys.path.insert(0, os.path.join(ROOT, "benchmarks"))
+    import run_posenet
+    return run_posenet
+
+
+def test_a_protein_is_matched_by_name(bench):
+    assert bench.same_protein("bace1", "bace") and bench.same_protein("hif2alpha", "hif2a")
+    assert not bench.same_protein("cdk2", "cdk8") and not bench.same_protein("", "bace")
+
+
+def test_the_training_groups_hold_out_the_judged_molecules_and_the_protein(bench, series):
+    fs, mols, pms = series
+    pool = {"openff/a": {"protein": "jnk1", "mols": list(pms)},
+            "ross/x/b": {"protein": "p38", "mols": [PN.featurise(m, fs, f"b{i}")
+                                                     for i, m in enumerate(mols)]}}
+    banned = {pms[0].smiles, pms[1].smiles}
+    groups, val, info = bench.training_groups(pool, banned, exclude_protein="p38")
+    smiles = {m.smiles for g in groups for m in g} | {q.smiles for q, _ in val}
+    assert not smiles & banned                            # no judged molecule
+    assert info["series"] == 1                            # the series of p38 is out
+    groups2, _, info2 = bench.training_groups(pool, banned)
+    assert info2["series"] == 2
+
+
+def test_the_interval_of_a_difference_is_that_of_the_paired_values(bench):
+    rng = np.random.RandomState(0)
+    a = rng.normal(size=400) + 0.5
+    b = rng.normal(size=400)
+    mean, lo, hi = bench.bootstrap_difference(a, b)
+    assert lo < mean < hi and lo > 0                      # a is clearly above b
+    mean2, lo2, hi2 = bench.bootstrap_difference(a, a)
+    assert (mean2, lo2, hi2) == (0.0, 0.0, 0.0)
+
+
+def _record(rmsd_s, rmsd_p, sec_s, sec_p, se_s, se_p):
+    n = len(rmsd_s)
+    obs = np.zeros(n)
+
+    def row(r, sec, se):
+        return {"rmsd": list(r), "seconds": list(sec), "pred": list(np.sqrt(se))}
+    return {"n": n, "observed": list(obs), "train_mean": 0.0, "trusted": [True] * n,
+            "rows": {"search": row(rmsd_s, sec_s, se_s), "pipeline": row(rmsd_p, sec_p, se_p)}}
+
+
+def test_the_gate_is_met_when_the_pipeline_is_as_accurate_cheaper_and_not_worse(bench):
+    n = 40
+    rec = _record([0.1] * n, [0.1] * (n - 1) + [3.0], [1.5] * n, [0.3] * n,
+                  np.full(n, 1.0), np.full(n, 1.0))
+    g = bench.gate_verdict({"a": rec})
+    assert g["met"] and g["i_accuracy"] and g["i_cost"] and g["ii_prediction"]
+    assert g["factor"] == pytest.approx(5.0)
+
+
+def test_the_gate_fails_on_cost_on_accuracy_and_on_the_prediction(bench):
+    n = 40
+    slow = bench.gate_verdict({"a": _record([0.1] * n, [0.1] * n, [1.0] * n, [1.2] * n,
+                                            np.ones(n), np.ones(n))})
+    assert not slow["i_cost"] and not slow["met"]
+    lost = bench.gate_verdict({"a": _record([0.1] * n, [3.0] * 10 + [0.1] * 30, [1.0] * n,
+                                            [0.2] * n, np.ones(n), np.ones(n))})
+    assert not lost["i_accuracy"] and not lost["met"]
+    worse = bench.gate_verdict({"a": _record([0.1] * n, [0.1] * n, [1.0] * n, [0.2] * n,
+                                             np.ones(n), np.full(n, 4.0))})
+    assert worse["i_accuracy"] and worse["i_cost"] and not worse["ii_prediction"]
+    assert not worse["met"]
+
+
+def test_the_fixed_settings_of_the_benchmark_are_those_it_states(bench):
+    assert bench.ACCEPT == 1.0 and bench.PRECISION == 0.95 and bench.MIN_TRUSTED == 0.10
+    assert bench.REFINE == {"restarts": 2, "max_rotation_deg": 30.0}
+    assert bench.SEARCH == {"restarts": 20, "max_rotation_deg": 180.0}
+    assert len(bench.SETS) == 16

@@ -1,0 +1,141 @@
+{
+ "tag": "loso:bace_hunt",
+ "exclude_protein": "bace",
+ "training": {
+  "series": 75,
+  "molecules": 1049,
+  "validation": 105
+ },
+ "pairs": 18394,
+ "config": {
+  "dim": 64,
+  "layers": 3,
+  "cross": 2,
+  "heads": 4,
+  "iters": 3
+ },
+ "fit": {
+  "epochs": 15,
+  "pairs_per_epoch": 3000,
+  "batch": 32,
+  "lr": 0.002
+ },
+ "seconds": 1600.6721210479736,
+ "calibration": {
+  "threshold": 0.3139770030975342,
+  "validation_molecules": 105,
+  "median_rmsd": 0.10041182626054079,
+  "within_1A": 0.9904761904761905,
+  "within_2A": 1.0,
+  "trusted_share": 1.0,
+  "trusted_within_1A": 0.9904761904761905
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 2.6813469503788236,
+   "kernel_distance": 0.4716992514564636,
+   "validation": 0.15681847163609097,
+   "seconds": 106.52179145812988
+  },
+  {
+   "epoch": 2,
+   "loss": 1.651656630191397,
+   "kernel_distance": 0.2909839727143024,
+   "validation": 0.10653387251354399,
+   "seconds": 214.17769861221313
+  },
+  {
+   "epoch": 3,
+   "loss": 1.0773701845331396,
+   "kernel_distance": 0.1827982338343529,
+   "validation": 0.05299896966843378,
+   "seconds": 322.5044913291931
+  },
+  {
+   "epoch": 4,
+   "loss": 0.8261649532521025,
+   "kernel_distance": 0.15493917243277772,
+   "validation": 0.04413392884390695,
+   "seconds": 427.1055586338043
+  },
+  {
+   "epoch": 5,
+   "loss": 0.6771078147786729,
+   "kernel_distance": 0.13829896741725028,
+   "validation": 0.03974736872173491,
+   "seconds": 534.9528524875641
+  },
+  {
+   "epoch": 6,
+   "loss": 0.5997703027852038,
+   "kernel_distance": 0.12788735809636878,
+   "validation": 0.0390138376326788,
+   "seconds": 641.0580632686615
+  },
+  {
+   "epoch": 7,
+   "loss": 0.5770580017186225,
+   "kernel_distance": 0.12950988969904312,
+   "validation": 0.038033701124645415,
+   "seconds": 745.9121241569519
+  },
+  {
+   "epoch": 8,
+   "loss": 0.5586892794421379,
+   "kernel_distance": 0.12950815212853412,
+   "validation": 0.0377497638974871,
+   "seconds": 853.2828352451324
+  },
+  {
+   "epoch": 9,
+   "loss": 0.5244912990230195,
+   "kernel_distance": 0.11789206676977745,
+   "validation": 0.03768558956327892,
+   "seconds": 959.085554599762
+  },
+  {
+   "epoch": 10,
+   "loss": 0.5268345497390057,
+   "kernel_distance": 0.12393901705187052,
+   "validation": 0.03745060421171643,
+   "seconds": 1066.3343815803528
+  },
+  {
+   "epoch": 11,
+   "loss": 0.5127190364168045,
+   "kernel_distance": 0.11873634993792215,
+   "validation": 0.03721557231176467,
+   "seconds": 1168.3679249286652
+  },
+  {
+   "epoch": 12,
+   "loss": 0.5143821033391547,
+   "kernel_distance": 0.12180413046178032,
+   "validation": 0.0375670728229341,
+   "seconds": 1282.4858317375183
+  },
+  {
+   "epoch": 13,
+   "loss": 0.5030406237916744,
+   "kernel_distance": 0.11783729717531737,
+   "validation": 0.037290308589027044,
+   "seconds": 1386.8245153427124
+  },
+  {
+   "epoch": 14,
+   "loss": 0.5212700344780659,
+   "kernel_distance": 0.12861440457562182,
+   "validation": 0.03736285482134138,
+   "seconds": 1494.8438701629639
+  },
+  {
+   "epoch": 15,
+   "loss": 0.5030056653504676,
+   "kernel_distance": 0.11903506564967176,
+   "validation": 0.037285105387369795,
+   "seconds": 1600.6602602005005
+  }
+ ],
+ "note": "the same model serves bace_hunt: both exclude the protein BACE"
+}

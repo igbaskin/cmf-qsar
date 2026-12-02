@@ -1,0 +1,749 @@
+#!/usr/bin/env python
+"""
+A network that predicts the pose of a molecule in the frame of its series (plan item ND6)
+
+The pose search of plan item C1 recovers the crystal pose of every held-out ligand to 1 A or
+better (``variance``: 20 restarts from any orientation; 100 % within 1 A, a median of 0.11 A on 16
+FEP sets) but it takes seconds per molecule. ``cmfqsar/posenet.py`` learns the placement: from one
+template ligand in the frame of the series it predicts where a new molecule goes, in one forward
+pass, and a confidence for it. This benchmark asks whether prediction plus a short refinement is
+as accurate as the search and costs less, with the protocol of C1 as the judge.
+
+The data (a difference from the plan)
+-------------------------------------
+The plan asks for series "with more than a few hundred ligands". No series of the repository has
+that many: the 16 FEP sets that C1 judges have 21 to 44 ligands (the one with most is 44). The
+network is therefore trained on the *pool* of every series with crystal poses: the 21 FEP sets of
+``examples/openff`` and the 67 series of ``examples/ross`` (the Schroedinger benchmark, 1,254
+ligands, every ligand in the frame of its protein). A training pair is two ligands of one series,
+the molecule and the template, and the target is the crystal pose of the molecule. The network does
+not see the protein, only the template, so what it learns is a placement by similarity.
+
+What is held out
+----------------
+* The judged molecules are the held-out ligands of C1: the same 16 sets, the same split
+  (``run_poses.split``, 30 %, seed 0), the same scrambling (a random rigid pose, translation of at
+  most 2 A), the same reference ligand (the training ligand of highest activity), the same model
+  (a Gaussian process on the five fields of the training ligands, ridge 0.1) and the same two
+  measures: the RMSD without superposition (symmetry-aware, heavy atoms) and the external R2pred.
+* No judged molecule is ever in the training pool: every molecule whose canonical SMILES is that
+  of a judged molecule is removed from the pool (all files, all series).
+* 10 % of the remaining molecules (the ``validation`` molecules, not used to fit) choose the epoch
+  and the confidence threshold. No judged molecule is used for any choice.
+* ``pooled`` is the model trained on the pool (so the series of a judged set are seen, through
+  their training ligands, and through other files of the same protein). ``loso`` (leave one
+  protein out) is the same without any file of the protein of the judged set. It is reported and is
+  not part of the gate.
+
+The pipeline that is judged
+---------------------------
+1. the network gives a pose and a confidence (the predicted kernel distance; small is confident);
+2. if the confidence is better than a threshold, the pose is refined by the posterior-variance
+   search of C1 started at the predicted pose (2 restarts, a turn of at most 30 degrees);
+3. otherwise the full search of C1 runs from the scrambled pose (20 restarts, any orientation).
+The threshold is the largest predicted kernel distance below which, on the validation molecules, at
+least 95 % of the raw network poses are within 1 A of the crystal pose (and at least 10 % of the
+validation molecules are below it). If no such value exists, no pose is trusted and every molecule
+gets the full search.
+
+The gate (named before any measured run)
+----------------------------------------
+Rows: ``search`` (the full search of C1: the baseline), ``pipeline`` (the network, the refinement
+and the fallback above). Both start from the same scrambled poses of the same held-out molecules.
+
+(i) *Accuracy and cost.* The share of held-out ligands within 1 A of the crystal pose, pooled over
+the 16 sets, is for ``pipeline`` not more than 5 percentage points below the share of ``search``;
+and the mean seconds per molecule of ``pipeline`` (featurising, the network, the refinement or the
+fallback) is below that of ``search``. The factor between the two is stated with the measurement.
+
+(ii) *The prediction.* The mean difference of the squared error of the predicted activity,
+``pipeline`` minus ``search``, pooled over the held-out molecules of the 16 sets, has a 95 %
+bootstrap interval (2,000 resamples of the molecules) that does not lie entirely above zero. That is
+the interval of rule 4: the predictions from the network poses are not worse than those from the
+searched poses.
+
+The gate is met when (i) and (ii) hold. If (i) holds and (ii) fails, the network is a source of
+starting poses for the search only. If (i) fails, the network is not used and is recorded under
+rule 5. Not part of the gate and reported: ``mcs`` (the substructure superposition of C1, which
+is far cheaper than the search), ``net`` (the raw network pose), ``refine`` (the network pose
+refined for every molecule), and the ``loso`` model.
+
+Stages
+------
+    python benchmarks/run_posenet.py --stage pool                 # features of every ligand
+    python benchmarks/run_posenet.py --stage train                # the pooled model
+    python benchmarks/run_posenet.py --stage judge                # the 16 sets with it
+    python benchmarks/run_posenet.py --stage loso --sets jnk1 p38 # train without the protein
+    python benchmarks/run_posenet.py --stage judge --tag loso     # judge those models
+    python benchmarks/run_posenet.py --report                     # results/posenet/table.md
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import json
+import os
+import pickle
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
+
+from rdkit import Chem, RDLogger  # noqa: E402
+
+import run_poses as RP  # noqa: E402
+from cmfqsar import posenet as PN  # noqa: E402
+from cmfqsar.align import set_coords  # noqa: E402
+from cmfqsar.fields import AtomTable, FieldSet, build_fields  # noqa: E402
+from cmfqsar.model import CMFModel  # noqa: E402
+from cmfqsar.poses import (POSERS, _predict, _scramble, conformer_limit, pose_rmsd,  # noqa: E402
+                           regenerate_conformation)
+
+RDLogger.DisableLog("rdApp.*")
+
+RESULTS = os.path.join(HERE, "results", "posenet")
+CACHE = os.path.join(HERE, "cache", "posenet")
+ROSS = os.path.join(ROOT, "examples", "ross")
+OPENFF = os.path.join(ROOT, "examples", "openff")
+SETS = list(RP.SETS)
+ACCEPT = 1.0                 # the RMSD that counts as found, A
+PRECISION = 0.95             # of the poses the confidence trusts, this share must be found
+MIN_TRUSTED = 0.10
+VALIDATION_SHARE = 0.10
+GATE_SHARE_LOSS = 0.05       # the pipeline may be this much below the search in share found
+TRAIN = dict(epochs=25, pairs_per_epoch=4000, batch=32, lr=2e-3)
+LOSO_TRAIN = dict(epochs=15, pairs_per_epoch=3000, batch=32, lr=2e-3)
+REFINE = dict(restarts=2, max_rotation_deg=30.0)
+SEARCH = dict(restarts=20, max_rotation_deg=180.0)
+
+
+def _say(msg):
+    print(msg, flush=True)
+
+
+def fieldset():
+    return FieldSet.create(physchem=RP.FIELDS, alpha=RP.ALPHA, charge_model="gasteiger",
+                           param_scheme="rdkit")
+
+
+def _norm(text: str) -> str:
+    return "".join(c for c in text.lower() if c.isalnum())
+
+
+def same_protein(a: str, b: str) -> bool:
+    if not a or not b:
+        return False
+    return a == b or a.startswith(b) or b.startswith(a)
+
+
+# ----------------------------------------------------------------------------------------------
+# the pool of series with crystal poses
+# ----------------------------------------------------------------------------------------------
+
+def pool_files():
+    """Every file with ligands in one frame: (series key, path, protein key)."""
+    meta = {}
+    with open(os.path.join(ROSS, "benchmark_metadata.csv"), encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            meta[r["Input file naming scheme"]] = _norm(r["Protein"])
+    out = []
+    for path in sorted(glob.glob(os.path.join(OPENFF, "*.sdf"))):
+        stem = os.path.splitext(os.path.basename(path))[0]
+        protein = "bace" if stem.startswith("bace") else _norm(stem)
+        out.append((f"openff/{stem}", path, protein))
+    for path in sorted(glob.glob(os.path.join(ROSS, "*", "*.sdf"))):
+        stem = os.path.splitext(os.path.basename(path))[0]
+        out.append((f"ross/{os.path.basename(os.path.dirname(path))}/{stem}", path,
+                    meta.get(stem, _norm(stem))))
+    return out
+
+
+def stage_pool(force=False):
+    path = os.path.join(CACHE, "pool.pkl")
+    if os.path.exists(path) and not force:
+        _say(f"pool: {path} exists")
+        return
+    os.makedirs(CACHE, exist_ok=True)
+    fs = fieldset()
+    pool, skipped = {}, 0
+    t0 = time.time()
+    for key, file, protein in pool_files():
+        items = []
+        for i, m in enumerate(Chem.SDMolSupplier(file, removeHs=False)):
+            if m is None or m.GetNumConformers() == 0 or not m.GetConformer().Is3D():
+                skipped += 1
+                continue
+            name = m.GetProp("_Name") if m.HasProp("_Name") and m.GetProp("_Name") else f"{key}-{i}"
+            try:
+                items.append(PN.featurise(m, fs, name))
+            except Exception:                       # noqa: BLE001  too large, an odd atom
+                skipped += 1
+        if items:
+            pool[key] = {"protein": protein, "mols": items}
+        _say(f"  {key}: {len(items)} molecules ({time.time() - t0:.0f} s)")
+    with open(path, "wb") as fh:
+        pickle.dump(pool, fh)
+    _say(f"pool: {sum(len(v['mols']) for v in pool.values())} molecules in {len(pool)} series, "
+         f"{skipped} skipped")
+
+
+def load_pool():
+    with open(os.path.join(CACHE, "pool.pkl"), "rb") as fh:
+        return pickle.load(fh)
+
+
+# ----------------------------------------------------------------------------------------------
+# the judged sets (the protocol of C1)
+# ----------------------------------------------------------------------------------------------
+
+def judged(name, fs):
+    """The molecules, split and reference of a C1 set."""
+    mols, names, y = RP.load(name)
+    tr, te = RP.split(len(mols), seed=0)
+    return mols, names, y, tr, te
+
+
+def blacklist(fs):
+    """The canonical SMILES of every judged (held-out) molecule of the 16 sets."""
+    out = set()
+    for name in SETS:
+        mols, names, y, tr, te = judged(name, fs)
+        for i in te:
+            out.add(Chem.MolToSmiles(Chem.RemoveHs(Chem.Mol(mols[i]))))
+    return out
+
+
+def training_groups(pool, banned, exclude_protein=None, seed=0):
+    """Series for the network, and the validation pairs. Nothing judged, nothing of a protein."""
+    rng = np.random.RandomState(seed)
+    groups, val, info = [], [], {"series": 0, "molecules": 0, "validation": 0}
+    for key in sorted(pool):
+        entry = pool[key]
+        if exclude_protein is not None and same_protein(entry["protein"], exclude_protein):
+            continue
+        seen, mols = set(), []
+        for m in entry["mols"]:
+            if m.smiles in banned or m.smiles in seen:
+                continue
+            seen.add(m.smiles)
+            mols.append(m)
+        if len(mols) < 4:
+            continue
+        idx = list(rng.permutation(len(mols)))
+        k = int(round(VALIDATION_SHARE * len(mols))) if len(mols) >= 8 else 0
+        held, keep = idx[:k], idx[k:]
+        train = [mols[i] for i in keep]
+        for i in held:
+            val.append((mols[i], train[rng.randint(len(train))]))
+        groups.append(train)
+        info["series"] += 1
+        info["molecules"] += len(train)
+        info["validation"] += k
+    return groups, val, info
+
+
+def calibrate_on(net, val):
+    """Choose the confidence threshold on the validation molecules; returns a record."""
+    fs = net.fieldset
+    mols_by_template = {}
+    for q, t in val:
+        mols_by_template.setdefault(id(t), (t, []))[1].append(q)
+    conf, rmsd = [], []
+    for t, qs in mols_by_template.values():
+        poses, c = net.predict(qs, t)
+        for q, p, ci in zip(qs, poses, c):
+            m = Chem.Mol(q.mol)
+            m.GetConformer().SetPositions(np.asarray(p, float))
+            conf.append(float(ci))
+            rmsd.append(pose_rmsd(m, q.mol))
+    conf, rmsd = np.array(conf), np.array(rmsd)
+    thr = net.calibrate(conf, rmsd <= ACCEPT, PRECISION, MIN_TRUSTED)
+    trusted = float(np.mean(conf <= thr)) if thr >= 0 else 0.0
+    return {"threshold": thr, "validation_molecules": len(rmsd), "median_rmsd": float(np.median(rmsd)),
+            "within_1A": float(np.mean(rmsd <= 1.0)), "within_2A": float(np.mean(rmsd <= 2.0)),
+            "trusted_share": trusted,
+            "trusted_within_1A": float(np.mean(rmsd[conf <= thr] <= 1.0)) if thr >= 0 and trusted > 0
+            else float("nan")}
+
+
+def train_model(tag, exclude_protein, cfg, seed=0, threads=None):
+    import torch
+    if threads:
+        torch.set_num_threads(int(threads))
+    fs = fieldset()
+    pool = load_pool()
+    banned = blacklist(fs)
+    groups, val, info = training_groups(pool, banned, exclude_protein, seed)
+    pairs = sum(len(g) * (len(g) - 1) for g in groups)
+    _say(f"{tag}: {info['molecules']} molecules in {info['series']} series ({pairs} pairs), "
+         f"{info['validation']} validation molecules; {len(banned)} judged molecules removed")
+    net = PN.PoseNetwork(fs, seed=seed)
+    t0 = time.time()
+    net.fit(groups, validation=val[:200], seed=seed, log=_say, **cfg)
+    seconds = time.time() - t0
+    cal = calibrate_on(net, val)
+    rec = {"tag": tag, "exclude_protein": exclude_protein, "training": info, "pairs": pairs,
+           "config": dict(net.config), "fit": cfg, "seconds": seconds, "calibration": cal,
+           "history": [vars(h) for h in net.history]}
+    _say(f"{tag}: threshold {cal['threshold']:.4f}, validation within 1 A "
+         f"{cal['within_1A']:.0%}, trusted {cal['trusted_share']:.0%}")
+    return net, rec
+
+
+def stage_train(force=False, threads=None):
+    out = os.path.join(RESULTS, "pooled.json")
+    if os.path.exists(out) and not force:
+        _say(f"train: {out} exists")
+        return
+    os.makedirs(RESULTS, exist_ok=True)
+    net, rec = train_model("pooled", None, TRAIN, threads=threads)
+    net.save(os.path.join(RESULTS, "pooled.pt"))
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+
+
+# ----------------------------------------------------------------------------------------------
+# judging one set
+# ----------------------------------------------------------------------------------------------
+
+def _poser(name, probe, ctx):
+    t0 = time.time()
+    POSERS[name](probe, ctx)
+    return time.time() - t0
+
+
+def judge_set(name, net, tag, force=False):
+    out = os.path.join(RESULTS, "judge", f"{name}__{tag}.json")
+    if os.path.exists(out) and not force:
+        _say(f"  {name} ({tag}): done")
+        return json.load(open(out, encoding="utf-8"))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    fs = net.fieldset
+    mols, names, y, tr, te = judged(name, fs)
+    tr_table = AtomTable.from_molecules([build_fields(mols[i], fs, names[i]) for i in tr])
+    model = CMFModel(fieldset=fs, method="gp", normalize=True, params={"lam": RP.LAM})
+    model.fit(tr_table, y[tr], cv_folds=0)
+    train_mean = float(np.mean(y[tr]))
+    crystal = {i: Chem.Mol(mols[i]) for i in te}
+    ref_i = tr[int(np.argmax(y[tr]))]
+    ref = mols[ref_i]
+    start = [Chem.Mol(crystal[i]) for i in te]
+    _scramble(start, fs, seed=0, max_translation=2.0)                    # the protocol of C1
+    base = {"reference": ref, "fieldset": fs, "model": model, "seed": 0, "max_rmsd": None,
+            "conformers": 0, "pocket": None, "pocket_weight": 1.0}
+    ctx_search = dict(base, **SEARCH)
+    ctx_refine = dict(base, **REFINE)
+    n = len(te)
+
+    def measure(poses):
+        r = [pose_rmsd(p, crystal[i]) for p, i in zip(poses, te)]
+        pred = _predict(model, poses, [names[i] for i in te], fs)
+        return r, [float(v) for v in pred]
+
+    rows = {}
+    rows["scrambled"] = dict(zip(("rmsd", "pred"), measure(start)), seconds=[0.0] * n)
+    # --- the search of C1, one molecule at a time so that every molecule has its own time
+    searched, t_search = [], []
+    for s in start:
+        m = Chem.Mol(s)
+        t_search.append(_poser("variance", [m], ctx_search))
+        searched.append(m)
+    rows["search"] = dict(zip(("rmsd", "pred"), measure(searched)), seconds=t_search)
+    mcs_poses, t_mcs = [], []
+    for s in start:
+        m = Chem.Mol(s)
+        t_mcs.append(_poser("mcs", [m], ctx_search))
+        mcs_poses.append(m)
+    rows["mcs"] = dict(zip(("rmsd", "pred"), measure(mcs_poses)), seconds=t_mcs)
+    # --- the network
+    t0 = time.time()
+    tmpl = PN.featurise(ref, fs, names[ref_i])
+    t_template = time.time() - t0
+    net_poses, t_net, conf = [], [], []
+    for s, i in zip(start, te):
+        m = Chem.Mol(s)
+        t0 = time.time()
+        pm = PN.featurise(m, fs, names[i])
+        poses, c = net.predict([pm], tmpl, coords=[np.asarray(m.GetConformer().GetPositions(), float)])
+        set_coords(m, poses[0])
+        t_net.append(time.time() - t0 + t_template / n)
+        conf.append(float(c[0]))
+        net_poses.append(m)
+    rows["net"] = dict(zip(("rmsd", "pred"), measure(net_poses)), seconds=t_net)
+    refined, t_ref = [], []
+    for m0 in net_poses:
+        m = Chem.Mol(m0)
+        t_ref.append(_poser("variance", [m], ctx_refine))
+        refined.append(m)
+    rows["refine"] = dict(zip(("rmsd", "pred"), measure(refined)),
+                          seconds=[a + b for a, b in zip(t_net, t_ref)])
+    thr = net.threshold
+    trusted = [bool(c <= thr) for c in conf]
+    pipe = [refined[k] if trusted[k] else searched[k] for k in range(n)]
+    t_pipe = [t_net[k] + (t_ref[k] if trusted[k] else t_search[k]) for k in range(n)]
+    rows["pipeline"] = dict(zip(("rmsd", "pred"), measure(pipe)), seconds=t_pipe)
+    rec = {"set": name, "tag": tag, "n": n, "n_train": len(tr), "threshold": thr,
+           "confidence": conf, "trusted": trusted, "observed": [float(y[i]) for i in te],
+           "train_mean": train_mean, "rows": rows}
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh)
+    s = rows
+    _say(f"  {name} ({tag}): n {n}; within 1 A  search {np.mean(np.array(s['search']['rmsd']) <= 1):.0%}"
+         f"  net {np.mean(np.array(s['net']['rmsd']) <= 1):.0%}  pipeline "
+         f"{np.mean(np.array(s['pipeline']['rmsd']) <= 1):.0%}; trusted {np.mean(trusted):.0%}; "
+         f"s/molecule search {np.mean(t_search):.2f} pipeline {np.mean(t_pipe):.2f}")
+    return rec
+
+
+def stage_judge(sets, tag="pooled", force=False, threads=None):
+    import torch
+    if threads:
+        torch.set_num_threads(int(threads))
+    fs = fieldset()
+    for name in sets:
+        path = (os.path.join(RESULTS, "pooled.pt") if tag == "pooled"
+                else os.path.join(CACHE, f"loso_{name}.pt"))
+        net = PN.PoseNetwork.load(path, fs)
+        judge_set(name, net, tag, force=force)
+
+
+def stage_loso(sets, force=False, threads=None):
+    """Train one model per judged set without any file of its protein (judge it afterwards, alone
+    on the machine, with ``--stage judge --tag loso``)."""
+    os.makedirs(CACHE, exist_ok=True)
+    os.makedirs(os.path.join(RESULTS, "loso"), exist_ok=True)
+    for name in sets:
+        path = os.path.join(CACHE, f"loso_{name}.pt")
+        if os.path.exists(path) and not force:
+            _say(f"  {name} (loso): trained")
+            continue
+        protein = "bace" if name.startswith("bace") else _norm(name)
+        net, rec = train_model(f"loso:{name}", protein, LOSO_TRAIN, threads=threads)
+        net.save(path)
+        with open(os.path.join(RESULTS, "loso", f"{name}.json"), "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, indent=1)
+
+
+# ----------------------------------------------------------------------------------------------
+# two checks that are not part of the gate
+# ----------------------------------------------------------------------------------------------
+
+def _connectivity(mol):
+    from rdkit.Chem import inchi
+    try:
+        return inchi.MolToInchiKey(Chem.RemoveHs(Chem.Mol(mol)))[:14]    # no charge, no stereo
+    except Exception:                                                    # noqa: BLE001
+        return None
+
+
+def stage_leak(force=False):
+    """How many judged molecules have a molecule of the same connectivity in the training pool."""
+    out = os.path.join(RESULTS, "near_duplicates.json")
+    if os.path.exists(out) and not force:
+        _say(f"leak: {out} exists")
+        return
+    fs = fieldset()
+    groups, _val, _info = training_groups(load_pool(), blacklist(fs), None)
+    keys = {_connectivity(m.mol) for g in groups for m in g}
+    found = {}
+    total = 0
+    for name in SETS:
+        mols, names, y, tr, te = judged(name, fs)
+        total += len(te)
+        found[name] = [names[i] for i in te if _connectivity(mols[i]) in keys]
+    rec = {"judged": total, "near_duplicates": found}
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+    _say(f"leak: {sum(len(v) for v in found.values())} of {total} judged molecules")
+
+
+def stage_reconform(sets, force=False, threads=None):
+    """The raw network on molecules that arrive in a generated conformation (the protocol of C1)."""
+    import torch
+    if threads:
+        torch.set_num_threads(int(threads))
+    fs = fieldset()
+    net = PN.PoseNetwork.load(os.path.join(RESULTS, "pooled.pt"), fs)
+    out = os.path.join(RESULTS, "reconform.json")
+    if os.path.exists(out) and not force:
+        _say(f"reconform: {out} exists")
+        return
+    rec = {}
+    for name in sets:
+        mols, names, y, tr, te = judged(name, fs)
+        crystal = {i: Chem.Mol(mols[i]) for i in te}
+        probe = [regenerate_conformation(Chem.Mol(crystal[i]), seed=0 + j) for j, i in enumerate(te)]
+        _scramble(probe, fs, seed=0, max_translation=2.0)
+        ref_i = tr[int(np.argmax(y[tr]))]
+        tmpl = PN.featurise(mols[ref_i], fs, names[ref_i])
+        rmsd, limit = [], []
+        for p, i in zip(probe, te):
+            pm = PN.featurise(p, fs, names[i])
+            poses, _c = net.predict([pm], tmpl, coords=[np.asarray(p.GetConformer().GetPositions(),
+                                                                    float)])
+            q = Chem.Mol(p)
+            set_coords(q, poses[0])
+            rmsd.append(pose_rmsd(q, crystal[i]))
+            limit.append(conformer_limit(p, crystal[i]))
+        rec[name] = {"n": len(te), "rmsd": rmsd, "conformer_limit": limit}
+        _say(f"  {name}: median RMSD {np.median(rmsd):.2f} A, within 1 A {np.mean(np.array(rmsd) <= 1):.0%}, "
+             f"conformer limit {np.nanmedian(limit):.2f} A")
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh)
+
+
+# ----------------------------------------------------------------------------------------------
+# the report
+# ----------------------------------------------------------------------------------------------
+
+def load_judged(tag, results=RESULTS):
+    out = {}
+    for name in SETS:
+        p = os.path.join(results, "judge", f"{name}__{tag}.json")
+        if os.path.exists(p):
+            out[name] = json.load(open(p, encoding="utf-8"))
+    return out
+
+
+def pooled_rows(recs):
+    """Per row: rmsd, seconds and squared error of the predicted activity, all molecules."""
+    rows = {}
+    for rec in recs.values():
+        obs = np.array(rec["observed"])
+        for k, v in rec["rows"].items():
+            d = rows.setdefault(k, {"rmsd": [], "seconds": [], "se": []})
+            d["rmsd"] += list(v["rmsd"])
+            d["seconds"] += list(v["seconds"])
+            d["se"] += list((np.array(v["pred"]) - obs) ** 2)
+    return {k: {kk: np.array(vv) for kk, vv in v.items()} for k, v in rows.items()}
+
+
+def bootstrap_difference(a, b, resamples=2000, seed=0):
+    """Mean of a - b with the 95 % interval over resampled molecules (paired)."""
+    d = np.asarray(a, float) - np.asarray(b, float)
+    rng = np.random.RandomState(seed)
+    means = np.array([d[rng.randint(0, len(d), len(d))].mean() for _ in range(resamples)])
+    return float(d.mean()), float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
+
+
+def r2pred(rec, row):
+    obs = np.array(rec["observed"])
+    pred = np.array(rec["rows"][row]["pred"])
+    ss = float(np.sum((obs - rec["train_mean"]) ** 2))
+    return float(1.0 - np.sum((obs - pred) ** 2) / ss) if ss > 0 else float("nan")
+
+
+def gate_verdict(recs):
+    rows = pooled_rows(recs)
+    if "search" not in rows:
+        return None
+    s, p = rows["search"], rows["pipeline"]
+    share_s = float(np.mean(s["rmsd"] <= ACCEPT))
+    share_p = float(np.mean(p["rmsd"] <= ACCEPT))
+    sec_s, sec_p = float(np.mean(s["seconds"])), float(np.mean(p["seconds"]))
+    diff = bootstrap_difference(p["se"], s["se"])
+    i_acc = share_p >= share_s - GATE_SHARE_LOSS
+    i_cost = sec_p < sec_s
+    ii = not (diff[1] > 0.0)                      # the interval is not entirely above zero
+    met = bool(i_acc and i_cost and ii)
+    return {"share_search": share_s, "share_pipeline": share_p, "seconds_search": sec_s,
+            "seconds_pipeline": sec_p, "factor": sec_s / sec_p if sec_p > 0 else float("nan"),
+            "difference_se": diff, "i_accuracy": bool(i_acc), "i_cost": bool(i_cost),
+            "ii_prediction": bool(ii), "met": met, "n": int(len(s["rmsd"]))}
+
+
+def _row_table(recs, order=("scrambled", "mcs", "search", "net", "refine", "pipeline")):
+    rows = pooled_rows(recs)
+    lines = ["| method | molecules | median RMSD (A) | within 1 A | within 2 A | seconds per molecule |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for k in order:
+        if k not in rows:
+            continue
+        v = rows[k]
+        lines.append(f"| {k} | {len(v['rmsd'])} | {np.median(v['rmsd']):.2f} | "
+                     f"{np.mean(v['rmsd'] <= 1):.0%} | {np.mean(v['rmsd'] <= 2):.0%} | "
+                     f"{np.mean(v['seconds']):.2f} |")
+    return "\n".join(lines)
+
+
+def report(results=RESULTS):
+    out = ["# A network that predicts the pose of a molecule in the frame of its series (ND6)", "",
+           "The protocol of plan item C1: the held-out ligands of 16 FEP sets are scrambled to a random "
+           "rigid pose and each method recovers the pose; RMSD to the crystal pose without "
+           "superposition (symmetry-aware, heavy atoms). `search` is the full search of C1 "
+           "(20 restarts, any orientation). `net` is the raw network pose, `refine` the network pose "
+           "after a short local search, `pipeline` the network and the refinement where the network "
+           "trusts its pose, and the full search elsewhere. `mcs` is the substructure superposition "
+           "of C1, for comparison. Seconds include featurising the molecule.", ""]
+    pooled_json = os.path.join(results, "pooled.json")
+    if os.path.exists(pooled_json):
+        rec = json.load(open(pooled_json, encoding="utf-8"))
+        c, tr = rec["calibration"], rec["training"]
+        out += ["## The pooled model", "",
+                f"Trained on {tr['molecules']:,} molecules of {tr['series']} series ({rec['pairs']:,} "
+                f"ordered pairs of two molecules of one series), {tr['validation']} validation "
+                f"molecules, {len(rec['history'])} epochs, {rec['seconds'] / 60:.0f} minutes. On the "
+                f"validation molecules the raw network pose is within 1 A for {c['within_1A']:.0%} "
+                f"(median {c['median_rmsd']:.2f} A). The confidence threshold is "
+                f"{c['threshold']:.4f}; it trusts {c['trusted_share']:.0%} of the validation molecules"
+                + (f", {c['trusted_within_1A']:.0%} of them within 1 A." if c['trusted_share'] > 0
+                   else " (none: no value reached the required precision)."), ""]
+    for tag, title in (("pooled", "The pooled model (the gate)"),
+                       ("loso", "Leave one protein out (not part of the gate)")):
+        recs = load_judged(tag, results)
+        if not recs:
+            continue
+        out += [f"## {title}", "",
+                f"{len(recs)} sets, {sum(r['n'] for r in recs.values())} held-out ligands.", "",
+                _row_table(recs), ""]
+        sets = ["| set | n | search within 1 A | net within 1 A | pipeline within 1 A | trusted | "
+                "search s | pipeline s | R2pred search | R2pred pipeline |",
+                "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for name, r in recs.items():
+            rw = r["rows"]
+            sets.append(f"| {name} | {r['n']} | {np.mean(np.array(rw['search']['rmsd']) <= 1):.0%} | "
+                        f"{np.mean(np.array(rw['net']['rmsd']) <= 1):.0%} | "
+                        f"{np.mean(np.array(rw['pipeline']['rmsd']) <= 1):.0%} | "
+                        f"{np.mean(r['trusted']):.0%} | {np.mean(rw['search']['seconds']):.2f} | "
+                        f"{np.mean(rw['pipeline']['seconds']):.2f} | {r2pred(r, 'search'):+.3f} | "
+                        f"{r2pred(r, 'pipeline'):+.3f} |")
+        out += ["\n".join(sets), ""]
+        g = gate_verdict(recs)
+        if tag == "loso" and g is not None:
+            d = g["difference_se"]
+            out += [f"The same test as the gate, for these models: the share within 1 A is "
+                    f"{g['share_pipeline']:.1%} for `pipeline` and {g['share_search']:.1%} for "
+                    f"`search`, the cost is {g['seconds_pipeline']:.2f} and {g['seconds_search']:.2f} "
+                    f"seconds per molecule (a factor of {g['factor']:.2f}), and the mean difference of "
+                    f"the squared error of the predicted activity is {d[0]:+.4f} (interval {d[1]:+.4f} "
+                    f"to {d[2]:+.4f}). Accuracy: {'yes' if g['i_accuracy'] else 'no'}; cost: "
+                    f"{'yes' if g['i_cost'] else 'no'}; prediction: "
+                    f"{'yes' if g['ii_prediction'] else 'no'}.", ""]
+        if tag == "pooled" and g is not None:
+            d = g["difference_se"]
+            out += ["## The gate", "",
+                    "(i) the share within 1 A of `pipeline` is at most 5 points below that of `search`, "
+                    "and `pipeline` costs less per molecule; (ii) the interval of the mean difference of "
+                    "the squared error of the predicted activity (`pipeline` minus `search`) is not "
+                    "entirely above zero.", "",
+                    "| quantity | search | pipeline |", "|---|---:|---:|",
+                    f"| share within 1 A | {g['share_search']:.1%} | {g['share_pipeline']:.1%} |",
+                    f"| seconds per molecule | {g['seconds_search']:.2f} | {g['seconds_pipeline']:.2f} |",
+                    "", f"Factor in cost, search over pipeline: {g['factor']:.2f}. Mean difference of "
+                    f"the squared error (pipeline minus search): {d[0]:+.4f}, interval {d[1]:+.4f} to "
+                    f"{d[2]:+.4f}.", "",
+                    f"* (i) accuracy: {'yes' if g['i_accuracy'] else 'no'}",
+                    f"* (i) cost: {'yes' if g['i_cost'] else 'no'}",
+                    f"* (ii) prediction: {'yes' if g['ii_prediction'] else 'no'}", ""]
+            if g["met"]:
+                out += ["**The gate is met.** The network with refinement replaces the full search "
+                        "where it trusts its pose.", ""]
+            elif g["i_accuracy"] and g["i_cost"]:
+                out += ["**The gate is not met** (the prediction fails). The network is a source of "
+                        "starting poses for the search only.", ""]
+            else:
+                out += ["**The gate is not met.** The network is not used and is recorded under rule 5.",
+                        ""]
+    out += extra_checks(results)
+    return "\n".join(out)
+
+
+def extra_checks(results=RESULTS):
+    """Checks that are not part of the gate: leakage, what the confidence says, new conformations."""
+    out = []
+    recs = load_judged("pooled", results)
+    if not recs:
+        return out
+    out += ["## Checks that are not part of the gate", ""]
+    # what the confidence says about the poses that are wrong
+    wrong, total = [], 0
+    for name, r in recs.items():
+        conf = np.array(r["confidence"])
+        rm = np.array(r["rows"]["net"]["rmsd"])
+        total += len(rm)
+        for k in np.where(rm > ACCEPT)[0]:
+            wrong.append((name, float(rm[k]), float(np.mean(conf <= conf[k]))))
+    thr = next(iter(recs.values()))["threshold"]
+    trusted = float(np.mean(np.concatenate([r["trusted"] for r in recs.values()])))
+    shown = "; ".join(f"{n} ({d:.2f} A; {100 * q:.0f} % of the molecules of its set are as confident "
+                      f"or more)" for n, d, q in wrong)
+    out += [f"**What the confidence says.** The raw network pose is beyond 1 A for {len(wrong)} of "
+            f"{total} held-out ligands" + (": " + shown if wrong else "") +
+            f". The threshold ({thr:.4f}) trusts {trusted:.0%} of the held-out ligands, so the full "
+            "search was never used as a fallback: these data do not test the fallback.", ""]
+    nd = os.path.join(results, "near_duplicates.json")
+    if os.path.exists(nd):
+        rec = json.load(open(nd, encoding="utf-8"))
+        dups = {(n, m) for n, v in rec["near_duplicates"].items() for m in v}
+        rows_all = pooled_rows(recs)
+        names_of = {}
+        for n in recs:
+            _m, names, _y, _tr, te = judged(n, None)
+            names_of[n] = [names[i] for i in te]
+        mask = np.concatenate([[(n, m) not in dups for m in names_of[n]] for n in recs])
+        rm = rows_all["net"]["rmsd"][mask]
+        rp = rows_all["pipeline"]["rmsd"][mask]
+        out += [f"**Molecules known in another form.** {len(dups)} of {rec['judged']} held-out ligands "
+                f"have a molecule of the same connectivity (the same atoms and bonds, any charge or "
+                f"stereochemistry) in the training pool, from another file. Without them "
+                f"({int(mask.sum())} ligands) the raw network pose is within 1 A for "
+                f"{np.mean(rm <= ACCEPT):.1%} and the pipeline for {np.mean(rp <= ACCEPT):.1%}.", ""]
+    rc = os.path.join(results, "reconform.json")
+    if os.path.exists(rc):
+        r = json.load(open(rc, encoding="utf-8"))
+        rm = np.concatenate([v["rmsd"] for v in r.values()])
+        lim = np.concatenate([v["conformer_limit"] for v in r.values()])
+        out += ["**A molecule in a generated conformation.** The raw network (trained on crystal "
+                "conformations only) on the held-out ligands whose conformation RDKit generated "
+                "(the protocol of C1 for regenerated conformations), with the same scrambling:", "",
+                "| quantity | value |", "|---|---:|",
+                f"| median RMSD (A) | {np.median(rm):.2f} |",
+                f"| within 1 A | {np.mean(rm <= 1):.0%} |", f"| within 2 A | {np.mean(rm <= 2):.0%} |",
+                f"| median RMSD that the best rigid placement leaves (A) | {np.nanmedian(lim):.2f} |",
+                f"| median excess over that limit (A) | {np.nanmedian(rm - lim):.2f} |",
+                f"| within 0.5 A of that limit | {np.mean(rm <= lim + 0.5):.0%} |", ""]
+    return out
+
+
+def write_table(results=RESULTS):
+    text = report(results)
+    path = os.path.join(results, "table.md")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    return text
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--stage", choices=["pool", "train", "judge", "loso", "leak", "reconform"])
+    ap.add_argument("--sets", nargs="+", default=SETS)
+    ap.add_argument("--tag", choices=["pooled", "loso"], default="pooled")
+    ap.add_argument("--threads", type=int, default=None)
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args(argv)
+    if a.stage == "pool":
+        stage_pool(a.force)
+    elif a.stage == "train":
+        stage_train(a.force, a.threads)
+    elif a.stage == "judge":
+        stage_judge(a.sets, a.tag, a.force, a.threads)
+    elif a.stage == "loso":
+        stage_loso(a.sets, a.force, a.threads)
+    elif a.stage == "leak":
+        stage_leak(a.force)
+    elif a.stage == "reconform":
+        stage_reconform(a.sets, a.force, a.threads)
+    if a.report:
+        print(write_table())
+
+
+if __name__ == "__main__":
+    main()

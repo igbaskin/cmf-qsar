@@ -8600,6 +8600,41 @@ module is absent rather than broken when they are missing.
   cheaper than the full search, with the factor stated with the measurement; (ii) q² on the
   predicted poses is within the interval of rule 4 of q² on the searched poses. If (ii) fails the
   network is a starting-point generator for the search only, recorded under rule 5.
+  **Done 2 December 2026.** `cmfqsar/posenet.py` (PyTorch optional) is a network that places a
+  molecule in the frame of a series from one template ligand in that frame. It sees only
+  rotation-invariant numbers (element, ring, charge, hydrogens, the five field weights, and the
+  distances inside the molecule), so its pose does not depend on the pose the molecule arrives in
+  (a test checks this). A distance-based message-passing encoder, cross attention to the atoms of the
+  template (with a "no counterpart" slot), the position of each atom as the weighted position of
+  template atoms, and a weighted Kabsch fit in closed form (no mirror image); three passes that feed
+  the pose back; a confidence head that predicts the kernel distance. The loss is the kernel distance
+  of the plan at three widths, with the CMF kernel written in PyTorch (a test: it equals
+  `atom_kernel_block` to 1e-10), plus the right template atom for every atom and the confidence.
+  27 tests. **The data differ from the plan:** no series has a few hundred ligands (the 16 judged FEP
+  sets have 21 to 44), so the network is trained on a pool of 88 series with crystal poses
+  (`examples/openff` and the 67 series of `examples/ross`): 1,227 ligands and 21,158 pairs after the
+  judged molecules (all with the same canonical SMILES, in every file) are removed, 121 validation
+  molecules for the epoch and the threshold. `benchmarks/run_posenet.py` uses the protocol of C1:
+  the same 16 sets, split, scrambling, reference ligand, model and measures. **The gate** (written
+  before any run): (i) the pipeline (network, refinement where the confidence is good, full search
+  elsewhere) is within 1 A for at least the share of the full search minus 5 points and costs less;
+  (ii) the interval of the difference of the squared error of the predicted activity, pipeline minus
+  search, is not entirely above zero. **The gate is met.** 140 held-out ligands: search 100 % within 1 A
+  at 3.03 s per molecule; pipeline 100 % at 0.46 s (a factor of 6.6); difference of the squared
+  error -0.0000 (interval -0.0000 to +0.0000); the R2pred of the two are equal on every set. **What
+  it says:** the network alone takes 0.01 s and is within 1 A for 99 % (139 of 140); the refinement
+  takes 0.45 s and fixes the one wrong pose (pde10, 1.17 A), whose confidence is the median of its
+  set, so the confidence does not choose and the threshold trusts all poses (the fallback to the
+  full search was not used and is not tested). 4 of 140 ligands have a molecule of the same
+  connectivity in the pool; without them 99.3 % and 100 %. **A protein the network has not seen**
+  (15 networks, each without any file of the protein; not part of the gate): the network alone 87 %
+  (median 0.24 A), the pipeline 99 % at 0.42 s (a factor of 7.1), the test of the gate passed. **A
+  generated conformation** (raw network, trained on crystal conformations): median 1.88 A, 14 %
+  within 1 A, 54 % within 2 A; the best rigid placement leaves 1.68 A, so the network is 0.13 A above
+  the limit of any rigid method; `mcs` of C1 gives 1.94 A. **Open:** training with generated
+  conformations (`generated_share`, built and not run); a series with hundreds of ligands; a test of
+  the fallback, which needs poses that are wrong; the network in `cmf` and the window; ND4a to ND4c,
+  which needed this item.
 * **ND7. The graph neural tangent kernel as a kernel view.** The rationale above calls CMF the
   infinite-width limit of a radial-basis network. The same limit exists for a graph network: the
   graph neural tangent kernel (Du et al., NeurIPS 2019) is the kernel of an infinitely wide graph
@@ -8707,8 +8742,8 @@ module is absent rather than broken when they are missing.
 
 **Order.** ND7 is done, taken before ND5 because it needed no computation beyond the kernels.
 ND5 is done (1 December 2026; its gate was not met), and it gives ND4a its pretraining target.
-Next is ND6, the item that makes the method usable on a library. ND8 to ND10
-wait for the larger sets and for the ND4a gate.
+ND6 is done (2 December 2026; its gate is met), the item that makes the method usable on a library.
+ND8 to ND10 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible
 network with an exact likelihood and an exact inverse. CMF has one use for each of these two
@@ -11013,14 +11048,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 10 | ND3, ND4a, ND4b, ND4c, ND4d, ND6, ND9, ND10, ND13 |
+| H. Deep learning | 19 | 11 | ND3, ND4a, ND4b, ND4c, ND4d, ND9, ND10, ND13 |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 161 finished, 10 partly, 17 open.**
+**188 items: 162 finished, 10 partly, 16 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

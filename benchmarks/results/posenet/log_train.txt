@@ -1,0 +1,27 @@
+pooled: 1227 molecules in 88 series (21158 pairs), 121 validation molecules; 140 judged molecules removed
+epoch   1  loss 2.6249  kernel distance 0.4379  validation 0.1685  91 s
+epoch   2  loss 1.6308  kernel distance 0.2767  validation 0.1107  199 s
+epoch   3  loss 1.0704  kernel distance 0.1788  validation 0.0608  307 s
+epoch   4  loss 0.7220  kernel distance 0.1239  validation 0.0353  412 s
+epoch   5  loss 0.6016  kernel distance 0.1189  validation 0.0312  520 s
+epoch   6  loss 0.5448  kernel distance 0.1147  validation 0.0339  628 s
+epoch   7  loss 0.5358  kernel distance 0.1173  validation 0.0287  737 s
+epoch   8  loss 0.5008  kernel distance 0.1093  validation 0.0315  846 s
+epoch   9  loss 0.4923  kernel distance 0.1094  validation 0.0277  956 s
+epoch  10  loss 0.4837  kernel distance 0.1062  validation 0.0334  1064 s
+epoch  11  loss 0.4803  kernel distance 0.1076  validation 0.0330  1175 s
+epoch  12  loss 0.4714  kernel distance 0.1072  validation 0.0325  1285 s
+epoch  13  loss 0.4702  kernel distance 0.1067  validation 0.0271  1396 s
+epoch  14  loss 0.4731  kernel distance 0.1102  validation 0.0270  1507 s
+epoch  15  loss 0.4576  kernel distance 0.1038  validation 0.0267  1619 s
+epoch  16  loss 0.4641  kernel distance 0.1085  validation 0.0270  1730 s
+epoch  17  loss 0.4595  kernel distance 0.1065  validation 0.0269  1838 s
+epoch  18  loss 0.4732  kernel distance 0.1143  validation 0.0266  1946 s
+epoch  19  loss 0.4551  kernel distance 0.1062  validation 0.0268  2055 s
+epoch  20  loss 0.4478  kernel distance 0.1022  validation 0.0266  2163 s
+epoch  21  loss 0.4559  kernel distance 0.1079  validation 0.0267  2272 s
+epoch  22  loss 0.4534  kernel distance 0.1064  validation 0.0265  2379 s
+epoch  23  loss 0.4465  kernel distance 0.1030  validation 0.0264  2488 s
+epoch  24  loss 0.4517  kernel distance 0.1061  validation 0.0264  2599 s
+epoch  25  loss 0.4554  kernel distance 0.1079  validation 0.0264  2709 s
+pooled: threshold 0.4194, validation within 1 A 100%, trusted 100%

@@ -1,0 +1,29 @@
+{
+ "judged": 140,
+ "near_duplicates": {
+  "syk": [],
+  "hif2a": [
+   "lig_165"
+  ],
+  "bace": [],
+  "pde10": [],
+  "bace_hunt": [
+   "lig_30"
+  ],
+  "pfkfb3": [],
+  "cdk8": [],
+  "p38": [],
+  "eg5": [
+   "lig_CHEMBL1084143"
+  ],
+  "tnks2": [
+   "lig_8b"
+  ],
+  "mcl1": [],
+  "shp2": [],
+  "ptp1b": [],
+  "thrombin": [],
+  "jnk1": [],
+  "pde2": []
+ }
+}

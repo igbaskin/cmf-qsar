@@ -1,0 +1,16 @@
+  syk (loso): n 13; within 1 A  search 100%  net 54%  pipeline 100%; trusted 100%; s/molecule search 4.75 pipeline 0.72
+  hif2a (loso): n 11; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.29 pipeline 0.31
+  bace (loso): n 11; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 4.06 pipeline 0.50
+  pde10 (loso): n 10; within 1 A  search 100%  net 50%  pipeline 90%; trusted 100%; s/molecule search 4.61 pipeline 0.54
+  bace_hunt (loso): n 10; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 3.53 pipeline 0.48
+  pfkfb3 (loso): n 10; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.95 pipeline 0.43
+  cdk8 (loso): n 9; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.77 pipeline 0.42
+  p38 (loso): n 9; within 1 A  search 100%  net 89%  pipeline 100%; trusted 100%; s/molecule search 2.47 pipeline 0.39
+  eg5 (loso): n 8; within 1 A  search 100%  net 75%  pipeline 100%; trusted 100%; s/molecule search 3.00 pipeline 0.40
+  tnks2 (loso): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.13 pipeline 0.30
+  mcl1 (loso): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.30 pipeline 0.32
+  shp2 (loso): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.00 pipeline 0.29
+  ptp1b (loso): n 7; within 1 A  search 100%  net 57%  pipeline 100%; trusted 100%; s/molecule search 2.27 pipeline 0.28
+  thrombin (loso): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.70 pipeline 0.39
+  jnk1 (loso): n 6; within 1 A  search 100%  net 83%  pipeline 100%; trusted 100%; s/molecule search 1.58 pipeline 0.25
+  pde2 (loso): n 6; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.31 pipeline 0.42

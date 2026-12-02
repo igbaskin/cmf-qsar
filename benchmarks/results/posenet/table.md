@@ -1,0 +1,108 @@
+# A network that predicts the pose of a molecule in the frame of its series (ND6)
+
+The protocol of plan item C1: the held-out ligands of 16 FEP sets are scrambled to a random rigid pose and each method recovers the pose; RMSD to the crystal pose without superposition (symmetry-aware, heavy atoms). `search` is the full search of C1 (20 restarts, any orientation). `net` is the raw network pose, `refine` the network pose after a short local search, `pipeline` the network and the refinement where the network trusts its pose, and the full search elsewhere. `mcs` is the substructure superposition of C1, for comparison. Seconds include featurising the molecule.
+
+## The pooled model
+
+Trained on 1,227 molecules of 88 series (21,158 ordered pairs of two molecules of one series), 121 validation molecules, 25 epochs, 45 minutes. On the validation molecules the raw network pose is within 1 A for 100% (median 0.10 A). The confidence threshold is 0.4194; it trusts 100% of the validation molecules, 100% of them within 1 A.
+
+## The pooled model (the gate)
+
+16 sets, 140 held-out ligands.
+
+| method | molecules | median RMSD (A) | within 1 A | within 2 A | seconds per molecule |
+|---|---:|---:|---:|---:|---:|
+| scrambled | 140 | 5.22 | 0% | 0% | 0.00 |
+| mcs | 140 | 0.10 | 94% | 99% | 0.39 |
+| search | 140 | 0.10 | 100% | 100% | 3.03 |
+| net | 140 | 0.10 | 99% | 100% | 0.01 |
+| refine | 140 | 0.10 | 100% | 100% | 0.46 |
+| pipeline | 140 | 0.10 | 100% | 100% | 0.46 |
+
+| set | n | search within 1 A | net within 1 A | pipeline within 1 A | trusted | search s | pipeline s | R2pred search | R2pred pipeline |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| syk | 13 | 100% | 100% | 100% | 100% | 4.80 | 0.78 | -0.363 | -0.363 |
+| hif2a | 11 | 100% | 100% | 100% | 100% | 2.31 | 0.32 | +0.578 | +0.578 |
+| bace | 11 | 100% | 100% | 100% | 100% | 4.09 | 0.52 | +0.256 | +0.256 |
+| pde10 | 10 | 100% | 90% | 100% | 100% | 4.67 | 0.61 | -0.609 | -0.609 |
+| bace_hunt | 10 | 100% | 100% | 100% | 100% | 3.55 | 0.48 | +0.374 | +0.374 |
+| pfkfb3 | 10 | 100% | 100% | 100% | 100% | 2.96 | 0.48 | +0.584 | +0.584 |
+| cdk8 | 9 | 100% | 100% | 100% | 100% | 2.79 | 0.56 | +0.268 | +0.268 |
+| p38 | 9 | 100% | 100% | 100% | 100% | 2.48 | 0.41 | +0.105 | +0.105 |
+| eg5 | 8 | 100% | 100% | 100% | 100% | 3.00 | 0.51 | +0.608 | +0.608 |
+| tnks2 | 8 | 100% | 100% | 100% | 100% | 2.12 | 0.32 | +0.212 | +0.212 |
+| mcl1 | 8 | 100% | 100% | 100% | 100% | 2.28 | 0.32 | +0.387 | +0.387 |
+| shp2 | 7 | 100% | 100% | 100% | 100% | 2.00 | 0.29 | +0.301 | +0.301 |
+| ptp1b | 7 | 100% | 100% | 100% | 100% | 2.28 | 0.38 | +0.786 | +0.786 |
+| thrombin | 7 | 100% | 100% | 100% | 100% | 2.70 | 0.37 | +0.440 | +0.440 |
+| jnk1 | 6 | 100% | 100% | 100% | 100% | 1.60 | 0.24 | +0.625 | +0.625 |
+| pde2 | 6 | 100% | 100% | 100% | 100% | 2.31 | 0.38 | +0.442 | +0.442 |
+
+## The gate
+
+(i) the share within 1 A of `pipeline` is at most 5 points below that of `search`, and `pipeline` costs less per molecule; (ii) the interval of the mean difference of the squared error of the predicted activity (`pipeline` minus `search`) is not entirely above zero.
+
+| quantity | search | pipeline |
+|---|---:|---:|
+| share within 1 A | 100.0% | 100.0% |
+| seconds per molecule | 3.03 | 0.46 |
+
+Factor in cost, search over pipeline: 6.60. Mean difference of the squared error (pipeline minus search): -0.0000, interval -0.0000 to +0.0000.
+
+* (i) accuracy: yes
+* (i) cost: yes
+* (ii) prediction: yes
+
+**The gate is met.** The network with refinement replaces the full search where it trusts its pose.
+
+## Leave one protein out (not part of the gate)
+
+16 sets, 140 held-out ligands.
+
+| method | molecules | median RMSD (A) | within 1 A | within 2 A | seconds per molecule |
+|---|---:|---:|---:|---:|---:|
+| scrambled | 140 | 5.22 | 0% | 0% | 0.00 |
+| mcs | 140 | 0.10 | 94% | 99% | 0.39 |
+| search | 140 | 0.10 | 100% | 100% | 3.01 |
+| net | 140 | 0.24 | 87% | 98% | 0.01 |
+| refine | 140 | 0.10 | 99% | 99% | 0.42 |
+| pipeline | 140 | 0.10 | 99% | 99% | 0.42 |
+
+| set | n | search within 1 A | net within 1 A | pipeline within 1 A | trusted | search s | pipeline s | R2pred search | R2pred pipeline |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| syk | 13 | 100% | 54% | 100% | 100% | 4.75 | 0.72 | -0.363 | -0.363 |
+| hif2a | 11 | 100% | 100% | 100% | 100% | 2.29 | 0.31 | +0.578 | +0.578 |
+| bace | 11 | 100% | 100% | 100% | 100% | 4.06 | 0.50 | +0.256 | +0.256 |
+| pde10 | 10 | 100% | 50% | 90% | 100% | 4.61 | 0.54 | -0.609 | -1.007 |
+| bace_hunt | 10 | 100% | 100% | 100% | 100% | 3.53 | 0.48 | +0.374 | +0.374 |
+| pfkfb3 | 10 | 100% | 100% | 100% | 100% | 2.95 | 0.43 | +0.584 | +0.584 |
+| cdk8 | 9 | 100% | 100% | 100% | 100% | 2.77 | 0.42 | +0.268 | +0.268 |
+| p38 | 9 | 100% | 89% | 100% | 100% | 2.47 | 0.39 | +0.105 | +0.105 |
+| eg5 | 8 | 100% | 75% | 100% | 100% | 3.00 | 0.40 | +0.608 | +0.608 |
+| tnks2 | 8 | 100% | 100% | 100% | 100% | 2.13 | 0.30 | +0.212 | +0.212 |
+| mcl1 | 8 | 100% | 100% | 100% | 100% | 2.30 | 0.32 | +0.387 | +0.387 |
+| shp2 | 7 | 100% | 100% | 100% | 100% | 2.00 | 0.29 | +0.301 | +0.301 |
+| ptp1b | 7 | 100% | 57% | 100% | 100% | 2.27 | 0.28 | +0.786 | +0.786 |
+| thrombin | 7 | 100% | 100% | 100% | 100% | 2.70 | 0.39 | +0.440 | +0.440 |
+| jnk1 | 6 | 100% | 83% | 100% | 100% | 1.58 | 0.25 | +0.625 | +0.625 |
+| pde2 | 6 | 100% | 100% | 100% | 100% | 2.31 | 0.42 | +0.442 | +0.442 |
+
+The same test as the gate, for these models: the share within 1 A is 99.3% for `pipeline` and 100.0% for `search`, the cost is 0.42 and 3.01 seconds per molecule (a factor of 7.14), and the mean difference of the squared error of the predicted activity is +0.0149 (interval -0.0000 to +0.0447). Accuracy: yes; cost: yes; prediction: yes.
+
+## Checks that are not part of the gate
+
+**What the confidence says.** The raw network pose is beyond 1 A for 1 of 140 held-out ligands: pde10 (1.17 A; 50 % of the molecules of its set are as confident or more). The threshold (0.4194) trusts 100% of the held-out ligands, so the full search was never used as a fallback: these data do not test the fallback.
+
+**Molecules known in another form.** 4 of 140 held-out ligands have a molecule of the same connectivity (the same atoms and bonds, any charge or stereochemistry) in the training pool, from another file. Without them (136 ligands) the raw network pose is within 1 A for 99.3% and the pipeline for 100.0%.
+
+**A molecule in a generated conformation.** The raw network (trained on crystal conformations only) on the held-out ligands whose conformation RDKit generated (the protocol of C1 for regenerated conformations), with the same scrambling:
+
+| quantity | value |
+|---|---:|
+| median RMSD (A) | 1.88 |
+| within 1 A | 14% |
+| within 2 A | 54% |
+| median RMSD that the best rigid placement leaves (A) | 1.68 |
+| median excess over that limit (A) | 0.13 |
+| within 0.5 A of that limit | 85% |
+

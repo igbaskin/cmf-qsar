@@ -1,0 +1,51 @@
+loso:thrombin: 1187 molecules in 84 series (20760 pairs), 117 validation molecules; 140 judged molecules removed
+epoch   1  loss 2.6804  kernel distance 0.4813  validation 0.2756  99 s
+epoch   2  loss 1.6142  kernel distance 0.2810  validation 0.0749  203 s
+epoch   3  loss 1.0599  kernel distance 0.1748  validation 0.0501  305 s
+epoch   4  loss 0.7422  kernel distance 0.1275  validation 0.0332  410 s
+epoch   5  loss 0.6182  kernel distance 0.1153  validation 0.0325  513 s
+epoch   6  loss 0.5847  kernel distance 0.1218  validation 0.0324  617 s
+epoch   7  loss 0.5495  kernel distance 0.1164  validation 0.0311  718 s
+epoch   8  loss 0.5102  kernel distance 0.1048  validation 0.0315  823 s
+epoch   9  loss 0.5110  kernel distance 0.1112  validation 0.0313  926 s
+epoch  10  loss 0.4991  kernel distance 0.1087  validation 0.0316  1029 s
+epoch  11  loss 0.4941  kernel distance 0.1086  validation 0.0302  1133 s
+epoch  12  loss 0.4884  kernel distance 0.1083  validation 0.0308  1234 s
+epoch  13  loss 0.4887  kernel distance 0.1103  validation 0.0303  1340 s
+epoch  14  loss 0.5026  kernel distance 0.1182  validation 0.0304  1446 s
+epoch  15  loss 0.4870  kernel distance 0.1103  validation 0.0304  1552 s
+loso:thrombin: threshold 0.2025, validation within 1 A 98%, trusted 100%
+loso:jnk1: 1196 molecules in 85 series (20826 pairs), 117 validation molecules; 140 judged molecules removed
+epoch   1  loss 2.6027  kernel distance 0.4462  validation 0.1763  106 s
+epoch   2  loss 1.5662  kernel distance 0.2687  validation 0.1038  209 s
+epoch   3  loss 0.9796  kernel distance 0.1602  validation 0.0498  314 s
+epoch   4  loss 0.7393  kernel distance 0.1271  validation 0.0376  420 s
+epoch   5  loss 0.6099  kernel distance 0.1113  validation 0.0351  523 s
+epoch   6  loss 0.5643  kernel distance 0.1128  validation 0.0335  630 s
+epoch   7  loss 0.5291  kernel distance 0.1084  validation 0.0337  732 s
+epoch   8  loss 0.5006  kernel distance 0.1026  validation 0.0339  837 s
+epoch   9  loss 0.4924  kernel distance 0.1033  validation 0.0332  940 s
+epoch  10  loss 0.4892  kernel distance 0.1051  validation 0.0335  1043 s
+epoch  11  loss 0.4959  kernel distance 0.1101  validation 0.0325  1149 s
+epoch  12  loss 0.4979  kernel distance 0.1139  validation 0.0327  1255 s
+epoch  13  loss 0.4816  kernel distance 0.1085  validation 0.0329  1363 s
+epoch  14  loss 0.4905  kernel distance 0.1130  validation 0.0330  1466 s
+epoch  15  loss 0.4858  kernel distance 0.1100  validation 0.0329  1570 s
+loso:jnk1: threshold 0.4599, validation within 1 A 98%, trusted 100%
+loso:pde2: 1214 molecules in 87 series (21002 pairs), 119 validation molecules; 140 judged molecules removed
+epoch   1  loss 2.6521  kernel distance 0.4665  validation 0.2163  105 s
+epoch   2  loss 1.6059  kernel distance 0.2737  validation 0.0929  207 s
+epoch   3  loss 1.0411  kernel distance 0.1739  validation 0.0468  315 s
+epoch   4  loss 0.7708  kernel distance 0.1343  validation 0.0358  418 s
+epoch   5  loss 0.6163  kernel distance 0.1129  validation 0.0282  523 s
+epoch   6  loss 0.5674  kernel distance 0.1127  validation 0.0261  627 s
+epoch   7  loss 0.5308  kernel distance 0.1083  validation 0.0250  736 s
+epoch   8  loss 0.5148  kernel distance 0.1080  validation 0.0239  842 s
+epoch   9  loss 0.5082  kernel distance 0.1110  validation 0.0243  945 s
+epoch  10  loss 0.4895  kernel distance 0.1020  validation 0.0245  1053 s
+epoch  11  loss 0.4893  kernel distance 0.1070  validation 0.0241  1158 s
+epoch  12  loss 0.4931  kernel distance 0.1115  validation 0.0236  1261 s
+epoch  13  loss 0.4800  kernel distance 0.1054  validation 0.0236  1363 s
+epoch  14  loss 0.4803  kernel distance 0.1059  validation 0.0236  1471 s
+epoch  15  loss 0.4654  kernel distance 0.0985  validation 0.0235  1576 s
+loso:pde2: threshold 0.3366, validation within 1 A 100%, trusted 100%

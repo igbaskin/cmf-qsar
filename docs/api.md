@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 149 modules, 284 classes with 895 public methods, and 1548 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 150 modules, 287 classes with 905 public methods, and 1556 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -130,6 +130,7 @@ for.
 | [cmfqsar.planealign](#cmfqsarplanealign) | Alignment onto a plane: the frame of a molecule on a surface, without the surface. |
 | [cmfqsar.pocketalign](#cmfqsarpocketalign) | Aligning a molecule inside the pocket (plan item C3). |
 | [cmfqsar.polymer](#cmfqsarpolymer) | Polymers as oligomers: a repeat unit written as SMILES becomes a capped chain in 3D, and the field autocorrelation of one repeat unit inside that chain becomes the descriptor of the polymer. |
+| [cmfqsar.posenet](#cmfqsarposenet) | A network that predicts the pose of a molecule in the frame of a series (plan item ND6). |
 | [cmfqsar.poses](#cmfqsarposes) | A protocol that can judge an alignment, because q2 cannot. |
 | [cmfqsar.pretrained](#cmfqsarpretrained) | A pretrained 3D representation as a kernel view (plan item ND8). |
 | [cmfqsar.probes](#cmfqsarprobes) | GRID-like probe fields, written as sums of Gaussians so that CMF can keep its algebra. |
@@ -17279,6 +17280,173 @@ neighbour, are left out.  With `both_directions` every chain is counted also rea
 because a chain has no direction, while the builder joins each unit's tail to the next
 unit's head.  The result is normalised to sum to 1: the weights of the trimers whose central
 units, averaged, describe a copolymer as an ensemble of environments.
+
+## cmfqsar.posenet
+
+Source: `cmfqsar/posenet.py`
+
+A network that predicts the pose of a molecule in the frame of a series (plan item ND6).
+
+Superposition is the step of CMF that scales worst. The search of plan item C1 (`variance`,
+20 restarts from any orientation) recovers every held-out pose to 1 A or better, but it takes
+seconds per molecule. This module learns the placement instead: given a new molecule and one
+template ligand that sits in the frame of the series, the network predicts where the molecule
+goes, in one forward pass, and says how much it trusts its answer. The search then starts from
+the prediction (a short local refinement), or runs in full only where the trust is low.
+
+**What the network sees.**  Only numbers that do not change when a molecule is rotated or moved:
+for every heavy atom the element, the ring and bond type, the formal charge, the number of
+hydrogens and the five field weights of the program (`FIELD_NAMES`), and the distances between
+the heavy atoms of the same molecule. The pose that the molecule has when it arrives is never an
+input. So the predicted pose does not depend on it: a molecule that arrives in any orientation
+gets the same answer. This property is exact, and a test checks it.
+
+**What it computes.**  A message-passing encoder (distance-based, as SchNet) gives every atom of the
+molecule and of the template a vector. Cross attention between the two sets of atoms gives, for
+every atom of the molecule, a probability for each template atom (and one for "no counterpart").
+The atom is mapped to the probability-weighted position of the template atoms. The rigid motion
+that best brings the atoms of the molecule onto these positions is then found in closed form
+(weighted Kabsch fit, with a sign correction so that no mirror image is returned). The rigid
+motion is applied to all atoms, hydrogens included. The result is a rigid placement, which is what
+the search of C1 also returns. After the first pass the predicted pose is fed back (the distances
+between the atoms of the molecule in that pose and the template atoms enter the attention as a
+bias) for `iters` passes in all.
+
+**The loss.**  The *kernel distance* of the plan: one minus the normalised overlap of the CMF
+kernel between the predicted and the crystal pose, with the five fields of the program, at three
+widths (alpha, 0.2 alpha and 0.04 alpha). The wide ones keep the gradient alive when the pose is
+far from the answer. The kernel is the one of `cmfqsar.kernels.atom_kernel_block` (a test
+compares the two), written in PyTorch so that it can be differentiated. An auxiliary loss asks for
+the right template atom for every atom of the molecule (found from the crystal poses). A third loss
+teaches a confidence head to predict the kernel distance that the pose will have.
+
+**Limits.**  The network aligns a molecule to a template ligand; it does not see the protein. It
+places a rigid conformation: a molecule that bends differently from the template is placed as
+well as a rigid body can be. PyTorch is optional. Without it `available` is false and
+the functions that need it raise an error that names the package. Whether the network is
+accurate enough to replace the search is measured by `benchmarks/run_posenet.py`.
+
+### `class PoseMol  (dataclass)`
+
+One molecule: invariant atom features, the crystal pose and the weights of its fields.
+
+Attributes:
+
+- `name: str`
+- `smiles: str`
+- `heavy: np.ndarray`
+- `feats: np.ndarray`
+- `xall: np.ndarray`
+- `wall: np.ndarray`
+- `rall: np.ndarray`
+- `conformers: List[np.ndarray]` = `field(default_factory=list)`
+- `mol: object` = `None`
+
+#### `PoseMol.n_heavy` -> int  (property)
+
+#### `PoseMol.n_atoms` -> int  (property)
+
+#### `PoseMol.xheavy` -> np.ndarray  (property)
+
+#### `PoseMol.with_coords(x: np.ndarray) -> 'PoseMol'`
+
+The same molecule with other coordinates for all its atoms (a scrambled pose, say).
+
+### `class TrainLog  (dataclass)`
+
+Attributes:
+
+- `epoch: int`
+- `loss: float`
+- `kernel_distance: float`
+- `validation: float`
+- `seconds: float`
+
+### `class PoseNetwork(fieldset, dim: int=64, layers: int=3, cross: int=2, heads: int=4, iters: int=3, seed: int=0, device: str='cpu')`
+
+A pose network with the field set it was trained on, for training and prediction.
+
+#### `PoseNetwork.fit(groups: Sequence[Sequence[PoseMol]], epochs: int=30, pairs_per_epoch: int=3000, batch: int=32, lr: float=0.002, generated_share: float=0.0, aux_weight: float=0.3, validation: Optional[Sequence[Tuple[PoseMol, PoseMol]]]=None, seed: int=0, log=None) -> 'PoseNetwork'`
+
+Train on pairs (molecule, template) of the same series.
+
+`groups` are the series: lists of molecules in one frame. Every epoch draws
+`pairs_per_epoch` ordered pairs of two different molecules of one series, with equal chance
+for every pair of every series. `generated_share` is the share of the pairs whose
+molecule arrives in a conformation that RDKit generated instead of the crystal one (the
+target is always the crystal pose). The best state on `validation` (pairs) is kept.
+
+#### `PoseNetwork.evaluate(pairs: Sequence[Tuple[PoseMol, PoseMol]], batch: int=64) -> float`
+
+The mean kernel distance (the narrowest width) of the last pass, over pairs.
+
+#### `PoseNetwork.predict(queries: Sequence[PoseMol], template: PoseMol, coords: Optional[Sequence[np.ndarray]]=None, batch: int=64)`
+
+Predict the poses of `queries` in the frame of `template`.
+
+`coords` gives, for every query, the coordinates of all atoms it arrives with (any pose, any
+conformation); the default is the stored coordinates. Returns a list of (N, 3) arrays, one
+for every query, and the predicted kernel distance of each (the confidence: small is
+confident).
+
+#### `PoseNetwork.calibrate(confidence: np.ndarray, correct: np.ndarray, precision: float=0.95, min_share: float=0.1) -> float`
+
+The largest predicted kernel distance below which at least `precision` of the poses
+are right (`correct` is a boolean per pose, e.g. within 1 A), if that covers at least
+`min_share` of the poses. Otherwise no pose is trusted (the threshold is -1).
+
+#### `PoseNetwork.save(path: str) -> None`
+
+#### `PoseNetwork.load(path: str, fieldset, device: str='cpu') -> 'PoseNetwork'`  (class method)
+
+### `available() -> bool`
+
+True when PyTorch is installed, so that the network can be built.
+
+### `atom_features(mol, weights: np.ndarray) -> Tuple[np.ndarray, np.ndarray]`
+
+The invariant features of the heavy atoms of `mol`, and the indices of those atoms.
+
+### `featurise(mol, fieldset, name: Optional[str]=None, conformers: int=0, seed: int=0) -> PoseMol`
+
+The `PoseMol` of an RDKit molecule with hydrogens and one 3D conformation.
+
+`conformers` > 0 adds that many conformations that RDKit generates for the same atoms in
+the same order; they are what a new molecule brings when it has no crystal pose.
+
+### `weighted_kabsch(y, t, w, eps: float=1e-08, jitter: float=0.0)`
+
+The rigid motion that brings points `y` onto points `t` with weights `w`, in closed form.
+
+Shapes: y, t (B, N, 3), w (B, N). Returns the rotation R (B, 3, 3) and the two weighted
+centres, so that `t_i` is approximated by `R (y_i - ybar) + tbar`. The rotation is a proper
+one (determinant +1): a set that is nearly a mirror image is not mirrored.
+
+### `apply_motion(x, R, xbar, tbar)`
+
+`R (x - xbar) + tbar` for a batch of point sets x (B, N, 3).
+
+### `field_kernel(xa, wa, ra, xb, wb, rb, alpha: float, kinds: Sequence[str])`
+
+The CMF kernel of every field between two sets of atoms, as in `atom_kernel_block`.
+
+Shapes: x (B, N, 3), w (B, N, F), r (B, N); `kinds` names the kind of every field, `"gauss"`
+or `"steric"`. Padded atoms must carry the weight 0. Returns (B, F).
+
+### `kernel_distance(xp, xc, w, r, alpha: float, kinds: Sequence[str], mask=None)`
+
+One minus the normalised overlap of two poses of one molecule, per molecule (B,).
+
+The overlap of every field is divided by the square root of the two self overlaps, and the
+fields are averaged with equal weight, as `field_align` does. 0 is the same pose.
+
+### `place_in_frame(mols: Sequence, network: PoseNetwork, template: PoseMol, fieldset, coords: Optional[Sequence[np.ndarray]]=None) -> List[float]`
+
+Set the coordinates of RDKit molecules to the poses the network predicts.
+
+The molecules are changed in place. Returns the confidence (the predicted kernel distance) of
+every molecule. A molecule keeps the atoms and the conformation it has; only the rigid
+placement changes.
 
 ## cmfqsar.poses
 

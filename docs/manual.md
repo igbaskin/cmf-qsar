@@ -9747,6 +9747,167 @@ head = mlip.ChargeHead.load("benchmarks/results/mlip/head.npz")
 q = head.predict(out["features_end"], total=0.0)  # one charge per atom, summing to 0
 ```
 
+## A network that predicts the pose of a molecule in the frame of its series
+
+The alignment of a series is the step of CMF that costs most. The search of plan item C1
+(`variance`: the posterior-variance search with 20 restarts from any orientation) finds the
+crystal pose of every held-out ligand to 1 Å or better, but it takes seconds per molecule. Plan
+item ND6 trains a neural network to predict the pose instead. The network takes a new molecule
+and one *template ligand*, a ligand that already sits in the frame of the series. It returns the
+placement of the molecule in that frame in one forward pass, and a confidence for it.
+`cmfqsar/posenet.py` holds the method. It needs PyTorch, which is optional.
+
+**What the network sees.** Only numbers that do not change when a molecule is rotated or moved:
+for every heavy atom the element, the ring and bond type, the formal charge, the number of
+hydrogens and the five field weights of the program, and the distances between the heavy atoms of
+the same molecule. The pose in which the molecule arrives is never an input. So the predicted
+pose does not depend on it, and this is exact, not approximate. A test checks it.
+
+**What it computes.** A message-passing encoder gives a vector to every atom of the molecule and of
+the template. Cross attention between the two sets of atoms gives, for every atom of the molecule,
+a probability for each template atom and one more for "no counterpart". The atom is sent to the
+probability-weighted position of the template atoms. The rigid motion that fits the atoms of the
+molecule best onto these positions is then found in closed form (a weighted Kabsch fit, with a sign
+correction so that no mirror image is returned) and applied to all atoms, hydrogens included. The
+predicted pose is fed back twice, as the distances between the molecule in that pose and the
+template atoms. A small head predicts the *kernel distance* that the final pose will have to
+the crystal pose; this is the confidence, and a small value means confident.
+
+**The loss.** It is the kernel distance of the plan: one minus the normalised overlap of the CMF
+kernel between the predicted and the crystal pose, with the five fields of the program, at three
+widths (the attenuation factor of the field set, and 0.2 and 0.04 times it). The wide ones keep
+the gradient alive when the pose is far from the answer. The kernel is the one of
+`cmfqsar.kernels.atom_kernel_block`, written in PyTorch so that it can be differentiated, and a
+test checks that the two agree to 10⁻¹⁰ (relative). Two more losses ask for the right template atom
+for every atom of the molecule (found from the crystal poses) and teach the confidence head.
+
+**The data differ from the plan.** The plan asks for series "with more than a few hundred ligands".
+No series of the repository has that many. The 16 FEP sets that C1 judges have 21 to 44 ligands.
+So the network is trained on a *pool* of every series with crystal poses: the 21 FEP sets of
+`examples/openff` and the 67 series of `examples/ross` (the Schrödinger benchmark; 1,254 ligands,
+every ligand in the frame of its protein). A training pair is two ligands of one series, the
+molecule and the template, and its target is the crystal pose of the molecule. The network never
+sees the protein. What it learns is a placement by similarity to a template ligand.
+
+**What is held out.** The judged molecules are the held-out ligands of C1: the same 16 sets, the same
+split (30 %, seed 0), the same scrambling to a random rigid pose, the same reference ligand (the
+training ligand with the highest activity), the same Gaussian-process model and the same two
+measures (the RMSD to the crystal pose without superposition, symmetry-aware, over the heavy atoms,
+and the external R2pred). Every molecule of the pool with the canonical SMILES of a judged molecule
+is removed, in all files. The pool has 1,767 molecules in 88 series. After that removal, and after
+repeated molecules of one series are dropped, 1,227 molecules train the network (21,158 ordered
+pairs) and 121 molecules (10 %) are kept as *validation molecules*, which choose the epoch and
+the confidence threshold. No judged molecule is used for any choice.
+The network trained on this pool is called `pooled`. A second kind, `loso` (leave one protein
+out), is trained without any file of the protein of the judged set. It is reported and is not part
+of the gate.
+
+**The pipeline.** (1) The network gives a pose and a confidence. (2) Where the confidence is better
+than a threshold, the pose is refined by the search of C1 started at the predicted pose (2
+restarts, a turn of at most 30°). (3) Elsewhere the full search of C1 runs from the scrambled pose.
+The threshold is the largest predicted kernel distance below which, on the validation molecules,
+at least 95 % of the raw network poses are within 1 Å of the crystal pose, if that covers at
+least 10 % of them. Otherwise no pose is trusted.
+
+**The gate** (written in the docstring of `benchmarks/run_posenet.py` before any measured run).
+(i) The share of held-out ligands within 1 Å, pooled over the 16 sets, is for the pipeline at most
+5 points below that of the full search, and the pipeline costs less per molecule. (ii) The 95 %
+bootstrap interval (2,000 resamples of the molecules) of the mean difference of the squared error
+of the predicted activity, pipeline minus search, is not entirely above zero. If both hold, the
+network with refinement replaces the full search where it trusts its pose. If (i) holds and (ii)
+fails, the network is a source of starting poses for the search only. If (i) fails, the network is
+not used.
+
+**What was measured** (140 held-out ligands of 16 sets; the machine had nothing else to do while the
+times were measured; the seconds include featurising the molecule):
+
+| Method | Median RMSD (Å) | Within 1 Å | Within 2 Å | Seconds per molecule |
+|---|---:|---:|---:|---:|
+| scrambled start | 5.22 | 0 % | 0 % | 0.00 |
+| substructure superposition (`mcs`) | 0.10 | 94 % | 99 % | 0.39 |
+| full search of C1 (`search`) | 0.10 | 100 % | 100 % | 3.03 |
+| network alone (`net`) | 0.10 | 99 % | 100 % | 0.01 |
+| network, then refinement for every molecule (`refine`) | 0.10 | 100 % | 100 % | 0.46 |
+| the pipeline (`pipeline`) | 0.10 | 100 % | 100 % | 0.46 |
+
+* **The gate is met.** (i) The pipeline finds 100 % of the ligands within 1 Å, as the search does,
+  and costs 0.46 s per molecule against 3.03 s, a factor of 6.6. (ii) The mean difference of the
+  squared error of the predicted activity is -0.0000, and its interval is -0.0000 to +0.0000. The
+  network poses give the same predictions as the searched poses, for all 16 sets (the R2pred of the
+  two are equal to three decimals on every set).
+* **The refinement is most of the cost, and the confidence does not choose.** The network alone
+  takes 0.01 s per molecule and finds 99 % of the ligands within 1 Å (139 of 140). The refinement
+  takes 0.45 s and brings the one wrong pose (pde10, 1.17 Å) to the crystal pose. The
+  confidence of that pose is the median of its set, so it does not tell which pose needs the
+  refinement. The threshold trusts all 140 ligands, so the pipeline refined every one and the
+  fallback to the full search was never used. These data do not test the fallback.
+* **Little leakage.** 4 of the 140 ligands have a molecule of the same connectivity (same atoms and
+  bonds, any charge or stereochemistry) in the training pool, from another file. Without them the
+  network alone is within 1 Å for 99.3 % of the ligands and the pipeline for 100 %.
+* **A new protein is harder for the raw network.** For `loso`, which never saw a file of the protein
+  of the judged set, the network alone is within 1 Å for 87 % of the ligands (median 0.24 Å,
+  98 % within 2 Å). The pipeline reaches 99 %, at 0.42 s per molecule against 3.01 s (a factor of
+  7.1); the mean difference of the squared error of the predicted activity is +0.0149 (interval
+  -0.0000 to +0.0447), so the same test as the gate is passed. The worst sets for the raw network are
+  pde10 (50 %), syk (54 %) and ptp1b (57 %). The validation molecules cannot show this: they come
+  from series of other proteins and the raw network finds 98 to 100 % of them, so the threshold of
+  every `loso` model trusts all poses, and the refinement does the work.
+* **A molecule in a generated conformation.** A new molecule arrives with a conformation that a
+  program generated, not with the crystal one. On the held-out ligands, with a conformation that
+  RDKit generated (the protocol of C1 for regenerated conformations), the raw network, which was
+  trained on crystal conformations only, has a median RMSD of 1.88 Å, 14 % within 1 Å and 54 %
+  within 2 Å. The best rigid placement of those conformations leaves a median RMSD of 1.68 Å, so
+  the network is a median of 0.13 Å above the limit of any rigid method and is within 0.5 Å of that
+  limit for 85 % of the ligands. The rigid methods of C1 give about the same (`mcs`: 1.94 Å, 15 %
+  within 1 Å, 54 % within 2 Å). Here the conformation limits the result, not the placement, and
+  only a method that bends the molecule (the flexible search of plan item C2, 1.51 Å) goes below it.
+
+**What this says.** For a ligand of a series whose frame is known from a template ligand, a
+network trained on crystal poses of other series places it as well as the search does, in 0.01 s
+instead of 3 s. A short refinement removes the rare wrong pose, and costs 45 times as much as the
+network. The substructure superposition is cheaper than the search too (0.39 s) and finds 94 %,
+so the network is worth its training where a common substructure is not enough: pde10, p38 and
+shp2 in C1.
+
+**Limits.** (1) The network needs a template ligand in the frame, so it replaces the search and not
+the frame itself. (2) It places a rigid conformation. A molecule that bends differently from the
+crystal cannot be placed better than the limit above. (3) The 16 sets have 6 to 13 held-out ligands
+each, 140 in all, and one raw pose is wrong, so a rate of 99 % has a wide interval. (4) The
+confidence is not shown to find the poses that are wrong, because there is one. A user who needs
+to know has to refine every pose, as the gate did. (5) The network was trained on crystal
+conformations. Training with generated conformations is built (`generated_share` of
+`PoseNetwork.fit`) and was not run. (6) The data are congeneric series. A molecule that shares
+little with the template is outside what was tested. (7) The module is not in the command line or
+the window.
+
+**Cost.** The pooled network trained for 45 minutes (25 epochs of 4,000 pairs, 24 threads, with
+other jobs running). Each of the 15 networks of `loso` trained for 26 to 30 minutes (15 epochs,
+four at once). A prediction takes 0.01 s per molecule on the processor, including the
+featurising. The weights of the pooled network are in `benchmarks/results/posenet/pooled.pt`
+(1 MB).
+
+```bash
+python benchmarks/run_posenet.py --stage pool                  # features of 1,767 ligands
+python benchmarks/run_posenet.py --stage train                 # the pooled network
+python benchmarks/run_posenet.py --stage judge                 # the 16 sets
+python benchmarks/run_posenet.py --stage leak                  # molecules known in another form
+python benchmarks/run_posenet.py --stage reconform             # generated conformations
+python benchmarks/run_posenet.py --stage loso --sets jnk1 p38  # train without the protein
+python benchmarks/run_posenet.py --stage judge --tag loso      # judge those networks
+python benchmarks/run_posenet.py --report                      # results/posenet/table.md
+```
+
+```python
+from cmfqsar import posenet as pn
+from cmfqsar.fields import FieldSet
+
+fs = FieldSet.create(physchem=["electrostatic", "steric", "hydrophobic", "hba", "hbd"],
+                     alpha=0.5, charge_model="gasteiger", param_scheme="rdkit")
+net = pn.PoseNetwork.load("benchmarks/results/posenet/pooled.pt", fs)
+template = pn.featurise(reference_mol, fs)             # a ligand that sits in the frame
+confidence = pn.place_in_frame(new_mols, net, template, fs)   # sets the coordinates in place
+```
+
 ## Screening a library that does not fit in memory
 
 Everything above loads a data set, builds every molecule's fields and keeps them. That is right

@@ -343,7 +343,7 @@ development plan (stages ND1 to ND3). ND1 was measured on 20 November 2026
 (`results/featuriser/`), ND2 on 21 November 2026 (`results/learnable/`), ND14c on
 22 November 2026 (`results/device/`, `results/device_hops/`) and ND14a on 23 November 2026
 (`results/amplitudes/`) ND14b on 23 November 2026 (`results/deviceview/`), ND8 on 1 December 2026
-(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`); it becomes paper 19 when they are compared with the published networks
+(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`) and ND6 on 2 December 2026 (`results/posenet/`); it becomes paper 19 when they are compared with the published networks
 on COMPAS-1.
 
 ### 1. Software paper
@@ -1069,7 +1069,10 @@ COMPAS-1D, 2D and 3D, and from 800 molecules on it is worse than a plain Gaussia
 coordinates. ND5 was measured on 1 December 2026: a ridge readout of the hidden states of
 UMA gives Hirshfeld charges with a mean absolute error of 0.0044 e, but the five fields from these
 charges beat the xTB charges on one Sutherland series of eight, and the UMA-relaxed geometry costs
-8 to 52 times as much as xtb. The comparison with the
+8 to 52 times as much as xtb. ND6 was measured on 2 December 2026: a network that places a
+molecule in the frame of a series from one template ligand finds 100 % of 140 held-out ligands within
+1 A after a short refinement, as the full search does, at 0.46 s per molecule against 3.03 s; the
+network alone finds 99 % in 0.01 s, and 87 % on a protein it has not seen. The comparison with the
 published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series

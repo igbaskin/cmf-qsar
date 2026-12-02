@@ -1807,6 +1807,28 @@ def registry() -> List[Benchmark]:
                            "--stage head"],
                   report=lambda: _write_table("mlip", _mod("run_mlip").write_table()),
                   tables=["mlip/table.md"]),
+        Benchmark("posenet",
+                  "a network that predicts the pose of a molecule in the frame of its series "
+                  "(plan item ND6): trained on 1,227 ligands of 88 series with crystal poses "
+                  "(examples/openff and examples/ross; the judged ligands removed), it places "
+                  "the held-out ligands of the 16 FEP sets of the poses benchmark from one "
+                  "template ligand, and the placement is refined by a short local search or, "
+                  "where the network does not trust it, replaced by the full search; the "
+                  "RMSD to the crystal pose, the cost per molecule and the external R2pred "
+                  "against the full search of plan item C1, the model trained without any "
+                  "file of the protein, and a molecule in a generated conformation (needs "
+                  "PyTorch; the pool and the models are rebuilt, and the cost is the "
+                  "summed training time of 16 networks)",
+                  "run_posenet.py", "posenet",
+                  compute=[["--stage", "pool"], ["--stage", "train"], ["--stage", "judge"],
+                           ["--stage", "leak"], ["--stage", "reconform"],
+                           ["--stage", "loso"], ["--stage", "judge", "--tag", "loso"]],
+                  minutes="540",       # measured: 45 the pooled network, 26 to 30 each of the
+                                       # 15 others (four at once on 24 threads), 25 each of the
+                                       # two judging runs, a few the rest
+                  report=lambda: _write_table(
+                      "posenet", _mod("run_posenet").write_table()),
+                  tables=["posenet/table.md"]),
         Benchmark("fieldflow",
                   "a normalizing flow on the landmark features as the density of a series "
                   "(plan item ND12): the negative log-likelihood against the Gaussian-process "

@@ -1,0 +1,16 @@
+  syk (pooled): n 13; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 4.80 pipeline 0.78
+  hif2a (pooled): n 11; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.31 pipeline 0.32
+  bace (pooled): n 11; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 4.09 pipeline 0.52
+  pde10 (pooled): n 10; within 1 A  search 100%  net 90%  pipeline 100%; trusted 100%; s/molecule search 4.67 pipeline 0.61
+  bace_hunt (pooled): n 10; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 3.55 pipeline 0.48
+  pfkfb3 (pooled): n 10; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.96 pipeline 0.48
+  cdk8 (pooled): n 9; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.79 pipeline 0.56
+  p38 (pooled): n 9; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.48 pipeline 0.41
+  eg5 (pooled): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 3.00 pipeline 0.51
+  tnks2 (pooled): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.12 pipeline 0.32
+  mcl1 (pooled): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.28 pipeline 0.32
+  shp2 (pooled): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.00 pipeline 0.29
+  ptp1b (pooled): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.28 pipeline 0.38
+  thrombin (pooled): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.70 pipeline 0.37
+  jnk1 (pooled): n 6; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 1.60 pipeline 0.24
+  pde2 (pooled): n 6; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.31 pipeline 0.38

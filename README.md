@@ -6735,6 +6735,27 @@ python benchmarks/run_mlip.py --stage gain       # the seven rows of every serie
 python benchmarks/run_mlip.py --report           # results/mlip/table.md
 ```
 
+### A network that predicts the pose of a molecule in the frame of its series
+
+`cmfqsar/posenet.py` (PyTorch, optional) predicts the pose of a new molecule in the frame of a
+series from one template ligand that sits in that frame. The network sees only rotation-invariant
+numbers (the atoms, their five field weights and the distances inside the molecule), so its answer
+does not depend on the pose in which the molecule arrives. It was trained with the kernel distance
+of the program as the loss, on 1,227 ligands of 88 series with crystal poses (no series of the
+repository has a few hundred ligands, so the 21 FEP sets and the 67 series of the Schroedinger
+benchmark were pooled). Plan item ND6 judged it with the protocol of plan item C1
+(`benchmarks/run_posenet.py`): on the 140 held-out ligands of 16 FEP sets, scrambled to a random
+pose, the network with a short refinement finds 100 % of them within 1 A, as the full search does,
+at 0.46 s per molecule against 3.03 s. The gate is met. The network alone takes 0.01 s and finds
+99 %. On a protein it has not seen the network alone finds 87 % and the pipeline 99 %. The
+confidence does not find the one wrong pose, so every pose was refined, and the fallback to the full
+search was never used. The module is not in the command line or the window.
+
+```bash
+python benchmarks/run_posenet.py --stage judge       # the 16 sets with the pooled network
+python benchmarks/run_posenet.py --report            # results/posenet/table.md
+```
+
 ### A simulation as a conformational ensemble
 
 The ensemble mode does not care where the conformations come from. `cmfqsar/trajectory.py` (plan
