@@ -6753,8 +6753,10 @@ search was never used. Two checks that followed: a blind search of the same cost
 network) finds only 84 %, so the network adds value, but a blind search of 5 restarts finds 96 % at
 0.88 s, so the saving against a fair search is a factor of 1.9 and not 6.6. For a molecule in a
 generated conformation the raw network is within 0.5 A of the best rigid placement for 85 % of the
-molecules and the refinement lowers this to 56 %. The module is not in the command line or the
-window.
+molecules and the refinement lowers this to 56 %. A network trained with generated conformations
+raises the raw network to 95 % (the better of the older network and `mcs` has 86 %), with no loss
+for crystal conformations (98.6 % against 99.3 % within 1 A); the refinement still lowers it to
+57 %. The module is not in the command line or the window.
 
 ```bash
 python benchmarks/run_posenet.py --stage judge       # the 16 sets with the pooled network

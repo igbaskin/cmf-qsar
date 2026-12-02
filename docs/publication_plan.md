@@ -1075,7 +1075,9 @@ molecule in the frame of a series from one template ligand finds 100 % of 140 he
 network alone finds 99 % in 0.01 s, and 87 % on a protein it has not seen. A blind search of the
 same cost finds 84 %, so the network adds value, but against a search of 5 restarts (96 % at 0.88 s)
 the saving is a factor of 1.9; for a generated conformation the raw network is better than the
-refined pipeline (85 % against 56 % within 0.5 A of the best rigid placement). The comparison with the
+refined pipeline (85 % against 56 % within 0.5 A of the best rigid placement). A network trained
+with generated conformations reaches 95 %, against 86 % for the substructure superposition, with no
+loss for crystal conformations (one seed, one conformer generator). The comparison with the
 published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series

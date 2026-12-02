@@ -95,6 +95,40 @@ predicted activity (``pipeline`` minus ``search``) is not entirely above zero. T
 on crystal conformations only, so the confidence may now refuse poses: the share that is trusted is
 reported, and this is a real use of the fallback to the full search.
 
+Training with generated conformations (named on 2 December 2026, before it was run)
+------------------------------------------------------------------------------------
+The pooled model saw crystal conformations only. For a generated conformation its raw pose is
+within 0.5 A of the best rigid placement for 85 % of the ligands, and ``mcs`` reaches 86 %. A model
+that was trained on the inputs it will meet should do better. ``--stage confs`` generates 4
+conformations for every molecule of the pool with ``regenerate_conformation`` (the function that
+makes the judged inputs; seeds 1000 to 1003, never the seeds of the judged molecules). ``--stage
+gentrain`` trains a second model with the same data, the same settings and the same seed as the
+pooled one, except that half of the pairs (``generated_share`` 0.5) bring the molecule in one of its
+generated conformations. The target is always the crystal pose. The confidence threshold is chosen
+on the validation molecules in a generated conformation (seed 1050), with "found" meaning within
+0.5 A of the best rigid placement. ``--stage genjudge`` judges this model on the same 140 ligands,
+the same split and the same scrambling, in both kinds of conformation. The rows of ``search``,
+``mcs`` and the blind controls are read from the earlier records (the start poses are the same,
+which is checked), so only the network rows are measured again.
+
+The test (one model, one seed; the result is read as it is):
+
+(G1) *Generated conformations.* The share of ``net`` of the new model within 0.5 A of the limit is
+at least 5 points above the larger of the two shares of the pooled model's ``net`` and of ``mcs``
+(that is, the new model beats the best of them), and the 95 % bootstrap interval (2,000 resamples
+of the molecules, paired) of this difference lies entirely above zero.
+
+(G2) *No harm for crystal conformations.* The share of ``net`` of the new model within 1 A for
+crystal conformations is at most 5 points below that of the pooled model (99 %).
+
+(G3) *The prediction.* The mean difference of the squared error of the predicted activity, ``net``
+of the new model minus ``mcs``, for generated conformations, has an interval that is not entirely
+above zero.
+
+The test is met when G1, G2 and G3 hold. Not part of it and reported: the pipeline of the new model
+(refinement where trusted, the full search elsewhere), the share of molecules the confidence trusts
+and whether the trusted ones are the better ones, which is the first real use of the fallback.
+
 Stages
 ------
     python benchmarks/run_posenet.py --stage pool                 # features of every ligand
@@ -104,6 +138,9 @@ Stages
     python benchmarks/run_posenet.py --stage judge --tag loso     # judge those models
     python benchmarks/run_posenet.py --stage control              # blind controls (crystal conformations)
     python benchmarks/run_posenet.py --stage generated            # generated conformations, with controls
+    python benchmarks/run_posenet.py --stage confs                # generated conformations of the pool
+    python benchmarks/run_posenet.py --stage gentrain             # the model trained with them
+    python benchmarks/run_posenet.py --stage genjudge             # judge it, both kinds of conformation
     python benchmarks/run_posenet.py --report                     # results/posenet/table.md
 """
 from __future__ import annotations
@@ -155,6 +192,15 @@ CONTROLS = [("blind_refine", dict(REFINE))] + [
     (f"search_{k}", dict(restarts=k, max_rotation_deg=180.0)) for k in (1, 2, 3, 5)]
 CONTROL_ROWS = tuple(k for k, _ in CONTROLS)
 NEAR_LIMIT = 0.5             # generated conformations: within this of the best rigid placement, A
+GEN_SHARE = 0.5              # training: share of the pairs whose molecule is a generated conformation
+GEN_CONFORMERS = 4           # generated conformations per training molecule
+GEN_SEED = 1000              # seeds of the training conformations: 1000 .. 1003
+GEN_VAL_SEED = 1050          # seed of the validation conformations
+GAIN = 0.05                  # G1, G2: the share that must be gained, or may be lost
+GEN_TRAIN = dict(TRAIN, generated_share=GEN_SHARE)
+#: the model trained with generated conformations is judged in both kinds of conformation; the rows
+#: that do not use the network are read from these earlier records
+GEN_TAGS = {"gen_generated": "generated", "gen_crystal": "control"}
 
 
 def _say(msg):
@@ -306,12 +352,15 @@ def calibrate_on(net, val):
             else float("nan")}
 
 
-def train_model(tag, exclude_protein, cfg, seed=0, threads=None):
+def train_model(tag, exclude_protein, cfg, seed=0, threads=None, generated=False):
     import torch
     if threads:
         torch.set_num_threads(int(threads))
     fs = fieldset()
     pool = load_pool()
+    if generated:
+        with open(os.path.join(CACHE, "pool_conformers.pkl"), "rb") as fh:
+            _say(f"{tag}: {attach_conformers(pool, pickle.load(fh))} molecules have generated conformations")
     banned = blacklist(fs)
     groups, val, info = training_groups(pool, banned, exclude_protein, seed)
     pairs = sum(len(g) * (len(g) - 1) for g in groups)
@@ -322,11 +371,19 @@ def train_model(tag, exclude_protein, cfg, seed=0, threads=None):
     net.fit(groups, validation=val[:200], seed=seed, log=_say, **cfg)
     seconds = time.time() - t0
     cal = calibrate_on(net, val)
-    rec = {"tag": tag, "exclude_protein": exclude_protein, "training": info, "pairs": pairs,
+    if generated:                            # the threshold that is kept is the generated one
+        crystal_cal = cal
+        cal = calibrate_generated(net, val)
+    rec = {"tag": tag, "generated": bool(generated),
+           "crystal_calibration": crystal_cal if generated else None, "exclude_protein": exclude_protein, "training": info, "pairs": pairs,
            "config": dict(net.config), "fit": cfg, "seconds": seconds, "calibration": cal,
            "history": [vars(h) for h in net.history]}
-    _say(f"{tag}: threshold {cal['threshold']:.4f}, validation within 1 A "
-         f"{cal['within_1A']:.0%}, trusted {cal['trusted_share']:.0%}")
+    if generated:
+        _say(f"{tag}: threshold {cal['threshold']:.4f}, validation within {NEAR_LIMIT} A of the limit "
+             f"{cal['within_limit']:.0%}, trusted {cal['trusted_share']:.0%}")
+    else:
+        _say(f"{tag}: threshold {cal['threshold']:.4f}, validation within 1 A "
+             f"{cal['within_1A']:.0%}, trusted {cal['trusted_share']:.0%}")
     return net, rec
 
 
@@ -342,6 +399,104 @@ def stage_train(force=False, threads=None):
         json.dump(rec, fh, indent=1)
 
 
+def _conformers_of(job):
+    """Worker: the generated conformations of one molecule (all atoms, the frame of the crystal)."""
+    mol, seed0 = job
+    ref = np.asarray(mol.GetConformer().GetPositions(), float)
+    out = []
+    for k in range(GEN_CONFORMERS):
+        g = regenerate_conformation(Chem.Mol(mol), seed=seed0 + k)
+        x = np.asarray(g.GetConformer().GetPositions(), float)
+        if not np.allclose(x, ref):          # a failed embedding returns the crystal conformation
+            out.append(x)
+    return out
+
+
+def conformer_key(series, m):
+    return f"{series}|{m.smiles}"
+
+
+def attach_conformers(pool, conf):
+    """Give every molecule of the pool its generated conformations; returns how many have some."""
+    n = 0
+    for key, entry in pool.items():
+        for m in entry["mols"]:
+            c = conf.get(conformer_key(key, m), [])
+            m.conformers = [np.asarray(x, float) for x in c]
+            n += bool(c)
+    return n
+
+
+def stage_confs(force=False, workers=None):
+    """Generate GEN_CONFORMERS conformations of every molecule of the pool (``regenerate_conformation``)."""
+    path = os.path.join(CACHE, "pool_conformers.pkl")
+    if os.path.exists(path) and not force:
+        _say(f"confs: {path} exists")
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    pool = load_pool()
+    keys, jobs, seen = [], [], set()
+    for key in sorted(pool):
+        for m in pool[key]["mols"]:
+            k = conformer_key(key, m)
+            if k not in seen:                # the first of equal molecules of a series, as the groups
+                seen.add(k)
+                keys.append(k)
+                jobs.append((m.mol, GEN_SEED))
+    workers = workers or max(1, min(8, (os.cpu_count() or 2) - 2))
+    t0 = time.time()
+    _say(f"confs: {len(jobs)} molecules, {GEN_CONFORMERS} conformations each, {workers} processes")
+    with ProcessPoolExecutor(workers) as ex:
+        res = list(ex.map(_conformers_of, jobs, chunksize=8))
+    conf = dict(zip(keys, res))
+    with open(path, "wb") as fh:
+        pickle.dump(conf, fh)
+    got = sum(len(v) for v in res)
+    _say(f"confs: {got} conformations in {time.time() - t0:.0f} s; "
+         f"{sum(1 for v in res if not v)} molecules have none")
+
+
+def calibrate_generated(net, val):
+    """The confidence threshold from validation molecules that arrive in a generated conformation.
+
+    Found means within NEAR_LIMIT of the best rigid placement of the conformation."""
+    by_template = {}
+    for q, t in val:
+        by_template.setdefault(id(t), (t, []))[1].append(q)
+    conf, rmsd, limit = [], [], []
+    for t, qs in by_template.values():
+        gens = [regenerate_conformation(Chem.Mol(q.mol), seed=GEN_VAL_SEED + j) for j, q in enumerate(qs)]
+        coords = [np.asarray(g.GetConformer().GetPositions(), float) for g in gens]
+        poses, c = net.predict(qs, t, coords=coords)
+        for q, g, p, ci in zip(qs, gens, poses, c):
+            m = Chem.Mol(q.mol)
+            m.GetConformer().SetPositions(np.asarray(p, float))
+            conf.append(float(ci))
+            rmsd.append(pose_rmsd(m, q.mol))
+            limit.append(conformer_limit(g, q.mol))
+    conf, rmsd, limit = np.array(conf), np.array(rmsd), np.array(limit, float)
+    found = rmsd <= limit + NEAR_LIMIT                      # nan limits are never found
+    thr = net.calibrate(conf, found, PRECISION, MIN_TRUSTED)
+    trusted = float(np.mean(conf <= thr)) if thr >= 0 else 0.0
+    return {"threshold": thr, "validation_molecules": len(rmsd), "median_rmsd": float(np.median(rmsd)),
+            "median_limit": float(np.nanmedian(limit)), "within_limit": float(np.mean(found)),
+            "trusted_share": trusted,
+            "trusted_within_limit": float(np.mean(found[conf <= thr])) if thr >= 0 and trusted > 0
+            else float("nan")}
+
+
+def stage_gentrain(force=False, threads=None):
+    out = os.path.join(RESULTS, "gentrained.json")
+    if os.path.exists(out) and not force:
+        _say(f"gentrain: {out} exists")
+        return
+    os.makedirs(RESULTS, exist_ok=True)
+    net, rec = train_model("generated", None, GEN_TRAIN, threads=threads, generated=True)
+    net.save(os.path.join(RESULTS, "gentrained.pt"))
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+
+
 # ----------------------------------------------------------------------------------------------
 # judging one set
 # ----------------------------------------------------------------------------------------------
@@ -352,7 +507,7 @@ def _poser(name, probe, ctx):
     return time.time() - t0
 
 
-def judge_set(name, net, tag, force=False, reconform=False, controls=False):
+def judge_set(name, net, tag, force=False, reconform=False, controls=False, reuse=None):
     out = os.path.join(RESULTS, "judge", f"{name}__{tag}.json")
     if os.path.exists(out) and not force:
         _say(f"  {name} ({tag}): done")
@@ -386,19 +541,33 @@ def judge_set(name, net, tag, force=False, reconform=False, controls=False):
 
     rows = {}
     rows["scrambled"] = dict(zip(("rmsd", "pred"), measure(start)), seconds=[0.0] * n)
-    # --- the search of C1, one molecule at a time so that every molecule has its own time
-    searched, t_search = [], []
-    for s in start:
-        m = Chem.Mol(s)
-        t_search.append(_poser("variance", [m], ctx_search))
-        searched.append(m)
-    rows["search"] = dict(zip(("rmsd", "pred"), measure(searched)), seconds=t_search)
-    mcs_poses, t_mcs = [], []
-    for s in start:
-        m = Chem.Mol(s)
-        t_mcs.append(_poser("mcs", [m], ctx_search))
-        mcs_poses.append(m)
-    rows["mcs"] = dict(zip(("rmsd", "pred"), measure(mcs_poses)), seconds=t_mcs)
+    old = None
+    if reuse:        # the rows that do not depend on the network are read from an earlier record
+        with open(os.path.join(RESULTS, "judge", f"{name}__{reuse}.json"), encoding="utf-8") as fh:
+            old = json.load(fh)
+        same = np.allclose(rows["scrambled"]["rmsd"], old["rows"]["scrambled"]["rmsd"], atol=1e-6)
+        if reconform:
+            same = same and np.allclose(old["limit"], limit, atol=1e-6, equal_nan=True)
+        if not same:
+            raise RuntimeError(f"{name}: the start poses differ from those of the record '{reuse}'")
+    if old is not None:
+        rows["search"], rows["mcs"] = old["rows"]["search"], old["rows"]["mcs"]
+        t_search = old["rows"]["search"]["seconds"]
+        searched = None
+    else:
+        # --- the search of C1, one molecule at a time so that every molecule has its own time
+        searched, t_search = [], []
+        for s in start:
+            m = Chem.Mol(s)
+            t_search.append(_poser("variance", [m], ctx_search))
+            searched.append(m)
+        rows["search"] = dict(zip(("rmsd", "pred"), measure(searched)), seconds=t_search)
+        mcs_poses, t_mcs = [], []
+        for s in start:
+            m = Chem.Mol(s)
+            t_mcs.append(_poser("mcs", [m], ctx_search))
+            mcs_poses.append(m)
+        rows["mcs"] = dict(zip(("rmsd", "pred"), measure(mcs_poses)), seconds=t_mcs)
     # --- the network
     t0 = time.time()
     tmpl = PN.featurise(ref, fs, names[ref_i])
@@ -423,10 +592,20 @@ def judge_set(name, net, tag, force=False, reconform=False, controls=False):
                           seconds=[a + b for a, b in zip(t_net, t_ref)])
     thr = net.threshold
     trusted = [bool(c <= thr) for c in conf]
-    pipe = [refined[k] if trusted[k] else searched[k] for k in range(n)]
     t_pipe = [t_net[k] + (t_ref[k] if trusted[k] else t_search[k]) for k in range(n)]
-    rows["pipeline"] = dict(zip(("rmsd", "pred"), measure(pipe)), seconds=t_pipe)
-    if controls:                        # the same search without the network
+    if old is None:
+        pipe = [refined[k] if trusted[k] else searched[k] for k in range(n)]
+        rows["pipeline"] = dict(zip(("rmsd", "pred"), measure(pipe)), seconds=t_pipe)
+    else:
+        rs, rr = old["rows"]["search"], rows["refine"]
+        rows["pipeline"] = {"rmsd": [rr["rmsd"][k] if trusted[k] else rs["rmsd"][k] for k in range(n)],
+                            "pred": [rr["pred"][k] if trusted[k] else rs["pred"][k] for k in range(n)],
+                            "seconds": t_pipe}
+    if controls and old is not None:
+        for label in CONTROL_ROWS:
+            if label in old["rows"]:
+                rows[label] = old["rows"][label]
+    elif controls:                      # the same search without the network
         for label, cfg in CONTROLS:
             ctx = dict(base, **cfg)
             posed, secs = [], []
@@ -436,7 +615,7 @@ def judge_set(name, net, tag, force=False, reconform=False, controls=False):
                 posed.append(m)
             rows[label] = dict(zip(("rmsd", "pred"), measure(posed)), seconds=secs)
     rec = {"set": name, "tag": tag, "n": n, "n_train": len(tr), "threshold": thr,
-           "reconform": bool(reconform), "limit": limit,
+           "reconform": bool(reconform), "limit": limit, "reuse": reuse,
            "confidence": conf, "trusted": trusted, "observed": [float(y[i]) for i in te],
            "train_mean": train_mean, "rows": rows}
     with open(out, "w", encoding="utf-8") as fh:
@@ -458,10 +637,12 @@ def stage_judge(sets, tag="pooled", force=False, threads=None):
     fs = fieldset()
     for name in sets:
         path = (os.path.join(CACHE, f"loso_{name}.pt") if tag == "loso"
+                else os.path.join(RESULTS, "gentrained.pt") if tag in GEN_TAGS
                 else os.path.join(RESULTS, "pooled.pt"))
         net = PN.PoseNetwork.load(path, fs)
-        judge_set(name, net, tag, force=force, reconform=(tag == "generated"),
-                  controls=(tag in ("control", "generated")))
+        judge_set(name, net, tag, force=force, reconform=(tag in ("generated", "gen_generated")),
+                  controls=(tag in ("control", "generated") or tag in GEN_TAGS),
+                  reuse=GEN_TAGS.get(tag))
 
 
 def stage_loso(sets, force=False, threads=None):
@@ -751,6 +932,7 @@ def report(results=RESULTS):
                 out += ["**The gate is not met.** The network is not used and is recorded under rule 5.",
                         ""]
     out += control_section(results)
+    out += gentrain_section(results)
     out += extra_checks(results)
     return "\n".join(out)
 
@@ -828,6 +1010,107 @@ def control_section(results=RESULTS):
     return out
 
 
+def gentrain_verdict(results=RESULTS):
+    """The test of the model trained with generated conformations (G1, G2, G3 of the docstring)."""
+    new_g, old_g = load_judged("gen_generated", results), load_judged("generated", results)
+    new_c, old_c = load_judged("gen_crystal", results), load_judged("control", results)
+    if not (new_g and old_g and new_c and old_c) or set(new_g) != set(old_g) or set(new_c) != set(old_c):
+        return None
+    rg, ro = pooled_rows(new_g), pooled_rows(old_g)
+    rc, rco = pooled_rows(new_c), pooled_rows(old_c)
+    near_new, near_old, near_mcs = near_limit(rg["net"]), near_limit(ro["net"]), near_limit(ro["mcs"])
+    s_new, s_old, s_mcs = (float(np.mean(v)) for v in (near_new, near_old, near_mcs))
+    best_name, best = ("mcs", near_mcs) if s_mcs >= s_old else ("net (pooled model)", near_old)
+    d1 = bootstrap_difference(near_new.astype(float), best.astype(float))
+    g1 = bool(s_new - max(s_old, s_mcs) >= GAIN and d1[1] > 0.0)
+    c_new = float(np.mean(rc["net"]["rmsd"] <= ACCEPT))
+    c_old = float(np.mean(rco["net"]["rmsd"] <= ACCEPT))
+    g2 = bool(c_new >= c_old - GAIN)
+    d3 = bootstrap_difference(rg["net"]["se"], ro["mcs"]["se"])
+    g3 = bool(not (d3[1] > 0.0))
+    lim = np.asarray(rg["net"]["limit"], float)
+    trusted = np.concatenate([r["trusted"] for r in new_g.values()]).astype(bool)
+    ok = ~np.isnan(lim)
+    t_ok = trusted[ok]
+    pipe = float(np.mean(near_limit(rg["pipeline"])))
+    ref = float(np.mean(near_limit(rg["refine"])))
+    return {"share_new": s_new, "share_old": s_old, "share_mcs": s_mcs, "best": best_name,
+            "difference_share": d1, "g1": g1, "crystal_new": c_new, "crystal_old": c_old, "g2": g2,
+            "difference_se": d3, "g3": g3, "met": bool(g1 and g2 and g3),
+            "trusted": float(np.mean(trusted)),
+            "net_near_trusted": float(np.mean(near_new[t_ok])) if t_ok.any() else float("nan"),
+            "net_near_untrusted": float(np.mean(near_new[~t_ok])) if (~t_ok).any() else float("nan"),
+            "share_pipeline": pipe, "share_refine": ref,
+            "seconds_pipeline": float(np.mean(rg["pipeline"]["seconds"])),
+            "n": int(len(near_new))}
+
+
+def _seconds(label, w):
+    """Seconds per molecule; the rows of the new model were timed on a slow machine."""
+    return "slow machine" if "model with generated" in label else f"{np.mean(w['seconds']):.2f}"
+
+
+def gentrain_section(results=RESULTS):
+    out = []
+    v = gentrain_verdict(results)
+    if v is None:
+        return out
+    rec = json.load(open(os.path.join(results, "gentrained.json"), encoding="utf-8"))
+    c, tr = rec["calibration"], rec["training"]
+    rg = pooled_rows(load_judged("gen_generated", results))
+    ro = pooled_rows(load_judged("generated", results))
+    rc = pooled_rows(load_judged("gen_crystal", results))
+    rco = pooled_rows(load_judged("control", results))
+    out += ["## Training with generated conformations", "",
+            f"A second model with the same data, settings and seed as the pooled model, except that "
+            f"{GEN_SHARE:.0%} of the pairs bring the molecule in one of {GEN_CONFORMERS} conformations "
+            f"that RDKit generated (the target is always the crystal pose). {tr['molecules']:,} "
+            f"molecules, {rec['seconds'] / 60:.0f} minutes. On the {c['validation_molecules']} "
+            f"validation molecules in a generated conformation the raw pose is within {NEAR_LIMIT} A of "
+            f"the best rigid placement for {c['within_limit']:.0%}; the confidence threshold "
+            f"({c['threshold']:.4f}) trusts {c['trusted_share']:.0%} of them.", "",
+            "Generated conformations (the same 140 ligands, split and scrambling as before; the rows of "
+            "`search` and `mcs` are read from the earlier record):", "",
+            "| method | median RMSD (A) | median excess over the limit (A) | "
+            f"within {NEAR_LIMIT} A of the limit | seconds per molecule |", "|---|---:|---:|---:|---:|"]
+    for label, rows, k in (("mcs", ro, "mcs"), ("search", ro, "search"),
+                           ("net, pooled model", ro, "net"), ("net, model with generated conformations", rg, "net"),
+                           ("refine, model with generated conformations", rg, "refine"),
+                           ("pipeline, model with generated conformations", rg, "pipeline")):
+        w = rows[k]
+        lim = np.asarray(w["limit"], float)
+        out.append(f"| {label} | {np.median(w['rmsd']):.2f} | {np.nanmedian(w['rmsd'] - lim):.2f} | "
+                   f"{np.mean(near_limit(w)):.0%} | {_seconds(label, w)} |")
+    out += ["", "Crystal conformations (the harm check):", "",
+            "| method | within 1 A | seconds per molecule |", "|---|---:|---:|"]
+    for label, rows, k in (("net, pooled model", rco, "net"), ("net, model with generated conformations", rc, "net"),
+                           ("pipeline, model with generated conformations", rc, "pipeline")):
+        w = rows[k]
+        out.append(f"| {label} | {np.mean(w['rmsd'] <= ACCEPT):.0%} | {_seconds(label, w)} |")
+    d1, d3 = v["difference_share"], v["difference_se"]
+    out += ["",
+            f"* (G1) generated conformations: `net` of the new model {v['share_new']:.1%}, against "
+            f"{v['share_old']:.1%} for `net` of the pooled model and {v['share_mcs']:.1%} for `mcs`. The "
+            f"difference to the larger ({v['best']}) is {d1[0]:+.3f} (interval {d1[1]:+.3f} to {d1[2]:+.3f}): "
+            f"{'yes' if v['g1'] else 'no'}",
+            f"* (G2) crystal conformations: `net` of the new model {v['crystal_new']:.1%} within 1 A, "
+            f"against {v['crystal_old']:.1%}: {'yes' if v['g2'] else 'no'}",
+            f"* (G3) the squared error of the predicted activity, `net` of the new model minus `mcs`: "
+            f"{d3[0]:+.4f} (interval {d3[1]:+.4f} to {d3[2]:+.4f}): {'yes' if v['g3'] else 'no'}", "",
+            "Seconds: the rows of the new model were timed on a machine that was about 8 times slower "
+            "than for the earlier rows (a new search of one set took 21.6 s, against 2.77 s in the "
+            "record), so they are marked `slow machine` and are not compared. The network has the same "
+            "architecture as the pooled one, so its cost is the same.", "",
+            f"The confidence trusts {v['trusted']:.0%} of the molecules. Of the trusted ones "
+            f"{v['net_near_trusted']:.0%} are within {NEAR_LIMIT} A of the limit for the raw network, of "
+            f"the others {v['net_near_untrusted']:.0%}. The pipeline (refinement where trusted, the full "
+            f"search elsewhere) reaches {v['share_pipeline']:.1%}, the refinement of every network pose "
+            f"{v['share_refine']:.1%}.", ""]
+    out += ["**The test is met: training with generated conformations improves the network.**" if v["met"]
+            else "**The test is not met** (G1, G2 and G3 were named before the run).", ""]
+    return out
+
+
 def extra_checks(results=RESULTS):
     """Checks that are not part of the gate: leakage, what the confidence says, new conformations."""
     out = []
@@ -897,10 +1180,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=["pool", "train", "judge", "loso", "leak", "reconform",
-                                        "control", "generated"])
+                                        "control", "generated", "confs", "gentrain", "genjudge"])
     ap.add_argument("--sets", nargs="+", default=SETS)
     ap.add_argument("--tag", choices=["pooled", "loso"], default="pooled")
     ap.add_argument("--threads", type=int, default=None)
+    ap.add_argument("--workers", type=int, default=None, help="processes of --stage confs")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args(argv)
@@ -914,6 +1198,13 @@ def main(argv=None):
         stage_judge(a.sets, a.stage, a.force, a.threads)
     elif a.stage == "loso":
         stage_loso(a.sets, a.force, a.threads)
+    elif a.stage == "confs":
+        stage_confs(a.force, a.workers)
+    elif a.stage == "gentrain":
+        stage_gentrain(a.force, a.threads)
+    elif a.stage == "genjudge":
+        for tag in GEN_TAGS:
+            stage_judge(a.sets, tag, a.force, a.threads)
     elif a.stage == "leak":
         stage_leak(a.force)
     elif a.stage == "reconform":

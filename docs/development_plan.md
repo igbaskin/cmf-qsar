@@ -8646,7 +8646,19 @@ module is absent rather than broken when they are missing.
   raw network is within 0.5 A for 85 % and `mcs` for 86 %, and the refinement lowers the network to
   56 %. For a generated conformation the right rule is the raw network without refinement. The
   confidence trusted every molecule again, so the fallback is still untested. The registry
-  minutes of `posenet` are 580 (254.6 hours in all).
+  minutes of `posenet` are 580 (254.6 hours in all). **Training with generated conformations (2
+  December 2026; stages `confs`, `gentrain`, `genjudge`; test G1 to G3 named in the docstring before
+  the run):** a second network, the same data, settings and seed, with half of the training pairs in
+  one of 4 RDKit conformations of the molecule (the target is the crystal pose), and the threshold
+  chosen on generated validation molecules. For generated conformations the raw network is within
+  0.5 A of the best rigid placement for 95 % of the 140 ligands, against 85 % for the network
+  trained on crystal conformations and 86 % for `mcs` (difference to `mcs` +8.6 points, interval
+  +3.6 to +14.3); for crystal conformations 98.6 % against 99.3 % within 1 A; the squared error of
+  the predicted activity is not worse than that of `mcs`. The test is met. The refinement still
+  lowers the network to 57 %, and the confidence still trusts 97 % of the molecules (the four it
+  does not trust are right), so the fallback is still untested. Seconds were measured on a machine
+  about 8 times slower than for the earlier rows and are not reported. One seed, one generator.
+  The registry minutes of `posenet` are 700 (256.6 hours in all).
 * **ND7. The graph neural tangent kernel as a kernel view.** The rationale above calls CMF the
   infinite-width limit of a radial-basis network. The same limit exists for a graph network: the
   graph neural tangent kernel (Du et al., NeurIPS 2019) is the kernel of an infinitely wide graph

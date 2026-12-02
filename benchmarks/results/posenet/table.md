@@ -143,6 +143,39 @@ Share within 0.5 A of the limit: `search` 57.1%, `pipeline` 55.7%, `net` 85.0%. 
 
 Blind controls, share within 0.5 A of the limit: `blind_refine` 34.3% at 0.44 s; `search_1` 32.9% at 0.29 s; `search_2` 46.4% at 0.43 s; `search_3` 52.1% at 0.59 s; `search_5` 53.6% at 0.87 s.
 
+## Training with generated conformations
+
+A second model with the same data, settings and seed as the pooled model, except that 50% of the pairs bring the molecule in one of 4 conformations that RDKit generated (the target is always the crystal pose). 1,227 molecules, 102 minutes. On the 121 validation molecules in a generated conformation the raw pose is within 0.5 A of the best rigid placement for 93%; the confidence threshold (0.5313) trusts 98% of them.
+
+Generated conformations (the same 140 ligands, split and scrambling as before; the rows of `search` and `mcs` are read from the earlier record):
+
+| method | median RMSD (A) | median excess over the limit (A) | within 0.5 A of the limit | seconds per molecule |
+|---|---:|---:|---:|---:|
+| mcs | 1.95 | 0.09 | 86% | 0.39 |
+| search | 2.12 | 0.42 | 57% | 2.97 |
+| net, pooled model | 1.88 | 0.13 | 85% | 0.02 |
+| net, model with generated conformations | 1.87 | 0.07 | 95% | slow machine |
+| refine, model with generated conformations | 2.15 | 0.40 | 57% | slow machine |
+| pipeline, model with generated conformations | 2.15 | 0.40 | 57% | slow machine |
+
+Crystal conformations (the harm check):
+
+| method | within 1 A | seconds per molecule |
+|---|---:|---:|
+| net, pooled model | 99% | 0.02 |
+| net, model with generated conformations | 99% | slow machine |
+| pipeline, model with generated conformations | 100% | slow machine |
+
+* (G1) generated conformations: `net` of the new model 95.0%, against 85.0% for `net` of the pooled model and 86.4% for `mcs`. The difference to the larger (mcs) is +0.086 (interval +0.036 to +0.143): yes
+* (G2) crystal conformations: `net` of the new model 98.6% within 1 A, against 99.3%: yes
+* (G3) the squared error of the predicted activity, `net` of the new model minus `mcs`: -0.0757 (interval -0.1967 to +0.0456): yes
+
+Seconds: the rows of the new model were timed on a machine that was about 8 times slower than for the earlier rows (a new search of one set took 21.6 s, against 2.77 s in the record), so they are marked `slow machine` and are not compared. The network has the same architecture as the pooled one, so its cost is the same.
+
+The confidence trusts 97% of the molecules. Of the trusted ones 95% are within 0.5 A of the limit for the raw network, of the others 100%. The pipeline (refinement where trusted, the full search elsewhere) reaches 57.1%, the refinement of every network pose 57.1%.
+
+**The test is met: training with generated conformations improves the network.**
+
 ## Checks that are not part of the gate
 
 **What the confidence says.** The raw network pose is beyond 1 A for 1 of 140 held-out ligands: pde10 (1.17 A; 50 % of the molecules of its set are as confident or more). The threshold (0.4194) trusts 100% of the held-out ligands, so the full search was never used as a fallback: these data do not test the fallback.

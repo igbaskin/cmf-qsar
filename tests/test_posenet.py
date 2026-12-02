@@ -417,3 +417,78 @@ def test_the_controls_are_those_the_benchmark_states(bench):
     assert [k for k, _ in bench.CONTROLS[1:]] == ["search_1", "search_2", "search_3", "search_5"]
     assert all(c["max_rotation_deg"] == 180.0 for k, c in bench.CONTROLS[1:])
     assert bench.NEAR_LIMIT == 0.5
+
+
+def _gen_records(tmp_path, bench, near_new, near_old, near_mcs, crystal_new=1.0, crystal_old=1.0,
+                 se_net=1.0, se_mcs=1.0, n=40):
+    """Judge records of the four tags that gentrain_verdict reads, for one set."""
+    import json
+    name = bench.SETS[0]
+    d = tmp_path / "judge"
+    d.mkdir()
+    limit = [2.0] * n
+
+    def near(share):                       # rmsd within 0.5 A of the limit for this share of molecules
+        k = int(round(share * n))
+        return [2.2] * k + [4.0] * (n - k)
+
+    def crystal(share):
+        k = int(round(share * n))
+        return [0.3] * k + [3.0] * (n - k)
+
+    def rec(rows, lim=None):
+        return {"n": n, "observed": [0.0] * n, "train_mean": 0.0, "trusted": [True] * 30 + [False] * 10,
+                "limit": lim, "rows": rows}
+    gen_new = rec({"net": _rows(near(near_new), 0.02, se_net), "refine": _rows(near(near_new), 0.4),
+                   "pipeline": _rows(near(near_new), 0.4)}, limit)
+    gen_old = rec({"net": _rows(near(near_old), 0.02), "mcs": _rows(near(near_mcs), 0.4, se_mcs)}, limit)
+    cr_new = rec({"net": _rows(crystal(crystal_new), 0.02), "pipeline": _rows(crystal(1.0), 0.4)})
+    cr_old = rec({"net": _rows(crystal(crystal_old), 0.02)})
+    for tag, r in (("gen_generated", gen_new), ("generated", gen_old), ("gen_crystal", cr_new),
+                   ("control", cr_old)):
+        (d / f"{name}__{tag}.json").write_text(json.dumps(r), encoding="utf-8")
+    return str(tmp_path)
+
+
+def test_training_with_generated_conformations_must_beat_the_better_of_net_and_mcs(bench, tmp_path):
+    res = _gen_records(tmp_path, bench, near_new=0.95, near_old=0.80, near_mcs=0.85)
+    v = bench.gentrain_verdict(res)
+    assert v["share_new"] == pytest.approx(0.95) and v["best"] == "mcs"
+    assert v["g1"] and v["g2"] and v["g3"] and v["met"]
+    assert v["trusted"] == pytest.approx(0.75)
+
+
+def test_the_generated_training_fails_on_a_small_gain_on_harm_and_on_the_prediction(bench, tmp_path):
+    a = tmp_path / "a"
+    a.mkdir()
+    small = bench.gentrain_verdict(_gen_records(a, bench, 0.875, 0.80, 0.85))     # 2.5 points above mcs
+    assert not small["g1"] and not small["met"]
+    b = tmp_path / "b"
+    b.mkdir()
+    harm = bench.gentrain_verdict(_gen_records(b, bench, 0.95, 0.80, 0.85, crystal_new=0.90,
+                                               crystal_old=1.0))
+    assert harm["g1"] and not harm["g2"] and not harm["met"]
+    c = tmp_path / "c"
+    c.mkdir()
+    worse = bench.gentrain_verdict(_gen_records(c, bench, 0.95, 0.80, 0.85, se_net=9.0, se_mcs=1.0))
+    assert worse["g1"] and not worse["g3"] and not worse["met"]
+
+
+def test_the_generated_training_is_not_judged_without_all_four_records(bench, tmp_path):
+    assert bench.gentrain_verdict(str(tmp_path)) is None
+
+
+def test_conformations_are_attached_to_the_molecules_of_the_pool(bench, series):
+    fs, mols, pms = series
+    pool = {"openff/a": {"protein": "jnk1", "mols": list(pms)}}
+    conf = {bench.conformer_key("openff/a", pms[0]): [pms[0].xall + 1.0, pms[0].xall + 2.0]}
+    assert bench.attach_conformers(pool, conf) == 1
+    assert len(pms[0].conformers) == 2 and pms[1].conformers == []
+    assert np.allclose(pms[0].conformers[0], pms[0].xall + 1.0)
+
+
+def test_the_generated_training_uses_the_settings_it_states(bench):
+    assert bench.GEN_SHARE == 0.5 and bench.GEN_CONFORMERS == 4 and bench.GAIN == 0.05
+    assert bench.GEN_TRAIN == dict(bench.TRAIN, generated_share=0.5)
+    assert bench.GEN_TAGS == {"gen_generated": "generated", "gen_crystal": "control"}
+    assert bench.GEN_SEED + bench.GEN_CONFORMERS <= bench.GEN_VAL_SEED

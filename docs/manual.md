@@ -9930,11 +9930,58 @@ So for a generated conformation the best methods are the raw network and `mcs`, 
 accuracy. The network is about 20 times cheaper than `mcs`. The pipeline as the gate defined it (always
 refine) is not the right rule here.
 
+**Training with generated conformations (2 December 2026).** The pooled network had seen crystal
+conformations only. A new molecule has no crystal conformation, so a second network was trained with
+the same data, the same settings and the same seed, except that half of the training pairs bring the
+molecule in a conformation that RDKit generated (4 conformations for each of the 1,614 molecules of the
+pool, made with the function that makes the judged inputs, with other seeds). The target is always
+the crystal pose. The confidence threshold was chosen on validation molecules in a generated
+conformation, where "found" means within 0.5 Å of the best rigid placement. The test was named in the
+docstring of `benchmarks/run_posenet.py` before the run. It has three parts, and all three must hold:
+(G1) the raw network is within 0.5 Å of the best rigid placement for at least 5 points more of the
+ligands than the better of the pooled network and `mcs`, and the 95 % interval of the paired
+difference is entirely above zero; (G2) for crystal conformations the new network finds at most 5
+points fewer ligands within 1 Å than the pooled network; (G3) the squared error of the predicted
+activity of the new network minus that of `mcs` has an interval that is not entirely above zero. The
+same 140 ligands, the same split and the same scrambling were used. The rows of `search`, `mcs` and
+the blind controls are read from the earlier records (the start poses were checked to be identical).
+
+| Method, generated conformations | Median RMSD (Å) | Median excess over the limit (Å) | Within 0.5 Å of the limit |
+|---|---:|---:|---:|
+| substructure superposition (`mcs`) | 1.95 | 0.09 | 86 % |
+| full search of C1 | 2.12 | 0.42 | 57 % |
+| network trained on crystal conformations | 1.88 | 0.13 | 85 % |
+| network trained with generated conformations | 1.87 | 0.07 | 95 % |
+| the same network, then the refinement (also the pipeline) | 2.15 | 0.40 | 57 % |
+
+* **The test is met.** (G1) The new network is 95.0 % within 0.5 Å of the limit. It is 8.6 points above
+  `mcs` (interval +3.6 to +14.3 points). (G2) For crystal conformations it finds 98.6 % within 1 Å,
+  against 99.3 %. (G3) The mean difference of the squared error of the predicted activity, new network
+  minus `mcs`, is -0.076 (interval -0.197 to +0.046).
+* **The raw network is now clearly better than the other methods** for a generated conformation. Its
+  median excess over the best rigid placement is 0.07 Å.
+* **The refinement still does harm.** After the short refinement the share falls from 95 % to 57 %.
+  The pipeline and the refinement of every pose give the same 57.1 %, because the confidence trusts 97 %
+  of the molecules. For a generated conformation the raw network without refinement is the right rule.
+* **The confidence is still not useful.** The threshold trusts 97 % of the molecules. The 4 molecules
+  it does not trust are all within 0.5 Å of the limit for the raw network, and the trusted ones are
+  95 %. The fallback to the full search would not help here, because the full search is the weaker
+  method.
+* **Seconds are not reported for the new network.** The machine was about 8 times slower during the
+  judging than during the earlier runs (a new search of one set took 21.6 s, against 2.77 s in the
+  record), so the seconds are not comparable. The network has the same architecture as the pooled one,
+  so its cost is the same, about 0.02 s per molecule. The training took 102 minutes, against 45
+  minutes for the pooled network, partly for the same reason.
+* **Limits.** One network and one seed. The training and the judged conformations come from the same
+  generator (RDKit with an MMFF optimisation), with other seeds. A conformation from another
+  generator, or from a molecular dynamics run, was not tested.
+
 **What this says.** For a ligand of a series whose frame is known from a template ligand, a
 network trained on crystal poses of other series places it as well as the search does, in 0.01 s
 instead of 3 s. A short refinement removes the rare wrong pose of a crystal conformation, and
 costs 45 times as much as the network. For a generated conformation the refinement does harm, and
-the raw network is the better result. The substructure superposition is cheaper than the search too (0.39 s) and finds 94 %,
+the raw network is the better result, and it is better still (95 % against 85 %) when the network
+has been trained with generated conformations. The substructure superposition is cheaper than the search too (0.39 s) and finds 94 %,
 so the network is worth its training where a common substructure is not enough: pde10, p38 and
 shp2 in C1.
 
@@ -9966,6 +10013,9 @@ python benchmarks/run_posenet.py --stage loso --sets jnk1 p38  # train without t
 python benchmarks/run_posenet.py --stage judge --tag loso      # judge those networks
 python benchmarks/run_posenet.py --stage control               # the same search without the network
 python benchmarks/run_posenet.py --stage generated             # generated conformations, whole pipeline
+python benchmarks/run_posenet.py --stage confs                 # generated conformations of the pool
+python benchmarks/run_posenet.py --stage gentrain              # the network trained with them
+python benchmarks/run_posenet.py --stage genjudge              # judge it, both kinds of conformation
 python benchmarks/run_posenet.py --report                      # results/posenet/table.md
 ```
 
