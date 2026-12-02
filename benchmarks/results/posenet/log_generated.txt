@@ -1,0 +1,17 @@
+  syk (generated): n 13; within 1 A  search 0%  net 8%  pipeline 0%; trusted 100%; s/molecule search 4.84 pipeline 0.72
+  hif2a (generated): n 11; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 2.14 pipeline 0.34
+  bace (generated): n 11; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 4.23 pipeline 0.58
+  pde10 (generated): n 10; within 1 A  search 10%  net 0%  pipeline 10%; trusted 100%; s/molecule search 4.04 pipeline 0.67
+  bace_hunt (generated): n 10; within 1 A  search 50%  net 50%  pipeline 50%; trusted 100%; s/molecule search 3.71 pipeline 0.49
+  pfkfb3 (generated): n 10; within 1 A  search 20%  net 40%  pipeline 20%; trusted 100%; s/molecule search 2.86 pipeline 0.40
+  cdk8 (generated): n 9; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 2.63 pipeline 0.42
+  p38 (generated): n 9; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 2.77 pipeline 0.37
+  eg5 (generated): n 8; within 1 A  search 25%  net 25%  pipeline 25%; trusted 100%; s/molecule search 3.01 pipeline 0.46
+  tnks2 (generated): n 8; within 1 A  search 50%  net 75%  pipeline 50%; trusted 100%; s/molecule search 2.06 pipeline 0.30
+  mcl1 (generated): n 8; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 2.13 pipeline 0.31
+  shp2 (generated): n 7; within 1 A  search 29%  net 14%  pipeline 14%; trusted 100%; s/molecule search 2.04 pipeline 0.31
+  ptp1b (generated): n 7; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 2.09 pipeline 0.30
+  thrombin (generated): n 7; within 1 A  search 0%  net 0%  pipeline 0%; trusted 100%; s/molecule search 2.63 pipeline 0.36
+  jnk1 (generated): done
+  pde2 (generated): n 6; within 1 A  search 17%  net 17%  pipeline 17%; trusted 100%; s/molecule search 2.20 pipeline 0.32
+done

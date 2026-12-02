@@ -9862,10 +9862,79 @@ times were measured; the seconds include featurising the molecule):
   within 1 Å, 54 % within 2 Å). Here the conformation limits the result, not the placement, and
   only a method that bends the molecule (the flexible search of plan item C2, 1.51 Å) goes below it.
 
+**Two checks added after the gate (2 December 2026).** The gate was met, but two questions stayed
+open: how much of the saving is owed to the network, and what the pipeline does for a molecule that
+arrives in a generated conformation. Both were named in the docstring of `benchmarks/run_posenet.py`
+before they were run. They use the same 140 ligands, the same split and the same scrambling, with the
+pooled network, on an idle machine. The seconds differ from the gate run by a few hundredths (the
+full search 3.01 s, the pipeline 0.47 s, the network alone 0.02 s).
+
+*Control: the same search without the network (crystal conformations).* `blind_refine` is the
+refinement of the pipeline started at the scrambled pose (2 restarts, a turn of at most 30°).
+`search_k` is the search of C1 with k restarts from any orientation. The test, named before the run:
+the network adds value if the pipeline finds at least 5 points more ligands within 1 Å than every
+blind control that costs no more than the pipeline.
+
+| Method | Within 1 Å | Seconds per molecule |
+|---|---:|---:|
+| `blind_refine` (the refinement without the network) | 70 % | 0.43 |
+| `search_1` | 73 % | 0.28 |
+| `search_2` | 84 % | 0.44 |
+| `search_3` | 89 % | 0.58 |
+| `search_5` | 96 % | 0.88 |
+| full search of C1 (20 restarts) | 100 % | 3.01 |
+| network alone (`net`) | 99 % | 0.02 |
+| the pipeline | 100 % | 0.47 |
+
+* **The network adds value.** The best blind control that costs no more than the pipeline is
+  `search_2`, with 84 % within 1 Å. The pipeline finds 100 %. The refinement alone, started at the
+  scrambled pose, finds 70 %: the network pose is what makes a short refinement enough.
+* **The saving is smaller than the factor of 6.6.** That factor compares the pipeline with the
+  20-restart search of C1, which is more costly than it needs to be. A blind search with 5 restarts
+  finds 96 % at 0.88 s, so the pipeline is about 1.9 times cheaper than a search of similar
+  accuracy. The network alone finds 99 % at 0.02 s, about 40 times cheaper than that search.
+
+*Generated conformations: the whole pipeline.* Every held-out molecule arrives in a conformation that
+RDKit generated (the protocol of C1 for regenerated conformations), then scrambled. No rigid method
+can be closer to the crystal pose than the best rigid placement of that conformation (the limit; a
+median of 1.68 Å). The measure is the share of molecules within 0.5 Å of their own limit. The test,
+named before the run, has the two parts of the gate: the pipeline is at most 5 points below the
+search on this measure and costs less, and the interval of the difference of the squared error of the
+predicted activity is not entirely above zero.
+
+| Method | Median RMSD (Å) | Median excess over the limit (Å) | Within 0.5 Å of the limit | Seconds per molecule |
+|---|---:|---:|---:|---:|
+| substructure superposition (`mcs`) | 1.95 | 0.09 | 86 % | 0.39 |
+| network alone (`net`) | 1.88 | 0.13 | 85 % | 0.02 |
+| full search of C1 | 2.12 | 0.42 | 57 % | 2.97 |
+| the pipeline | 2.13 | 0.43 | 56 % | 0.44 |
+| `search_5` | 2.25 | 0.44 | 54 % | 0.87 |
+| `search_2` | 2.53 | 0.55 | 46 % | 0.43 |
+| `blind_refine` | 3.43 | 1.15 | 34 % | 0.44 |
+
+* **The test is passed, against a weak baseline.** The pipeline has 55.7 % against 57.1 % for the
+  search, at 0.44 s against 2.97 s (a factor of 6.7). The mean difference of the squared error of the
+  predicted activity is +0.0206 (interval -0.0306 to +0.0804). But the full search fits the field of
+  a conformation that is not the bound one, and it ends 0.42 Å above the limit. The substructure
+  superposition and the raw network end 0.09 Å and 0.13 Å above it.
+* **The refinement makes the poses worse.** The raw network is within 0.5 Å of the limit for 85 %
+  of the molecules. After the refinement it is 56 %. For 46 % of the molecules the refinement moves
+  the pose more than 0.25 Å farther from the crystal pose, and for 7 % it moves it closer.
+* **The predictions are not distinguishable.** The mean difference of the squared error of the
+  predicted activity is -0.024 for the network alone minus the search (interval -0.21 to +0.15) and
+  -0.072 for the network alone minus `mcs` (interval -0.20 to +0.044).
+* **The confidence trusts every molecule again.** The fallback to the full search was not used for
+  generated conformations either.
+
+So for a generated conformation the best methods are the raw network and `mcs`, which are equal in
+accuracy. The network is about 20 times cheaper than `mcs`. The pipeline as the gate defined it (always
+refine) is not the right rule here.
+
 **What this says.** For a ligand of a series whose frame is known from a template ligand, a
 network trained on crystal poses of other series places it as well as the search does, in 0.01 s
-instead of 3 s. A short refinement removes the rare wrong pose, and costs 45 times as much as the
-network. The substructure superposition is cheaper than the search too (0.39 s) and finds 94 %,
+instead of 3 s. A short refinement removes the rare wrong pose of a crystal conformation, and
+costs 45 times as much as the network. For a generated conformation the refinement does harm, and
+the raw network is the better result. The substructure superposition is cheaper than the search too (0.39 s) and finds 94 %,
 so the network is worth its training where a common substructure is not enough: pde10, p38 and
 shp2 in C1.
 
@@ -9873,8 +9942,9 @@ shp2 in C1.
 the frame itself. (2) It places a rigid conformation. A molecule that bends differently from the
 crystal cannot be placed better than the limit above. (3) The 16 sets have 6 to 13 held-out ligands
 each, 140 in all, and one raw pose is wrong, so a rate of 99 % has a wide interval. (4) The
-confidence is not shown to find the poses that are wrong, because there is one. A user who needs
-to know has to refine every pose, as the gate did. (5) The network was trained on crystal
+confidence is not shown to find the poses that are wrong, because there is one, and for
+generated conformations it trusts every molecule too. A user who needs to know has to refine every
+pose of a crystal conformation, as the gate did. (5) The network was trained on crystal
 conformations. Training with generated conformations is built (`generated_share` of
 `PoseNetwork.fit`) and was not run. (6) The data are congeneric series. A molecule that shares
 little with the template is outside what was tested. (7) The module is not in the command line or
@@ -9894,6 +9964,8 @@ python benchmarks/run_posenet.py --stage leak                  # molecules known
 python benchmarks/run_posenet.py --stage reconform             # generated conformations
 python benchmarks/run_posenet.py --stage loso --sets jnk1 p38  # train without the protein
 python benchmarks/run_posenet.py --stage judge --tag loso      # judge those networks
+python benchmarks/run_posenet.py --stage control               # the same search without the network
+python benchmarks/run_posenet.py --stage generated             # generated conformations, whole pipeline
 python benchmarks/run_posenet.py --report                      # results/posenet/table.md
 ```
 

@@ -1,0 +1,16 @@
+  syk (control): n 13; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 4.70 pipeline 0.80
+  hif2a (control): n 11; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.24 pipeline 0.34
+  bace (control): n 11; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 4.09 pipeline 0.52
+  pde10 (control): n 10; within 1 A  search 100%  net 90%  pipeline 100%; trusted 100%; s/molecule search 4.75 pipeline 0.65
+  bace_hunt (control): n 10; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 3.59 pipeline 0.52
+  pfkfb3 (control): n 10; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.94 pipeline 0.43
+  cdk8 (control): n 9; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.79 pipeline 0.57
+  p38 (control): n 9; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.42 pipeline 0.40
+  eg5 (control): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.97 pipeline 0.50
+  tnks2 (control): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.12 pipeline 0.33
+  mcl1 (control): n 8; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.31 pipeline 0.36
+  shp2 (control): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.01 pipeline 0.33
+  ptp1b (control): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.29 pipeline 0.42
+  thrombin (control): n 7; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.70 pipeline 0.41
+  jnk1 (control): n 6; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 1.58 pipeline 0.25
+  pde2 (control): n 6; within 1 A  search 100%  net 100%  pipeline 100%; trusted 100%; s/molecule search 2.28 pipeline 0.38

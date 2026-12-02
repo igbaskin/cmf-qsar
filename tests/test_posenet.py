@@ -373,3 +373,47 @@ def test_the_fixed_settings_of_the_benchmark_are_those_it_states(bench):
     assert bench.REFINE == {"restarts": 2, "max_rotation_deg": 30.0}
     assert bench.SEARCH == {"restarts": 20, "max_rotation_deg": 180.0}
     assert len(bench.SETS) == 16
+
+
+def _rows(rmsd, sec, se=1.0):
+    n = len(rmsd)
+    return {"rmsd": list(rmsd), "seconds": [sec] * n, "pred": [float(np.sqrt(se))] * n}
+
+
+def test_the_network_adds_value_only_if_no_blind_control_of_the_same_cost_comes_close(bench):
+    n = 40
+    rec = {"n": n, "observed": [0.0] * n, "train_mean": 0.0, "trusted": [True] * n,
+           "rows": {"pipeline": _rows([0.1] * n, 0.46),
+                    "blind_refine": _rows([5.0] * n, 0.45),
+                    "search_2": _rows([0.1] * 20 + [5.0] * 20, 0.30),
+                    "search_5": _rows([0.1] * n, 0.80)}}
+    v = bench.control_verdict({"a": rec})
+    assert v["adds_value"] and v["best_cheaper"] == "search_2"      # search_5 costs more, so it is no control
+    assert v["cheapest_close"] == "search_5"
+    rec["rows"]["search_3"] = _rows([0.1] * n, 0.44)                # as good and cheaper
+    v = bench.control_verdict({"a": rec})
+    assert not v["adds_value"] and v["best_cheaper"] == "search_3"
+    assert v["cheapest_close"] == "search_3"
+
+
+def test_the_generated_gate_counts_molecules_near_the_rigid_limit(bench):
+    n = 40
+    limit = [2.0] * n
+    rec = {"n": n, "observed": [0.0] * n, "train_mean": 0.0, "trusted": [True] * n, "limit": limit,
+           "rows": {"search": _rows([2.2] * n, 3.0), "pipeline": _rows([2.3] * n, 0.5),
+                    "net": _rows([3.5] * n, 0.01)}}
+    g = bench.generated_verdict({"a": rec})
+    assert g["share"] == {"search": 1.0, "pipeline": 1.0, "net": 0.0}   # 0.5 A of the limit of 2.0
+    assert g["met"] and g["factor"] == pytest.approx(6.0)
+    rec["rows"]["pipeline"] = _rows([3.0] * 10 + [2.3] * 30, 0.5)
+    g = bench.generated_verdict({"a": rec})
+    assert not g["i_accuracy"] and not g["met"]
+    rec["limit"] = [float("nan")] * n                                   # nothing to judge against
+    assert bench.near_limit({"rmsd": [1.0] * n, "limit": rec["limit"]}).size == 0
+
+
+def test_the_controls_are_those_the_benchmark_states(bench):
+    assert bench.CONTROLS[0] == ("blind_refine", bench.REFINE)
+    assert [k for k, _ in bench.CONTROLS[1:]] == ["search_1", "search_2", "search_3", "search_5"]
+    assert all(c["max_rotation_deg"] == 180.0 for k, c in bench.CONTROLS[1:])
+    assert bench.NEAR_LIMIT == 0.5

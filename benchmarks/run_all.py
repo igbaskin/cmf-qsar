@@ -1816,16 +1816,20 @@ def registry() -> List[Benchmark]:
                   "where the network does not trust it, replaced by the full search; the "
                   "RMSD to the crystal pose, the cost per molecule and the external R2pred "
                   "against the full search of plan item C1, the model trained without any "
-                  "file of the protein, and a molecule in a generated conformation (needs "
-                  "PyTorch; the pool and the models are rebuilt, and the cost is the "
-                  "summed training time of 16 networks)",
+                  "file of the protein, and a molecule in a generated conformation; then "
+                  "two checks added after the gate: the same refinement and searches of "
+                  "1 to 5 restarts without the network, and the whole pipeline for molecules "
+                  "in a generated conformation (needs PyTorch; the pool and the models are "
+                  "rebuilt, and the cost is the summed training time of 16 networks)",
                   "run_posenet.py", "posenet",
                   compute=[["--stage", "pool"], ["--stage", "train"], ["--stage", "judge"],
                            ["--stage", "leak"], ["--stage", "reconform"],
-                           ["--stage", "loso"], ["--stage", "judge", "--tag", "loso"]],
-                  minutes="540",       # measured: 45 the pooled network, 26 to 30 each of the
+                           ["--stage", "loso"], ["--stage", "judge", "--tag", "loso"],
+                           ["--stage", "control"], ["--stage", "generated"]],
+                  minutes="580",       # measured: 45 the pooled network, 26 to 30 each of the
                                        # 15 others (four at once on 24 threads), 25 each of the
-                                       # two judging runs, a few the rest
+                                       # two judging runs, 20 the control, 15 the generated
+                                       # conformations, a few the rest
                   report=lambda: _write_table(
                       "posenet", _mod("run_posenet").write_table()),
                   tables=["posenet/table.md"]),

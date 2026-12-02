@@ -68,6 +68,33 @@ rule 5. Not part of the gate and reported: ``mcs`` (the substructure superpositi
 is far cheaper than the search), ``net`` (the raw network pose), ``refine`` (the network pose
 refined for every molecule), and the ``loso`` model.
 
+Two checks added after the gate (named on 2 December 2026, before they were run)
+---------------------------------------------------------------------------------
+The gate was met, but two questions stayed open: how much of the saving is owed to the network, and
+what happens for a molecule that arrives in a generated conformation. Both are judged with the
+pooled model on the same 16 sets, the same split and the same scrambling.
+
+Control (``--stage control``, crystal conformations). The refinement alone costs 0.45 s of the 0.46 s
+of ``pipeline``, so a search with few restarts and no network may do as well. Rows added:
+``blind_refine`` (the refinement of ``pipeline`` started at the scrambled pose: 2 restarts, a turn of
+at most 30 degrees) and ``search_k`` (the search of C1 with k = 1, 2, 3 and 5 restarts from any
+orientation; k = 3 costs about as much as ``pipeline``). The network is said to add value when the
+share within 1 A of ``pipeline`` is at least 5 points above that of every blind control whose mean
+cost per molecule is not above that of ``pipeline``. If not, the saving is a cheaper search setting
+and not the network, and this is recorded.
+
+Generated conformations (``--stage generated``). The held-out molecule arrives in a conformation
+that RDKit generated (the protocol of C1 for regenerated conformations, seed 0 + the index of the
+molecule), then scrambled. No method can be closer to the crystal pose than the best rigid placement
+of that conformation (``conformer_limit``). So the measure is the share of molecules within 0.5 A of
+that limit, with the RMSD to the crystal pose reported beside it. Rows: the same as in the gate and
+the controls. The network is called as good as the search for generated conformations when (i) the
+share of ``pipeline`` within 0.5 A of the limit is at most 5 points below that of ``search`` and it
+costs less per molecule, and (ii) the interval of the mean difference of the squared error of the
+predicted activity (``pipeline`` minus ``search``) is not entirely above zero. The network was trained
+on crystal conformations only, so the confidence may now refuse poses: the share that is trusted is
+reported, and this is a real use of the fallback to the full search.
+
 Stages
 ------
     python benchmarks/run_posenet.py --stage pool                 # features of every ligand
@@ -75,6 +102,8 @@ Stages
     python benchmarks/run_posenet.py --stage judge                # the 16 sets with it
     python benchmarks/run_posenet.py --stage loso --sets jnk1 p38 # train without the protein
     python benchmarks/run_posenet.py --stage judge --tag loso     # judge those models
+    python benchmarks/run_posenet.py --stage control              # blind controls (crystal conformations)
+    python benchmarks/run_posenet.py --stage generated            # generated conformations, with controls
     python benchmarks/run_posenet.py --report                     # results/posenet/table.md
 """
 from __future__ import annotations
@@ -121,6 +150,11 @@ TRAIN = dict(epochs=25, pairs_per_epoch=4000, batch=32, lr=2e-3)
 LOSO_TRAIN = dict(epochs=15, pairs_per_epoch=3000, batch=32, lr=2e-3)
 REFINE = dict(restarts=2, max_rotation_deg=30.0)
 SEARCH = dict(restarts=20, max_rotation_deg=180.0)
+#: the blind controls: no network, the search starts at the scrambled pose
+CONTROLS = [("blind_refine", dict(REFINE))] + [
+    (f"search_{k}", dict(restarts=k, max_rotation_deg=180.0)) for k in (1, 2, 3, 5)]
+CONTROL_ROWS = tuple(k for k, _ in CONTROLS)
+NEAR_LIMIT = 0.5             # generated conformations: within this of the best rigid placement, A
 
 
 def _say(msg):
@@ -318,7 +352,7 @@ def _poser(name, probe, ctx):
     return time.time() - t0
 
 
-def judge_set(name, net, tag, force=False):
+def judge_set(name, net, tag, force=False, reconform=False, controls=False):
     out = os.path.join(RESULTS, "judge", f"{name}__{tag}.json")
     if os.path.exists(out) and not force:
         _say(f"  {name} ({tag}): done")
@@ -334,6 +368,10 @@ def judge_set(name, net, tag, force=False):
     ref_i = tr[int(np.argmax(y[tr]))]
     ref = mols[ref_i]
     start = [Chem.Mol(crystal[i]) for i in te]
+    limit = None
+    if reconform:                       # the molecule arrives in a conformation RDKit generated
+        start = [regenerate_conformation(Chem.Mol(crystal[i]), seed=0 + j) for j, i in enumerate(te)]
+        limit = [conformer_limit(g, crystal[i]) for g, i in zip(start, te)]
     _scramble(start, fs, seed=0, max_translation=2.0)                    # the protocol of C1
     base = {"reference": ref, "fieldset": fs, "model": model, "seed": 0, "max_rmsd": None,
             "conformers": 0, "pocket": None, "pocket_weight": 1.0}
@@ -388,7 +426,17 @@ def judge_set(name, net, tag, force=False):
     pipe = [refined[k] if trusted[k] else searched[k] for k in range(n)]
     t_pipe = [t_net[k] + (t_ref[k] if trusted[k] else t_search[k]) for k in range(n)]
     rows["pipeline"] = dict(zip(("rmsd", "pred"), measure(pipe)), seconds=t_pipe)
+    if controls:                        # the same search without the network
+        for label, cfg in CONTROLS:
+            ctx = dict(base, **cfg)
+            posed, secs = [], []
+            for s0 in start:
+                m = Chem.Mol(s0)
+                secs.append(_poser("variance", [m], ctx))
+                posed.append(m)
+            rows[label] = dict(zip(("rmsd", "pred"), measure(posed)), seconds=secs)
     rec = {"set": name, "tag": tag, "n": n, "n_train": len(tr), "threshold": thr,
+           "reconform": bool(reconform), "limit": limit,
            "confidence": conf, "trusted": trusted, "observed": [float(y[i]) for i in te],
            "train_mean": train_mean, "rows": rows}
     with open(out, "w", encoding="utf-8") as fh:
@@ -402,15 +450,18 @@ def judge_set(name, net, tag, force=False):
 
 
 def stage_judge(sets, tag="pooled", force=False, threads=None):
+    """``pooled`` and ``loso`` are the gate and its check. ``control`` (crystal conformations) and
+    ``generated`` (generated conformations) judge the pooled model with the blind controls added."""
     import torch
     if threads:
         torch.set_num_threads(int(threads))
     fs = fieldset()
     for name in sets:
-        path = (os.path.join(RESULTS, "pooled.pt") if tag == "pooled"
-                else os.path.join(CACHE, f"loso_{name}.pt"))
+        path = (os.path.join(CACHE, f"loso_{name}.pt") if tag == "loso"
+                else os.path.join(RESULTS, "pooled.pt"))
         net = PN.PoseNetwork.load(path, fs)
-        judge_set(name, net, tag, force=force)
+        judge_set(name, net, tag, force=force, reconform=(tag == "generated"),
+                  controls=(tag in ("control", "generated")))
 
 
 def stage_loso(sets, force=False, threads=None):
@@ -521,7 +572,56 @@ def pooled_rows(recs):
             d["rmsd"] += list(v["rmsd"])
             d["seconds"] += list(v["seconds"])
             d["se"] += list((np.array(v["pred"]) - obs) ** 2)
+            if rec.get("limit"):
+                d.setdefault("limit", [])
+                d["limit"] += list(rec["limit"])
     return {k: {kk: np.array(vv) for kk, vv in v.items()} for k, v in rows.items()}
+
+
+def near_limit(v, margin=NEAR_LIMIT):
+    """Boolean per molecule: within ``margin`` of the best rigid placement (nan limits excluded)."""
+    lim = np.asarray(v["limit"], float)
+    ok = ~np.isnan(lim)
+    return (np.asarray(v["rmsd"], float) <= lim + margin)[ok]
+
+
+def control_verdict(recs):
+    """Does the network add value over a search of the same cost that does not use it?"""
+    rows = pooled_rows(recs)
+    if "pipeline" not in rows or not any(k in rows for k in CONTROL_ROWS):
+        return None
+    p = rows["pipeline"]
+    share_p, sec_p = float(np.mean(p["rmsd"] <= ACCEPT)), float(np.mean(p["seconds"]))
+    ctrl = {k: (float(np.mean(rows[k]["rmsd"] <= ACCEPT)), float(np.mean(rows[k]["seconds"])))
+            for k in CONTROL_ROWS if k in rows}
+    cheaper = {k: v for k, v in ctrl.items() if v[1] <= sec_p}
+    best = max(cheaper.items(), key=lambda kv: kv[1][0]) if cheaper else (None, (0.0, 0.0))
+    close = sorted((v[1], k) for k, v in ctrl.items() if v[0] >= share_p - GATE_SHARE_LOSS)
+    return {"share_pipeline": share_p, "seconds_pipeline": sec_p, "controls": ctrl,
+            "best_cheaper": best[0], "best_cheaper_share": best[1][0],
+            "adds_value": bool(share_p - best[1][0] >= GATE_SHARE_LOSS),
+            "cheapest_close": close[0][1] if close else None,
+            "cheapest_close_seconds": close[0][0] if close else None, "n": int(len(p["rmsd"]))}
+
+
+def generated_verdict(recs):
+    """The gate, for generated conformations: share within NEAR_LIMIT of the rigid limit."""
+    rows = pooled_rows(recs)
+    if "search" not in rows or "pipeline" not in rows or "limit" not in rows["search"]:
+        return None
+    s, p, nt = rows["search"], rows["pipeline"], rows["net"]
+    share = {k: float(np.mean(near_limit(v))) for k, v in (("search", s), ("pipeline", p), ("net", nt))}
+    sec_s, sec_p = float(np.mean(s["seconds"])), float(np.mean(p["seconds"]))
+    diff = bootstrap_difference(p["se"], s["se"])
+    i_acc = share["pipeline"] >= share["search"] - GATE_SHARE_LOSS
+    i_cost = sec_p < sec_s
+    ii = not (diff[1] > 0.0)
+    trusted = float(np.mean(np.concatenate([r["trusted"] for r in recs.values()])))
+    return {"share": share, "seconds_search": sec_s, "seconds_pipeline": sec_p,
+            "factor": sec_s / sec_p if sec_p > 0 else float("nan"), "difference_se": diff,
+            "trusted": trusted, "i_accuracy": bool(i_acc), "i_cost": bool(i_cost),
+            "ii_prediction": bool(ii), "met": bool(i_acc and i_cost and ii),
+            "n": int(len(s["rmsd"]))}
 
 
 def bootstrap_difference(a, b, resamples=2000, seed=0):
@@ -650,8 +750,82 @@ def report(results=RESULTS):
             else:
                 out += ["**The gate is not met.** The network is not used and is recorded under rule 5.",
                         ""]
+    out += control_section(results)
     out += extra_checks(results)
     return "\n".join(out)
+
+
+def control_section(results=RESULTS):
+    """The two checks added after the gate: the blind controls, and generated conformations."""
+    out = []
+    order = ("scrambled", "mcs", "search", "net", "refine", "pipeline") + CONTROL_ROWS
+    recs = load_judged("control", results)
+    if recs:
+        v = control_verdict(recs)
+        out += ["## Control: the same search without the network (crystal conformations)", "",
+                f"{len(recs)} sets, {v['n']} held-out ligands, the pooled model. `blind_refine` is the "
+                "refinement of `pipeline` started at the scrambled pose (2 restarts, a turn of at most "
+                "30 degrees). `search_k` is the search of C1 with k restarts from any orientation, "
+                "without the network.", "", _row_table(recs, order), ""]
+        cs = "; ".join(f"`{k}` {a:.1%} at {b:.2f} s" for k, (a, b) in v["controls"].items())
+        out += [f"Share within 1 A and seconds per molecule of the blind controls: {cs}. `pipeline`: "
+                f"{v['share_pipeline']:.1%} at {v['seconds_pipeline']:.2f} s.", ""]
+        if v["best_cheaper"] is None:
+            out += ["No blind control costs as little as `pipeline`.", ""]
+        else:
+            out += [f"The best blind control that costs no more than `pipeline` is `{v['best_cheaper']}` "
+                    f"with {v['best_cheaper_share']:.1%} within 1 A.", ""]
+        if v["adds_value"]:
+            out += ["**The network adds value.** `pipeline` finds at least 5 points more than every "
+                    "blind control of the same cost.", ""]
+        else:
+            out += ["**The network does not add value at this cost.** A blind control of the same "
+                    "cost finds nearly as many (within 5 points). The saving of the gate is a cheaper "
+                    "search setting, not the network."
+                    + (f" The cheapest blind control within 5 points of `pipeline` is "
+                       f"`{v['cheapest_close']}` at {v['cheapest_close_seconds']:.2f} s." if
+                       v["cheapest_close"] else ""), ""]
+    recs = load_judged("generated", results)
+    if recs:
+        g = generated_verdict(recs)
+        rows = pooled_rows(recs)
+        out += ["## Generated conformations: the whole pipeline", "",
+                f"{len(recs)} sets, {g['n']} held-out ligands. Every molecule arrives in a conformation "
+                "that RDKit generated, then scrambled (the protocol of C1 for regenerated "
+                "conformations). The best rigid placement of such a conformation still leaves an RMSD "
+                f"(`limit`); the last column counts the molecules within {NEAR_LIMIT} A of it. The network "
+                "was trained on crystal conformations only.", "",
+                "| method | molecules | median RMSD (A) | median excess over the limit (A) | "
+                f"within {NEAR_LIMIT} A of the limit | seconds per molecule |", "|---|---:|---:|---:|---:|---:|"]
+        for k in order:
+            if k not in rows:
+                continue
+            w = rows[k]
+            lim = np.asarray(w["limit"], float)
+            out.append(f"| {k} | {len(w['rmsd'])} | {np.median(w['rmsd']):.2f} | "
+                       f"{np.nanmedian(w['rmsd'] - lim):.2f} | {np.mean(near_limit(w)):.0%} | "
+                       f"{np.mean(w['seconds']):.2f} |")
+        d = g["difference_se"]
+        out += ["", f"Median of the limit: {np.nanmedian(rows['search']['limit']):.2f} A. The confidence "
+                f"trusts {g['trusted']:.0%} of the molecules (the others get the full search).", "",
+                f"Share within {NEAR_LIMIT} A of the limit: `search` {g['share']['search']:.1%}, "
+                f"`pipeline` {g['share']['pipeline']:.1%}, `net` {g['share']['net']:.1%}. Seconds per "
+                f"molecule: `search` {g['seconds_search']:.2f}, `pipeline` {g['seconds_pipeline']:.2f} "
+                f"(a factor of {g['factor']:.2f}). Mean difference of the squared error of the "
+                f"predicted activity (`pipeline` minus `search`): {d[0]:+.4f}, interval {d[1]:+.4f} to "
+                f"{d[2]:+.4f}.", "",
+                f"* (i) accuracy: {'yes' if g['i_accuracy'] else 'no'}",
+                f"* (i) cost: {'yes' if g['i_cost'] else 'no'}",
+                f"* (ii) prediction: {'yes' if g['ii_prediction'] else 'no'}", ""]
+        out += ["**For generated conformations the network is as good as the search.**" if g["met"]
+                else "**For generated conformations the network is not as good as the search** "
+                     "(the test above, named before the run, fails).", ""]
+        v = control_verdict(recs)
+        if v is not None:
+            cs = "; ".join(f"`{k}` {np.mean(near_limit(rows[k])):.1%} at "
+                           f"{np.mean(rows[k]['seconds']):.2f} s" for k in CONTROL_ROWS if k in rows)
+            out += [f"Blind controls, share within {NEAR_LIMIT} A of the limit: {cs}.", ""]
+    return out
 
 
 def extra_checks(results=RESULTS):
@@ -722,7 +896,8 @@ def write_table(results=RESULTS):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=["pool", "train", "judge", "loso", "leak", "reconform"])
+    ap.add_argument("--stage", choices=["pool", "train", "judge", "loso", "leak", "reconform",
+                                        "control", "generated"])
     ap.add_argument("--sets", nargs="+", default=SETS)
     ap.add_argument("--tag", choices=["pooled", "loso"], default="pooled")
     ap.add_argument("--threads", type=int, default=None)
@@ -735,6 +910,8 @@ def main(argv=None):
         stage_train(a.force, a.threads)
     elif a.stage == "judge":
         stage_judge(a.sets, a.tag, a.force, a.threads)
+    elif a.stage in ("control", "generated"):
+        stage_judge(a.sets, a.stage, a.force, a.threads)
     elif a.stage == "loso":
         stage_loso(a.sets, a.force, a.threads)
     elif a.stage == "leak":

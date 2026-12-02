@@ -6749,7 +6749,12 @@ pose, the network with a short refinement finds 100 % of them within 1 A, as the
 at 0.46 s per molecule against 3.03 s. The gate is met. The network alone takes 0.01 s and finds
 99 %. On a protein it has not seen the network alone finds 87 % and the pipeline 99 %. The
 confidence does not find the one wrong pose, so every pose was refined, and the fallback to the full
-search was never used. The module is not in the command line or the window.
+search was never used. Two checks that followed: a blind search of the same cost (without the
+network) finds only 84 %, so the network adds value, but a blind search of 5 restarts finds 96 % at
+0.88 s, so the saving against a fair search is a factor of 1.9 and not 6.6. For a molecule in a
+generated conformation the raw network is within 0.5 A of the best rigid placement for 85 % of the
+molecules and the refinement lowers this to 56 %. The module is not in the command line or the
+window.
 
 ```bash
 python benchmarks/run_posenet.py --stage judge       # the 16 sets with the pooled network

@@ -89,6 +89,60 @@ Factor in cost, search over pipeline: 6.60. Mean difference of the squared error
 
 The same test as the gate, for these models: the share within 1 A is 99.3% for `pipeline` and 100.0% for `search`, the cost is 0.42 and 3.01 seconds per molecule (a factor of 7.14), and the mean difference of the squared error of the predicted activity is +0.0149 (interval -0.0000 to +0.0447). Accuracy: yes; cost: yes; prediction: yes.
 
+## Control: the same search without the network (crystal conformations)
+
+16 sets, 140 held-out ligands, the pooled model. `blind_refine` is the refinement of `pipeline` started at the scrambled pose (2 restarts, a turn of at most 30 degrees). `search_k` is the search of C1 with k restarts from any orientation, without the network.
+
+| method | molecules | median RMSD (A) | within 1 A | within 2 A | seconds per molecule |
+|---|---:|---:|---:|---:|---:|
+| scrambled | 140 | 5.22 | 0% | 0% | 0.00 |
+| mcs | 140 | 0.10 | 94% | 99% | 0.39 |
+| search | 140 | 0.10 | 100% | 100% | 3.01 |
+| net | 140 | 0.10 | 99% | 100% | 0.02 |
+| refine | 140 | 0.10 | 100% | 100% | 0.47 |
+| pipeline | 140 | 0.10 | 100% | 100% | 0.47 |
+| blind_refine | 140 | 0.14 | 70% | 70% | 0.43 |
+| search_1 | 140 | 0.13 | 73% | 73% | 0.28 |
+| search_2 | 140 | 0.11 | 84% | 84% | 0.44 |
+| search_3 | 140 | 0.11 | 89% | 89% | 0.58 |
+| search_5 | 140 | 0.10 | 96% | 96% | 0.88 |
+
+Share within 1 A and seconds per molecule of the blind controls: `blind_refine` 70.0% at 0.43 s; `search_1` 72.9% at 0.28 s; `search_2` 84.3% at 0.44 s; `search_3` 88.6% at 0.58 s; `search_5` 96.4% at 0.88 s. `pipeline`: 100.0% at 0.47 s.
+
+The best blind control that costs no more than `pipeline` is `search_2` with 84.3% within 1 A.
+
+**The network adds value.** `pipeline` finds at least 5 points more than every blind control of the same cost.
+
+## Generated conformations: the whole pipeline
+
+16 sets, 140 held-out ligands. Every molecule arrives in a conformation that RDKit generated, then scrambled (the protocol of C1 for regenerated conformations). The best rigid placement of such a conformation still leaves an RMSD (`limit`); the last column counts the molecules within 0.5 A of it. The network was trained on crystal conformations only.
+
+| method | molecules | median RMSD (A) | median excess over the limit (A) | within 0.5 A of the limit | seconds per molecule |
+|---|---:|---:|---:|---:|---:|
+| scrambled | 140 | 6.13 | 4.33 | 0% | 0.00 |
+| mcs | 140 | 1.95 | 0.09 | 86% | 0.39 |
+| search | 140 | 2.12 | 0.42 | 57% | 2.97 |
+| net | 140 | 1.88 | 0.13 | 85% | 0.02 |
+| refine | 140 | 2.13 | 0.43 | 56% | 0.44 |
+| pipeline | 140 | 2.13 | 0.43 | 56% | 0.44 |
+| blind_refine | 140 | 3.43 | 1.15 | 34% | 0.44 |
+| search_1 | 140 | 3.70 | 1.36 | 33% | 0.29 |
+| search_2 | 140 | 2.53 | 0.55 | 46% | 0.43 |
+| search_3 | 140 | 2.30 | 0.47 | 52% | 0.59 |
+| search_5 | 140 | 2.25 | 0.44 | 54% | 0.87 |
+
+Median of the limit: 1.68 A. The confidence trusts 100% of the molecules (the others get the full search).
+
+Share within 0.5 A of the limit: `search` 57.1%, `pipeline` 55.7%, `net` 85.0%. Seconds per molecule: `search` 2.97, `pipeline` 0.44 (a factor of 6.73). Mean difference of the squared error of the predicted activity (`pipeline` minus `search`): +0.0206, interval -0.0306 to +0.0804.
+
+* (i) accuracy: yes
+* (i) cost: yes
+* (ii) prediction: yes
+
+**For generated conformations the network is as good as the search.**
+
+Blind controls, share within 0.5 A of the limit: `blind_refine` 34.3% at 0.44 s; `search_1` 32.9% at 0.29 s; `search_2` 46.4% at 0.43 s; `search_3` 52.1% at 0.59 s; `search_5` 53.6% at 0.87 s.
+
 ## Checks that are not part of the gate
 
 **What the confidence says.** The raw network pose is beyond 1 A for 1 of 140 held-out ligands: pde10 (1.17 A; 50 % of the molecules of its set are as confident or more). The threshold (0.4194) trusts 100% of the held-out ligands, so the full search was never used as a fallback: these data do not test the fallback.

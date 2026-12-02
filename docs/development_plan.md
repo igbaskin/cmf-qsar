@@ -8634,7 +8634,19 @@ module is absent rather than broken when they are missing.
   the limit of any rigid method; `mcs` of C1 gives 1.94 A. **Open:** training with generated
   conformations (`generated_share`, built and not run); a series with hundreds of ligands; a test of
   the fallback, which needs poses that are wrong; the network in `cmf` and the window; ND4a to ND4c,
-  which needed this item.
+  which needed this item. **Two checks added on 2 December 2026** (named in the docstring before
+  they were run; stages `control` and `generated`). **Control, crystal conformations:** the same
+  refinement without the network finds 70 % within 1 A, and a blind search of the same cost
+  (`search_2`, 0.44 s) 84 %, against 100 % for the pipeline (0.47 s), so the network adds value; a
+  blind search of 5 restarts finds 96 % at 0.88 s, so the saving against a fair search is a factor
+  of 1.9, and 6.6 is the factor against the 20-restart search of C1. The network alone finds 99 % at
+  0.02 s. **Generated conformations:** the test of the gate, with the share within 0.5 A of the
+  best rigid placement as the measure, is passed (pipeline 55.7 % against 57.1 % for the search, a
+  factor of 6.7 in cost, squared-error interval -0.031 to +0.080), but against a weak baseline: the
+  raw network is within 0.5 A for 85 % and `mcs` for 86 %, and the refinement lowers the network to
+  56 %. For a generated conformation the right rule is the raw network without refinement. The
+  confidence trusted every molecule again, so the fallback is still untested. The registry
+  minutes of `posenet` are 580 (254.6 hours in all).
 * **ND7. The graph neural tangent kernel as a kernel view.** The rationale above calls CMF the
   infinite-width limit of a radial-basis network. The same limit exists for a graph network: the
   graph neural tangent kernel (Du et al., NeurIPS 2019) is the kernel of an infinitely wide graph
