@@ -8668,7 +8668,18 @@ module is absent rather than broken when they are missing.
   points, more than the 5 allowed), L3 holds (squared error difference -0.038, interval -0.138 to
   +0.067). **The test is not met.** The new networks are better than the `loso` networks for 6 sets,
   equal for 8 and worse for 2; for a protein not seen in training `mcs` is still the better rule.
-  The registry minutes of `posenet` are 1150 (264.1 hours in all).
+  **Replacing the confidence head (3 December 2026; stage `trust`; test T1 to T3 named in the
+  docstring before the run):** four signals of the raw pose that use neither the crystal pose nor
+  training (`drift`, `overlap`, `cycle`, `pair`; `PoseNetwork.predict(..., signals=True)`), judged on
+  the eight judging conditions. The head has a mean AUROC of 0.68 over the five conditions with at
+  least 10 failures; the signals have 0.79 (`drift`), 0.82 (`cycle`), 0.84 (`overlap`) and 0.87
+  (`pair`), so T1 holds for all four. T2 fails for all four: with 30 % of the ligands routed to
+  `mcs` (protein held out, generated conformations) the share found is 81.4 % for the head and
+  83.6 % to 84.6 % for the signals, against 86.4 % for `mcs` alone and 91.4 % for a perfect ranking
+  (the gain must be 0.05 with an interval above zero). T3 fails for `pair` only. **The head stays.**
+  For crystal conformations, refining the 30 % most doubtful poses gives 96 % to 98 % with `cycle`
+  or `overlap`, against 91 % to 96 % with the head. The registry minutes of `posenet` are 1185
+  (264.7 hours in all).
 * **ND7. The graph neural tangent kernel as a kernel view.** The rationale above calls CMF the
   infinite-width limit of a radial-basis network. The same limit exists for a graph network: the
   graph neural tangent kernel (Du et al., NeurIPS 2019) is the kernel of an infinitely wide graph

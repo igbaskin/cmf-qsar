@@ -511,3 +511,127 @@ def test_every_judging_tag_has_a_network_file_and_a_record_to_reuse(bench):
     assert bench.model_path("pooled", "p38").endswith("pooled.pt")
     assert set(bench.GENERATED_TAGS) >= {"generated", "gen_generated", "loso_generated", "gen_loso_generated"}
     assert bench.GEN_LOSO_TRAIN == dict(bench.LOSO_TRAIN, generated_share=0.5)
+
+
+@needs_torch
+def test_the_signals_are_returned_only_when_asked_for(series):
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=3)
+    assert len(net.predict([pms[3]], pms[0])) == 2
+    poses, conf, sig = net.predict([pms[3], pms[4]], pms[0], signals=True)
+    assert set(sig) == {"drift", "overlap", "cycle"}
+    assert all(v.shape == (2,) and np.all(np.isfinite(v)) and np.all(v >= 0) for v in sig.values())
+    assert np.all(sig["overlap"] <= 1.0 + 1e-6)                # a normalised overlap is at most 1
+
+
+@needs_torch
+def test_the_signals_do_not_depend_on_the_pose_the_molecule_arrives_in(series):
+    import torch
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=3, seed=3)
+    net.net.double()
+    net.dtype = torch.float64
+    q, t = pms[3], pms[0]
+    moved = q.xall @ _rot(4).T + np.array([5.0, -3.0, 8.0])
+    s1 = net.predict([q], t, signals=True)[2]
+    s2 = net.predict([q], t, coords=[moved], signals=True)[2]
+    for key in s1:
+        assert abs(s1[key][0] - s2[key][0]) < 1e-6, key
+
+
+@needs_torch
+def test_a_molecule_gets_the_same_signals_alone_and_in_a_batch(series):
+    import torch
+    fs, _, pms = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=1)
+    net.net.double()
+    net.dtype = torch.float64
+    alone = net.predict([pms[1]], pms[0], signals=True)[2]
+    many = net.predict([pms[5], pms[1], pms[6]], pms[0], signals=True)[2]
+    for key in alone:
+        assert abs(alone[key][0] - many[key][1]) < 1e-6, key
+
+
+def test_the_auroc_ranks_failing_poses_above_the_others(bench):
+    bad = np.array([True, True, False, False, False])
+    assert bench.auroc([5, 4, 3, 2, 1], bad) == 1.0
+    assert bench.auroc([1, 2, 3, 4, 5], bad) == 0.0
+    assert bench.auroc([1, 1, 1, 1, 1], bad) == 0.5                  # ties count one half
+    assert np.isnan(bench.auroc([1, 2, 3], [False, False, False]))   # no failing pose: no ranking
+
+
+def test_the_routing_sends_the_largest_signals_to_the_other_method(bench):
+    signal = np.array([0.1, 0.9, 0.5, 0.7, 0.2, 0.3, 0.4, 0.6, 0.8, 0.0])
+    net = np.zeros(10, bool)
+    other = np.ones(10, bool)
+    r = bench.routed(signal, net, other, share=0.3)
+    assert list(np.where(r)[0]) == [1, 3, 8]                         # the three largest signals
+    net_found = np.array([True, False, True, False, True, True, True, True, False, True])
+    r = bench._oracle_route(net_found, other, share=0.3)
+    assert r.all()                                                  # the three failures are sent
+    r = bench._oracle_route(net_found, other, share=0.2)
+    assert r.sum() == 9 and not r[8]                                # only the budget (2 of 3) is sent
+
+
+def test_the_threshold_function_is_the_one_the_network_uses(bench, series):
+    from cmfqsar import posenet as PN
+    fs, _, _ = series
+    net = PN.PoseNetwork(fs, dim=16, layers=2, cross=1, heads=2, iters=2, seed=3)
+    conf = np.linspace(0.0, 1.0, 40)
+    ok = conf < 0.6
+    assert PN.calibrate_threshold(conf, ok, 0.95, 0.1) == net.calibrate(conf, ok, 0.95, 0.1)
+    assert PN.calibrate_threshold(conf, ~ok, 0.95, 0.1) == PN.CONFIDENCE_FLOOR
+
+
+def test_a_failure_of_a_generated_conformation_is_measured_from_the_rigid_limit(bench):
+    rec = {"rows": {"net": {"rmsd": [1.4, 1.4, 1.4]}}, "limit": [1.0, 0.5, float("nan")]}
+    assert list(bench.found_pose("generated", rec, "net")) == [True, False, False]
+    assert list(bench.found_pose("loso", rec, "net")) == [False, False, False]      # 1 A for crystal
+
+
+def _trust_data(bench, informative, seed=0, n=140):
+    rng = np.random.RandomState(seed)
+    out = {}
+    for tag in bench.TRUST_TAGS:
+        net_found = rng.rand(n) > 0.25
+        d = {"net_found": net_found, "mcs_found": rng.rand(n) < 0.86, "refine_found": np.ones(n, bool),
+             "set": np.array(["a"] * n), "threshold": {}}
+        for sig in bench.TRUST_SIGNALS:
+            d[sig] = rng.rand(n)
+            d["threshold"][sig] = np.full(n, 0.5)
+        if informative:
+            d[informative] = (~net_found) * 1.0 + 0.1 * rng.rand(n)
+        out[tag] = d
+    return out
+
+
+def test_a_signal_that_ranks_the_failures_replaces_the_head(bench):
+    v = bench.trust_verdict(_trust_data(bench, "cycle"), resamples=300)
+    assert v["chosen"] == "cycle"
+    c = v["candidates"]["cycle"]
+    assert c["t1"] and c["t2"] and c["t3"]
+    assert v["auroc"]["cycle"]["mean"] > 0.95 and abs(v["auroc"]["head"]["mean"] - 0.5) < 0.1
+    assert v["oracle_share"] > v["mcs_share"]
+
+
+def test_no_signal_replaces_the_head_when_none_ranks_the_failures(bench):
+    v = bench.trust_verdict(_trust_data(bench, None), resamples=300)
+    assert v["chosen"] is None
+    assert not any(c["passes"] for c in v["candidates"].values())
+
+
+def test_the_trust_test_needs_all_eight_conditions(bench):
+    data = _trust_data(bench, "cycle")
+    del data["loso"]
+    assert bench.trust_verdict(data, resamples=50) is None
+    assert bench.trust_verdict({}) is None
+
+
+def test_the_trust_settings_are_those_the_benchmark_states(bench):
+    assert bench.TRUST_SEND == 0.30 and bench.TRUST_GAIN_AUC == 0.08 and bench.TRUST_GAIN_ROUTED == 0.05
+    assert bench.TRUST_SLACK == 0.02 and bench.TRUST_UNTRUSTED == (0.10, 0.60)
+    assert bench.TRUST_SIGNALS == ("head", "drift", "overlap", "cycle", "pair")
+    assert set(bench.TRUST_RANK_TAGS) <= set(bench.TRUST_TAGS) and len(bench.TRUST_TAGS) == 8
+    assert bench.TRUST_ROUTE_TAGS == ("loso_generated", "gen_loso_generated")
+    for tags in bench.TRUST_GROUPS.values():             # both networks of a group have a network file
+        assert len({bench.model_path(t, "p38") for t in tags}) == 2

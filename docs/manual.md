@@ -10008,6 +10008,72 @@ the same form as G1 to G3, with the new networks against the `loso` networks (L1
   generated conformations raises the raw network from 70 % to 76 %, which is still below `mcs`. For a new
   protein, the substructure superposition (or the full search) is still the better rule.
 
+**Replacing the confidence head (3 December 2026).** The network has a head that predicts the kernel
+distance of its own pose. It is trained on training molecules, where the network is nearly always
+right, and it is calibrated on validation molecules from the same series as the training molecules. So
+it is likely to be too sure for a protein that the network has not seen. Four signals were compared
+with it. None uses the crystal pose, and none is trained for this purpose: `drift` (how far the pose
+moves between the last two passes of the network, in Å), `overlap` (one minus the normalised field
+overlap between the placed molecule and the template ligand), `cycle` (the roles are exchanged: the
+network places the template ligand onto the molecule at its predicted pose, and the signal is how far
+this placement is from the template where it is, in Å) and `pair` (the distance in Å between the poses
+of two networks that differ in training: one trained on crystal conformations only, one trained with
+generated conformations). A larger value means a more doubtful pose. The test was named in the
+docstring of `benchmarks/run_posenet.py` before the run. It uses the eight judging conditions that
+exist (four with the pooled and the leave-one-protein-out networks, in crystal and in generated
+conformations, each with and without generated conformations in the training), 140 ligands each. A
+failure is a raw pose beyond 1 Å of the crystal pose, or, for a generated conformation, beyond the best
+rigid placement plus 0.5 Å. A candidate replaces the head only if all three parts hold. (T1) The mean
+AUROC over the five conditions with at least 10 failures is at least 0.08 above that of the head, with
+an interval above zero. (The AUROC is the probability that a failing pose has a larger signal than a
+pose that is found: 0.5 is no better than chance and 1 is a perfect ranking.) (T2) When the 30 % most
+doubtful ligands take the pose of `mcs`, the share found for the two conditions with the protein held
+out and generated conformations is at least 0.05 above that of the head, with an interval above zero,
+and not more than 0.02 below that of `mcs` alone. (T3) With a threshold chosen on validation molecules,
+between 10 % and 60 % of these ligands are not trusted, and routing them to `mcs` is not more than 0.02
+below `mcs` alone.
+
+| AUROC | head | `drift` | `overlap` | `cycle` | `pair` |
+|---|---:|---:|---:|---:|---:|
+| crystal, protein held out, trained on crystal conformations (18 failures) | 0.67 | 0.78 | 0.82 | 0.90 | 0.86 |
+| crystal, protein held out, with generated conformations (26) | 0.85 | 0.82 | 0.90 | 0.86 | 0.91 |
+| generated, protein seen, crystal training (21) | 0.53 | 0.74 | 0.75 | 0.64 | 0.81 |
+| generated, protein held out, crystal training (42) | 0.61 | 0.83 | 0.87 | 0.84 | 0.87 |
+| generated, protein held out, with generated conformations (33) | 0.74 | 0.79 | 0.84 | 0.85 | 0.87 |
+| mean of the five | 0.68 | 0.79 | 0.84 | 0.82 | 0.87 |
+
+| Routing to `mcs`, 280 ligands | Share found when 30 % take the `mcs` pose | Share found with the validation threshold (share not trusted) |
+|---|---:|---:|
+| head | 81.4 % | 84.6 % (57 %) |
+| `drift` | 83.6 % | 85.7 % (39 %) |
+| `overlap` | 84.3 % | 84.6 % (44 %) |
+| `cycle` | 84.6 % | 85.4 % (51 %) |
+| `pair` | 84.3 % | 83.9 % (41 %) |
+
+* **No candidate passes all three parts, so the head stays.** T1 holds for all four signals. T2 fails for
+  all four: the routed share is 0.02 to 0.03 above the head, less than the 0.05 that was required, and
+  every interval includes zero (for `cycle`, -0.004 to +0.071). T3 fails for `pair` only.
+* **The four signals rank the failing poses better than the head.** The mean AUROC is 0.79 to 0.87,
+  against 0.68. `pair` is the best ranking and `overlap` the best of the signals of one network. The
+  head is close to no better than chance for generated conformations of a protein seen in training
+  (0.53) and for crystal conformations of a new protein (0.67).
+* **A better ranking does not give a better routing here.** The network pose alone is found for 73.2 %
+  of these ligands and `mcs` alone for 86.4 %. A perfect ranking would give 91.4 %. The best signal,
+  `cycle`, reaches 84.6 %, which is 63 % of the possible gain (the head: 45 %) and is still below `mcs`
+  alone. For a protein that the network has not seen, the network is the weaker method. Sending 30 %
+  of the ligands to the stronger one cannot beat sending all of them.
+* **For crystal conformations the signals help a little.** When the 30 % most doubtful poses are
+  refined, `cycle` reaches 97.9 % and 96.4 % within 1 Å (the two conditions), `overlap` 95.7 % and
+  97.1 %, the head 91.4 % and 95.7 %, and the raw network 87.1 % and 81.4 %. Refining every pose gives
+  99 % to 100 %, at a cost of 0.45 s per molecule.
+* **Cost.** The three signals of one network add a second pass of the network (the roles exchanged)
+  and two overlaps: about 0.05 s per molecule in all, against 0.02 s for the pose alone. `pair` needs
+  two networks.
+* **What this says.** The head should not be used to decide, for a new protein, whether a raw pose is
+  right. `overlap` and `cycle` are better rankings and cost little. But no signal tested here makes
+  "network pose, `mcs` where doubtful" better than `mcs` alone for a protein that the network has not
+  seen. The signals are available as `PoseNetwork.predict(..., signals=True)`.
+
 **What this says.** For a ligand of a series whose frame is known from a template ligand, a
 network trained on crystal poses of other series places it as well as the search does, in 0.01 s
 instead of 3 s. A short refinement removes the rare wrong pose of a crystal conformation, and
@@ -10050,6 +10116,7 @@ python benchmarks/run_posenet.py --stage gentrain              # the network tra
 python benchmarks/run_posenet.py --stage genjudge              # judge it, both kinds of conformation
 python benchmarks/run_posenet.py --stage genloso --sets jnk1 p38  # the same, without the protein
 python benchmarks/run_posenet.py --stage genlosojudge          # judge those networks
+python benchmarks/run_posenet.py --stage trust                 # four confidence signals, the test T1 to T3
 python benchmarks/run_posenet.py --report                      # results/posenet/table.md
 ```
 

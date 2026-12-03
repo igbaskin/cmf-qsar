@@ -1079,7 +1079,9 @@ refined pipeline (85 % against 56 % within 0.5 A of the best rigid placement). A
 with generated conformations reaches 95 %, against 86 % for the substructure superposition, with no
 loss for crystal conformations (one seed, one conformer generator). This holds for proteins seen in
 training. With each protein held out the gain is smaller (70 % to 76 %, below the 86 % of the
-substructure superposition), and a pre-registered test is not met. The comparison with the
+substructure superposition), and a pre-registered test is not met. The confidence head of the network
+ranks failing poses of a new protein poorly (AUROC 0.68); four signals rank them better (0.79 to
+0.87), but a pre-registered routing test is not met. The comparison with the
 published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series

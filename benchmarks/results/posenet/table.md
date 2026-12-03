@@ -211,6 +211,51 @@ The confidence trusts 74% of the molecules. The pipeline (refinement where trust
 
 **The test is not met** (L1, L2 and L3 were named before the run).
 
+## Replacing the confidence head
+
+Signals of the raw network pose that do not use the crystal pose. A larger value means a more doubtful pose. A pose counts as a failure when it is beyond 1 A of the crystal pose (crystal conformations) or beyond the best rigid placement plus 0.5 A (generated conformations). The AUROC is the probability that a failing pose has a larger signal than a pose that is found: 0.5 is no better than chance, 1 is a perfect ranking.
+
+| condition | failing poses of 140 | head (the existing one) | `drift` | `overlap` | `cycle` | `pair` (two networks) |
+|---|---:|---:|---:|---:|---:|---:|
+| `pooled` (fewer than 10 failures: not in the mean) | 1 | 0.91 | 0.93 | 0.99 | 0.99 | 0.99 |
+| `gen_crystal` (fewer than 10 failures: not in the mean) | 2 | 0.86 | 0.93 | 0.66 | 0.90 | 0.98 |
+| `loso` | 18 | 0.67 | 0.78 | 0.82 | 0.90 | 0.86 |
+| `gen_loso_crystal` | 26 | 0.85 | 0.82 | 0.90 | 0.86 | 0.91 |
+| `generated` | 21 | 0.53 | 0.74 | 0.75 | 0.64 | 0.81 |
+| `gen_generated` (fewer than 10 failures: not in the mean) | 7 | 0.50 | 0.69 | 0.68 | 0.62 | 0.57 |
+| `loso_generated` | 42 | 0.61 | 0.83 | 0.87 | 0.84 | 0.87 |
+| `gen_loso_generated` | 33 | 0.74 | 0.79 | 0.84 | 0.85 | 0.87 |
+| mean over the five conditions of the test (T1) | | 0.68 | 0.79 | 0.84 | 0.82 | 0.87 |
+
+Routing to `mcs` (conditions `loso_generated` and `gen_loso_generated`, 280 ligands, protein held out, generated conformations). The network pose alone is found for 73.2%, `mcs` alone for 86.4%, a perfect ranking would give 91.4%.
+
+| signal | share found when 30% of the ligands (largest signal) take the `mcs` pose | share that the validation threshold does not trust | share found with the validation threshold |
+|---|---:|---:|---:|
+| head (the existing one) | 81.4% | 57% | 84.6% |
+| `drift` | 83.6% | 39% | 85.7% |
+| `overlap` | 84.3% | 44% | 84.6% |
+| `cycle` | 84.6% | 51% | 85.4% |
+| `pair` (two networks) | 84.3% | 41% | 83.9% |
+
+The test, for every candidate (T1: the mean AUROC is at least 0.08 above the head and the interval of the difference is above zero; T2: the routed share is at least 0.05 above the head, the interval is above zero, and it is within 0.02 of `mcs` alone; T3: the validation threshold does not trust between 10% and 60% of the ligands and the routed share is within 0.02 of `mcs` alone):
+
+* `drift`: (T1) mean AUROC +0.112 against the head (interval +0.048 to +0.178): yes; (T2) routed share +0.021 against the head (interval -0.021 to +0.064): no; (T3) 39% not trusted: yes.
+* `overlap`: (T1) mean AUROC +0.158 against the head (interval +0.106 to +0.216): yes; (T2) routed share +0.029 against the head (interval -0.011 to +0.068): no; (T3) 44% not trusted: yes.
+* `cycle`: (T1) mean AUROC +0.141 against the head (interval +0.081 to +0.203): yes; (T2) routed share +0.032 against the head (interval -0.004 to +0.071): no; (T3) 51% not trusted: yes.
+* `pair` (two networks): (T1) mean AUROC +0.186 against the head (interval +0.131 to +0.244): yes; (T2) routed share +0.029 against the head (interval -0.007 to +0.064): no; (T3) 41% not trusted: no.
+
+Crystal conformations, protein held out: share within 1 A when the 30% most doubtful poses are refined (the network pose alone: `loso` 87.1%, `gen_loso_crystal` 81.4%):
+
+| signal | `loso` | `gen_loso_crystal` |
+|---|---:|---:|
+| head (the existing one) | 91.4% | 95.7% |
+| `drift` | 94.3% | 92.9% |
+| `overlap` | 95.7% | 97.1% |
+| `cycle` | 97.9% | 96.4% |
+| `pair` (two networks) | 96.4% | 97.1% |
+
+**No candidate passes all three parts** (T1 to T3 were named before the run). The head stays.
+
 ## Checks that are not part of the gate
 
 **What the confidence says.** The raw network pose is beyond 1 A for 1 of 140 held-out ligands: pde10 (1.17 A; 50 % of the molecules of its set are as confident or more). The threshold (0.4194) trusts 100% of the held-out ligands, so the full search was never used as a fallback: these data do not test the fallback.

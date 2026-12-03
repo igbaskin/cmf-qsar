@@ -592,19 +592,22 @@ class PoseNetwork:
         return tot / max(n, 1)
 
     def predict(self, queries: Sequence[PoseMol], template: PoseMol,
-                coords: Optional[Sequence[np.ndarray]] = None, batch: int = 64):
+                coords: Optional[Sequence[np.ndarray]] = None, batch: int = 64,
+                signals: bool = False):
         """Predict the poses of `queries` in the frame of `template`.
 
         `coords` gives, for every query, the coordinates of all atoms it arrives with (any pose, any
         conformation); the default is the stored coordinates. Returns a list of (N, 3) arrays, one
         for every query, and the predicted kernel distance of each (the confidence: small is
-        confident).
+        confident). With `signals` a third value is returned: a dict of arrays, one per query, of
+        the checks of :meth:`_signals` (``drift``, ``overlap`` and ``cycle``; small is confident).
         """
         self.net.eval()
         coords = [m.xall for m in queries] if coords is None else [np.asarray(c, float)
                                                                   for c in coords]
         poses: List[np.ndarray] = []
         conf: List[float] = []
+        sig: Dict[str, List[float]] = {"drift": [], "overlap": [], "cycle": []}
         with torch.no_grad():
             for s in range(0, len(queries), batch):
                 qs = list(queries[s:s + batch])
@@ -613,11 +616,48 @@ class PoseNetwork:
                 qd = _side(qs, qx, self.device, self.dtype)
                 td = _side(ts, [template.xall] * len(qs), self.device, self.dtype)
                 outs = self.net(qd, td)
-                pos = self._all_atoms(qd, outs[-1]).cpu().numpy()
+                pos_t = self._all_atoms(qd, outs[-1])
+                pos = pos_t.cpu().numpy()
                 for k, m in enumerate(qs):
                     poses.append(pos[k, :m.n_atoms].astype(float))
                 conf.extend(float(c) for c in outs[-1]["conf"].cpu().numpy())
+                if signals:
+                    for key, v in self._signals(qs, template, qd, td, outs, pos_t).items():
+                        sig[key].extend(float(x) for x in v.cpu().numpy())
+        if signals:
+            return poses, np.asarray(conf), {k: np.asarray(v) for k, v in sig.items()}
         return poses, np.asarray(conf)
+
+    def _signals(self, qs, template, qd, td, outs, pos_t) -> dict:
+        """Three checks of a predicted pose that need neither the crystal pose nor training.
+
+        ``drift``: the RMSD (heavy atoms, A) between the poses of the last two passes.
+        ``overlap``: one minus the normalised overlap of the fields between the placed molecule and
+        the template (the kernel of the loss at the attenuation factor alpha); small when the
+        molecule lies where the template lies.
+        ``cycle``: the roles are exchanged. The template is placed onto the molecule at its predicted
+        pose by the same network, and the RMSD (heavy atoms of the template, A) between that
+        placement and the template where it is, is returned. A consistent network gives 0.
+        """
+        mq = qd["mask"]
+        prev = outs[-2] if len(outs) > 1 else outs[-1]
+        d2 = ((outs[-1]["ypose"] - prev["ypose"]) ** 2).sum(-1)
+        drift = torch.sqrt((d2 * mq).sum(1) / mq.sum(1).clamp_min(1.0))
+        wq = qd["wall"] * qd["amask"][..., None]
+        wt = td["wall"] * td["amask"][..., None]
+        kqt = field_kernel(pos_t, wq, qd["rall"], td["xall"], wt, td["rall"], self.alpha, self.kinds)
+        kqq = field_kernel(pos_t, wq, qd["rall"], pos_t, wq, qd["rall"], self.alpha, self.kinds)
+        ktt = field_kernel(td["xall"], wt, td["rall"], td["xall"], wt, td["rall"], self.alpha,
+                           self.kinds)
+        overlap = 1.0 - (kqt / torch.sqrt((kqq * ktt).clamp_min(1e-12))).mean(1)
+        placed = [pos_t[k, :m.n_atoms].cpu().numpy() for k, m in enumerate(qs)]
+        swap_q = _side([template] * len(qs), [template.xall] * len(qs), self.device, self.dtype)
+        swap_t = _side(qs, placed, self.device, self.dtype)
+        back = self.net(swap_q, swap_t)[-1]
+        mt = swap_q["mask"]
+        d2 = ((back["ypose"] - swap_q["xh"]) ** 2).sum(-1)
+        cycle = torch.sqrt((d2 * mt).sum(1) / mt.sum(1).clamp_min(1.0))
+        return {"drift": drift, "overlap": overlap, "cycle": cycle}
 
     # -------------------------------------------------------------------- calibration, storage
     def calibrate(self, confidence: np.ndarray, correct: np.ndarray, precision: float = 0.95,
@@ -626,17 +666,8 @@ class PoseNetwork:
         are right (`correct` is a boolean per pose, e.g. within 1 A), if that covers at least
         `min_share` of the poses. Otherwise no pose is trusted (the threshold is -1).
         """
-        confidence = np.asarray(confidence, float)
-        correct = np.asarray(correct, bool)
-        order = np.argsort(confidence)
-        c, ok = confidence[order], correct[order]
-        frac = np.cumsum(ok) / np.arange(1, len(ok) + 1)
-        best = CONFIDENCE_FLOOR
-        for k in range(len(c)):
-            if frac[k] >= precision and (k + 1) / len(c) >= min_share:
-                best = float(c[k])
-        self.threshold = best
-        return best
+        self.threshold = calibrate_threshold(confidence, correct, precision, min_share)
+        return self.threshold
 
     def save(self, path: str) -> None:
         torch.save({"state": self.net.state_dict(), "config": self.config,
@@ -651,6 +682,23 @@ class PoseNetwork:
         obj.net.load_state_dict(blob["state"])
         obj.threshold = float(blob.get("threshold", float("nan")))
         return obj
+
+
+def calibrate_threshold(confidence, correct, precision: float = 0.95, min_share: float = 0.10) -> float:
+    """The largest value of a signal (small is confident) below which at least `precision` of the
+    poses are right, if that covers at least `min_share` of the poses; otherwise -1 (no pose is
+    trusted). `correct` is a boolean per pose. Works for any signal, not only the head.
+    """
+    confidence = np.asarray(confidence, float)
+    correct = np.asarray(correct, bool)
+    order = np.argsort(confidence)
+    c, ok = confidence[order], correct[order]
+    frac = np.cumsum(ok) / np.arange(1, len(ok) + 1)
+    best = CONFIDENCE_FLOOR
+    for k in range(len(c)):
+        if frac[k] >= precision and (k + 1) / len(c) >= min_share:
+            best = float(c[k])
+    return best
 
 
 def place_in_frame(mols: Sequence, network: PoseNetwork, template: PoseMol, fieldset,

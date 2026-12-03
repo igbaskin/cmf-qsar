@@ -160,6 +160,72 @@ above zero.
 The test is met when L1, L2 and L3 hold. Not part of it and reported: the share per judged set, the
 refinement and the pipeline of the new networks, and the share of molecules the confidence trusts.
 
+Replacing the confidence head (named on 3 December 2026, before it was run)
+-----------------------------------------------------------------------------
+The network has a head that predicts the kernel distance of its own pose. It is trained on training
+molecules, where the network is nearly always right, and it is calibrated on validation molecules
+that come from the same series as the training molecules. It was measured on the existing records
+before the rules below were written. Raw poses count as failures when they are beyond 1 A of the
+crystal pose (crystal conformations) or beyond the best rigid placement plus 0.5 A (generated
+conformations). The area under the ROC curve (AUROC; 0.5 is no better than chance, 1 is a perfect
+ranking of the failing poses above the others) of the head is 0.67 (``loso``, 18 failures), 0.85
+(``gen_loso_crystal``, 26), 0.53 (``generated``, 21), 0.61 (``loso_generated``, 42) and 0.74
+(``gen_loso_generated``, 33): a mean of 0.68. For crystal conformations the refinement repairs the
+raw poses without any confidence (99 % to 100 % within 1 A for every ligand), so the question is
+about the raw pose. Sending the doubtful ligands to ``mcs`` instead (86.4 % within the limit plus 0.5 A,
+0.39 s per molecule) is the use that matters for generated conformations. If 30 % of the ligands,
+those with the largest head value, are sent to ``mcs``, the mean share found is 81.4 % for the two
+loso conditions with generated conformations (the raw networks: 70.0 % and 76.4 %). A perfect ranking
+would give 91.4 %.
+
+``--stage trust`` computes, for the same 140 ligands, the same split, the same scrambling and the same
+networks, four signals that do not use the crystal pose and are not trained for this purpose (all of
+them: a small value is a confident pose):
+
+* ``head``: the existing head (the baseline).
+* ``drift``: the RMSD (heavy atoms, A) between the poses of the last two passes of the network.
+* ``overlap``: one minus the normalised overlap of the five fields (the kernel of the loss, at the
+  attenuation factor alpha) between the placed molecule and the template ligand.
+* ``cycle``: the template ligand is placed onto the molecule at its predicted pose, with the same
+  network (the roles of the two molecules are exchanged); the signal is the RMSD (heavy atoms of the
+  template, A) between this placement and the template where it is. A consistent network gives 0.
+* ``pair``: the RMSD (heavy atoms, A) between the poses of two networks that differ in their training
+  (crystal conformations only, and half of the pairs in a generated conformation): ``pooled`` and
+  the model trained with generated conformations, or ``loso`` and ``genloso`` of the same set.
+
+The test bed is the eight judging conditions that exist: ``pooled``, ``loso``, ``gen_crystal``,
+``gen_loso_crystal`` (crystal conformations) and ``generated``, ``loso_generated``, ``gen_generated``,
+``gen_loso_generated`` (generated conformations), each with its own network. The signals are computed
+from the saved networks; a check that the head value and the RMSD of every raw pose agree with the
+records to 0.01 is part of the stage (in single precision two runs differ by up to 0.003 A). The
+threshold of a signal is chosen as before, on the validation molecules of the network (a generated
+conformation of each, seed 1050, for the generated conditions): the largest value below which at
+least 95 % of the validation molecules are found and at least 10 % of them are below it.
+
+A candidate replaces the head when all three parts hold:
+
+(T1) *Ranking.* The mean AUROC over the five conditions that have at least 10 failing poses
+(``loso``, ``gen_loso_crystal``, ``generated``, ``loso_generated``, ``gen_loso_generated``) is at least
+0.08 above that of the head, and the 95 % bootstrap interval (2,000 resamples of the ligands of each
+condition, the same resample for the candidate and the head) of the difference lies entirely above
+zero.
+
+(T2) *Routing to mcs.* For the two conditions with the protein held out and generated conformations
+(``loso_generated``, ``gen_loso_generated``; 280 ligands), the 30 % of the ligands of each
+condition with the largest signal take the pose of ``mcs``; the others keep the network pose. The
+routed share within the limit plus 0.5 A is at least 0.05 above the routed share of the head, the
+95 % interval (2,000 resamples, paired) of this difference lies entirely above zero, and the routed
+share is not more than 0.02 below that of ``mcs`` alone.
+
+(T3) *The threshold works.* With the threshold from the validation molecules, the share of those 280
+ligands that the signal does not trust is between 10 % and 60 %, and the ligands that are not trusted
+take the pose of ``mcs``: the routed share found is not more than 0.02 below that of ``mcs`` alone.
+
+If several candidates pass, the one with the highest routed share of T2 is used. If none passes, the
+head stays, and it is recorded that none of these signals is a reliable confidence. Reported and not
+part of the test: the AUROC and the routed shares per condition, the routing of crystal conformations
+to the refinement, and the share found when the ranking is perfect.
+
 Stages
 ------
     python benchmarks/run_posenet.py --stage pool                 # features of every ligand
@@ -174,6 +240,7 @@ Stages
     python benchmarks/run_posenet.py --stage genjudge             # judge it, both kinds of conformation
     python benchmarks/run_posenet.py --stage genloso --sets jnk1 p38   # leave one protein out, with them
     python benchmarks/run_posenet.py --stage genlosojudge         # judge those and the loso networks
+    python benchmarks/run_posenet.py --stage trust                # four confidence signals, the test T1 to T3
     python benchmarks/run_posenet.py --report                     # results/posenet/table.md
 """
 from __future__ import annotations
@@ -1004,6 +1071,7 @@ def report(results=RESULTS):
     out += control_section(results)
     out += gentrain_section(results)
     out += genloso_section(results)
+    out += trust_section(results)
     out += extra_checks(results)
     return "\n".join(out)
 
@@ -1298,12 +1366,347 @@ def write_table(results=RESULTS):
     return text
 
 
+# ----------------------------------------------------------------------------------------------
+# replacing the confidence head (the signals and the test T1 to T3)
+# ----------------------------------------------------------------------------------------------
+
+TRUST_SIGNALS = ("head", "drift", "overlap", "cycle", "pair")
+#: (kind of conformation, scope of the training) -> the two judging tags (crystal only, generated too)
+TRUST_GROUPS = {("crystal", "pooled"): ("pooled", "gen_crystal"),
+                ("crystal", "loso"): ("loso", "gen_loso_crystal"),
+                ("generated", "pooled"): ("generated", "gen_generated"),
+                ("generated", "loso"): ("loso_generated", "gen_loso_generated")}
+TRUST_TAGS = tuple(t for pair in TRUST_GROUPS.values() for t in pair)
+TRUST_RANK_TAGS = ("loso", "gen_loso_crystal", "generated", "loso_generated", "gen_loso_generated")
+TRUST_ROUTE_TAGS = ("loso_generated", "gen_loso_generated")
+TRUST_SEND = 0.30            # the share of ligands that the routing sends to the slower method
+TRUST_GAIN_AUC = 0.08        # T1: the gain of the mean AUROC over the head
+TRUST_GAIN_ROUTED = 0.05     # T2: the gain of the routed share over the head
+TRUST_SLACK = 0.02           # T2, T3: the routed share may be this far below mcs alone
+TRUST_UNTRUSTED = (0.10, 0.60)   # T3: the share of ligands that the threshold does not trust
+TRUST_CHECK = 1e-2           # the signals agree with the records of the judge to this (A, or confidence)
+
+
+def found_pose(tag, rec, row):
+    rmsd = np.asarray(rec["rows"][row]["rmsd"], float)
+    if tag in GENERATED_TAGS:
+        return rmsd <= np.asarray(rec["limit"], float) + NEAR_LIMIT       # a nan limit is never found
+    return rmsd <= ACCEPT
+
+
+def auroc(score, bad):
+    """The probability that a failing pose has a larger signal than a pose that is found (ties 1/2)."""
+    from scipy.stats import rankdata
+    score, bad = np.asarray(score, float), np.asarray(bad, bool)
+    n1, n0 = int(bad.sum()), int((~bad).sum())
+    if n1 == 0 or n0 == 0:
+        return float("nan")
+    r = rankdata(score)
+    return float((r[bad].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def _trust_inputs(name, fs, kind):
+    mols, names, y, tr, te = judged(name, fs)
+    crystal = [Chem.Mol(mols[i]) for i in te]
+    start, limit = [Chem.Mol(m) for m in crystal], None
+    if kind == "generated":
+        start = [regenerate_conformation(Chem.Mol(m), seed=0 + j) for j, m in enumerate(crystal)]
+        limit = [conformer_limit(g, m) for g, m in zip(start, crystal)]
+    _scramble(start, fs, seed=0, max_translation=2.0)                    # as judge_set
+    ref_i = tr[int(np.argmax(y[tr]))]
+    return crystal, start, limit, PN.featurise(mols[ref_i], fs, names[ref_i]), \
+        [PN.featurise(Chem.Mol(s), fs, names[i]) for s, i in zip(start, te)]
+
+
+def _pair_rmsd(pms, pa, pb):
+    """RMSD (heavy atoms, no superposition) between the poses of two networks, per molecule."""
+    return np.array([float(np.sqrt(np.mean(np.sum((a[m.heavy] - b[m.heavy]) ** 2, axis=1))))
+                     for m, a, b in zip(pms, pa, pb)])
+
+
+def _predict_signals(net, pms, template, coords):
+    """One molecule at a time, as the judge does: in single precision a batch changes the pose by
+    about 0.001 A (padding), and the signals then differ from the records."""
+    poses, conf, sig = net.predict(pms, template, coords=coords, signals=True, batch=1)
+    return poses, dict(head=np.asarray(conf), **sig)
+
+
+def _validation_items(pool, banned, protein, kind):
+    """Validation molecules grouped by template: (template, molecules, coordinates, limits)."""
+    groups, val, info = training_groups(pool, banned, protein, 0)
+    by_template = {}
+    for q, t in val:
+        by_template.setdefault(id(t), (t, []))[1].append(q)
+    items = []
+    for t, qs in by_template.values():
+        if kind == "generated":
+            gens = [regenerate_conformation(Chem.Mol(q.mol), seed=GEN_VAL_SEED + j) for j, q in enumerate(qs)]
+            coords = [np.asarray(g.GetConformer().GetPositions(), float) for g in gens]
+            limit = [conformer_limit(g, q.mol) for g, q in zip(gens, qs)]
+        else:
+            coords, limit = [q.xall for q in qs], [float("nan")] * len(qs)
+        items.append((t, qs, coords, limit))
+    return items
+
+
+def _validation_signals(nets, items, kind):
+    """The signals of both networks on the validation molecules, and whether each pose is found."""
+    out = [{k: [] for k in ("found", "head", "drift", "overlap", "cycle")} for _ in nets]
+    out_pair = []
+    for t, qs, coords, limit in items:
+        poses = []
+        for k, net in enumerate(nets):
+            p, sig = _predict_signals(net, qs, t, coords)
+            poses.append(p)
+            rm = []
+            for q, pk in zip(qs, p):
+                m = Chem.Mol(q.mol)
+                m.GetConformer().SetPositions(np.asarray(pk, float))
+                rm.append(pose_rmsd(m, q.mol))
+            rm = np.array(rm)
+            found = rm <= np.array(limit, float) + NEAR_LIMIT if kind == "generated" else rm <= ACCEPT
+            out[k]["found"] += [bool(v) for v in found]
+            for key, v in sig.items():
+                out[k][key] += [float(x) for x in v]
+        out_pair += [float(x) for x in _pair_rmsd(qs, poses[0], poses[1])]
+    return out, out_pair
+
+
+def stage_trust(sets, force=False, threads=None):
+    """Four confidence signals for every judging condition (see the docstring), saved per set."""
+    import torch
+    if threads:
+        torch.set_num_threads(int(threads))
+    fs = fieldset()
+    pool = banned = None
+    cache = {}
+    os.makedirs(os.path.join(RESULTS, "trust"), exist_ok=True)
+    for name in sets:
+        todo = [(kind, scope) for kind, scope in TRUST_GROUPS
+                if force or not os.path.exists(os.path.join(RESULTS, "trust", f"{kind}__{scope}__{name}.json"))]
+        if not todo:
+            _say(f"  {name} (trust): done")
+            continue
+        if pool is None:
+            pool, banned = load_pool(), blacklist(fs)
+        protein = "bace" if name.startswith("bace") else _norm(name)
+        for kind in ("crystal", "generated"):
+            scopes = [s for k, s in todo if k == kind]
+            if not scopes:
+                continue
+            crystal, start, limit, tmpl, pms = _trust_inputs(name, fs, kind)
+            coords = [np.asarray(m.GetConformer().GetPositions(), float) for m in start]
+            for scope in scopes:
+                tags = TRUST_GROUPS[(kind, scope)]
+                nets = [PN.PoseNetwork.load(model_path(t, name), fs) for t in tags]
+                runs = [_predict_signals(n, pms, tmpl, coords) for n in nets]
+                pair = _pair_rmsd(pms, runs[0][0], runs[1][0])
+                rec = {"kind": kind, "scope": scope, "set": name, "tags": list(tags), "judged": {},
+                       "validation": {}}
+                worst_rmsd = worst_head = 0.0
+                for tag, (poses, sig) in zip(tags, runs):
+                    rm = []
+                    for c, p in zip(crystal, poses):
+                        m = Chem.Mol(c)
+                        m.GetConformer().SetPositions(np.asarray(p, float))
+                        rm.append(pose_rmsd(m, c))
+                    old = json.load(open(os.path.join(RESULTS, "judge", f"{name}__{tag}.json"), encoding="utf-8"))
+                    worst_rmsd = max(worst_rmsd, float(np.abs(np.array(rm) - old["rows"]["net"]["rmsd"]).max()))
+                    worst_head = max(worst_head, float(np.abs(sig["head"] - old["confidence"]).max()))
+                    rec["judged"][tag] = {"rmsd": rm, **{k: [float(x) for x in v] for k, v in sig.items()}}
+                rec["judged"]["pair"] = [float(x) for x in pair]
+                rec["check"] = {"max_rmsd_difference": worst_rmsd, "max_head_difference": worst_head}
+                if worst_rmsd > TRUST_CHECK or worst_head > TRUST_CHECK:
+                    raise RuntimeError(f"{name} ({kind}, {scope}): the signals do not reproduce the records "
+                                       f"(RMSD {worst_rmsd:.2g}, head {worst_head:.2g})")
+                key = (None if scope == "pooled" else protein, kind)
+                if key not in cache:
+                    cache[key] = _validation_items(pool, banned, key[0], kind)
+                v, vpair = _validation_signals(nets, cache[key], kind)
+                rec["validation"] = {tags[0]: v[0], tags[1]: v[1], "pair": vpair}
+                with open(os.path.join(RESULTS, "trust", f"{kind}__{scope}__{name}.json"), "w", encoding="utf-8") as fh:
+                    json.dump(rec, fh)
+                _say(f"  {name} ({kind}, {scope}): signals for {len(pms)} ligands and "
+                     f"{len(vpair)} validation molecules; largest difference to the records: "
+                     f"RMSD {worst_rmsd:.1e}, head {worst_head:.1e}")
+        cache = {k: v for k, v in cache.items() if k[0] is None}      # keep only the pooled validation
+
+
+def load_trust(results=RESULTS):
+    """Per judging tag: arrays over the sets (in order) of the signals, the judged records' outcomes
+    and the thresholds from the validation molecules."""
+    calibrate_threshold = PN.calibrate_threshold
+    out = {}
+    for tag in TRUST_TAGS:
+        kind, scope = next(k for k, v in TRUST_GROUPS.items() if tag in v)
+        member = TRUST_GROUPS[(kind, scope)].index(tag)
+        recs = load_judged(tag, results)
+        d = {s: [] for s in TRUST_SIGNALS}
+        d.update({"net_found": [], "mcs_found": [], "refine_found": [], "threshold": {s: [] for s in TRUST_SIGNALS},
+                  "set": []})
+        for name, jr in recs.items():
+            p = os.path.join(results, "trust", f"{kind}__{scope}__{name}.json")
+            if not os.path.exists(p):
+                return {}
+            tr = json.load(open(p, encoding="utf-8"))
+            judged_, val = tr["judged"], tr["validation"]
+            n = len(jr["confidence"])
+            d["set"] += [name] * n
+            for s in TRUST_SIGNALS:
+                if s == "pair":
+                    d[s] += list(judged_["pair"])
+                    thr = calibrate_threshold(val["pair"], val[tag]["found"], PRECISION, MIN_TRUSTED)
+                else:
+                    d[s] += list(judged_[tag][s])
+                    thr = calibrate_threshold(val[tag][s], val[tag]["found"], PRECISION, MIN_TRUSTED)
+                d["threshold"][s] += [thr] * n
+            d["net_found"] += list(found_pose(tag, jr, "net"))
+            d["mcs_found"] += list(found_pose(tag, jr, "mcs"))
+            d["refine_found"] += list(found_pose(tag, jr, "refine"))
+        if not d["set"]:
+            return {}
+        out[tag] = {k: ({kk: np.array(vv) for kk, vv in v.items()} if isinstance(v, dict) else np.array(v))
+                    for k, v in d.items()}
+    return out
+
+
+def routed(signal, net_found, other_found, share=TRUST_SEND):
+    """Found, per molecule, when the `share` of molecules with the largest signal take the other pose."""
+    k = int(round(share * len(signal)))
+    send = np.zeros(len(signal), bool)
+    send[np.argsort(-np.asarray(signal, float), kind="stable")[:k]] = True
+    return np.where(send, other_found, net_found)
+
+
+def _oracle_route(net_found, other_found, share=TRUST_SEND):
+    """Found when only failing poses are sent (as many as the budget allows) to the other method."""
+    send = np.zeros(len(net_found), bool)
+    send[np.where(~np.asarray(net_found, bool))[0][:int(round(share * len(net_found)))]] = True
+    return np.where(send, other_found, net_found)
+
+
+def trust_verdict(trust, resamples=2000, seed=0):
+    """The test T1 to T3 for every candidate signal (see the docstring); `trust` is ``load_trust``."""
+    if not trust or any(t not in trust for t in TRUST_TAGS):
+        return None
+    rng = np.random.RandomState(seed)
+    cands = [s for s in TRUST_SIGNALS if s != "head"]
+    # T1: ranking
+    auc = {s: np.array([auroc(trust[t][s], ~trust[t]["net_found"]) for t in TRUST_RANK_TAGS]) for s in TRUST_SIGNALS}
+    boots = {s: [] for s in TRUST_SIGNALS}
+    for _ in range(resamples):
+        idx = {t: rng.randint(0, len(trust[t]["net_found"]), len(trust[t]["net_found"])) for t in TRUST_RANK_TAGS}
+        for s in TRUST_SIGNALS:
+            boots[s].append(np.nanmean([auroc(trust[t][s][idx[t]], ~trust[t]["net_found"][idx[t]])
+                                        for t in TRUST_RANK_TAGS]))
+    boots = {s: np.array(v) for s, v in boots.items()}
+    # T2 and T3: routing to mcs for the two conditions with the protein held out, generated conformations
+    cat = lambda key: np.concatenate([trust[t][key] for t in TRUST_ROUTE_TAGS])    # noqa: E731
+    net_f, mcs_f = cat("net_found"), cat("mcs_found")
+    route = {s: np.concatenate([routed(trust[t][s], trust[t]["net_found"], trust[t]["mcs_found"])
+                                for t in TRUST_ROUTE_TAGS]) for s in TRUST_SIGNALS}
+    untrusted = {s: np.concatenate([trust[t][s] > trust[t]["threshold"][s] for t in TRUST_ROUTE_TAGS])
+                 for s in TRUST_SIGNALS}
+    thr_route = {s: np.where(untrusted[s], mcs_f, net_f) for s in TRUST_SIGNALS}
+    oracle = np.concatenate([_oracle_route(trust[t]["net_found"], trust[t]["mcs_found"])
+                             for t in TRUST_ROUTE_TAGS])
+    out = {"auroc": {s: {"mean": float(np.nanmean(auc[s])), "per_tag": dict(zip(TRUST_RANK_TAGS, map(float, auc[s])))}
+                     for s in TRUST_SIGNALS},
+           "auroc_all": {t: {s: auroc(trust[t][s], ~trust[t]["net_found"]) for s in TRUST_SIGNALS}
+                         for t in TRUST_TAGS},
+           "failures": {t: int((~trust[t]["net_found"]).sum()) for t in TRUST_TAGS},
+           "mcs_share": float(mcs_f.mean()), "net_share": float(net_f.mean()), "oracle_share": float(oracle.mean()),
+           "route": {}, "candidates": {}}
+    for s in TRUST_SIGNALS:
+        out["route"][s] = {"share": float(route[s].mean()), "untrusted": float(untrusted[s].mean()),
+                           "threshold_share": float(thr_route[s].mean())}
+    for s in cands:
+        d1 = boots[s] - boots["head"]
+        lo1, hi1 = float(np.percentile(d1, 2.5)), float(np.percentile(d1, 97.5))
+        diff1 = float(out["auroc"][s]["mean"] - out["auroc"]["head"]["mean"])
+        t1 = diff1 >= TRUST_GAIN_AUC and lo1 > 0
+        diff2 = bootstrap_difference(route[s], route["head"], resamples, seed)
+        t2 = diff2[0] >= TRUST_GAIN_ROUTED and diff2[1] > 0 and route[s].mean() >= mcs_f.mean() - TRUST_SLACK
+        u = float(untrusted[s].mean())
+        t3 = TRUST_UNTRUSTED[0] <= u <= TRUST_UNTRUSTED[1] and thr_route[s].mean() >= mcs_f.mean() - TRUST_SLACK
+        out["candidates"][s] = {"auroc_difference": [diff1, lo1, hi1], "t1": bool(t1),
+                                "route_difference": list(diff2), "t2": bool(t2), "untrusted": u, "t3": bool(t3),
+                                "passes": bool(t1 and t2 and t3)}
+    passing = [s for s in cands if out["candidates"][s]["passes"]]
+    out["chosen"] = max(passing, key=lambda s: out["route"][s]["share"]) if passing else None
+    # reported: crystal conformations, the refinement for the doubtful poses
+    out["crystal_refine"] = {}
+    for t in ("loso", "gen_loso_crystal"):
+        out["crystal_refine"][t] = {"net": float(trust[t]["net_found"].mean()),
+                                    **{s: float(routed(trust[t][s], trust[t]["net_found"],
+                                                       trust[t]["refine_found"]).mean()) for s in TRUST_SIGNALS}}
+    return out
+
+
+def trust_section(results=RESULTS):
+    trust = load_trust(results)
+    v = trust_verdict(trust)
+    if v is None:
+        return []
+    names = {"head": "head (the existing one)", "drift": "`drift`", "overlap": "`overlap`", "cycle": "`cycle`",
+             "pair": "`pair` (two networks)"}
+    out = ["## Replacing the confidence head", "",
+           "Signals of the raw network pose that do not use the crystal pose. A larger value means a more doubtful "
+           "pose. A pose counts as a failure when it is beyond 1 A of the crystal pose (crystal conformations) or "
+           f"beyond the best rigid placement plus {NEAR_LIMIT} A (generated conformations). The AUROC is the "
+           "probability that a failing pose has a larger signal than a pose that is found: 0.5 is no better than "
+           "chance, 1 is a perfect ranking.", "",
+           "| condition | failing poses of 140 | " + " | ".join(names[s] for s in TRUST_SIGNALS) + " |",
+           "|---|---:|" + "---:|" * len(TRUST_SIGNALS)]
+    for t in TRUST_TAGS:
+        a = v["auroc_all"][t]
+        mark = "" if t in TRUST_RANK_TAGS else " (fewer than 10 failures: not in the mean)"
+        out.append(f"| `{t}`{mark} | {v['failures'][t]} | " + " | ".join(f"{a[s]:.2f}" for s in TRUST_SIGNALS) + " |")
+    out += ["| mean over the five conditions of the test (T1) | | "
+            + " | ".join(f"{v['auroc'][s]['mean']:.2f}" for s in TRUST_SIGNALS) + " |", ""]
+    out += ["Routing to `mcs` (conditions `loso_generated` and `gen_loso_generated`, 280 ligands, protein held out, "
+            f"generated conformations). The network pose alone is found for {v['net_share']:.1%}, `mcs` alone "
+            f"for {v['mcs_share']:.1%}, a perfect ranking would give {v['oracle_share']:.1%}.", "",
+            f"| signal | share found when {TRUST_SEND:.0%} of the ligands (largest signal) take the `mcs` pose | "
+            "share that the validation threshold does not trust | share found with the validation threshold |",
+            "|---|---:|---:|---:|"]
+    for s in TRUST_SIGNALS:
+        r = v["route"][s]
+        out.append(f"| {names[s]} | {r['share']:.1%} | {r['untrusted']:.0%} | {r['threshold_share']:.1%} |")
+    out += ["", "The test, for every candidate (T1: the mean AUROC is at least "
+            f"{TRUST_GAIN_AUC} above the head and the interval of the difference is above zero; T2: the routed share "
+            f"is at least {TRUST_GAIN_ROUTED} above the head, the interval is above zero, and it is within "
+            f"{TRUST_SLACK} of `mcs` alone; T3: the validation threshold does not trust between "
+            f"{TRUST_UNTRUSTED[0]:.0%} and {TRUST_UNTRUSTED[1]:.0%} of the ligands and the routed share is within "
+            f"{TRUST_SLACK} of `mcs` alone):", ""]
+    for s, c in v["candidates"].items():
+        d1, d2 = c["auroc_difference"], c["route_difference"]
+        out.append(f"* {names[s]}: (T1) mean AUROC {d1[0]:+.3f} against the head (interval {d1[1]:+.3f} to "
+                   f"{d1[2]:+.3f}): {'yes' if c['t1'] else 'no'}; (T2) routed share {d2[0]:+.3f} against the head "
+                   f"(interval {d2[1]:+.3f} to {d2[2]:+.3f}): {'yes' if c['t2'] else 'no'}; (T3) "
+                   f"{c['untrusted']:.0%} not trusted: {'yes' if c['t3'] else 'no'}.")
+    out += [""]
+    cr = v["crystal_refine"]
+    out += ["Crystal conformations, protein held out: share within 1 A when the "
+            f"{TRUST_SEND:.0%} most doubtful poses are refined (the network pose alone: "
+            + ", ".join(f"`{t}` {cr[t]['net']:.1%}" for t in cr) + "):", "",
+            "| signal | " + " | ".join(f"`{t}`" for t in cr) + " |", "|---|" + "---:|" * len(cr)]
+    for s in TRUST_SIGNALS:
+        out.append(f"| {names[s]} | " + " | ".join(f"{cr[t][s]:.1%}" for t in cr) + " |")
+    out += [""]
+    if v["chosen"]:
+        out += [f"**The test is met for {names[v['chosen']]}.** It replaces the head.", ""]
+    else:
+        out += ["**No candidate passes all three parts** (T1 to T3 were named before the run). The head stays.", ""]
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=["pool", "train", "judge", "loso", "leak", "reconform",
                                         "control", "generated", "confs", "gentrain", "genjudge",
-                                        "genloso", "genlosojudge"])
+                                        "genloso", "genlosojudge", "trust"])
     ap.add_argument("--sets", nargs="+", default=SETS)
     ap.add_argument("--tag", choices=["pooled", "loso"], default="pooled")
     ap.add_argument("--threads", type=int, default=None)
@@ -1333,6 +1736,8 @@ def main(argv=None):
     elif a.stage == "genlosojudge":
         for tag in LOSO_TAGS:
             stage_judge(a.sets, tag, a.force, a.threads)
+    elif a.stage == "trust":
+        stage_trust(a.sets, a.force, a.threads)
     elif a.stage == "leak":
         stage_leak(a.force)
     elif a.stage == "reconform":

@@ -6757,8 +6757,10 @@ molecules and the refinement lowers this to 56 %. A network trained with generat
 raises the raw network to 95 % (the better of the older network and `mcs` has 86 %), with no loss
 for crystal conformations (98.6 % against 99.3 % within 1 A); the refinement still lowers it to
 57 %. With each protein held out, the same training raises the raw network from 70 % to 76 %, which
-stays below `mcs` (86 %); the test written before the run is not met. The module is not in the command
-line or the window.
+stays below `mcs` (86 %); the test written before the run is not met. The confidence head ranks the failing
+poses of a new protein poorly (AUROC 0.68; 0.5 is no better than chance). Four other signals rank them
+better (0.79 to 0.87), but none makes "network pose, `mcs` where doubtful" clearly better than the head,
+so the head stays. The module is not in the command line or the window.
 
 ```bash
 python benchmarks/run_posenet.py --stage judge       # the 16 sets with the pooled network
