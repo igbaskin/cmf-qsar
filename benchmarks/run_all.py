@@ -1767,6 +1767,20 @@ def registry() -> List[Benchmark]:
                                        # 335 the five COMPAS-1D splits, 7 the reading stage
                   report=lambda: _mod("run_pairscore").write_table(),
                   tables=["pairscore/table.md"]),
+        Benchmark("probetokens",
+                  "learned probe tokens (plan item ND4c): a set of Gaussian probes in the "
+                  "frame whose centres and widths are trained with a ridge regression on the "
+                  "responses of the fields at the probes (and a second layer), against the "
+                  "same probes left where they start and against the landmark molecules of "
+                  "plan item ND14a on the same splits, on COMPAS-1D and the eight Sutherland "
+                  "sets (needs PyTorch, the packed atoms of the learnable benchmark, the "
+                  "graphs and the result files of the amplitudes benchmark; a CPU is enough)",
+                  "run_probetokens.py", "probetokens",
+                  compute=[["--stage", "train"]],
+                  minutes="100",       # measured: 18 the Sutherland sets (ten seeds), 77 the five
+                                       # COMPAS-1D splits, with the reading stage about 100
+                  report=lambda: _mod("run_probetokens").write_table(),
+                  tables=["probetokens/table.md"]),
         Benchmark("deviceview",
                   "the molecule vector of a trained device as a kernel view (plan item ND14b): "
                   "a Gaussian kernel on the 15 collectors of the QSPR Neural Device of the "

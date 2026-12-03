@@ -6665,6 +6665,22 @@ python benchmarks/run_pairscore.py --stage tune --stage train --stage reading
 python benchmarks/run_pairscore.py --report       # results/pairscore/table.md
 ```
 
+`cmfqsar.probetokens` (PyTorch, CPU only) describes a molecule by its responses at a set of
+Gaussian *probes* in the frame of the superposition, reads them with a ridge regression, and can
+train the centres and the widths of the probes and add a second layer (plan item ND4c). Plan item
+ND4c measured whether training the probes helps (`benchmarks/run_probetokens.py`, the splits of
+ND14a). It does not. Against the same probes left where they start, the mean absolute error on
+COMPAS-1D differs by +0.0021 eV (95 % interval -0.0034 to +0.0121) and on DHFR by -0.003
+(-0.040 to +0.033), so the gate is not met. The probes are worse than the landmark molecules of
+ND14a (0.113 against 0.085 eV on COMPAS-1D; worse in 7 of 8 Sutherland series). A second layer
+reaches 0.083 eV on COMPAS-1D, level with ND14a, and is worse on the small series. The module
+stays as an option.
+
+```bash
+python benchmarks/run_probetokens.py --stage train
+python benchmarks/run_probetokens.py --report     # results/probetokens/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 `cmfqsar/deviceview.py` (NumPy only) makes a Gaussian kernel on the molecule vector of a trained

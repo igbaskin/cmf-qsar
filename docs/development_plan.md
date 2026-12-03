@@ -8551,6 +8551,27 @@ CMF they keep: the closed-form kernel, the co-field and the exact Shapley values
   the atoms of a molecule attend to fixed points in the frame, with the Gaussian as the
   attention score and a linear readout. Making the landmark positions and widths trainable and
   adding depth gives a set transformer. The co-field reading survives at the first layer only.
+  **Done 3 December 2026; the gate is not met.** `cmfqsar/probetokens.py` describes a molecule by
+  its responses at a set of Gaussian probes in the frame (the overlap of the fields with each
+  probe), reads them with a ridge regression, trains the centres and the width factors of the
+  probes through the out-of-fold error inside the training part (L-BFGS-B, early stopping on
+  validation molecules), and has a second layer of 32 tanh units as an option. Tests: the
+  response equals the overlap with a landmark of one atom, the gradient agrees with automatic
+  differentiation, the result does not change with a translation of the frame, the ridge solution
+  equals the closed form, and a second layer starts close to the first.
+  `benchmarks/run_probetokens.py` used the splits of ND14a: COMPAS-1D (five splits, 111 probes in
+  each of 9 fields) and the eight Sutherland series (ten splits each). The gate, named before any
+  run: trained probes against the same probes left at their start, smaller absolute error on
+  COMPAS-1D and on DHFR with intervals that exclude zero. **Result.** On COMPAS-1D the difference is
+  +0.0021 eV (95 % interval -0.0034 to +0.0121; both 0.112 to 0.113 eV) and on DHFR -0.0030
+  (-0.040 to +0.033), so the gate is not met. Trained probes are worse than one amplitude per atom
+  of ND14a: +0.0294 eV on COMPAS-1D (+0.0194 to +0.0476), +0.128 on DHFR, and worse in 7 of 8
+  Sutherland series (mean test R2 0.171 against 0.452; fixed probes 0.299). One COMPAS-1D split
+  fails (R2 -8.19 trained, -1.26 fixed). The probes move by 0.6 Å on average. A second layer, not
+  part of the gate, reaches 0.083 eV on COMPAS-1D against 0.085 for ND14a (difference -0.0014,
+  interval -0.0044 to +0.0024) and is worse than ND14a in 7 of 8 series (mean R2 0.147); the rule
+  for a lead needed both sets and is not met. Rule 5 applies: the module stays as an option and
+  nothing is built on it. ND4a and ND4d are not affected.
 * **ND4d. A full 3D transformer as the regressor.** An equivariant transformer on the atoms,
   with no superposition, is ND3. It gives up the co-field and the exact Shapley values, which
   is why "What is not planned" excludes it as the model, and it is data-hungry. It makes sense
@@ -8819,6 +8840,7 @@ module is absent rather than broken when they are missing.
 ND5 is done (1 December 2026; its gate was not met), and it gives ND4a its pretraining target.
 ND6 is done (2 December 2026; its gate is met), the item that makes the method usable on a library.
 ND4b is done (3 December 2026; its gate is not met).
+ND4c is done (3 December 2026; its gate is not met).
 ND8 to ND10 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible

@@ -9291,6 +9291,96 @@ python benchmarks/run_pairscore.py --stage reading
 python benchmarks/run_pairscore.py --report                  # results/pairscore/table.md
 ```
 
+### Probes that the training moves
+
+The model of plan item B6 compares a molecule with a set of *landmark* molecules. A shorter way
+to describe a molecule is a set of *probes*. A probe is one Gaussian placed in the frame of the
+superposition. It has a centre and a width factor. The *response* of a molecule at a probe is
+
+$$
+r_{f,j}(x) = \sum_{a \in x} w_f(a)\, E_f(a, p_j) ,
+$$
+
+where $w_f(a)$ is the coefficient of atom $a$ in field $f$ and $E_f$ is the overlap of the
+Gaussian of the atom with the Gaussian of probe $p_j$ (the same formula as the steric kernel,
+with the width factor of the probe). A ridge regression, a linear regression with a penalty on
+the size of the weights, reads the responses of all fields at all probes. The atoms attend to
+the probes with the Gaussian overlap as the attention score, so this is one layer of attention
+with a linear readout. Plan item ND4c asked whether *training the probes* helps: the centres
+and the widths are changed by gradient descent, and a second layer can be added. The module is
+`cmfqsar.probetokens` (PyTorch, CPU only).
+
+**How it is trained.** The probes start on atoms of random training molecules. The number of
+probes in each field is the number of landmarks divided by the number of fields (111 on
+COMPAS-1D with 9 fields; the number of training molecules divided by 5 on a Sutherland series).
+The responses are divided by their length and joined with weights from the field weights. The
+ridge regression is solved in closed form, inside the training part, with five folds. The
+quantity that is minimised is the out-of-fold squared error divided by the variance of the
+activity. The optimiser is L-BFGS-B, 30 iterations at most, and the model of the best
+validation error is kept (early stopping). A centre may move 3 Å from its start and the
+logarithm of a width factor by 1.5. The second layer joins the responses with a hidden layer of
+32 units with tanh. A test checks each step: the response equals the overlap with a landmark of
+one atom, the gradient agrees with automatic differentiation, a translation of the frame does
+not change the result, and the ridge solution equals the closed form.
+
+**What was measured.** `benchmarks/run_probetokens.py` uses the splits and the test molecules
+of plan item ND14a: COMPAS-1D (five splits, the gap between the highest occupied and the lowest
+unoccupied orbital) and the eight Sutherland series (ten splits each). The gate was named
+before any run: *trained probes* must have a smaller absolute error than *the same probes left
+where they start* on COMPAS-1D and on DHFR, with a 95 % interval of the paired difference that
+excludes zero on both. A model with two layers was also trained. It is not part of the gate.
+
+| Model, COMPAS-1D | Test $R^2$ | Mean absolute error, eV |
+|---|---:|---:|
+| Fixed amplitudes (ND14a) | 0.863 | 0.114 |
+| One amplitude per atom (ND14a) | 0.918 | 0.085 |
+| Fixed probes | 0.449 ± 0.857 | 0.112 |
+| Trained probes | -0.932 ± 3.629 | 0.113 |
+| Trained probes, two layers | 0.856 ± 0.142 | 0.083 |
+
+* **The gate is not met on either set.** Trained probes against fixed probes: +0.0021 eV on
+  COMPAS-1D (95 % interval -0.0034 to +0.0121) and -0.0030 on DHFR (-0.040 to +0.033). Both
+  intervals include zero. Moving the probes does not improve the model.
+* **The probes are worse than the landmarks of ND14a.** Trained probes against one amplitude per
+  atom: +0.0294 eV on COMPAS-1D (+0.0194 to +0.0476, higher error) and +0.128 on DHFR. On the
+  Sutherland series the error is higher in 7 of 8 series. The mean test $R^2$ is 0.171 for
+  trained probes, 0.299 for fixed probes and 0.452 for one amplitude per atom.
+* **The result of one split is not reliable.** On COMPAS-1D the test $R^2$ of one of five
+  splits is -8.19 (trained) and -1.26 (fixed), while the other four are 0.86 to 0.89. The
+  responses are a weaker basis than the landmark molecules, and the ridge regression on them is
+  not stable when the test molecules lie outside the probes.
+* **The training moves the probes by about 0.6 Å.** The mean move of a centre is 0.61 Å on
+  COMPAS-1D and 0.67 Å on the Sutherland series; 20 % of the centres move more than 1 Å. The
+  criterion inside the training part falls (0.149 to 0.129 on COMPAS-1D, 1.089 to 0.514 on the
+  Sutherland series), and the validation error does not follow.
+* **A second layer is level with ND14a on the large set and not on the small ones.** Two
+  layers have 0.083 eV against 0.085 eV for one amplitude per atom on COMPAS-1D (difference
+  -0.0014 eV, interval -0.0044 to +0.0024, so the two are not resolved). They have 32,445
+  trained numbers against 1,428, and the training took 438 seconds against 2,398 (different
+  machines). On the Sutherland series the two-layer model is worse than ND14a in 7 of 8 series
+  (mean $R^2$ 0.147 against 0.452). The pre-registered rule for a second layer needed a
+  negative difference with an interval that excludes zero on COMPAS-1D and on DHFR; it is not
+  met, because the interval on COMPAS-1D includes zero and the model is worse on DHFR.
+
+**What this says.** A trained set of probes is a smaller model than a set of landmarks, and
+the training does not make up the difference. By rule 5 of the development plan the module
+stays in the program, the result is recorded, and nothing else is built on it. The co-field
+reading of the first layer still holds: the weights of the ridge regression define a sum of
+Gaussians at the probes.
+
+**Limits.** (1) The probes are shared by all fields and start on atoms; other starts, such as a
+regular grid, were not tried. (2) The responses are not whitened before the ridge regression.
+(3) The optimiser has at most 30 iterations and 40 evaluations. (4) One seed of COMPAS-1D is
+unstable, and five seeds are a small number to judge that. (5) The splits are random.
+
+**Cost.** The five splits of COMPAS-1D took 77 minutes and the 80 trainings of the Sutherland
+series 18 minutes, on a CPU.
+
+```bash
+python benchmarks/run_probetokens.py --stage train
+python benchmarks/run_probetokens.py --report                # results/probetokens/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 Plan item ND7 stacked a kernel from the bond graph under the field kernels, and plan item ND8
