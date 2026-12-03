@@ -9381,6 +9381,86 @@ python benchmarks/run_probetokens.py --stage train
 python benchmarks/run_probetokens.py --report                # results/probetokens/table.md
 ```
 
+### Steering a diffusion model with a fitted model
+
+A *diffusion model* for molecules starts from random positions of atoms and removes noise step by
+step until a structure remains. Plan item ND9 asked whether such a model can be steered, so that
+it makes molecules that a fitted CMF model predicts to be more active. The generator is EDM
+(Hoogeboom, Satorras, Vignac and Welling, ICML 2022), with the published weights for GEOM-Drugs.
+It makes atom positions and atom types, hydrogens included, and no bonds. The code and the
+weights are not part of the repository; `python benchmarks/prepare_edm.py` downloads them
+(19 MB, one fixed commit) into `benchmarks/cache/edm`. The module is `cmfqsar.fielddiffusion`
+(PyTorch). It reads the file of arguments with a restricted reader that allows only
+`argparse.Namespace`, and the weights with `torch.load(weights_only=True)`, so neither file can
+run code.
+
+**How the steering works.** In each step the network predicts the noise. In the late steps (the
+last half by default) the prediction is changed by
+
+$$
+\epsilon' = \epsilon - s\,\sigma_t\, \hat g ,
+$$
+
+where $s$ is the scale, $\sigma_t$ is the noise level of the step and $\hat g$ is the gradient of
+the predicted activity with respect to the atom positions, after two changes: the mean over the
+atoms is subtracted, and the result is divided by its root mean square, so that the size of the
+step does not depend on the size of the gradient. The gradient is taken at the structure that the
+network predicts for the end of the sampling. It comes from `cmfqsar/gradients.py` and the
+rotation-invariant autocorrelation kernel, so a generated structure needs no alignment. The
+bonds of a structure are perceived from the distances, as single bonds only. A step is not
+guided when the perception or the fields fail for the current structure (33 % of the late steps
+here). The molecule is the largest connected piece of the structure.
+
+**What was measured.** `benchmarks/run_fielddiffusion.py` uses the series DHFR, named before any
+run. A random half of the molecules fits the steering model; the other half fits the *judge*, a
+model that did not steer. Both directions and three random splits give six cases. In each case
+12 pairs of molecules of 41 atoms were made, a steered molecule and an unsteered molecule from the
+same noise. Scale 1.0 and the last half of the steps were fixed before the run and not tuned. A
+molecule is *counted* if its largest piece has at least 25 atoms, RDKit sanitises it, and its
+synthetic-accessibility score (Ertl and Schuffenhauer, 2009; low is easy to make) is at most 6.
+The gate has two parts. *Gain:* the mean judge score of the counted steered molecules is higher
+than that of the counted unsteered molecules, with a 95 % bootstrap interval above zero.
+*Validity:* the share of counted steered molecules is at least 0.5 and at most 0.1 below the
+share of unsteered molecules.
+
+| Arm | Molecules made | Counted | Judge score | Steering model score | Synthetic accessibility |
+|---|---:|---:|---:|---:|---:|
+| Unsteered | 72 | 42 (58 %) | 6.99 | 6.59 | 5.09 |
+| Steered | 72 | 51 (71 %) | 7.06 | 7.19 | 4.76 |
+
+* **The gain part of the gate is not met.** The difference of the mean judge score is +0.073
+  (95 % interval -0.757 to +0.835). Over the 33 pairs in which both molecules are counted it is
+  +0.137 (-0.310 to +0.555); this is reported and is not the gate.
+* **The validity part is met.** 71 % of the steered molecules are counted, against 58 % of the
+  unsteered ones.
+* **The steering does what it is meant to do on the model that steers.** The score of the
+  steering model is higher by +0.605 (-0.101 to +1.302), but the interval includes zero. The
+  judge does not follow.
+* **The molecules are not good molecules.** The generator makes single bonds only, so a
+  structure has on average 1.7 to 1.9 pieces and the largest has 32 to 34 of the 41 atoms. The
+  mean judge score of both arms is above the mean activity of the judge's half (6.15), and some
+  judge scores are above its training range. A model fitted on 180 molecules of one series
+  extrapolates to such structures without a meaning. A score is a prediction of a model, not a
+  measured activity.
+* **Cost.** An unsteered molecule took 113 s and a steered one 175 s on a shared CPU.
+
+**What this says.** With this generator and this steering the gradient of a fitted model does
+not raise the score of a second model. By rule 5 of the development plan the module stays in the
+program as a research tool, the result is recorded, and nothing is built on it (item ND13, a
+second generator, is not started; no `cmf generate` command was added).
+
+**Limits.** (1) One series and one pair of settings. (2) The generator was trained for 14 of
+3,000 epochs, makes single bonds only, and its fields have no aromatic rings. (3) The judge is a
+model of the same kind as the steering model, fitted on 180 molecules. (4) The 144 molecules
+give wide intervals: a gain of 0.5 in the score would not be resolved. (5) The structures are not
+relaxed after the generation.
+
+```bash
+python benchmarks/prepare_edm.py                          # the code and weights of EDM
+python benchmarks/run_fielddiffusion.py --split 0         # and 1, 2: one split, about 2 hours
+python benchmarks/run_fielddiffusion.py --report          # results/fielddiffusion/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 Plan item ND7 stacked a kernel from the bond graph under the field kernels, and plan item ND8

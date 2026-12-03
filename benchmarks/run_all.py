@@ -1781,6 +1781,22 @@ def registry() -> List[Benchmark]:
                                        # COMPAS-1D splits, with the reading stage about 100
                   report=lambda: _mod("run_probetokens").write_table(),
                   tables=["probetokens/table.md"]),
+        Benchmark("fielddiffusion",
+                  "a pretrained 3D diffusion model (EDM, GEOM-Drugs weights) steered in its late "
+                  "steps by the gradient of the activity that a fitted CMF model predicts "
+                  "(plan item ND9): 144 molecules of 41 atoms for the series DHFR, steered "
+                  "against unsteered from the same noise, judged by a model fitted on the other "
+                  "half of the series (needs PyTorch and the code and weights of EDM, which "
+                  "prepare_edm.py downloads, 19 MB; a CPU is enough)",
+                  "run_fielddiffusion.py", "fielddiffusion",
+                  compute=[["--split", "0"], ["--split", "1"], ["--split", "2"]],
+                  prepare=["prepare_edm.py"],
+                  # measured: 113 s for an unsteered and 175 s for a steered molecule on a shared
+                  # CPU, 144 molecules, so 5.8 hours of computation; the three splits ran at the
+                  # same time and took about 4 hours
+                  minutes="350",
+                  report=lambda: _mod("run_fielddiffusion").write_table(),
+                  tables=["fielddiffusion/table.md"]),
         Benchmark("deviceview",
                   "the molecule vector of a trained device as a kernel view (plan item ND14b): "
                   "a Gaussian kernel on the 15 collectors of the QSPR Neural Device of the "

@@ -6681,6 +6681,21 @@ python benchmarks/run_probetokens.py --stage train
 python benchmarks/run_probetokens.py --report     # results/probetokens/table.md
 ```
 
+`cmfqsar.fielddiffusion` steers a pretrained 3D diffusion model (EDM, GEOM-Drugs weights, fetched
+by `benchmarks/prepare_edm.py`) in its late steps with the gradient of the activity that a fitted
+model predicts (plan item ND9). Plan item ND9 measured whether the molecules made this way have a
+higher activity than unsteered ones, when a model fitted on the other half of the series DHFR
+judges them (`benchmarks/run_fielddiffusion.py`, 144 molecules). They do not. The mean judge
+score is 7.06 for 51 counted steered molecules and 6.99 for 42 counted unsteered ones (difference
++0.073, 95 % interval -0.757 to +0.835), so the gate is not met. The model that steers scores the
+steered molecules higher by 0.6 (interval -0.10 to +1.30). The module stays as a research tool.
+
+```bash
+python benchmarks/prepare_edm.py                  # the code and weights of EDM, 19 MB
+python benchmarks/run_fielddiffusion.py --split 0 # and 1, 2
+python benchmarks/run_fielddiffusion.py --report  # results/fielddiffusion/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 `cmfqsar/deviceview.py` (NumPy only) makes a Gaussian kernel on the molecule vector of a trained

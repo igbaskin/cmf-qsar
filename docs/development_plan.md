@@ -8821,6 +8821,26 @@ module is absent rather than broken when they are missing.
   must exceed the interval of rule 4, and the molecules must be chemically valid and pass a
   synthetic-accessibility filter (the SA score of Ertl and Schuffenhauer 2009, below a stated
   cut-off). Without that the item is a display tool under rule 5.
+  **Done 3 December 2026; the gate is not met.** `cmfqsar/fielddiffusion.py` steers the EDM model
+  of Hoogeboom et al. (GEOM-Drugs weights of its authors; `benchmarks/prepare_edm.py` fetches the
+  code and weights at a fixed commit) with a sampling loop without padding. In the late steps the
+  predicted noise is changed by the gradient of a fitted model (the rotation-invariant
+  autocorrelation kernel, so no frame is needed), centred and scaled to unit root mean square.
+  Bonds are perceived from the distances, single bonds only; the molecule is the largest piece.
+  The weights are read with `torch.load(weights_only=True)` and the file of arguments with a
+  reader that allows only `argparse.Namespace`. Tests: guidance is a fixed-size move against the
+  gradient, the reader refuses other objects, ethanol is perceived as ethanol, sampling is
+  repeatable, and the guide equals the gradient of `prediction_gradient`.
+  `benchmarks/run_fielddiffusion.py`: DHFR, three random splits into halves, both directions, 12
+  pairs of molecules of 41 atoms per direction (144 molecules), a steered and an unsteered
+  molecule from the same noise, judged by the model of the other half; scale 1.0 and the last
+  half of the steps, fixed before the run. **Result.** The mean judge score of the counted
+  molecules is 7.06 (51 of 72 counted) for the steered and 6.99 (42 of 72) for the unsteered
+  arm: +0.073, 95 % interval -0.757 to +0.835. The gain part of the gate is not met; the validity
+  part is met (71 % against 58 %). The steering model scores the steered molecules higher by
+  0.605 (-0.101 to +1.302). Both arms score above the mean of the judge's half (6.15). Rule 5
+  applies: the module stays as a research tool, no `cmf generate` entry was added, and ND13 is
+  not started.
 * **ND10. Predicted electron densities as the electrostatic field.** The electrostatic field is a
   sum of Gaussians on point charges, and point charges cannot reproduce the field above an
   aromatic ring or at a lone pair, which is where the ring work of part H put the chemistry. A
@@ -8841,6 +8861,7 @@ ND5 is done (1 December 2026; its gate was not met), and it gives ND4a its pretr
 ND6 is done (2 December 2026; its gate is met), the item that makes the method usable on a library.
 ND4b is done (3 December 2026; its gate is not met).
 ND4c is done (3 December 2026; its gate is not met).
+ND9 is done (3 December 2026; its gate is not met).
 ND8 to ND10 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible
