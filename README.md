@@ -6648,6 +6648,23 @@ python benchmarks/run_amplitudes.py --stage pack --stage train --stage reading
 python benchmarks/run_amplitudes.py --report      # results/amplitudes/table.md
 ```
 
+The argument `channels=D` of `cmfqsar.amplitudes.train` gives every atom D extra channels beside
+the amplitude, so that the score of a pair of atoms is the inner product of two learned
+embeddings and not the product of two amplitudes (plan item ND4b). The kernel is the sum over the
+channels of a field kernel, so it is positive definite and in closed form, and the model has one
+co-field for every channel. Plan item ND4b measured whether this improves on one amplitude per
+atom (`benchmarks/run_pairscore.py`, the same sets, splits and starting values as ND14a). It does
+not. With three channels the mean absolute error on COMPAS-1D is 0.085 eV for both models
+(difference -0.0005 eV, 95 % interval -0.0015 to +0.0010), and on DHFR the difference is -0.005
+(interval -0.028 to +0.019), so the gate is not met. More channels lower the error inside the
+training part and not the error of the validation molecules. The channels stay as an option, and
+a training costs 1.7 times as much.
+
+```bash
+python benchmarks/run_pairscore.py --stage tune --stage train --stage reading
+python benchmarks/run_pairscore.py --report       # results/pairscore/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 `cmfqsar/deviceview.py` (NumPy only) makes a Gaussian kernel on the molecule vector of a trained

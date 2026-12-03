@@ -9193,6 +9193,104 @@ python benchmarks/run_amplitudes.py --stage reading          # the co-fields of 
 python benchmarks/run_amplitudes.py --report                 # results/amplitudes/table.md
 ```
 
+### A learned score for a pair of atoms
+
+In every field of CMF, a pair of atoms, one from each molecule, adds the product of their two
+amplitudes times the overlap of their two Gaussians. The section above let a network produce the
+amplitude of an atom. The product of two amplitudes is still the *pair score*: it can say that
+two atoms interact strongly, but it cannot say that two atoms of one kind interact more than two
+atoms of different kinds. Plan item ND4b replaces the product by the inner product of two
+learned *embeddings*, a short vector of numbers for each atom. `cmfqsar.amplitudes.train` has
+the argument `channels` for it (the same module and the same PyTorch need as above).
+
+**The embedding.** With `channels=D` an atom has $D + 1$ numbers in every learned field. The
+first is the amplitude of the section above, with the fixed amplitude in it. The other $D$ are
+*extra channels*: scaled outputs of the same network on the atoms, which start small and are
+held near zero by the penalty, as the correction of the first channel is. The pair score is
+$\langle e_i, e_j \rangle$, with $e_i = (a_i, u_1(i), \dots, u_D(i))$, and the kernel of a field
+becomes
+
+$$
+K_f(x, z) = \sum_{i \in x} \sum_{j \in z} \langle e_i, e_j \rangle\, E_f(i, j)
+= \sum_{c=0}^{D} K_f^{(c)}(x, z) ,
+$$
+
+where $K_f^{(c)}$ is the field kernel built from channel $c$ alone. The kernel is a sum of field
+kernels, so it is positive definite (a test checks that the smallest eigenvalue is not
+negative) and it stays in closed form. The model stays linear in the fields. It has one
+co-field for every channel, `cofield_gaussians(trained, f, channel=c)`, and the prediction is
+the sum over the channels of the overlap of the co-field of a channel with the field of that
+channel of the molecule (a test checks this to $10^{-8}$). The overlaps of the atom pairs are
+computed once for all channels. The gradient is exact, as above; a test compares it with finite
+differences. With `channels=0` the function gives the model of the section above, to the last
+digit.
+
+**What was measured.** `benchmarks/run_pairscore.py` uses the sets, the splits, the starting
+values, the network and the penalty of the section above, so the comparison is with the
+same test molecules. The model of the gate has three channels ($D = 2$). It was trained on
+COMPAS-1D (five splits) and on the eight Sutherland series (ten splits each). The models with
+two and five channels were trained on the first five splits of each Sutherland series. The size
+of the extra channels at the start (the standard deviation of their output weights) was chosen
+on the validation molecules of one split of DHFR, among 0.02, 0.05 and 0.2; 0.2 was kept. The
+gate was named before any run: *three channels* must have a smaller absolute error than the
+*amplitude of ND14a* on COMPAS-1D and on DHFR, with a 95 % interval of the paired difference
+that excludes zero on both.
+
+| Model, COMPAS-1D | Mean absolute error, eV |
+|---|---:|
+| Fixed amplitudes | 0.114 |
+| One amplitude per atom (ND14a) | 0.085 |
+| Embedding with three channels | 0.085 |
+
+* **The gate is not met on either set.** On COMPAS-1D the difference of the absolute error
+  between three channels and ND14a is -0.0005 eV (95 % interval -0.0015 to +0.0010). On DHFR it
+  is -0.005 (interval -0.028 to +0.019) in units of the activity.
+* **The other series do not change the answer.** Over the eight Sutherland series the interval
+  excludes zero in one series for three channels (BZR, -0.052, lower) and in one series for five
+  channels against ND14a (THER, +0.257, higher). The mean test $R^2$ over the series is 0.452 for
+  ND14a and 0.460 for three channels. On the first five splits, where all models were trained,
+  it is 0.492 for ND14a, 0.497 for two channels, 0.493 for three and 0.484 for five.
+* **The extra channels fit the training molecules, not new molecules.** On the Sutherland series
+  the criterion inside the training part (the out-of-fold squared error divided by the variance
+  of the activity) falls from 0.480 for ND14a to 0.408 for two, 0.386 for three and 0.351 for
+  five channels. The root mean square error of the validation molecules does not follow: 0.749, 0.776, 0.756
+  and 0.781 (means over the splits that each model has). More freedom lowers the training criterion and not the validation error.
+* **On a large set the model does not use the extra channels.** On COMPAS-1D the extra channels
+  hold 1 to 2 % of the squared amplitude after training, and their root mean square is 6 to 11 %
+  of the scale of the field. On DHFR they hold 4 to 18 % (the share depends on the field). An
+  extra channel has a root mean square between 0.12 and 0.46 of the field scale for every atom
+  type (hydrogen atoms the smallest), so no channel is a mark of one atom type.
+* **The extra channels are nearly independent of the first channel.** The correlation of an
+  extra channel with the first one over the atoms is small: between -0.25 and +0.28.
+
+**What this says.** A learned inner product of atom embeddings is a kernel with the same
+properties as the one of the section above, and it can be trained with the same code. It does
+not improve on one amplitude per atom, on the large set or on the small series. By rule 5 of the
+development plan, the extra channels stay in the program as an option, the result is recorded,
+and nothing else is built on them.
+
+**Limits.** (1) The channels are limited to a few (two to four) and all start from small random
+weights; a start that follows a chemical rule, such as the atom type, was not tried. (2) The
+pair score is an inner product of two vectors of the same kind. A score that combines
+different features of the two atoms was not tried, because the kernel could then fail to be
+positive definite. (3) The splits are random.
+(4) The size of the network, the penalty and the number of iterations are those of ND14a and
+were not tuned for the extra channels. (5) The models with two and five channels have five
+splits per series. (6) The Gaussian kernel layer was not repeated.
+
+**Cost.** One training of three channels on COMPAS-1D takes 68 minutes against 40 for ND14a
+(1.7 times), so the five splits took 5.7 hours; all 80 trainings of the Sutherland series took
+1.8 hours with the models of two and five channels, about 40 seconds for three channels
+against 20.
+
+```bash
+python benchmarks/run_amplitudes.py --stage pack             # the graphs, shared with ND14a
+python benchmarks/run_pairscore.py --stage tune              # the start size, on DHFR split 0
+python benchmarks/run_pairscore.py --stage train             # needs a GPU for COMPAS-1D
+python benchmarks/run_pairscore.py --stage reading
+python benchmarks/run_pairscore.py --report                  # results/pairscore/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 Plan item ND7 stacked a kernel from the bond graph under the field kernels, and plan item ND8

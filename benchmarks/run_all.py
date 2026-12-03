@@ -1750,6 +1750,23 @@ def registry() -> List[Benchmark]:
                                        # about 20 the reading stage
                   report=lambda: _mod("run_amplitudes").write_table(),
                   tables=["amplitudes/table.md"]),
+        Benchmark("pairscore",
+                  "a learned atom-pair score inside the kernel (plan item ND4b): the product "
+                  "of two atom amplitudes of every field is replaced by the inner product of "
+                  "two learned atom embeddings of 3 channels (and, on the first five seeds, "
+                  "2 and 5 channels), so that the kernel is a sum of field kernels and stays "
+                  "positive definite with one co-field per channel, against the one amplitude "
+                  "per atom of plan item ND14a on the same splits, on COMPAS-1D and the eight "
+                  "Sutherland sets (needs PyTorch, the packed atoms of the learnable "
+                  "benchmark, the graphs and the result files of the amplitudes benchmark; "
+                  "the minutes are with a GPU)",
+                  "run_pairscore.py", "pairscore",
+                  compute=[["--stage", "tune"], ["--stage", "train"], ["--stage", "reading"]],
+                  minutes="450",       # measured: 4 the tune stage, 110 the Sutherland sets
+                                       # (the gate model on ten seeds, two others on five),
+                                       # 335 the five COMPAS-1D splits, 7 the reading stage
+                  report=lambda: _mod("run_pairscore").write_table(),
+                  tables=["pairscore/table.md"]),
         Benchmark("deviceview",
                   "the molecule vector of a trained device as a kernel view (plan item ND14b): "
                   "a Gaussian kernel on the 15 collectors of the QSPR Neural Device of the "

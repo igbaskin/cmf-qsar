@@ -93,6 +93,8 @@ FIRST_STEP = 0.3
 #: bound of every weight of the network, as a distance from its start
 WEIGHT_BOUND = 50.0
 TINY = L.TINY
+#: standard deviation of the output weights of the extra channels at the start (item ND4b)
+SPREAD = 0.05
 
 
 def available() -> bool:
@@ -183,10 +185,14 @@ def pack_graph(table, specs, columns: Optional[Sequence[int]] = None,
 # The network on the atoms
 # --------------------------------------------------------------------------- #
 
-def _network(n_in: int, hidden: int, rounds: int, n_out: int, seed: int):
+def _network(n_in: int, hidden: int, rounds: int, n_out: int, seed: int, n_zero: Optional[int] = None,
+             spread: float = SPREAD):
     """The network of one atom: a first layer, `rounds` layers that also read the sum over
-    the bonded neighbours, and a linear output that starts at zero."""
+    the bonded neighbours, and a linear output.  The first `n_zero` outputs (all of them by
+    default) start at zero; the others start with small random weights of standard deviation
+    `spread` and no bias (the extra channels of plan item ND4b)."""
     L.require()
+    n_zero = int(n_out) if n_zero is None else int(n_zero)
 
     class AtomNetwork(torch.nn.Module):
         def __init__(self):
@@ -201,6 +207,9 @@ def _network(n_in: int, hidden: int, rounds: int, n_out: int, seed: int):
             self.out = torch.nn.Linear(int(hidden), int(n_out))
             torch.nn.init.zeros_(self.out.weight)
             torch.nn.init.zeros_(self.out.bias)
+            if n_zero < int(n_out):
+                with torch.no_grad():
+                    self.out.weight[n_zero:].normal_(0.0, float(spread))
 
         def forward(self, x, edges):
             h = torch.tanh(self.first(x))
@@ -290,6 +299,56 @@ def _field_pass(xp, ap, cp, xq, aq, cq, alpha: float, kind: str, budget: float,
     return (K, d) if forward else (gp, gq)
 
 
+def _field_pass_channels(xp, ap, cp, xq, aq, cq, alpha: float, kind: str, budget: float,
+                         G=None, Gd=None):
+    """:func:`_field_pass` for an embedding of several channels (plan item ND4b).
+
+    The amplitudes have a leading channel axis: `ap` is (channels, rows, atoms) and `aq` is
+    (channels, landmarks, atoms).  The kernel is the sum over the channels of the kernel of
+    that channel, which is the kernel of the inner product of the two atom embeddings,
+
+        K(x, z) = sum_ij <e_i, e_j> E(i, j) = sum_c sum_ij a_c(i) a_c(j) E(i, j).
+
+    The overlaps ``E`` are computed once for all channels.  Without `G` the result is ``(K,
+    d)`` as in :func:`_field_pass`.  With `G` and `Gd` the result is the derivative with
+    respect to the amplitudes, (channels, rows, atoms) and (channels, landmarks, atoms); the
+    derivative with respect to the kernel is the same for every channel, because the kernel is
+    the sum of the channels.
+    """
+    C, n, A = ap.shape
+    m, B = aq.shape[1:]
+    forward = G is None
+    if forward:
+        K = torch.zeros((n, m), dtype=ap.dtype, device=ap.device)
+        d = torch.zeros(n, dtype=ap.dtype, device=ap.device)
+    else:
+        gp = torch.zeros_like(ap)
+        gq = torch.zeros_like(aq)
+    step = max(1, int(budget // max(C * A * m * B, 1)))
+    for lo in range(0, n, step):
+        hi = min(lo + step, n)
+        b = hi - lo
+        E = _pair_overlap(xp[lo:hi], cp[lo:hi], xq, cq, alpha, kind)
+        T = torch.einsum("izj,czj->ciz", E, aq)                       # (channels, b*A, m)
+        if forward:
+            K[lo:hi] = (T * ap[:, lo:hi].reshape(C, b * A, 1)).sum(0).reshape(b, A, m).sum(1)
+        else:
+            gp[:, lo:hi] = (T.reshape(C, b, A, m) * G[lo:hi][None, :, None, :]).sum(3)
+            S = (ap[:, lo:hi, :, None] * G[lo:hi][None, :, None, :]).reshape(C, b * A, m)
+            gq += torch.einsum("ciz,izj->czj", S, E)
+        del E, T
+    step = max(1, int(budget // max(A * A, 1)))
+    for lo in range(0, n, step):
+        hi = min(lo + step, n)
+        Ea = torch.einsum("bij,cbj->cbi", _self_overlap(xp[lo:hi], cp[lo:hi], alpha, kind),
+                          ap[:, lo:hi])
+        if forward:
+            d[lo:hi] = (Ea * ap[:, lo:hi]).sum((0, 2))
+        else:
+            gp[:, lo:hi] += 2.0 * Gd[lo:hi][None, :, None] * Ea
+    return (K, d) if forward else (gp, gq)
+
+
 # --------------------------------------------------------------------------- #
 # The trained amplitudes
 # --------------------------------------------------------------------------- #
@@ -306,7 +365,10 @@ class TrainedAmplitudes:
     ``correction`` is the root mean square of the network output over the corrected atoms of
     the training molecules, one number per learned field, in units of the field scale.
     ``pred`` holds the prediction of the wanted molecules, ``history`` one record per
-    evaluation.
+    evaluation.  With ``channels = D > 0`` every learned field has D extra channels: ``land``
+    then also holds ``extra``, for every learned field an array (D, landmarks, atoms) with the
+    amplitudes of the extra channels, and ``correction`` also names ``"field|c"`` for channel
+    c.
     """
     names: List[str]
     kinds: List[str]
@@ -337,6 +399,8 @@ class TrainedAmplitudes:
     pass_seconds: float = 0.0
     #: the model at the lowest objective, when the training kept it beside the selected one
     by_criterion: Optional["TrainedAmplitudes"] = None
+    #: extra channels of the atom embedding (plan item ND4b); 0 is the model of item ND14a
+    channels: int = 0
 
     def settings(self) -> dict:
         return {"alpha": dict(zip(self.names, map(float, self.alpha))),
@@ -347,7 +411,8 @@ class TrainedAmplitudes:
 
 def _net_of(trained: TrainedAmplitudes, dev):
     s = trained.sizes
-    net = _network(s["inputs"], s["hidden"], s["rounds"], len(trained.learned), 0).to(dev)
+    net = _network(s["inputs"], s["hidden"], s["rounds"],
+                   len(trained.learned) * (1 + int(s.get("channels", 0))), 0).to(dev)
     net.load_state_dict({k: torch.as_tensor(v, dtype=torch.float64, device=dev)
                          for k, v in trained.state.items()})
     return net
@@ -360,16 +425,17 @@ def _delta(net, graph, dev):
     return net(x, edges)
 
 
-def _amplitude(graph, f: int, rows, delta_f, scale_f: float, dev):
+def _amplitude(graph, f: int, rows, delta_f, scale_f: float, dev, fixed: bool = True):
     """The amplitudes of field `f` for the molecules `rows`: the fixed ones plus the scaled
-    output of the network on the atoms that carry the field; (rows, atoms), double."""
+    output of the network on the atoms that carry the field; (rows, atoms), double.  With
+    ``fixed=False`` the fixed amplitudes are left out (an extra channel of item ND4b)."""
     w = torch.as_tensor(np.asarray(graph["w"][f], float)[rows], dtype=torch.float64, device=dev)
     if delta_f is None:
         return w, None, None
     atom = torch.as_tensor(np.asarray(graph["atom"][f])[rows], dtype=torch.long, device=dev)
     mask = (atom >= 0).to(torch.float64)
     d = delta_f[atom.clamp(min=0)] * mask
-    return w + float(scale_f) * d, d, mask
+    return (w if fixed else 0.0) + float(scale_f) * d, d, mask
 
 
 def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]] = None,
@@ -378,7 +444,7 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
           normalize: str = "cosine", layer: Optional[str] = None, steps: int = 30,
           folds: int = 5, seed: int = 0, select: Optional[str] = None, predict=None,
           keep_criterion: bool = False, first_step: float = FIRST_STEP, device=None,
-          dtype=None, budget: float = L.BUDGET,
+          dtype=None, budget: float = L.BUDGET, channels: int = 0, spread: float = SPREAD,
           log: Optional[Callable[[str], None]] = None) -> TrainedAmplitudes:
     """Train the network that corrects the atom amplitudes, and fit the ridge model with them.
 
@@ -397,6 +463,16 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
     learned fields.  `select` is ``"valid"`` (keep the evaluation with the lowest validation
     error; the default when `valid` is given) or ``"cv"`` (keep the lowest objective).
     `predict` lists the rows whose predictions are wanted (default: every molecule).
+
+    `channels` is the number D of extra channels of the atom embedding (plan item ND4b).  With
+    D = 0 an atom has one amplitude per field, and the pair of atoms ``i`` and ``j`` weighs
+    ``a_i a_j``.  With D > 0 an atom has the embedding ``e_i = (a_i, u_1(i), ..., u_D(i))``
+    and the pair weighs the inner product ``<e_i, e_j>``; the first channel is the amplitude
+    of item ND14a, with the fixed amplitude in it.  The extra channels are scaled outputs of
+    the same network that start small (`spread` is the standard deviation of their output
+    weights; the first channel starts at zero correction) and are held near zero by the
+    penalty.  The kernel stays a sum of kernels of fields, so it is positive definite, and
+    the co-field is one map for every channel.
     """
     L.require()
     from scipy.optimize import minimize
@@ -423,6 +499,10 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
         raise ValueError(f"no field {unknown[0]!r}; the fields are {', '.join(names)}")
     learned = [f for f in range(F) if names[f] in wanted]
     fixed = [f for f in range(F) if f not in learned]
+    channels = int(channels)
+    if channels < 0:
+        raise ValueError("channels is a number of extra channels, 0 or more")
+    n_chan = 1 + channels
     if layer not in (None, "gauss"):
         raise ValueError(f"layer is None or 'gauss', not {layer!r}")
     if layer == "gauss" and gamma is None:
@@ -461,18 +541,26 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
 
     def kernels_of(f, amp_rows, G=None, Gd=None):
         """The pass of field `f` over the rows, forward or backward.  The backward pass
-        covers the training rows only: the criterion does not depend on the other rows."""
+        covers the training rows only: the criterion does not depend on the other rows.
+        `amp_rows` is (rows, atoms), or (channels, rows, atoms) for an embedding."""
         t0 = time.time()
         xp, cp = block(f, rows)
         a = amp_rows.detach().to(dt)
-        xq, aq, cq = xp[pos_land], a[pos_land], cp[pos_land]
+        stacked = a.dim() == 3
+        xq, cq = xp[pos_land], cp[pos_land]
+        aq = a[:, pos_land] if stacked else a[pos_land]
+        one = _field_pass_channels if stacked else _field_pass
         if G is None:
-            out = _field_pass(xp, a, cp, xq, aq, cq, float(alpha_v[f]), kinds[f], budget)
+            out = one(xp, a, cp, xq, aq, cq, float(alpha_v[f]), kinds[f], budget)
         else:
             gp = torch.zeros_like(a)
-            gp[:n_tr], gq = _field_pass(xp[:n_tr], a[:n_tr], cp[:n_tr], xq, aq, cq,
-                                        float(alpha_v[f]), kinds[f], budget, G[:n_tr],
-                                        Gd[:n_tr])
+            if stacked:
+                gp[:, :n_tr], gq = one(xp[:n_tr], a[:, :n_tr], cp[:n_tr], xq, aq, cq,
+                                       float(alpha_v[f]), kinds[f], budget, G[:n_tr],
+                                       Gd[:n_tr])
+            else:
+                gp[:n_tr], gq = one(xp[:n_tr], a[:n_tr], cp[:n_tr], xq, aq, cq,
+                                    float(alpha_v[f]), kinds[f], budget, G[:n_tr], Gd[:n_tr])
             out = (gp, gq)
         if dev.type == "cuda":
             torch.cuda.synchronize()
@@ -482,8 +570,8 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
     with torch.no_grad():
         fixed_K = [kernels_of(f, _amplitude(graph, f, rows, None, 1.0, dev)[0]) for f in fixed]
 
-    net = _network(graph["x"].shape[1], hidden, rounds, len(learned), seed).to(dev) \
-        if learned else None
+    net = _network(graph["x"].shape[1], hidden, rounds, len(learned) * n_chan, seed,
+                   n_zero=len(learned), spread=spread).to(dev) if learned else None
     params = list(net.parameters()) if net is not None else []
     n_net = sum(p.numel() for p in params)
     trains_lam = bool(learn_lam)
@@ -513,11 +601,16 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
         with torch.set_grad_enabled(grad_on and bool(n_net)):
             delta = _delta(net, graph, dev) if net is not None else None
             for k, f in enumerate(learned):
-                a, d, mask = _amplitude(graph, f, rows, delta[:, k], scale[f], dev)
-                amps.append(a)
-                msq = (d[:n_tr] ** 2).sum() / mask[:n_tr].sum().clamp(min=1.0)
-                sizes[names[f]] = float(torch.sqrt(msq.detach()))
-                pen = msq if pen is None else pen + msq
+                stack = []
+                for c in range(n_chan):
+                    a, d, mask = _amplitude(graph, f, rows, delta[:, c * len(learned) + k],
+                                            scale[f], dev, fixed=c == 0)
+                    stack.append(a)
+                    msq = (d[:n_tr] ** 2).sum() / mask[:n_tr].sum().clamp(min=1.0)
+                    sizes[names[f] if c == 0 else f"{names[f]}|{c}"] = float(
+                        torch.sqrt(msq.detach()))
+                    pen = msq if pen is None else pen + msq
+                amps.append(stack[0] if n_chan == 1 else torch.stack(stack))
             if pen is not None:
                 pen = float(penalty) * pen / len(learned)
         with torch.no_grad():
@@ -548,7 +641,7 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
                             for f, a, (K, d) in zip(learned, amps, leaves)]
                 for a, (gp, gq) in zip(amps, back):
                     g = gp.to(f64)
-                    g[pos_land] += gq.to(f64)
+                    g[..., pos_land, :] += gq.to(f64)
                     surrogate = surrogate + (a * g).sum()
                 surrogate.backward()
                 grad[:n_net] = torch.nn.utils.parameters_to_vector(
@@ -616,10 +709,15 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
             norms = np.broadcast_to(1.0 / np.maximum(dz.mean(axis=1, keepdims=True), TINY),
                                     dz.shape).copy()
         land_a = [None] * F
+        land_extra = [None] * F
         for f in fixed:
             land_a[f] = np.asarray(graph["w"][f], float)[land]
         for f, a in zip(learned, extra["amps"]):
-            land_a[f] = a[pos_land].cpu().numpy()
+            if a.dim() == 3:
+                land_a[f] = a[0][pos_land].cpu().numpy()
+                land_extra[f] = a[1:][:, pos_land].cpu().numpy()
+            else:
+                land_a[f] = a[pos_land].cpu().numpy()
         out = TrainedAmplitudes(
             names=names, kinds=kinds, learned=[names[f] for f in learned], alpha=alpha_v.copy(),
             h=h_v.copy(), lam=lam_x, gamma=None if layer is None else float(gamma),
@@ -627,14 +725,14 @@ def train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]
             layer=layer, landmarks=land, coef=extra["c"].cpu().numpy(), bias=float(extra["b"]),
             pred=np.full(graph["n"], np.nan), scale=scale.copy(),
             sizes={"inputs": int(graph["x"].shape[1]), "hidden": int(hidden),
-                   "rounds": int(rounds)},
+                   "rounds": int(rounds), "channels": channels},
             state={k: v.detach().cpu().numpy().copy() for k, v in net.state_dict().items()}
             if net is not None else {},
             land={"xyz": [np.asarray(graph["xyz"][f], float)[land] for f in range(F)],
                   "c": [np.asarray(graph["c"][f], float)[land] for f in range(F)],
-                  "a": land_a},
+                  "a": land_a, "extra": land_extra},
             dz=dz, norms=norms, correction=dict(extra["sizes"]), penalty=float(penalty),
-            history=history, start=start)
+            history=history, start=start, channels=channels)
         if len(want):
             out.pred[want] = _predict(out, graph, want, device=dev, dtype=dtype, budget=budget)
         return out
@@ -661,29 +759,50 @@ def amplitudes(trained: TrainedAmplitudes, graph, rows=None, device=None) -> Lis
     does not correct returns its fixed amplitudes."""
     L.require()
     dev = L._device(device)
+    return [a[0] for a in channel_amplitudes(trained, graph, rows, device)]
+
+
+def channel_amplitudes(trained: TrainedAmplitudes, graph, rows=None, device=None
+                       ) -> List[np.ndarray]:
+    """The embedding of every atom (plan item ND4b): one array per field, (channels, molecules,
+    atoms) in the layout of the packed blocks.  Channel 0 holds the amplitudes of
+    :func:`amplitudes`; the others, if the model has any, hold the extra channels.  A field
+    that the network does not correct has one channel with its fixed amplitudes."""
+    L.require()
+    dev = L._device(device)
     rows = np.arange(graph["n"]) if rows is None else np.asarray(rows, int)
-    out = [np.asarray(graph["w"][f], float)[rows] for f in range(len(trained.names))]
+    out = [np.asarray(graph["w"][f], float)[rows][None] for f in range(len(trained.names))]
     if trained.learned:
+        n = len(trained.learned)
         with torch.no_grad():
             delta = _delta(_net_of(trained, dev), graph, dev)
             for k, name in enumerate(trained.learned):
                 f = trained.names.index(name)
-                out[f] = _amplitude(graph, f, rows, delta[:, k], trained.scale[f],
-                                    dev)[0].cpu().numpy()
+                out[f] = np.stack([
+                    _amplitude(graph, f, rows, delta[:, c * n + k], trained.scale[f], dev,
+                               fixed=c == 0)[0].cpu().numpy()
+                    for c in range(1 + trained.channels)])
     return out
 
 
 def atom_weights(trained: TrainedAmplitudes, graph, weights, columns=None,
-                 device=None) -> np.ndarray:
+                 device=None, channel: int = 0) -> np.ndarray:
     """A copy of the atom weights of a table with the trained amplitudes written into it.
 
     `weights` is ``table.weights`` of the table that `graph` was packed from, (atoms, fields
     of the table); `columns` are the columns of the fields of the model (default 0, 1, 2,
-    ...).  The result can replace the weights of the atoms anywhere in the program.
+    ...).  The result can replace the weights of the atoms anywhere in the program.  A model
+    with extra channels (item ND4b) is a sum over the channels: the weights of one channel
+    give that channel's kernel only, so for such a model pass `channel` (0 is the channel
+    with the fixed amplitudes) and add the kernels of all channels.
     """
+    channel = int(channel)
+    if not 0 <= channel <= trained.channels:
+        raise ValueError(f"the model has the channels 0 to {trained.channels}")
     W = np.array(weights, float, copy=True)
     cols = list(range(len(trained.names))) if columns is None else [int(c) for c in columns]
-    amps = amplitudes(trained, graph, device=device)
+    amps = [a[channel] if len(a) > channel else np.zeros_like(a[0])
+            for a in channel_amplitudes(trained, graph, device=device)]
     for name in trained.learned:
         f = trained.names.index(name)
         atom = np.asarray(graph["atom"][f])
@@ -704,7 +823,8 @@ def predict(trained: TrainedAmplitudes, graph, rows=None, device=None, dtype=Non
     f64 = torch.float64
     rows = np.arange(graph["n"]) if rows is None else np.asarray(rows, int)
     F = len(trained.names)
-    amps = amplitudes(trained, graph, rows, device=dev)
+    amps = channel_amplitudes(trained, graph, rows, device=dev)
+    extra = trained.land.get("extra") or [None] * F
     K, d = [], []
     with torch.no_grad():
         for f in range(F):
@@ -712,11 +832,17 @@ def predict(trained: TrainedAmplitudes, graph, rows=None, device=None, dtype=Non
 
             def t(a):
                 return torch.as_tensor(np.asarray(a, float), dtype=dt, device=dev)
-            k, s = _field_pass(t(np.asarray(graph["xyz"][f], float)[rows] - centre), t(amps[f]),
-                               t(np.asarray(graph["c"][f], float)[rows]),
-                               t(trained.land["xyz"][f] - centre), t(trained.land["a"][f]),
-                               t(trained.land["c"][f]), float(trained.alpha[f]),
-                               trained.kinds[f], budget)
+            args = (t(np.asarray(graph["xyz"][f], float)[rows] - centre),)
+            cp = t(np.asarray(graph["c"][f], float)[rows])
+            xq, cq = t(trained.land["xyz"][f] - centre), t(trained.land["c"][f])
+            if len(amps[f]) == 1:
+                k, s = _field_pass(args[0], t(amps[f][0]), cp, xq, t(trained.land["a"][f]), cq,
+                                   float(trained.alpha[f]), trained.kinds[f], budget)
+            else:
+                aq = np.concatenate([np.asarray(trained.land["a"][f], float)[None],
+                                     np.asarray(extra[f], float)])
+                k, s = _field_pass_channels(args[0], t(amps[f]), cp, xq, t(aq), cq,
+                                            float(trained.alpha[f]), trained.kinds[f], budget)
             K.append(k)
             d.append(s)
         kern = L.Kernels(alpha=trained.alpha, K=torch.stack(K), Kzz=None, dx=torch.stack(d),
@@ -729,9 +855,13 @@ def predict(trained: TrainedAmplitudes, graph, rows=None, device=None, dtype=Non
         return (Kxz @ c + trained.bias).cpu().numpy()
 
 
-def cofield_gaussians(trained: TrainedAmplitudes, f: int
+def cofield_gaussians(trained: TrainedAmplitudes, f: int, channel: int = 0
                       ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(centres, coefficients, widths) of the co-field of field `f` of a trained linear model.
+
+    With extra channels (item ND4b) the model has one co-field for every channel `channel`
+    (0 is the channel with the fixed amplitudes), and its prediction is the sum of the
+    overlaps of the channels, each with the amplitudes of that channel of the molecule.
 
     The three arrays have the form of :func:`cmfqsar.lowrank.cofield_gaussians`, so
     :func:`cmfqsar.cofields.evaluate_gaussians` draws the map and
@@ -744,9 +874,12 @@ def cofield_gaussians(trained: TrainedAmplitudes, f: int
     if trained.layer is not None:
         raise ValueError("a model with the Gaussian kernel layer is not linear in the fields "
                          "and has no co-field")
-    f = int(f)
-    a = np.asarray(trained.land["a"][f], float)
-    keep = a != 0.0
+    f, channel = int(f), int(channel)
+    if not 0 <= channel <= trained.channels:
+        raise ValueError(f"the model has the channels 0 to {trained.channels}")
+    a = np.asarray(trained.land["a"][f] if channel == 0 else trained.land["extra"][f][channel - 1],
+                   float)
+    keep = np.asarray(trained.land["a"][f]) != 0.0
     per_landmark = trained.coef * float(trained.h[f]) * trained.norms[f]
     coefficients = (per_landmark[:, None] * a)[keep]
     c = np.asarray(trained.land["c"][f], float)[keep]

@@ -8517,6 +8517,36 @@ CMF they keep: the closed-form kernel, the co-field and the exact Shapley values
   spatial Gaussian kernel. The co-field survives, but it becomes a field over space and
   embedding directions, so the embedding must be limited to a few named channels to keep the
   3D reading.
+  **Done 3 December 2026; the gate is not met.** The embedding of an atom has one channel more
+  than the amplitude of ND14a: `train(..., channels=D)` of `cmfqsar/amplitudes.py` gives every
+  atom the amplitude of ND14a (with the fixed amplitude in it) and D extra channels, all
+  outputs of the same network on the atoms. The pair score is the inner product of the two
+  embeddings, so the kernel of a field is the sum over the channels of the kernel of that
+  channel. It is positive definite, it stays in closed form, the model stays linear in the
+  fields, and the co-field is one map for every channel (`cofield_gaussians(..., channel=c)`).
+  The overlaps of the atom pairs are computed once for all channels. Tests: the kernel equals
+  the inner product of the embeddings, the gradient agrees with finite differences, the
+  prediction equals the sum of the overlaps of the co-fields, and no extra channel gives the
+  model of ND14a to the last digit. A check on DHFR split 0 reproduced the mean absolute
+  error of ND14a to ten digits. `benchmarks/run_pairscore.py` measured it on the sets, splits
+  and starting values of ND14a: 3 channels on COMPAS-1D (five splits) and on the eight
+  Sutherland series (ten seeds); 2 and 5 channels on the first five seeds of the series. The
+  size of the extra channels at the start was chosen on the validation rows of DHFR split 0
+  (0.2 of three values). **Result.** Against the amplitude of ND14a, 3 channels change the
+  mean absolute error on COMPAS-1D by -0.0005 eV (95 % interval -0.0015 to +0.0010; both
+  models 0.085 eV), and on DHFR by -0.005 (-0.028 to +0.019). The gate needed an interval
+  that excludes zero on both, so it is not met. On the other seven series the interval
+  excludes zero for 3 channels in one series (BZR, -0.052) and for 5 channels in one series
+  in the wrong direction (THER, +0.257). The mean test R2 over the series is 0.452 (ND14a),
+  0.460 (3 channels), and on the first five seeds 0.492 against 0.493. More channels fit the
+  training molecules better (the criterion inside the training part falls from 0.480 for ND14a
+  to 0.385 for 3 and 0.351 for 5 channels on the Sutherland series) and the validation error
+  does not follow (0.749, 0.756, 0.781). On COMPAS-1D the extra channels hold only 1 to 2 % of
+  the squared amplitude, so the model does not use them; on DHFR they hold 4 to 18 %, and they
+  are not larger for one atom type than for another by more than a factor of two. The cost is
+  1.7 times that of ND14a (68 minutes against 40 per COMPAS-1D split). Rule 5 applies: the
+  channels stay in the program as an option (`channels=0` is ND14a), and nothing is built on
+  them. ND4c and ND4d are not affected.
 * **ND4c. Learned probe tokens.** The landmark construction of B6 is one cross-attention layer:
   the atoms of a molecule attend to fixed points in the frame, with the Gaussian as the
   attention score and a linear readout. Making the landmark positions and widths trainable and
@@ -8788,6 +8818,7 @@ module is absent rather than broken when they are missing.
 **Order.** ND7 is done, taken before ND5 because it needed no computation beyond the kernels.
 ND5 is done (1 December 2026; its gate was not met), and it gives ND4a its pretraining target.
 ND6 is done (2 December 2026; its gate is met), the item that makes the method usable on a library.
+ND4b is done (3 December 2026; its gate is not met).
 ND8 to ND10 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible
@@ -11093,14 +11124,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 11 | ND3, ND4a, ND4b, ND4c, ND4d, ND9, ND10, ND13 |
+| H. Deep learning | 19 | 12 | ND3, ND4a, ND4c, ND4d, ND9, ND10, ND13 |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 162 finished, 10 partly, 16 open.**
+**188 items: 163 finished, 10 partly, 15 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

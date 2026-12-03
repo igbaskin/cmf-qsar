@@ -1,0 +1,29 @@
+{
+ "set": "DHFR",
+ "seed": 0,
+ "channels": 2,
+ "rows": [
+  {
+   "spread": 0.02,
+   "valid_rmse_start": 0.6463349609037408,
+   "valid_rmse": 0.6260901854073178,
+   "kept_evaluation": 2,
+   "evaluations": 36
+  },
+  {
+   "spread": 0.05,
+   "valid_rmse_start": 0.6441110010060003,
+   "valid_rmse": 0.6253667163361105,
+   "kept_evaluation": 10,
+   "evaluations": 33
+  },
+  {
+   "spread": 0.2,
+   "valid_rmse_start": 0.6308436239656359,
+   "valid_rmse": 0.6205528655873851,
+   "kept_evaluation": 5,
+   "evaluations": 33
+  }
+ ],
+ "best": 0.2
+}
