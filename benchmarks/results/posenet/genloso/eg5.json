@@ -1,0 +1,151 @@
+{
+ "tag": "genloso:eg5",
+ "generated": true,
+ "crystal_calibration": {
+  "threshold": 0.32314467430114746,
+  "validation_molecules": 116,
+  "median_rmsd": 0.1376595024920714,
+  "within_1A": 1.0,
+  "within_2A": 1.0,
+  "trusted_share": 1.0,
+  "trusted_within_1A": 1.0
+ },
+ "exclude_protein": "eg5",
+ "training": {
+  "series": 86,
+  "molecules": 1187,
+  "validation": 116
+ },
+ "pairs": 20380,
+ "config": {
+  "dim": 64,
+  "layers": 3,
+  "cross": 2,
+  "heads": 4,
+  "iters": 3
+ },
+ "fit": {
+  "epochs": 15,
+  "pairs_per_epoch": 3000,
+  "batch": 32,
+  "lr": 0.002,
+  "generated_share": 0.5
+ },
+ "seconds": 1614.845959663391,
+ "calibration": {
+  "threshold": 0.6058669686317444,
+  "validation_molecules": 116,
+  "median_rmsd": 1.84639499581584,
+  "median_limit": 1.7020024276877366,
+  "within_limit": 0.9482758620689655,
+  "trusted_share": 0.9913793103448276,
+  "trusted_within_limit": 0.9565217391304348
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 2.895989182147574,
+   "kernel_distance": 0.6113476369609224,
+   "validation": 0.16234480923619762,
+   "seconds": 103.47031688690186
+  },
+  {
+   "epoch": 2,
+   "loss": 1.9223442952683631,
+   "kernel_distance": 0.45305340959036605,
+   "validation": 0.10159925345716805,
+   "seconds": 209.8598825931549
+  },
+  {
+   "epoch": 3,
+   "loss": 1.4225196787651548,
+   "kernel_distance": 0.3788870024554273,
+   "validation": 0.05286972276095686,
+   "seconds": 320.5047879219055
+  },
+  {
+   "epoch": 4,
+   "loss": 1.2195177186042705,
+   "kernel_distance": 0.3524595589396801,
+   "validation": 0.03708482096935141,
+   "seconds": 437.4474151134491
+  },
+  {
+   "epoch": 5,
+   "loss": 1.1169737089187541,
+   "kernel_distance": 0.33980088252970514,
+   "validation": 0.030039946066922153,
+   "seconds": 543.3988871574402
+  },
+  {
+   "epoch": 6,
+   "loss": 1.076896885608105,
+   "kernel_distance": 0.3360897787707917,
+   "validation": 0.02973977296516813,
+   "seconds": 656.5802414417267
+  },
+  {
+   "epoch": 7,
+   "loss": 1.0679413073874535,
+   "kernel_distance": 0.3415717287583554,
+   "validation": 0.02985841446909411,
+   "seconds": 760.2830276489258
+  },
+  {
+   "epoch": 8,
+   "loss": 1.0445758992053094,
+   "kernel_distance": 0.33877815115959087,
+   "validation": 0.02858906110812878,
+   "seconds": 865.961713552475
+  },
+  {
+   "epoch": 9,
+   "loss": 1.022064501934863,
+   "kernel_distance": 0.3329997146700291,
+   "validation": 0.029534831129271407,
+   "seconds": 978.9284029006958
+  },
+  {
+   "epoch": 10,
+   "loss": 1.039077158938063,
+   "kernel_distance": 0.3446450688420458,
+   "validation": 0.02868498913173018,
+   "seconds": 1082.2235758304596
+  },
+  {
+   "epoch": 11,
+   "loss": 1.0114197978313932,
+   "kernel_distance": 0.3353907448497224,
+   "validation": 0.02810607593635033,
+   "seconds": 1190.3225438594818
+  },
+  {
+   "epoch": 12,
+   "loss": 1.0010063857474225,
+   "kernel_distance": 0.33267382960370245,
+   "validation": 0.027078602334548688,
+   "seconds": 1294.3635263442993
+  },
+  {
+   "epoch": 13,
+   "loss": 1.0008902131242956,
+   "kernel_distance": 0.3346035180890814,
+   "validation": 0.027255216035349614,
+   "seconds": 1400.8439435958862
+  },
+  {
+   "epoch": 14,
+   "loss": 0.9945312180417649,
+   "kernel_distance": 0.33159370498454316,
+   "validation": 0.02713356398302933,
+   "seconds": 1508.7892215251923
+  },
+  {
+   "epoch": 15,
+   "loss": 1.0100807522205597,
+   "kernel_distance": 0.3399594597359921,
+   "validation": 0.02729727122290381,
+   "seconds": 1614.0719203948975
+  }
+ ]
+}

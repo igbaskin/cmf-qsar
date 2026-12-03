@@ -154,27 +154,62 @@ Generated conformations (the same 140 ligands, split and scrambling as before; t
 | mcs | 1.95 | 0.09 | 86% | 0.39 |
 | search | 2.12 | 0.42 | 57% | 2.97 |
 | net, pooled model | 1.88 | 0.13 | 85% | 0.02 |
-| net, model with generated conformations | 1.87 | 0.07 | 95% | slow machine |
-| refine, model with generated conformations | 2.15 | 0.40 | 57% | slow machine |
-| pipeline, model with generated conformations | 2.15 | 0.40 | 57% | slow machine |
+| net, model with generated conformations | 1.87 | 0.07 | 95% | 0.02 |
+| refine, model with generated conformations | 2.15 | 0.40 | 57% | 0.49 |
+| pipeline, model with generated conformations | 2.15 | 0.40 | 57% | 0.60 |
 
 Crystal conformations (the harm check):
 
 | method | within 1 A | seconds per molecule |
 |---|---:|---:|
 | net, pooled model | 99% | 0.02 |
-| net, model with generated conformations | 99% | slow machine |
-| pipeline, model with generated conformations | 100% | slow machine |
+| net, model with generated conformations | 99% | 0.02 |
+| pipeline, model with generated conformations | 100% | 0.48 |
 
 * (G1) generated conformations: `net` of the new model 95.0%, against 85.0% for `net` of the pooled model and 86.4% for `mcs`. The difference to the larger (mcs) is +0.086 (interval +0.036 to +0.143): yes
 * (G2) crystal conformations: `net` of the new model 98.6% within 1 A, against 99.3%: yes
 * (G3) the squared error of the predicted activity, `net` of the new model minus `mcs`: -0.0757 (interval -0.1967 to +0.0456): yes
 
-Seconds: the rows of the new model were timed on a machine that was about 8 times slower than for the earlier rows (a new search of one set took 21.6 s, against 2.77 s in the record), so they are marked `slow machine` and are not compared. The network has the same architecture as the pooled one, so its cost is the same.
+Seconds: the first judging of the new model ran on a machine that was about 8 times slower than for the earlier rows, so the judge was run again at normal speed (a search of one set took 1.67 s, against 1.58 s in the record). All poses and all shares were the same in both runs; only the seconds differ. The network has the same architecture as the pooled one, so its cost is the same.
 
 The confidence trusts 97% of the molecules. Of the trusted ones 95% are within 0.5 A of the limit for the raw network, of the others 100%. The pipeline (refinement where trusted, the full search elsewhere) reaches 57.1%, the refinement of every network pose 57.1%.
 
 **The test is met: training with generated conformations improves the network.**
+
+## Training with generated conformations, leave one protein out
+
+One network per judged set, trained without any file of the protein of the set and with half of the pairs in a generated conformation (16 networks). 140 held-out ligands in a generated conformation. The comparison network is the one of `loso` (crystal conformations only), judged on the same generated conformations.
+
+| set | n | `net` of the `loso` network | `net` of the new network | `mcs` |
+|---|---:|---:|---:|---:|
+| syk | 13 | 15% | 46% | 85% |
+| hif2a | 11 | 91% | 100% | 91% |
+| bace | 11 | 64% | 91% | 100% |
+| pde10 | 10 | 30% | 10% | 40% |
+| bace_hunt | 10 | 100% | 100% | 100% |
+| pfkfb3 | 10 | 100% | 100% | 100% |
+| cdk8 | 9 | 89% | 100% | 89% |
+| p38 | 9 | 89% | 89% | 89% |
+| eg5 | 8 | 75% | 50% | 75% |
+| tnks2 | 8 | 88% | 88% | 88% |
+| mcl1 | 8 | 88% | 88% | 100% |
+| shp2 | 7 | 71% | 71% | 71% |
+| ptp1b | 7 | 14% | 14% | 57% |
+| thrombin | 7 | 86% | 100% | 100% |
+| jnk1 | 6 | 83% | 83% | 100% |
+| pde2 | 6 | 50% | 100% | 100% |
+
+Share within 0.5 A of the best rigid placement, all sets: `net` of the new networks 76.4%, `net` of the `loso` networks 70.0%, `mcs` 86.4%. Against the `loso` networks the new networks are better for 6 sets, equal for 8 and worse for 2.
+
+* (L1) the difference of the new networks to the larger of the other two (mcs) is -0.100 (interval -0.171 to -0.029): no
+* (L2) crystal conformations: `net` of the new networks 81.4% within 1 A, against 87.1% for the `loso` networks: no
+* (L3) the squared error of the predicted activity, `net` of the new networks minus `mcs`: -0.0384 (interval -0.1381 to +0.0672): yes
+
+Sets in which the new network finds fewer than half of the ligands within 1 A for crystal conformations (share in brackets): pde10 (0%), eg5 (38%), ptp1b (14%).
+
+The confidence trusts 74% of the molecules. The pipeline (refinement where trusted) reaches 57.9%, the refinement of every network pose 57.1%.
+
+**The test is not met** (L1, L2 and L3 were named before the run).
 
 ## Checks that are not part of the gate
 

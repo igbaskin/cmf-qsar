@@ -1077,7 +1077,9 @@ same cost finds 84 %, so the network adds value, but against a search of 5 resta
 the saving is a factor of 1.9; for a generated conformation the raw network is better than the
 refined pipeline (85 % against 56 % within 0.5 A of the best rigid placement). A network trained
 with generated conformations reaches 95 %, against 86 % for the substructure superposition, with no
-loss for crystal conformations (one seed, one conformer generator). The comparison with the
+loss for crystal conformations (one seed, one conformer generator). This holds for proteins seen in
+training. With each protein held out the gain is smaller (70 % to 76 %, below the 86 % of the
+substructure superposition), and a pre-registered test is not met. The comparison with the
 published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series

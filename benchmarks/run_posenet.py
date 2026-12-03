@@ -129,6 +129,37 @@ The test is met when G1, G2 and G3 hold. Not part of it and reported: the pipeli
 (refinement where trusted, the full search elsewhere), the share of molecules the confidence trusts
 and whether the trusted ones are the better ones, which is the first real use of the fallback.
 
+Training with generated conformations, leave one protein out (named on 2 December 2026, before it was run)
+------------------------------------------------------------------------------------------------------
+The model trained with generated conformations was judged as the pooled model: the files of the
+proteins of the judged sets are in its training pool (other series, other files). The first model
+was also judged with every file of the protein removed (``loso``; the raw network found 87 % within
+1 A for crystal conformations). ``--stage genloso`` trains one network per judged set with the same
+data, settings (``LOSO_TRAIN``) and seed as ``loso``, except that half of the pairs bring the molecule
+in a generated conformation (``generated_share`` 0.5, the conformations of ``--stage confs``), and the
+threshold is chosen on generated validation molecules. ``--stage genlosojudge`` judges these networks
+and, as the comparison that did not exist, the networks of ``loso`` on generated conformations (the
+tag ``loso_generated``). The same 140 ligands, split and scrambling. The rows of ``search`` and ``mcs``
+are read from the earlier records, as before.
+
+The test has the three parts G1 to G3 of the model trained with generated conformations, with the
+networks of this stage in place of the pooled one and the networks of ``loso`` in place of the pooled
+model that was the comparison:
+
+(L1) *Generated conformations.* The share of ``net`` within 0.5 A of the limit of the new networks is
+at least 5 points above the larger of the shares of ``net`` of the ``loso`` networks and of ``mcs``,
+and the 95 % bootstrap interval (2,000 resamples, paired) of this difference lies entirely above zero.
+
+(L2) *No harm for crystal conformations.* The share within 1 A of ``net`` of the new networks is at
+most 5 points below that of the ``loso`` networks.
+
+(L3) *The prediction.* The interval of the mean difference of the squared error of the predicted
+activity, ``net`` of the new networks minus ``mcs``, for generated conformations, is not entirely
+above zero.
+
+The test is met when L1, L2 and L3 hold. Not part of it and reported: the share per judged set, the
+refinement and the pipeline of the new networks, and the share of molecules the confidence trusts.
+
 Stages
 ------
     python benchmarks/run_posenet.py --stage pool                 # features of every ligand
@@ -141,6 +172,8 @@ Stages
     python benchmarks/run_posenet.py --stage confs                # generated conformations of the pool
     python benchmarks/run_posenet.py --stage gentrain             # the model trained with them
     python benchmarks/run_posenet.py --stage genjudge             # judge it, both kinds of conformation
+    python benchmarks/run_posenet.py --stage genloso --sets jnk1 p38   # leave one protein out, with them
+    python benchmarks/run_posenet.py --stage genlosojudge         # judge those and the loso networks
     python benchmarks/run_posenet.py --report                     # results/posenet/table.md
 """
 from __future__ import annotations
@@ -201,6 +234,14 @@ GEN_TRAIN = dict(TRAIN, generated_share=GEN_SHARE)
 #: the model trained with generated conformations is judged in both kinds of conformation; the rows
 #: that do not use the network are read from these earlier records
 GEN_TAGS = {"gen_generated": "generated", "gen_crystal": "control"}
+GEN_LOSO_TRAIN = dict(LOSO_TRAIN, generated_share=GEN_SHARE)
+#: leave one protein out: the loso networks on generated conformations, and the new networks in both kinds
+LOSO_TAGS = {"loso_generated": "generated", "gen_loso_generated": "generated",
+             "gen_loso_crystal": "loso"}
+#: the four tags of a verdict: new network and old network on generated conformations, then the same on
+#: crystal conformations
+GEN_VERDICT_TAGS = ("gen_generated", "generated", "gen_crystal", "control")
+LOSO_VERDICT_TAGS = ("gen_loso_generated", "loso_generated", "gen_loso_crystal", "loso")
 
 
 def _say(msg):
@@ -628,6 +669,21 @@ def judge_set(name, net, tag, force=False, reconform=False, controls=False, reus
     return rec
 
 
+#: the tags whose molecules arrive in a generated conformation
+GENERATED_TAGS = ("generated", "gen_generated", "loso_generated", "gen_loso_generated")
+
+
+def model_path(tag, name):
+    """The network file that a judging tag uses, for the judged set `name`."""
+    if tag in ("loso", "loso_generated"):
+        return os.path.join(CACHE, f"loso_{name}.pt")
+    if tag in ("gen_loso_generated", "gen_loso_crystal"):
+        return os.path.join(CACHE, f"genloso_{name}.pt")
+    if tag in GEN_TAGS:
+        return os.path.join(RESULTS, "gentrained.pt")
+    return os.path.join(RESULTS, "pooled.pt")
+
+
 def stage_judge(sets, tag="pooled", force=False, threads=None):
     """``pooled`` and ``loso`` are the gate and its check. ``control`` (crystal conformations) and
     ``generated`` (generated conformations) judge the pooled model with the blind controls added."""
@@ -636,13 +692,27 @@ def stage_judge(sets, tag="pooled", force=False, threads=None):
         torch.set_num_threads(int(threads))
     fs = fieldset()
     for name in sets:
-        path = (os.path.join(CACHE, f"loso_{name}.pt") if tag == "loso"
-                else os.path.join(RESULTS, "gentrained.pt") if tag in GEN_TAGS
-                else os.path.join(RESULTS, "pooled.pt"))
-        net = PN.PoseNetwork.load(path, fs)
-        judge_set(name, net, tag, force=force, reconform=(tag in ("generated", "gen_generated")),
+        net = PN.PoseNetwork.load(model_path(tag, name), fs)
+        judge_set(name, net, tag, force=force, reconform=(tag in GENERATED_TAGS),
                   controls=(tag in ("control", "generated") or tag in GEN_TAGS),
-                  reuse=GEN_TAGS.get(tag))
+                  reuse={**GEN_TAGS, **LOSO_TAGS}.get(tag))
+
+
+def stage_genloso(sets, force=False, threads=None):
+    """Like ``stage_loso``, with half of the pairs in a generated conformation."""
+    os.makedirs(CACHE, exist_ok=True)
+    os.makedirs(os.path.join(RESULTS, "genloso"), exist_ok=True)
+    for name in sets:
+        path = os.path.join(CACHE, f"genloso_{name}.pt")
+        if os.path.exists(path) and not force:
+            _say(f"  {name} (genloso): trained")
+            continue
+        protein = "bace" if name.startswith("bace") else _norm(name)
+        net, rec = train_model(f"genloso:{name}", protein, GEN_LOSO_TRAIN, threads=threads,
+                               generated=True)
+        net.save(path)
+        with open(os.path.join(RESULTS, "genloso", f"{name}.json"), "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, indent=1)
 
 
 def stage_loso(sets, force=False, threads=None):
@@ -933,6 +1003,7 @@ def report(results=RESULTS):
                         ""]
     out += control_section(results)
     out += gentrain_section(results)
+    out += genloso_section(results)
     out += extra_checks(results)
     return "\n".join(out)
 
@@ -1010,17 +1081,18 @@ def control_section(results=RESULTS):
     return out
 
 
-def gentrain_verdict(results=RESULTS):
-    """The test of the model trained with generated conformations (G1, G2, G3 of the docstring)."""
-    new_g, old_g = load_judged("gen_generated", results), load_judged("generated", results)
-    new_c, old_c = load_judged("gen_crystal", results), load_judged("control", results)
+def gentrain_verdict(results=RESULTS, tags=GEN_VERDICT_TAGS):
+    """The test of the model trained with generated conformations (G1, G2, G3 of the docstring;
+    with ``LOSO_VERDICT_TAGS`` L1, L2, L3)."""
+    new_g, old_g = load_judged(tags[0], results), load_judged(tags[1], results)
+    new_c, old_c = load_judged(tags[2], results), load_judged(tags[3], results)
     if not (new_g and old_g and new_c and old_c) or set(new_g) != set(old_g) or set(new_c) != set(old_c):
         return None
     rg, ro = pooled_rows(new_g), pooled_rows(old_g)
     rc, rco = pooled_rows(new_c), pooled_rows(old_c)
     near_new, near_old, near_mcs = near_limit(rg["net"]), near_limit(ro["net"]), near_limit(ro["mcs"])
     s_new, s_old, s_mcs = (float(np.mean(v)) for v in (near_new, near_old, near_mcs))
-    best_name, best = ("mcs", near_mcs) if s_mcs >= s_old else ("net (pooled model)", near_old)
+    best_name, best = ("mcs", near_mcs) if s_mcs >= s_old else ("net (trained on crystal conformations)", near_old)
     d1 = bootstrap_difference(near_new.astype(float), best.astype(float))
     g1 = bool(s_new - max(s_old, s_mcs) >= GAIN and d1[1] > 0.0)
     c_new = float(np.mean(rc["net"]["rmsd"] <= ACCEPT))
@@ -1046,8 +1118,8 @@ def gentrain_verdict(results=RESULTS):
 
 
 def _seconds(label, w):
-    """Seconds per molecule; the rows of the new model were timed on a slow machine."""
-    return "slow machine" if "model with generated" in label else f"{np.mean(w['seconds']):.2f}"
+    """Seconds per molecule. The judge of the new model was run again on a machine of normal speed."""
+    return f"{np.mean(w['seconds']):.2f}"
 
 
 def gentrain_section(results=RESULTS):
@@ -1097,10 +1169,11 @@ def gentrain_section(results=RESULTS):
             f"against {v['crystal_old']:.1%}: {'yes' if v['g2'] else 'no'}",
             f"* (G3) the squared error of the predicted activity, `net` of the new model minus `mcs`: "
             f"{d3[0]:+.4f} (interval {d3[1]:+.4f} to {d3[2]:+.4f}): {'yes' if v['g3'] else 'no'}", "",
-            "Seconds: the rows of the new model were timed on a machine that was about 8 times slower "
-            "than for the earlier rows (a new search of one set took 21.6 s, against 2.77 s in the "
-            "record), so they are marked `slow machine` and are not compared. The network has the same "
-            "architecture as the pooled one, so its cost is the same.", "",
+            "Seconds: the first judging of the new model ran on a machine that was about 8 times slower "
+            "than for the earlier rows, so the judge was run again at normal speed (a search of one set "
+            "took 1.67 s, against 1.58 s in the record). All poses and all shares were the same in both "
+            "runs; only the seconds differ. The network has the same architecture as the pooled one, so "
+            "its cost is the same.", "",
             f"The confidence trusts {v['trusted']:.0%} of the molecules. Of the trusted ones "
             f"{v['net_near_trusted']:.0%} are within {NEAR_LIMIT} A of the limit for the raw network, of "
             f"the others {v['net_near_untrusted']:.0%}. The pipeline (refinement where trusted, the full "
@@ -1108,6 +1181,55 @@ def gentrain_section(results=RESULTS):
             f"{v['share_refine']:.1%}.", ""]
     out += ["**The test is met: training with generated conformations improves the network.**" if v["met"]
             else "**The test is not met** (G1, G2 and G3 were named before the run).", ""]
+    return out
+
+
+def genloso_section(results=RESULTS):
+    """Leave one protein out, with generated conformations in the training (L1, L2, L3)."""
+    v = gentrain_verdict(results, LOSO_VERDICT_TAGS)
+    if v is None:
+        return []
+    new_g, old_g = load_judged("gen_loso_generated", results), load_judged("loso_generated", results)
+    cals = [json.load(open(p, encoding="utf-8"))["calibration"]
+            for p in sorted(glob.glob(os.path.join(results, "genloso", "*.json")))]
+    d1, d3 = v["difference_share"], v["difference_se"]
+    out = ["## Training with generated conformations, leave one protein out", "",
+           f"One network per judged set, trained without any file of the protein of the set and with half "
+           f"of the pairs in a generated conformation ({len(cals)} networks). {v['n']} held-out ligands "
+           "in a generated conformation. The comparison network is the one of `loso` (crystal "
+           "conformations only), judged on the same generated conformations.", "",
+           "| set | n | `net` of the `loso` network | `net` of the new network | `mcs` |",
+           "|---|---:|---:|---:|---:|"]
+    for name in new_g:
+        a, b = pooled_rows({name: new_g[name]}), pooled_rows({name: old_g[name]})
+        out.append(f"| {name} | {new_g[name]['n']} | {np.mean(near_limit(b['net'])):.0%} | "
+                   f"{np.mean(near_limit(a['net'])):.0%} | {np.mean(near_limit(b['mcs'])):.0%} |")
+    better = worse = same = 0
+    for name in new_g:
+        a = np.mean(near_limit(pooled_rows({name: new_g[name]})["net"]))
+        b = np.mean(near_limit(pooled_rows({name: old_g[name]})["net"]))
+        better, worse, same = better + (a > b), worse + (a < b), same + (a == b)
+    crystal = load_judged("gen_loso_crystal", results)
+    low = [f"{n} ({np.mean(pooled_rows({n: r})['net']['rmsd'] <= ACCEPT):.0%})"
+           for n, r in crystal.items() if np.mean(pooled_rows({n: r})["net"]["rmsd"] <= ACCEPT) < 0.5]
+    out += ["", f"Share within {NEAR_LIMIT} A of the best rigid placement, all sets: `net` of the new "
+            f"networks {v['share_new']:.1%}, `net` of the `loso` networks {v['share_old']:.1%}, `mcs` "
+            f"{v['share_mcs']:.1%}. Against the `loso` networks the new networks are better for "
+            f"{better} sets, equal for {same} and worse for {worse}.", "",
+            f"* (L1) the difference of the new networks to the larger of the other two ({v['best']}) is "
+            f"{d1[0]:+.3f} (interval {d1[1]:+.3f} to {d1[2]:+.3f}): {'yes' if v['g1'] else 'no'}",
+            f"* (L2) crystal conformations: `net` of the new networks {v['crystal_new']:.1%} within 1 A, "
+            f"against {v['crystal_old']:.1%} for the `loso` networks: {'yes' if v['g2'] else 'no'}",
+            f"* (L3) the squared error of the predicted activity, `net` of the new networks minus `mcs`: "
+            f"{d3[0]:+.4f} (interval {d3[1]:+.4f} to {d3[2]:+.4f}): {'yes' if v['g3'] else 'no'}", "",
+            "Sets in which the new network finds fewer than half of the ligands within 1 A for crystal "
+            "conformations (share in brackets): " + (", ".join(low) if low else "none") + ".", "",
+            f"The confidence trusts {v['trusted']:.0%} of the molecules. The pipeline (refinement where "
+            f"trusted) reaches {v['share_pipeline']:.1%}, the refinement of every network pose "
+            f"{v['share_refine']:.1%}.", ""]
+    out += ["**The test is met: training with generated conformations also helps on a protein the "
+            "network has not seen.**" if v["met"] else
+            "**The test is not met** (L1, L2 and L3 were named before the run).", ""]
     return out
 
 
@@ -1180,7 +1302,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=["pool", "train", "judge", "loso", "leak", "reconform",
-                                        "control", "generated", "confs", "gentrain", "genjudge"])
+                                        "control", "generated", "confs", "gentrain", "genjudge",
+                                        "genloso", "genlosojudge"])
     ap.add_argument("--sets", nargs="+", default=SETS)
     ap.add_argument("--tag", choices=["pooled", "loso"], default="pooled")
     ap.add_argument("--threads", type=int, default=None)
@@ -1204,6 +1327,11 @@ def main(argv=None):
         stage_gentrain(a.force, a.threads)
     elif a.stage == "genjudge":
         for tag in GEN_TAGS:
+            stage_judge(a.sets, tag, a.force, a.threads)
+    elif a.stage == "genloso":
+        stage_genloso(a.sets, a.force, a.threads)
+    elif a.stage == "genlosojudge":
+        for tag in LOSO_TAGS:
             stage_judge(a.sets, tag, a.force, a.threads)
     elif a.stage == "leak":
         stage_leak(a.force)

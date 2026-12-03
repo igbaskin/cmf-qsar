@@ -8656,9 +8656,19 @@ module is absent rather than broken when they are missing.
   +3.6 to +14.3); for crystal conformations 98.6 % against 99.3 % within 1 A; the squared error of
   the predicted activity is not worse than that of `mcs`. The test is met. The refinement still
   lowers the network to 57 %, and the confidence still trusts 97 % of the molecules (the four it
-  does not trust are right), so the fallback is still untested. Seconds were measured on a machine
-  about 8 times slower than for the earlier rows and are not reported. One seed, one generator.
-  The registry minutes of `posenet` are 700 (256.6 hours in all).
+  does not trust are right), so the fallback is still untested. The first judging ran on a machine
+  about 8 times slower than for the earlier rows, so the judge was run again at normal speed (the
+  poses and shares were identical). One seed, one generator.
+  **With each protein held out (3 December 2026; stages `genloso`, `genlosojudge`; test L1 to L3
+  named in the docstring before the networks were trained):** 16 networks, each trained without any
+  file of the protein of its set and with half of the pairs in a generated conformation. The raw
+  network is within 0.5 A of the best rigid placement for 76.4 % of the 140 ligands, against 70.0 %
+  for the `loso` networks and 86.4 % for `mcs`. L1 fails (difference to `mcs` -10.0 points, interval
+  -17.1 to -2.9), L2 fails (crystal conformations 81.4 % within 1 A against 87.1 %: a loss of 5.7
+  points, more than the 5 allowed), L3 holds (squared error difference -0.038, interval -0.138 to
+  +0.067). **The test is not met.** The new networks are better than the `loso` networks for 6 sets,
+  equal for 8 and worse for 2; for a protein not seen in training `mcs` is still the better rule.
+  The registry minutes of `posenet` are 1150 (264.1 hours in all).
 * **ND7. The graph neural tangent kernel as a kernel view.** The rationale above calls CMF the
   infinite-width limit of a radial-basis network. The same limit exists for a graph network: the
   graph neural tangent kernel (Du et al., NeurIPS 2019) is the kernel of an infinitely wide graph

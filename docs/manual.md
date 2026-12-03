@@ -9967,14 +9967,46 @@ the blind controls are read from the earlier records (the start poses were check
   it does not trust are all within 0.5 Å of the limit for the raw network, and the trusted ones are
   95 %. The fallback to the full search would not help here, because the full search is the weaker
   method.
-* **Seconds are not reported for the new network.** The machine was about 8 times slower during the
-  judging than during the earlier runs (a new search of one set took 21.6 s, against 2.77 s in the
-  record), so the seconds are not comparable. The network has the same architecture as the pooled one,
-  so its cost is the same, about 0.02 s per molecule. The training took 102 minutes, against 45
-  minutes for the pooled network, partly for the same reason.
+* **Seconds.** The first judging ran on a machine that was about 8 times slower than for the earlier
+  runs, so the judge was run again at normal speed. All poses and shares were the same in both runs;
+  only the seconds differ. The new network needs 0.02 s per molecule, the same as the pooled one. The
+  training took 102 minutes, against 45 minutes for the pooled network (the first run was also slowed
+  by the machine).
 * **Limits.** One network and one seed. The training and the judged conformations come from the same
   generator (RDKit with an MMFF optimisation), with other seeds. A conformation from another
   generator, or from a molecular dynamics run, was not tested.
+
+**Training with generated conformations, with each protein held out (3 December 2026).** The test above
+used the pooled network, which has seen other series of the same proteins. The same test was repeated
+with one network for each judged set, trained without any file of the protein of the set (the same
+rule as for the `loso` networks) and with half of the pairs in a generated conformation. The three parts
+were named in the docstring of `benchmarks/run_posenet.py` before the networks were trained. They have
+the same form as G1 to G3, with the new networks against the `loso` networks (L1, L2, L3).
+
+| Share within 0.5 Å of the limit, all 140 ligands | Value |
+|---|---:|
+| `loso` networks (crystal conformations only) | 70.0 % |
+| new networks (with generated conformations) | 76.4 % |
+| substructure superposition (`mcs`) | 86.4 % |
+
+* **The test is not met.** (L1) The new networks are 10.0 points below `mcs` (interval -17.1 to -2.9
+  points), so they do not reach the better of the two comparisons. (L2) For crystal conformations
+  the new networks find 81.4 % of the ligands within 1 Å, against 87.1 % for the `loso` networks, a loss
+  of 5.7 points, more than the 5 points that were allowed. (L3) The squared error of the predicted
+  activity, new networks minus `mcs`, is -0.038 (interval -0.138 to +0.067): this part holds.
+* **The training helps, but not enough.** Against the `loso` networks the new networks are better for 6 of
+  the 16 sets, equal for 8 and worse for 2 (pde10 and eg5). The largest gains are on syk (15 % to 46 %),
+  pde2 (50 % to 100 %) and bace (64 % to 91 %). The substructure superposition is still better than the
+  new network on 7 sets (syk, pde10, bace, eg5, mcl1, ptp1b and jnk1).
+* **A network without the protein can fail on a crystal conformation.** For three sets the new network
+  finds fewer than half of the ligands within 1 Å in the crystal conformation: pde10 (0 %), eg5 (38 %)
+  and ptp1b (14 %). The full search finds all of them, and the pipeline (refinement where the network is
+  trusted, the full search elsewhere) finds 100 % in every set, so only the raw network is affected.
+  The confidence trusts 74 % of the molecules.
+* **What this says.** The gain of 95 % over 86 % with the pooled network is real for a protein that was
+  seen in training (other series of the same proteins). For a protein that was not seen, training with
+  generated conformations raises the raw network from 70 % to 76 %, which is still below `mcs`. For a new
+  protein, the substructure superposition (or the full search) is still the better rule.
 
 **What this says.** For a ligand of a series whose frame is known from a template ligand, a
 network trained on crystal poses of other series places it as well as the search does, in 0.01 s
@@ -10016,6 +10048,8 @@ python benchmarks/run_posenet.py --stage generated             # generated confo
 python benchmarks/run_posenet.py --stage confs                 # generated conformations of the pool
 python benchmarks/run_posenet.py --stage gentrain              # the network trained with them
 python benchmarks/run_posenet.py --stage genjudge              # judge it, both kinds of conformation
+python benchmarks/run_posenet.py --stage genloso --sets jnk1 p38  # the same, without the protein
+python benchmarks/run_posenet.py --stage genlosojudge          # judge those networks
 python benchmarks/run_posenet.py --report                      # results/posenet/table.md
 ```
 

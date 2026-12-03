@@ -420,7 +420,7 @@ def test_the_controls_are_those_the_benchmark_states(bench):
 
 
 def _gen_records(tmp_path, bench, near_new, near_old, near_mcs, crystal_new=1.0, crystal_old=1.0,
-                 se_net=1.0, se_mcs=1.0, n=40):
+                 se_net=1.0, se_mcs=1.0, n=40, tags=None):
     """Judge records of the four tags that gentrain_verdict reads, for one set."""
     import json
     name = bench.SETS[0]
@@ -444,8 +444,8 @@ def _gen_records(tmp_path, bench, near_new, near_old, near_mcs, crystal_new=1.0,
     gen_old = rec({"net": _rows(near(near_old), 0.02), "mcs": _rows(near(near_mcs), 0.4, se_mcs)}, limit)
     cr_new = rec({"net": _rows(crystal(crystal_new), 0.02), "pipeline": _rows(crystal(1.0), 0.4)})
     cr_old = rec({"net": _rows(crystal(crystal_old), 0.02)})
-    for tag, r in (("gen_generated", gen_new), ("generated", gen_old), ("gen_crystal", cr_new),
-                   ("control", cr_old)):
+    tags = tags or bench.GEN_VERDICT_TAGS
+    for tag, r in ((tags[0], gen_new), (tags[1], gen_old), (tags[2], cr_new), (tags[3], cr_old)):
         (d / f"{name}__{tag}.json").write_text(json.dumps(r), encoding="utf-8")
     return str(tmp_path)
 
@@ -492,3 +492,22 @@ def test_the_generated_training_uses_the_settings_it_states(bench):
     assert bench.GEN_TRAIN == dict(bench.TRAIN, generated_share=0.5)
     assert bench.GEN_TAGS == {"gen_generated": "generated", "gen_crystal": "control"}
     assert bench.GEN_SEED + bench.GEN_CONFORMERS <= bench.GEN_VAL_SEED
+
+
+def test_the_leave_one_protein_out_test_reads_its_own_four_tags(bench, tmp_path):
+    assert bench.LOSO_VERDICT_TAGS == ("gen_loso_generated", "loso_generated", "gen_loso_crystal", "loso")
+    res = _gen_records(tmp_path, bench, 0.95, 0.80, 0.85, tags=bench.LOSO_VERDICT_TAGS)
+    v = bench.gentrain_verdict(res, bench.LOSO_VERDICT_TAGS)
+    assert v["met"] and v["share_new"] == pytest.approx(0.95)
+    assert bench.gentrain_verdict(res) is None            # the tags of the pooled model are not there
+
+
+def test_every_judging_tag_has_a_network_file_and_a_record_to_reuse(bench):
+    for tag in bench.LOSO_TAGS:
+        name = os.path.basename(bench.model_path(tag, "jnk1"))
+        assert name == ("loso_jnk1.pt" if tag == "loso_generated" else "genloso_jnk1.pt")
+    assert bench.model_path("gen_loso_crystal", "p38").endswith("genloso_p38.pt")
+    assert bench.model_path("gen_generated", "p38").endswith("gentrained.pt")
+    assert bench.model_path("pooled", "p38").endswith("pooled.pt")
+    assert set(bench.GENERATED_TAGS) >= {"generated", "gen_generated", "loso_generated", "gen_loso_generated"}
+    assert bench.GEN_LOSO_TRAIN == dict(bench.LOSO_TRAIN, generated_share=0.5)
