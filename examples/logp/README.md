@@ -46,6 +46,8 @@ class P is used here.
 (`cmfqsar.align.embed_3d`). logP is an equilibrium property, so in principle it is an average
 over conformers. One conformer is the program's default and the simplest choice.
 
+**Repaired structures (4 December 2026).** The geometry test of the repository found R38312746 (record 198) and R38317398 (record 458), both aryl-SF5: the force field has no parameters for SF5, so the group was far from an octahedron. Only the atom coordinates of these records were changed, to a regular SF5 octahedron (C-S 1.80 A, S-F 1.59 A). The feature caches and the stored benchmark tables were made from the earlier coordinates; this changes the field of two compounds and was not re-run.
+
 **What to keep in mind.** The data descriptor says that the Huuskonen measurements come from the
 same period as Sangster's, so the two sets are separate compounds but probably not separate
 sources. Crippen's

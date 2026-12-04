@@ -53,6 +53,8 @@ little on a model. The two values differ by less than about 0.7 log units in any
 **Structures.** One conformer per compound: RDKit ETKDGv3 with seed 42, then MMFF94
 (`cmfqsar.align.embed_3d`), as for the logP sets.
 
+**Repaired structures (4 December 2026).** The geometry test of the repository found D-1081 (record 857, 1-(methylamino)anthraquinone): the N-H bond was 1.34 A long. Only the atom coordinates of these records were changed, to a an N-H bond of 1.01 A. The feature caches and the stored benchmark tables were made from the earlier coordinates; this changes the field of one compound and was not re-run.
+
 **What to keep in mind.**
 
 - The solubility of a solid depends on its crystal as well as on the molecule. No structure

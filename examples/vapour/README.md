@@ -45,6 +45,8 @@ part, and R² 0.92 and RMSE 1.00 on the test part.
 **Structures.** One conformer per compound: RDKit ETKDGv3 with seed 42, then MMFF94
 (`cmfqsar.align.embed_3d`), as for the other physical property sets.
 
+**Repaired structures (4 December 2026).** The geometry test of the repository found echem-DTXSID2052570 (record 1869, 1-(methylamino)anthraquinone): the N-H bond was 1.34 A long. Only the atom coordinates of these records were changed, to a an N-H bond of 1.01 A. The feature caches and the stored benchmark tables were made from the earlier coordinates; this changes the field of one compound and was not re-run.
+
 **What to keep in mind.**
 
 - Not all PHYSPROP values are at 25 C: 2,355 are, 283 are at 20 C, and 55 are at other

@@ -44,6 +44,8 @@ and R² 0.93 and RMSE 22.08 C on the test part.
 **Structures.** One conformer per compound: RDKit ETKDGv3 with seed 42, then MMFF94
 (`cmfqsar.align.embed_3d`), as for the logP and solubility sets.
 
+**Repaired structures (4 December 2026).** The geometry test of the repository found physprop-101749 (record 1700, CF3-SF5): the S-F bonds of the SF5 group were too long and two fluorines lay 1.01 A apart. Only the atom coordinates of these records were changed, to a regular SF5 octahedron (C-S 1.80 A, S-F 1.59 A). The feature caches and the stored benchmark tables were made from the earlier coordinates; this changes the field of one compound and was not re-run.
+
 **What to keep in mind.**
 
 - Most values of the update were not checked against a second source: 1,720 of its eChemPortal
