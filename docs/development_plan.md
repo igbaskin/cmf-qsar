@@ -8855,6 +8855,29 @@ module is absent rather than broken when they are missing.
   the five fields, and against the five fields with xTB charges, with the interval of rule 4. It
   replaces the point-charge electrostatic field only if it beats it on every set where the point
   charges were measured; otherwise it is a sixth view.
+  **Done 4 December 2026; the gate is not met.** `cmfqsar/densityfield.py` reads the Molden file
+  of `xtb --gfn 2 --molden` (a minimal basis of contracted Gaussians whose coefficients multiply
+  unnormalised primitives), builds the density matrix, computes the overlap and dipole integrals
+  with its own code (Numba), and divides the electrons over sites: an atom carries Z minus its
+  on-site population, the midpoint of a bond carries minus its overlap population, and, as an
+  option, every atom has its atomic dipole as a pair of charges. The sites are Gaussians, so
+  rule 3 holds. Tests: closed-form overlaps, the Numba and the Python integrals agree for s, p and
+  d functions, the Mulliken charges agree with xtb to 1e-5 and the dipole to 2e-3 a.u. (a
+  molecule with C, N, O, H and one with S and Cl), the sites add up to the charge of the molecule,
+  the dipole pairs reproduce the atomic dipoles. `benchmarks/run_densityfield.py` used the
+  protocol of ND7 and ND8 (evidence mixing, the same ten folds, paired bootstrap): eight
+  Sutherland series and 2,000 molecules of COMPAS-1D; one anion of THER does not converge in xtb
+  and is left out. D3 found no Sutherland series with a resolved gain from the xtb charges, so
+  every series is a set and DHFR is the gate series. **Result.** The density field as a sixth
+  field against the fields with the xTB charges: COMPAS-1D -0.0072 eV (95 % interval -0.0089 to
+  -0.0055; 0.2394 to 0.2322 eV), DHFR -0.016 (-0.036 to +0.004). The gate needed both intervals
+  to exclude zero, so it is not met. Of the series only BZR resolves (-0.024), none is worse. Bond
+  sites carry the gain (against atom sites only: -0.0051 eV on COMPAS-1D, -0.016 on BZR). The xtb
+  charges alone add nothing. In the place of the electrostatic field the density is worse on
+  COMPAS-1D (+0.0043) and THER (+0.067), so it does not replace it. Atomic dipoles raise the mean
+  R2 of the series from 0.597 to 0.611 (THER -0.074, resolved) and are not part of the gate. The
+  COMPAS-1D model is the weak model of ND8 (R2 0.44). Rule 5 applies: the module stays as a
+  research tool and a sixth field the user may add.
 
 **Order.** ND7 is done, taken before ND5 because it needed no computation beyond the kernels.
 ND5 is done (1 December 2026; its gate was not met), and it gives ND4a its pretraining target.
@@ -8862,6 +8885,7 @@ ND6 is done (2 December 2026; its gate is met), the item that makes the method u
 ND4b is done (3 December 2026; its gate is not met).
 ND4c is done (3 December 2026; its gate is not met).
 ND9 is done (3 December 2026; its gate is not met).
+ND10 is done (4 December 2026; its gate is not met).
 ND8 to ND10 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible

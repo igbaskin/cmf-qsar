@@ -9461,6 +9461,110 @@ python benchmarks/run_fielddiffusion.py --split 0         # and 1, 2: one split,
 python benchmarks/run_fielddiffusion.py --report          # results/fielddiffusion/table.md
 ```
 
+### A density field from the electrons of GFN2-xTB
+
+The electrostatic field puts a point charge on every atom. A point charge cannot show the
+electrons that sit between two atoms: the density of a bond, the pi cloud of a ring. Plan item
+ND10 asked whether a field made from the electron density helps. The module is
+`cmfqsar.densityfield` (NumPy and Numba; it runs xtb, but needs no other program).
+
+**Where the density comes from.** `xtb molecule.xyz --gfn 2 --molden` writes the orbitals of a
+GFN2-xTB calculation in a Molden file. The module reads the basis (a minimal basis of contracted
+Gaussians: one s and one p shell on a heavy atom, one s shell on hydrogen, a d shell on some
+heavier atoms), builds the density matrix $P$ from the occupied orbitals, and computes the
+overlap matrix $S$ and the dipole integrals with its own integrals. The coefficients of the file
+multiply *unnormalised* Gaussians; each contracted function is normalised afterwards. The tests
+compare the result with xtb itself: the Mulliken charges agree with the file of charges of xtb to
+$10^{-5}$ elementary charges, and the molecular dipole moment agrees with the line "full" of the
+xtb output to $2 \cdot 10^{-3}$ atomic units, for a molecule with C, N, O, H and for one with S and
+Cl (cartesian d functions).
+
+**The sites.** The electrons of the density are divided as in a Mulliken population analysis,
+but the part between two atoms stays between them:
+
+* the *on-site population* of atom $A$ is $\sum P_{\mu\nu} S_{\mu\nu}$ over the basis functions
+  of $A$;
+* the *overlap population* of two atoms $A$ and $B$ is $2 \sum P_{\mu\nu} S_{\mu\nu}$, with $\mu$ on
+  $A$ and $\nu$ on $B$.
+
+The site of an atom carries the charge $Z_A$ minus its on-site population. The site at the
+midpoint of a bond carries minus the overlap population of the bond. The charges of all sites add
+up to the charge of the molecule, and the charge of an atom plus half of the charges of its bond
+sites is its Mulliken charge. So the field holds the same information as the xtb charges and
+puts part of it where the bonds are. For an aromatic carbon of phenol the atom site is +1.3 and
+each bond site is -1.0. With `dipoles=True` every atom also gets its atomic dipole, written as two
+charges of opposite sign at 0.35 Å from the atom (the oxygen of phenol has 0.37 e·Å, which is its
+lone pair). The sites are Gaussians, so the kernel stays in closed form, and the field is one more
+field of the program.
+
+**What was measured.** `benchmarks/run_densityfield.py` uses the protocol of items ND7 and ND8:
+the eight Sutherland series and the 2,000 molecules of COMPAS-1D (the gap between the highest
+occupied and the lowest unoccupied orbital), the field kernels of ND8, weights and ridge by the
+evidence on the whole set, the same ten folds for every variant, and a paired difference of the
+absolute error with a 95 % bootstrap interval. The density field is built at the attenuation of
+the set and its width was not tuned. The gate was named before any run: the density field as a
+sixth field must have a smaller absolute error than the *reference* on COMPAS-1D and on DHFR, with
+an interval that excludes zero on both. The reference is the fields with the xTB charges (on
+COMPAS-1D the fields already have them), because the density comes from the same calculation.
+The plan names "the Sutherland series where the xTB charges helped"; in item D3 none of the eight
+had a resolved gain, so every series is a set of the item. One molecule of THER (a doubly charged
+anion) does not converge in xtb and is left out of every variant of its series.
+
+| Model, COMPAS-1D | Test $R^2$ | Mean absolute error, eV |
+|---|---:|---:|
+| Fields (steric, xTB charges, two atom classes) | 0.439 | 0.2394 |
+| Fields + density | 0.475 | 0.2322 |
+| Fields + density, atoms only | 0.450 | 0.2373 |
+| Fields + density with dipoles | 0.470 | 0.2330 |
+| Density instead of electrostatic | 0.416 | 0.2437 |
+
+* **The gate is not met.** Fields + density against the reference: COMPAS-1D -0.0072 eV (95 %
+  interval -0.0089 to -0.0055, a 3 % lower error), DHFR -0.016 (-0.036 to +0.004). The interval of
+  DHFR includes zero. Over the eight series the interval excludes zero in one series (BZR, -0.024)
+  and in no series is the error resolved as higher.
+* **The bond sites carry the gain.** With the same charges on the atoms and no bond sites the gain
+  on COMPAS-1D falls from -0.0072 to -0.0021 eV against the reference; bond sites against atoms
+  only: -0.0051 eV (-0.0066 to -0.0035) on COMPAS-1D and -0.016 (-0.029 to -0.003) on BZR.
+* **The xtb charges alone add nothing.** Fields with the xTB charges against the fields with the
+  charges of the file: no series has an interval that excludes zero. The mean test $R^2$ of the
+  series is 0.576 against 0.585.
+* **The density field does not replace the electrostatic field.** In its place the error is higher
+  on COMPAS-1D (+0.0043 eV, +0.0022 to +0.0063) and on THER (+0.067, +0.020 to +0.114) and lower
+  on BZR (-0.016). The rule needed a lower error with an interval that excludes zero on every set.
+* **Atomic dipoles help on one series.** With dipoles the mean test $R^2$ of the series is 0.611
+  against 0.597 without; THER gains -0.074 (-0.138 to -0.007) and COX2 -0.003; COMPAS-1D is
+  unchanged (+0.0007, interval includes zero). This was a variant of the table, not part of the
+  gate, and it is one series of eight.
+* **The evidence gives the field a share where the fields are weak.** The density field gets 4 to
+  62 % of the joint kernel on the series (AChE 52 %, BZR 33 %, DHFR 22 %) and 0.26 % on COMPAS-1D,
+  where the steric field has 88 %. The hydrocarbons have small charges, so probably any
+  electrostatic field matters little for their gap.
+
+**What this says.** The density of GFN2-xTB, placed on the atoms and the bonds, is a better
+description of the electrons than the point charges of the same calculation, and the gain is real
+where it is resolved (COMPAS-1D, BZR). It is not large enough to pass the gate on DHFR, and it does
+not replace the electrostatic field. By rule 5 of the development plan the module stays as a
+research tool, the result is recorded, and the density field is a sixth field that the user may
+add.
+
+**Limits.** (1) The model of COMPAS-1D here is the model of ND8 (four fields, test $R^2$ 0.44), not
+the best model of that set (the landmark model of ND14a has 0.918 with nine fields). A gain on a
+weak model need not remain on a strong one. (2) The width of the Gaussians was not tuned and equals
+that of the other fields. (3) The sites are placed by a rule (Mulliken division) and not fitted to
+the electrostatic potential of the density. (4) The Mulliken division of a minimal basis depends on
+the basis. (5) The geometries are those of the sets, without optimisation. (6) The series have 66 to
+361 molecules, so the intervals are wide.
+
+**Cost.** xtb with the Molden file took 0.1 to 0.3 s per molecule, and the integrals about
+0.5 s for 50 atoms. The density kernels of the 2,000 molecules of COMPAS-1D took 38 minutes,
+because a field with bond sites has twice the number of Gaussians.
+
+```bash
+python benchmarks/run_densityfield.py --stage quantum      # xtb on every molecule
+python benchmarks/run_densityfield.py --stage fit
+python benchmarks/run_densityfield.py --report             # results/densityfield/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 Plan item ND7 stacked a kernel from the bond graph under the field kernels, and plan item ND8

@@ -6696,6 +6696,21 @@ python benchmarks/run_fielddiffusion.py --split 0 # and 1, 2
 python benchmarks/run_fielddiffusion.py --report  # results/fielddiffusion/table.md
 ```
 
+`cmfqsar.densityfield` reads the orbitals of a GFN2-xTB calculation (`xtb --molden`), divides the
+electrons over the atoms and the bond midpoints (the charge of a bond site is minus the overlap
+population of the bond) and gives the sites as Gaussian charges of one more field (plan item
+ND10). The module has its own integrals; its Mulliken charges and dipole moment agree with xtb.
+Plan item ND10 measured the field as a sixth field against the fields with the xTB charges
+(`benchmarks/run_densityfield.py`). On COMPAS-1D the mean absolute error falls by 0.0072 eV
+(95 % interval -0.0089 to -0.0055, 3 %), and on DHFR by 0.016 (-0.036 to +0.004), so the gate is
+not met. The density field does not replace the electrostatic field. The module stays as a
+research tool.
+
+```bash
+python benchmarks/run_densityfield.py --stage quantum --stage fit    # needs xtb
+python benchmarks/run_densityfield.py --report                       # results/densityfield/table.md
+```
+
 ### The molecule vector of a trained device as a kernel view
 
 `cmfqsar/deviceview.py` (NumPy only) makes a Gaussian kernel on the molecule vector of a trained

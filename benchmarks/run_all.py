@@ -1797,6 +1797,23 @@ def registry() -> List[Benchmark]:
                   minutes="350",
                   report=lambda: _mod("run_fielddiffusion").write_table(),
                   tables=["fielddiffusion/table.md"]),
+        Benchmark("densityfield",
+                  "a density field from GFN2-xTB (plan item ND10): the electrons of the xtb "
+                  "calculation divided over the atoms and the bond midpoints as Gaussian "
+                  "charges, as a sixth field, against the fields and against the fields with "
+                  "the xTB charges, with the bond sites left out, with atomic dipoles and "
+                  "in the place of the electrostatic field, on the eight Sutherland series and "
+                  "2,000 molecules of COMPAS-1D (needs xtb and the field kernels of the "
+                  "pretrained benchmark, which it builds if they are missing)",
+                  "run_densityfield.py", "densityfield",
+                  compute=[["--stage", "quantum"], ["--stage", "fit"]],
+                  needs="xtb",
+                  # measured: 4.5 minutes for xtb on 2,000 COMPAS-1D molecules and 2 for the
+                  # series, 38 for the density kernels of COMPAS-1D, 35 for its five fits,
+                  # 3 for the series
+                  minutes="90",
+                  report=lambda: _write_table("densityfield", _mod("run_densityfield").write_table()),
+                  tables=["densityfield/table.md"]),
         Benchmark("deviceview",
                   "the molecule vector of a trained device as a kernel view (plan item ND14b): "
                   "a Gaussian kernel on the 15 collectors of the QSPR Neural Device of the "

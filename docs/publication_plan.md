@@ -343,7 +343,7 @@ development plan (stages ND1 to ND3). ND1 was measured on 20 November 2026
 (`results/featuriser/`), ND2 on 21 November 2026 (`results/learnable/`), ND14c on
 22 November 2026 (`results/device/`, `results/device_hops/`) and ND14a on 23 November 2026
 (`results/amplitudes/`) ND14b on 23 November 2026 (`results/deviceview/`), ND8 on 1 December 2026
-(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`) and ND6 on 2 December 2026 (`results/posenet/`) and ND4b on 3 December 2026 (`results/pairscore/`) and ND4c on 3 December 2026 (`results/probetokens/`) and ND9 on 3 December 2026 (`results/fielddiffusion/`); it becomes paper 19 when they are compared with the published networks
+(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`) and ND6 on 2 December 2026 (`results/posenet/`) and ND4b on 3 December 2026 (`results/pairscore/`) and ND4c on 3 December 2026 (`results/probetokens/`) and ND9 on 3 December 2026 (`results/fielddiffusion/`) and ND10 on 4 December 2026 (`results/densityfield/`); it becomes paper 19 when they are compared with the published networks
 on COMPAS-1.
 
 ### 1. Software paper
@@ -1069,7 +1069,11 @@ worse in 7 of 8 Sutherland series); the gate is not met. ND9 was measured on 3 D
 steering a pretrained diffusion model (EDM) with the gradient of a fitted model does not raise the
 score of a second model fitted on the other half of the series DHFR (judge score 7.06 against
 6.99, difference +0.073, interval -0.757 to +0.835, 144 molecules), although the steering model
-itself scores the steered molecules higher by 0.6; the gate is not met. ND14b was measured on 23 November 2026: a kernel on the molecule vector of a trained device
+itself scores the steered molecules higher by 0.6; the gate is not met. ND10 was measured on
+4 December 2026: the electrons of a GFN2-xTB calculation divided over atoms and bond midpoints
+make a sixth field that lowers the error on COMPAS-1D by 0.0072 eV (interval -0.0089 to -0.0055)
+and on DHFR by 0.016 (-0.036 to +0.004); the gate needs both and is not met. The bond sites carry
+the gain, and the field does not replace the electrostatic field. ND14b was measured on 23 November 2026: a kernel on the molecule vector of a trained device
 gives the accuracy of the device on COMPAS-1D (0.034 eV) and adds nothing to it, and on the
 Sutherland series it does not beat the invariant kernel. ND8 was measured on 1 December 2026: a kernel on the hidden states of a pretrained potential
 lowers the cross-validated error on 2,000 molecules of COMPAS-1D from 0.095 eV (invariant
