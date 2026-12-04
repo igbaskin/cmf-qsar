@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 153 modules, 293 classes with 920 public methods, and 1588 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 154 modules, 296 classes with 927 public methods, and 1592 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -86,6 +86,7 @@ for.
 | [cmfqsar.fieldgraph](#cmfqsarfieldgraph) | Field-point graphs: an alignment that needs neither a common substructure nor a model. |
 | [cmfqsar.fields](#cmfqsarfields) | Parameterisation of continuous molecular fields. |
 | [cmfqsar.flexalign](#cmfqsarflexalign) | Flexible alignment by confidence: the rigid-body search of 2019, with the torsions. |
+| [cmfqsar.flowgen](#cmfqsarflowgen) | A flow-matching generator of 3D molecules, steered by a fitted CMF model (plan item ND13). |
 | [cmfqsar.fluctuation](#cmfqsarfluctuation) | The variance of a field across the frames of an ensemble (plan item D10). |
 | [cmfqsar.fraggrow](#cmfqsarfraggrow) | Growing a bound fragment into the gap the pocket leaves (plan item MC7). |
 | [cmfqsar.frameworks](#cmfqsarframeworks) | Rigid porous hosts as pockets: zeolites, MOFs and other frameworks read from CIF (plan item M7). |
@@ -7818,6 +7819,144 @@ placed on the current pose first, so the rigid parameters mean the same thing fo
 ### `flexible_align(mols: Sequence, rdmols: Sequence[Chem.Mol], model, max_rmsd: Optional[float]=2.0, energy_slack: float=10.0, energy_weight: float=1.0, restarts: int=2, seed: int=0, max_torsions: int=12, conformers: int=5, prune_rmsd: float=0.5, any_orientation: bool=False, progress=None, cancel=None) -> List[VarianceAlignResult]`
 
 Align every molecule in place by confidence over rigid motion and the rotatable bonds.
+
+## cmfqsar.flowgen
+
+Source: `cmfqsar/flowgen.py`
+
+A flow-matching generator of 3D molecules, steered by a fitted CMF model (plan item ND13).
+
+The generator is FlowMol3 (Dunn and Koes, 2025; MIT licence), trained by its authors on
+GEOM-Drugs.  It makes a molecule from noise in 250 steps.  The atom positions follow an ordinary
+differential equation.  The atom types, the formal charges and the bonds follow a continuous-time
+Markov chain, that is, random jumps.  Unlike the generator of ND9 (EDM), it makes bonds with their
+orders, so a generated molecule is a molecule and not a cloud of atoms.
+
+What this module adds to the upstream code
+------------------------------------------
+`FlowMolGenerator.sample` runs the upstream sampler and, in the late steps, moves the end
+point that the network predicts.  The end point is read as a molecule (atom types, charges and bond
+orders by the largest probability), a guide gives the gradient of a score with respect to its atom
+positions, and the predicted positions are moved by `scale * (1 - t)` along that gradient
+(centred, divided by its root mean square over the atoms).  The factor `1 - t` is the noise
+level of the linear path at the time `t`, which is what the factor `sigma_t` of ND9 is for the
+noise of a diffusion model.  The steps before `start` are not guided.
+
+`FlowMolGenerator.latent_ascent` is the second mode of the item.  The latent code of a molecule
+is its starting noise, the positions at `t = 0`.  Given the sequence of atom types and bonds of
+one sample, the positions are a differentiable function of that code, so the gradient of the score
+of the finished molecule is carried back through the 250 steps, and the code is moved along it.
+The atom types and bonds are not differentiable (they are jumps), so each new code is sampled
+again with the same random numbers for the jumps.  The method says so in its result: the code is
+exact for the positions only.
+
+The upstream code and the weights are fetched by `benchmarks/prepare_flowmol.py` into
+`benchmarks/cache/flowmol/upstream`.  They need Python 3.10, PyTorch with CUDA and the graph
+library DGL, which this repository does not require; the script
+`benchmarks/flowmol_env.sh` builds a WSL environment for them.  `available()`
+says whether the modules can be imported.
+
+### `class FlowSample  (dataclass)`
+
+One generated molecule.
+
+Attributes:
+
+- `seed: int`
+- `mol: object`
+- `positions: np.ndarray`
+- `symbols: List[str]`
+- `charges: List[int]`
+- `bonds: List[Tuple[int, int, int]]`
+- `n_nodes: int`
+- `guided: int` = `0`
+- `skipped: int` = `0`
+- `latent: Optional[np.ndarray]` = `None`
+
+### `class FlowMolGenerator(upstream: str=UPSTREAM, device: str='cuda:0')`
+
+FlowMol3 with guidance of the predicted end point and a latent-code ascent.
+
+#### `FlowMolGenerator.endpoint_arrays(x1, a_p, c_p, e_p, g, upper_edge_mask)`
+
+Positions, symbols, charges and bonds of a predicted end point, fake atoms removed.
+
+Returns `(positions, symbols, charges, bonds, kept)` with `kept` the node indices that
+are not fake atoms.
+
+#### `FlowMolGenerator.draw_size(seed: int) -> int`
+
+A number of nodes from the size distribution of the training set, for this seed.
+
+#### `FlowMolGenerator.draw_prior(seed: int, n_nodes: int) -> dict`
+
+The starting state of one sample: positions from the centred normal distribution and
+masked atom types, charges and bonds.  `x_0` is the latent code of the molecule.
+
+#### `FlowMolGenerator.sample(seed: int, n_atoms: Optional[int]=None, guide: Optional[Callable]=None, scale: float=1.0, start: float=0.5, prior: Optional[dict]=None, record: bool=False) -> FlowSample`
+
+One molecule.  The same `seed` gives the same starting noise and the same random
+jumps, so a guided and an unguided sample of one seed start together.  With `prior`
+(from `draw_prior`, possibly with a changed `x_0`) the noise is the given one and
+the random jumps are still those of `seed`.
+
+#### `FlowMolGenerator.pull_back(prior: dict, record: list, grad_final: np.ndarray) -> np.ndarray`
+
+The gradient of `sum(grad_final * x_final)` with respect to the starting noise `x_0`.
+
+The positions are integrated again with the atom types, charges and bonds of `record`
+(the states one sample passed through), and the result is differentiated through the
+steps, one step at a time (a step is recomputed in the backward pass, so the memory is
+that of one step).  The previous prediction that the network takes as input
+(self-conditioning) is part of the graph, so the gradient is the full derivative.
+Returns (nodes, 3).
+
+#### `FlowMolGenerator.latent_ascent(seed: int, guide: Callable, iterations: int=4, step: float=0.25, n_atoms: Optional[int]=None, log: Optional[Callable[[str], None]]=None) -> List[FlowSample]`
+
+Move the starting noise of one molecule along the gradient of a score.
+
+Sample 0 is the plain sample of the seed.  After each sample the gradient of the score
+with respect to its atom positions is carried back to the starting noise (`pull_back`),
+centred, divided by its root mean square over the nodes and added to the noise, scaled by
+`step` (a step of 1 changes the noise of a node by one standard deviation of the prior on
+average).  The next sample uses the new noise and the random jumps of the same seed.
+Returns all `iterations + 1` samples.  It stops early, with fewer samples, if a sample
+has no molecule or the guide gives no gradient.
+
+### `class FlowModelGuide(model, fieldset)`
+
+The gradient and the score of a fitted CMF model on a generated molecule.
+
+`__call__(mol)` builds the fields of `mol` (a sanitised molecule with a conformer) with
+`fieldset`, the field set the model was fitted with, and returns the gradient of the
+predicted activity with respect to the atom positions, (atoms, 3), with the per-atom weights
+held fixed.  It returns None if the fields cannot be built.  `score(mol)` is the
+prediction.
+
+#### `FlowModelGuide.score(mol) -> Optional[float]`
+
+### `available(upstream: str=UPSTREAM) -> bool`
+
+True if the upstream code, the weights and the libraries they need can be used.
+
+### `moved_endpoint(x1: np.ndarray, grad: np.ndarray, t: float, scale: float) -> np.ndarray`
+
+The predicted end point `x1` (atoms, 3) after guidance.
+
+The gradient is centred and divided by its root mean square over the atoms; a zero or
+non-finite gradient leaves `x1` as it is.  The move is `scale * (1 - t)` long.
+
+### `molecule_from_arrays(positions: np.ndarray, symbols: Sequence[str], charges: Sequence[int], bonds: Sequence[Tuple[int, int, int]], sanitize: bool=True)`
+
+An RDKit molecule with one conformer, or None if RDKit rejects it.
+
+`bonds` holds `(i, j, order)` with order 1, 2 or 3; atoms of the same index in `positions`
+and `symbols`.  Hydrogens are explicit atoms of the molecule.
+
+### `largest_piece(mol)`
+
+The molecule's largest connected piece as a new molecule with its conformer, and the
+number of pieces.
 
 ## cmfqsar.fluctuation
 

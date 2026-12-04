@@ -8917,8 +8917,8 @@ module is absent rather than broken when they are missing.
   arm: +0.073, 95 % interval -0.757 to +0.835. The gain part of the gate is not met; the validity
   part is met (71 % against 58 %). The steering model scores the steered molecules higher by
   0.605 (-0.101 to +1.302). Both arms score above the mean of the judge's half (6.15). Rule 5
-  applies: the module stays as a research tool, no `cmf generate` entry was added, and ND13 is
-  not started.
+  applies: the module stays as a research tool, no `cmf generate` entry was added. ND13 later
+  tried a second generator (4 December 2026).
 * **ND10. Predicted electron densities as the electrostatic field.** The electrostatic field is a
   sum of Gaussians on point charges, and point charges cannot reproduce the field above an
   aromatic ring or at a lone pair, which is where the ring work of part H put the chemistry. A
@@ -9074,9 +9074,38 @@ because the fourth-dimension verdict says ensembles do not help, so it has nothi
   mode; the benchmark of ND9 extended with a flow row. *Gate:* the gate of ND9, applied to both
   generators on the same series, plus the cost per accepted molecule; the two share one gate and
   the one that passes at the lower cost is kept, the other recorded under rule 5.
+  **Done 4 December 2026; the gate is not met for either generator.** The user asked for the
+  item to be built although the runner of ND9 says that nothing else is built on a failed ND9
+  gate; ND13 differs because its generator (FlowMol3, Dunn and Koes, tag v3.1.0, GEOM-Drugs
+  weights, MIT licence) makes bond orders and charges and so a molecule, and it applies the same
+  gate. `cmfqsar/flowgen.py` steers the generator in two ways: the predicted end point moved in the
+  last half of the steps (the settings of ND9), and *latent ascent*, in which the starting noise
+  is moved along the gradient of the steering model, carried back through the 250 steps by a
+  checkpointed replay of the position steps (the self-conditioning path kept; a finite difference
+  agrees, -0.676 against -0.682). `benchmarks/prepare_flowmol.py` fetches the code and the weights
+  (68 MB, checksums), `benchmarks/flowmol_env.sh` is the WSL recipe (Python 3.10, PyTorch with
+  CUDA, the conda build of DGL), and `tests/test_flowgen.py` has five tests without the generator
+  and three that need it. `benchmarks/run_flowgen.py`: DHFR, the halves, seeds and judge of ND9,
+  72 seeds, four arms from the same noise and jumps (`unsteered`, `steered`, `latent`,
+  `latent_random`, the last a control that moves the noise in random directions and takes the
+  best of five by the steering score). **Result.** Every molecule of every arm is counted (EDM:
+  58 % and 71 %). Judge score, mean of the counted molecules: unsteered 6.30, steered 6.57,
+  latent 7.21, latent_random 7.08. Gain over unsteered: steered +0.268 (95 % interval -0.331 to
+  +0.881), latent +0.907 (+0.347 to +1.466), latent_random +0.786 (+0.189 to +1.382). Gain of
+  latent over latent_random +0.122 (-0.420 to +0.646), the third part of the gate, so it is not met;
+  the last of the five latent samples gains +0.148 (-0.494 to +0.805). The gain of the latent
+  route is the choice of the best of five by the steering score, not the direction of the
+  gradient. The molecule is not a smooth function of the starting noise: it changed in all of 288
+  moves, at every step size tried (0.05, 0.1, 0.25), because atom types and bonds jump; "an exact
+  decode from a latent code" holds for the positions only. Cost per counted molecule: unsteered
+  21 s, steered 34 s, latent 307 s, latent_random 89 s on a GPU shared by three jobs (EDM 113 s
+  and 175 s on a CPU). Neither generator passes, so rule 5 applies to both: the modules stay as
+  research tools and no `cmf generate` entry was added. **Open:** a generator conditioned on the
+  target; other series; a step size that keeps the molecule (none was found); a judge that is not
+  of the kind of the steering model.
 
 **Order.** ND11 is done, the first item of this part to be built. ND12 after ND5 to ND7, on the
-larger sets. ND13 with ND9.
+larger sets. ND13 was built after ND9 and met the same fate (4 December 2026).
 
 **ND14. The neural device of 1997 as the atom-level network (7 November 2026).** The neural
 device of Baskin, Palyulin and Zefirov (J. Chem. Inf. Comput. Sci. 37 (1997) 715) applies one
@@ -11269,14 +11298,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 12 | ND3, ND4a, ND4c, ND4d, ND9, ND10, ND13 |
+| H. Deep learning | 19 | 16 | ND3, ND4a, ND4d |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 163 finished, 10 partly, 15 open.**
+**188 items: 168 finished, 9 partly, 11 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

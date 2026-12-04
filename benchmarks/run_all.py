@@ -101,7 +101,7 @@ class Benchmark:
     script: str                                  # file under benchmarks/
     results: str                                 # folder under benchmarks/results/
     compute: List[List[str]] = field(default_factory=list)   # argument lists, run in order
-    needs: Optional[str] = None                  # "data-root" | "orca" | "xtb" | "openmm" | ...
+    needs: Optional[str] = None                  # "data-root" | "orca" | "xtb" | "openmm" | "flowmol" | ...
                                                  # | "pybamm" (not in requirements-lock.txt)
                                                  # | "vasp" (VASP and ORCA grids in the cache)
                                                  # | "features" (field features that other
@@ -1835,6 +1835,21 @@ def registry() -> List[Benchmark]:
                   minutes="350",
                   report=lambda: _mod("run_fielddiffusion").write_table(),
                   tables=["fielddiffusion/table.md"]),
+        Benchmark("flowgen",
+                  "a flow-matching generator (FlowMol3, GEOM-Drugs weights) steered by a fitted "
+                  "CMF model, in two ways: the predicted end point moved in the late steps, and "
+                  "the starting noise moved along the gradient carried back through the steps, "
+                  "with a random-direction control (plan item ND13): 72 seeds for the series "
+                  "DHFR, four arms from the same noise and jumps, judged by a model fitted on "
+                  "the other half of the series (needs PyTorch with CUDA and DGL in a WSL "
+                  "environment built by flowmol_env.sh, and the code and weights that "
+                  "prepare_flowmol.py downloads, 68 MB; start the splits inside that environment)",
+                  "run_flowgen.py", "flowgen",
+                  compute=[["--split", "0"], ["--split", "1"], ["--split", "2"]],
+                  prepare=["prepare_flowmol.py"], needs="flowmol",
+                  minutes="540",       # measured: 3 h for the three splits together on one GPU (9 h of work)
+                  report=lambda: _mod("run_flowgen").write_table(),
+                  tables=["flowgen/table.md"]),
         Benchmark("densityfield",
                   "a density field from GFN2-xTB (plan item ND10): the electrons of the xtb "
                   "calculation divided over the atoms and the bond midpoints as Gaussian "

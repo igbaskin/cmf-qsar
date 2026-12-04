@@ -6732,6 +6732,25 @@ python benchmarks/run_fielddiffusion.py --split 0 # and 1, 2
 python benchmarks/run_fielddiffusion.py --report  # results/fielddiffusion/table.md
 ```
 
+`cmfqsar.flowgen` does the same with a flow-matching generator, FlowMol3 (GEOM-Drugs weights,
+fetched by `benchmarks/prepare_flowmol.py`; Python 3.10, PyTorch with CUDA and DGL, recipe in
+`benchmarks/flowmol_env.sh`). It makes molecules with bond orders, and it has a second way to
+steer: the starting noise is moved along the gradient of the predicted activity, which is carried
+back through the 250 steps. Plan item ND13 measured it on the same series with a control that
+moves the noise in random directions (`benchmarks/run_flowgen.py`, 72 seeds, four arms). All
+molecules are counted, against 58 % to 71 % for EDM. Steering the end point gains +0.268 (95 %
+interval -0.331 to +0.881) in the judge score. The latent ascent gains +0.907 (+0.347 to +1.466)
+over unsteered, but only +0.122 (-0.420 to +0.646) over the random control, so the gain comes from
+choosing the best of five molecules and not from the gradient. The molecule is not a smooth
+function of the starting noise: it changed after every move. The gate is not met for either
+generator, so both stay as research tools and there is no `cmf generate` command.
+
+```bash
+python benchmarks/prepare_flowmol.py              # the code and weights of FlowMol3, 68 MB
+python benchmarks/run_flowgen.py --split 0        # and 1, 2, in the WSL environment
+python benchmarks/run_flowgen.py --report         # results/flowgen/table.md
+```
+
 `cmfqsar.densityfield` reads the orbitals of a GFN2-xTB calculation (`xtb --molden`), divides the
 electrons over the atoms and the bond midpoints (the charge of a bond site is minus the overlap
 population of the bond) and gives the sites as Gaussian charges of one more field (plan item

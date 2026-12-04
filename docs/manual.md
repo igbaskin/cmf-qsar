@@ -9631,8 +9631,9 @@ share of unsteered molecules.
 
 **What this says.** With this generator and this steering the gradient of a fitted model does
 not raise the score of a second model. By rule 5 of the development plan the module stays in the
-program as a research tool, the result is recorded, and nothing is built on it (item ND13, a
-second generator, is not started; no `cmf generate` command was added).
+program as a research tool, the result is recorded, and nothing is built on it (no `cmf generate`
+command was added). Plan item ND13 later tried a second generator on the same question; the next
+section describes it.
 
 **Limits.** (1) One series and one pair of settings. (2) The generator was trained for 14 of
 3,000 epochs, makes single bonds only, and its fields have no aromatic rings. (3) The judge is a
@@ -9644,6 +9645,97 @@ relaxed after the generation.
 python benchmarks/prepare_edm.py                          # the code and weights of EDM
 python benchmarks/run_fielddiffusion.py --split 0         # and 1, 2: one split, about 2 hours
 python benchmarks/run_fielddiffusion.py --report          # results/fielddiffusion/table.md
+```
+
+### Steering a flow-matching generator, and moving its starting noise
+
+Plan item ND13 asked the question of ND9 again with a second generator. A *flow-matching* model
+(Lipman et al., ICLR 2023) is trained like a diffusion model, but it follows a smooth path from
+random noise to a molecule in a few steps. The generator is FlowMol3 (Dunn and Koes; MIT licence;
+GEOM-Drugs weights of its authors). In contrast to EDM it makes the bonds and their orders, the
+charges and the atom types, so its output is a molecule and not a cloud of atoms. The code and
+the weights are not part of the repository; `python benchmarks/prepare_flowmol.py` downloads them
+(68 MB, one fixed tag, with the size and the checksum of the weights checked). The module is
+`cmfqsar.flowgen`. It needs Python 3.10, PyTorch with CUDA and DGL; `benchmarks/flowmol_env.sh`
+is the recipe of the environment that worked on the author's machine (a WSL environment). The
+rest of the program does not import the module, and its tests that need the generator are
+skipped where it is missing.
+
+**Two ways to steer.** (1) *End-point steering.* In the last half of the steps the predicted end
+point of the atom positions is moved by $s\,(1-t)\,\hat g$, where $t$ runs from 0 to 1 and
+$\hat g$ is the gradient of the predicted activity with respect to the positions, centred and
+divided by its root mean square, as in ND9. The scale $s$ is 1.0. The gradient is taken at the
+end point read as a molecule, with its bonds. (2) *Latent ascent.* The *latent code* of a flow is
+its starting noise. The positions of the steps follow from the noise through a chain of
+differentiable steps, so the gradient of the activity with respect to the noise can be computed
+by running the chain backwards. The module does this with a checkpoint for every step, and a
+finite-difference test checks the result (-0.676 against -0.682). The noise is then moved four
+times by a step of root mean square 0.1 per atom along the gradient, and the best of the five
+molecules by the steering score is the result.
+
+**The limit of the latent route.** Only the positions are a smooth function of the noise. The atom
+types and the bonds change by random jumps, so the molecule is a different molecule after the
+first move, at every step size that was tried. In the benchmark the molecule stayed the same in
+none of 288 moves. The sentence "an exact decode from a latent code" holds for the positions and
+not for the molecule. For this reason a control was fixed before the run: `latent_random` takes
+the same step in a random direction, makes five molecules, and takes the best by the steering
+score. It shows how much of the gain comes from choosing the best of five.
+
+**What was measured.** `benchmarks/run_flowgen.py` repeats the protocol of ND9 on the same series
+(DHFR), with the same halves, seeds, model, counting rule and bootstrap: the steering model is
+fitted on one half, a *judge* on the other half, in both directions, for three splits, and 12
+seeds per direction (72 seeds). Four arms start from the same noise and the same random numbers:
+`unsteered`, `steered`, `latent` and `latent_random`. A molecule is *counted* if its largest piece
+has at least 25 atoms, its synthetic-accessibility score is at most 6, and its fields can be
+built. The gate is the gate of ND9 (gain over `unsteered` with a 95 % interval above zero;
+validity), plus for `latent` a gain over `latent_random` with an interval above zero. The cost per
+counted molecule is reported. The scale, the start and the step were fixed before the run and not
+tuned.
+
+| Arm | Counted | Judge score | Steering model score | Synthetic accessibility | Seconds per counted molecule |
+|---|---:|---:|---:|---:|---:|
+| Unsteered | 72 of 72 | 6.30 | 6.31 | 2.42 | 21 |
+| Steered (end point) | 72 of 72 | 6.57 | 6.79 | 2.41 | 34 |
+| Latent ascent | 72 of 72 | 7.21 | 8.13 | 2.29 | 307 |
+| Latent, random directions | 72 of 72 | 7.08 | 8.05 | 2.29 | 89 |
+
+* **End-point steering does not meet the gate.** The gain over unsteered is +0.268 (95 % interval
+  -0.331 to +0.881).
+* **Latent ascent gains over unsteered and does not meet the gate.** The gain is +0.907 (+0.347
+  to +1.466), but the gain over the random-direction control is +0.122 (-0.420 to +0.646). The
+  control alone gains +0.786 (+0.189 to +1.382). Most of the gain is the choice of the best of
+  five molecules by the steering score, and the direction of the gradient adds nothing that this
+  run can resolve. The last of the five molecules, with no choice, has a gain of +0.148 (-0.494
+  to +0.805).
+* **The steering model agrees with itself.** Its own score of the molecules rises by +1.82 in
+  `latent` and +1.74 in `latent_random`. A choice by a model raises the score of that model much
+  more than the score of a second model (here +0.9 and +0.8).
+* **The generator is much better than EDM.** All 72 molecules of each arm are counted (EDM: 58 %
+  and 71 %), the mean judge score of the unsteered molecules (6.30) is near the mean activity of
+  the judge's half (6.15), and an unsteered molecule takes 21 s on a GPU shared by three jobs
+  (EDM: 113 s on a CPU).
+* **Cost.** A latent ascent takes 307 s per counted molecule, 14 times an unsteered molecule,
+  and its result is not better than that of the random control (89 s).
+
+**What this says.** Neither generator passes the shared gate, so by rule 5 of the development
+plan both stay in the program as research tools and no `cmf generate` command was added. The
+chemistry of the output is the clear gain of ND13 over ND9. The steering by a fitted model is
+not: with 144 and 72 molecules a gain of 0.3 in the score of the judge cannot be told from zero,
+and the one gain that is resolved comes from taking the best of five. The runner of ND9 states
+that nothing else is built on its result. ND13 was started because the user asked for it, it uses
+a different generator with a different kind of output, and it applies the same gate to it.
+
+**Limits.** (1) One series and one setting of the scale, the start and the step. (2) The judge is
+a model of the same kind as the steering model, fitted on about 180 molecules, so a score is a
+prediction and not an activity. (3) The step of the latent route was set on one trial pair; no
+step size that was tried keeps the molecule. (4) The generator was not trained for activity, so a
+conditioned model (a generator that receives the target) was not tested. (5) The structures are
+not relaxed after the generation.
+
+```bash
+python benchmarks/prepare_flowmol.py                     # the code and weights of FlowMol3
+python benchmarks/run_flowgen.py --split 0               # and 1, 2: about 3 hours each, in the WSL environment
+python benchmarks/run_flowgen.py --report                # results/flowgen/table.md
 ```
 
 ### A density field from the electrons of GFN2-xTB

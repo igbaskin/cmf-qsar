@@ -343,7 +343,7 @@ development plan (stages ND1 to ND3). ND1 was measured on 20 November 2026
 (`results/featuriser/`), ND2 on 21 November 2026 (`results/learnable/`), ND14c on
 22 November 2026 (`results/device/`, `results/device_hops/`) and ND14a on 23 November 2026
 (`results/amplitudes/`) ND14b on 23 November 2026 (`results/deviceview/`), ND8 on 1 December 2026
-(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`) and ND6 on 2 December 2026 (`results/posenet/`) and ND4b on 3 December 2026 (`results/pairscore/`) and ND4c on 3 December 2026 (`results/probetokens/`) and ND9 on 3 December 2026 (`results/fielddiffusion/`) and ND10 on 4 December 2026 (`results/densityfield/`); it becomes paper 19 when they are compared with the published networks
+(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`) and ND6 on 2 December 2026 (`results/posenet/`) and ND4b on 3 December 2026 (`results/pairscore/`) and ND4c on 3 December 2026 (`results/probetokens/`) and ND9 on 3 December 2026 (`results/fielddiffusion/`) and ND10 on 4 December 2026 (`results/densityfield/`) and ND13 on 4 December 2026 (`results/flowgen/`); it becomes paper 19 when they are compared with the published networks
 on COMPAS-1.
 
 ### 1. Software paper
@@ -1069,7 +1069,13 @@ worse in 7 of 8 Sutherland series); the gate is not met. ND9 was measured on 3 D
 steering a pretrained diffusion model (EDM) with the gradient of a fitted model does not raise the
 score of a second model fitted on the other half of the series DHFR (judge score 7.06 against
 6.99, difference +0.073, interval -0.757 to +0.835, 144 molecules), although the steering model
-itself scores the steered molecules higher by 0.6; the gate is not met. ND10 was measured on
+itself scores the steered molecules higher by 0.6; the gate is not met. ND13 was measured on
+4 December 2026 with a flow-matching generator (FlowMol3), which makes molecules with bond orders
+(all 72 molecules of each arm counted): steering the end point gains +0.268 (interval -0.331 to
++0.881) in the judge score, and moving the starting noise along the gradient gains +0.907 (+0.347
+to +1.466) but only +0.122 (-0.420 to +0.646) over moving it in random directions, so the gain is
+the choice of the best of five molecules; the molecule is not a smooth function of the noise; the
+gate is not met for either generator. ND10 was measured on
 4 December 2026: the electrons of a GFN2-xTB calculation divided over atoms and bond midpoints
 make a sixth field that lowers the error on COMPAS-1D by 0.0072 eV (interval -0.0089 to -0.0055)
 and on DHFR by 0.016 (-0.036 to +0.004); the gate needs both and is not met. The bond sites carry
