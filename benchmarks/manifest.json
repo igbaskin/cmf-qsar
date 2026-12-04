@@ -1,6 +1,6 @@
 {
- "commit": "fcd46e46f505a00aa13a18258e411da87ebd82d8",
- "created": "2026-12-04T02:02:48",
+ "commit": "a56f226f8ba695aa45808ab7b775c388201a9174",
+ "created": "2026-12-04T14:36:03",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4282,6 +4282,12 @@
   "benchmarks/results/fieldae/gate_b.json": "3ff05b97209ff69492cc79524809b218bf4fe2ed774a4806298383c6d9cb52af",
   "benchmarks/results/fieldae/prepared.json": "8cfcef0694a907fd8d8bf534ce282561aba4ef4f553264c52930518c6d59bf1d",
   "benchmarks/results/fieldae/table.md": "5fb96530e8a640ebd4f7a74eeb162f3764e6d9c099353eba37c2523c6828bf73",
+  "benchmarks/results/fieldae_versions/gate_ii.json": "6646e94017f578c2998cb505d5a7b8ba8abcdde415f27b192937a6ec11eaf771",
+  "benchmarks/results/fieldae_versions/gate_iii.json": "fce56b7496616d9df126e66f9b254fbf0dc3b5c23a90f9f719b9892cc1ee78d8",
+  "benchmarks/results/fieldae_versions/gate_iv.json": "790c043fccd13efe988a163ae891c74a29ce947d26fce50c3f65fb940ac702fc",
+  "benchmarks/results/fieldae_versions/noise.json": "30c77806bc9b1f0336c2aac5262d3972c032c688414238c995f20b2078ae4fd1",
+  "benchmarks/results/fieldae_versions/table.md": "057e2ad691dd30d6ebb2609336bbcd0a62d8cce5efbe59e0bc29d2439e6649db",
+  "benchmarks/results/fieldae_versions/train.json": "e490fccfc53fbd3f0a12d0238ace5ffdc18edbbd2d964f0f63cd8e5981f470b3",
   "benchmarks/results/fielddiffusion/DHFR_split0_dir0.json": "26b655e4e4158e58f8ccdb5ab5ec35ab68f2a80a705465fedf837eb1bd68ed22",
   "benchmarks/results/fielddiffusion/DHFR_split0_dir1.json": "d37eca343b34d1736c85ecc87b31d3cca908c9c27c8716a3cd7374f4515adf63",
   "benchmarks/results/fielddiffusion/DHFR_split1_dir0.json": "df5ab71eb4f241ae6956356f76ea1e1340cae8cdbfd6e270df1262e04d0bbedb",
