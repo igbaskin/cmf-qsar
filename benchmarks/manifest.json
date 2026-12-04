@@ -1,6 +1,6 @@
 {
- "commit": "85e21e46c70d74bd650b7e76c511135d94d0e57e",
- "created": "2026-12-04T19:43:30",
+ "commit": "29d4fb8e3bb6c9389ca7409cb402c9db6a3db2c0",
+ "created": "2026-12-04T23:46:50",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4369,6 +4369,13 @@
   "benchmarks/results/fieldflow/sweep_3D_8.json": "96b6b01a5d8a54a3bc3aec486f24a331241b12f8ecb9ffbb90cc3ef6c69c831c",
   "benchmarks/results/fieldflow/sweep_3D_9.json": "065eb8a2f58615d423e8d93e761dd91f14c0609836efebefac5e631c01fd9a5d",
   "benchmarks/results/fieldflow/table.md": "f8ab886878055b2352686dc196c0325b610e047d6eec1d4acbf248499c39fa33",
+  "benchmarks/results/flowgen/DHFR_split0_dir0.json": "5df325aacdc9a7ba49a16893a6284fe9c6bec4f9ea9a305c0bd7426bfa9cca5d",
+  "benchmarks/results/flowgen/DHFR_split0_dir1.json": "a988a730efd0d334bb00e50f05a93a16f464d57e34c2b887730d3d19127e61e3",
+  "benchmarks/results/flowgen/DHFR_split1_dir0.json": "843f06f059433fd5f4bde7fb8fb1d02672f27000e359ef008f1d2dc768115b48",
+  "benchmarks/results/flowgen/DHFR_split1_dir1.json": "3eb5dcb9ccab2b31a5a3997dc1568121850556b1efc742747e76d374e4f96138",
+  "benchmarks/results/flowgen/DHFR_split2_dir0.json": "576c9ac1d0a9e87819ebda96f10d3da516560c65c50bc4294dc79f84a213bbdc",
+  "benchmarks/results/flowgen/DHFR_split2_dir1.json": "60d783fd172e1f87bbfa49130625c494891ccd2f984aef144e32de01ba4d8ce4",
+  "benchmarks/results/flowgen/table.md": "abcf810fd0081f175532eb3c73a27577df8ebebc2b5df4bec2d969de7ba15225",
   "benchmarks/results/fluctuation/GPB.json": "53db54c5061c9ab437e127049b2e00726ff56d35ed732a777edcaa0326b879d4",
   "benchmarks/results/fluctuation/THR.json": "53e0cf473f283ced53e85d91da62c975eea68be456e9f732e30154bc80e68296",
   "benchmarks/results/fluctuation/steroids.json": "0b3c6caa39235d836206c24f0342b4512377a156d0e0c7338ad5c6163c20aa80",
