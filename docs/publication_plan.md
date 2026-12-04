@@ -962,6 +962,15 @@ leaderboard; a DFT anchor on the benzimidazole structures themselves (VASP singl
 eight to ten UMA geometries), since OC20's fragments could not supply one; a co-author from
 materials science for the reading of the co-patterns.
 
+A porous-framework measurement was added on 5 December 2026 (`mofuptake/`, plan item NT10): the
+simulated methane uptake of 2,500 metal-organic frameworks of a published set, with folds that hold
+out whole families of frameworks. Six geometry numbers give q² 0.937. The periodic fields add +0.010
+[+0.007, +0.012] to them, which met the gate that was fixed before the run, and the score of a
+methane molecule in two pores adds +0.001 [-0.001, +0.002]. The fields alone reach 0.752 from the
+structure file, and element fractions alone 0.334. It belongs to this paper as the statement of
+what the periodic description is worth on a label that geometry nearly fixes: small, and not a
+replacement for a pore analysis. The unit and the conditions of the label are not documented.
+
 ### 15. Review
 
 Year 2, after the first four tiers are in print: the CMF series from the 2009 Doklady paper to

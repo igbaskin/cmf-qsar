@@ -22747,11 +22747,120 @@ fields as they stand: the largest entry of every profile is the steric overlap w
 the steric field gives silicon its van der Waals radius as if it were exposed, while in a zeolite
 it sits inside its oxygens.
 
-What is open: a measured property in a framework, which is item NT10 (gas uptake) and item SC8
-(drug loading); windows as a second kind of pore; and field parameters for framework atoms.
+What is open: a measured property in a framework, which is item SC8 (drug loading; item NT10, the
+gas uptake of the next section, is done); windows as a second kind of pore; and field parameters
+for framework atoms.
 
 ```bash
 python benchmarks/run_frameworks.py --stage limit --stage zeolites   # about 17 minutes
+```
+
+## Methane uptake of metal-organic frameworks
+
+The section above shows that the framework tools run: a framework is read, its pores are found,
+a guest is scored in one of them. It does not predict a property. Plan item NT10 measures the
+tools on the property that porous frameworks are made for, the amount of gas that they take up.
+The set is the published collection of Wang, Wang, Wei, Shi and Sun (Sun Yat-sen University; Zenodo
+record 21803305, CC BY 4.0): 5,896 metal-organic frameworks as CIF files, each with one
+*simulated* methane uptake. The structures are described in its README as the CoRE MOF 2019
+collection. The record does not give the unit of the uptake or the pressure and temperature of the
+simulation, so the label is used as a number of unknown unit, and it is a simulation, not a
+measurement. `python benchmarks/prepare_mofuptake.py --fetch --table --features` downloads the
+archive (23 MB), checks its MD5, writes the small table `examples/mof_uptake/mof_uptake.csv` (name,
+uptake, size and composition of each framework; six frameworks that list symmetry operations are
+left out) and computes the descriptors of the benchmark subset in about 14 minutes with ten
+processes. The CIF files themselves are not in the repository.
+
+**The subset and the folds.** A kernel model keeps one number for each pair of frameworks, so the
+benchmark takes a random subset of 2,500 frameworks of at most 1,200 atoms per cell (seed 0). The
+frameworks of the set come in *families*: many share the first letters of their reference code (the
+same paper, or the same topology with another metal), and some entries are the same compound twice.
+A random split would put a near-copy of every test framework into the training set. Every fold
+therefore holds out whole families (the first four letters of a reference code, or the code of the
+paper), five folds repeated three times. The same test was repeated with random folds for three
+models; it changes q² by 0.001 or less (below), so for this label the families do not leak.
+
+**What was compared.** `benchmarks/run_mofuptake.py` was written down before its first run.
+
+* *Geometry:* six numbers that need no field: the mass density, the number of atoms per volume,
+  the share of the cell that is free space, the share that a methane-sized probe can reach, the
+  diameter of the largest pore and the number of pores (from `find_pores` and `free_distance` of
+  `cmfqsar/frameworks.py`). This is where a gas-uptake study starts, and it is the reference that
+  every other description has to add to.
+* *Element fractions* and *framework atom types:* the share of each element, and of each type
+  (element and number of bonded neighbours), among the atoms of the cell.
+* *Periodic fields:* the periodic autocorrelation of the inorganic field set (item M4) at three
+  window widths, per unit volume.
+* *Methane in the pores:* the complementarity score of one methane molecule in the largest pore and
+  in the tightest pore that still holds it (the score, the burial and the electrostatic and
+  hydrophobic terms of each, item M7). In 126 frameworks the largest pore is wider than the pocket
+  cut of 8 A and has no score; the missing value is replaced by the mean.
+
+A description of numbers is a Gaussian kernel on its standardised columns, at four widths. Each model
+chooses the width and the ridge by the evidence on its training block, and a combination averages
+the kernels of its parts.
+
+**The gate, fixed before the first run.** Two differences of cross-validated q² (the share of the
+variance of the held-out values that the model explains) against the geometry alone, each with a
+95 % interval from a paired bootstrap over the frameworks: periodic fields added to the geometry,
+and methane in the pores added to the geometry. A difference *helps* if its interval lies wholly
+above zero, *does not help* if it lies wholly inside plus or minus 0.02, and is *not decided*
+otherwise. The item is met if at least one of the two helps.
+
+| Description | q² | Root mean squared error |
+|---|---:|---:|
+| Element fractions | +0.334 | 2.199 |
+| Framework atom types | +0.346 | 2.179 |
+| Methane in the pores | +0.433 | 2.029 |
+| Periodic fields | +0.752 | 1.342 |
+| Geometry | +0.937 | 0.678 |
+| Geometry with methane in the pores | +0.938 | 0.669 |
+| Geometry with element fractions | +0.942 | 0.647 |
+| Geometry with periodic fields | +0.948 | 0.617 |
+
+| Question | Difference in q² (95 % interval) | Answer |
+|---|---|---|
+| Periodic fields added to the geometry | +0.010 [+0.007, +0.012] | **helps** |
+| Methane in the pores added to the geometry | +0.001 [-0.001, +0.002] | **does not help** |
+
+* **The gate is met, by a small amount.** The periodic fields lower the root mean squared error of
+  the geometry from 0.678 to 0.617, which is 9 %. Gain in q² is 0.010 (interval 0.007 to 0.012).
+  Element fractions alone add half as much (+0.005 [+0.002, +0.007]). The average of all four
+  kernels (geometry, fields, methane, elements) is no better than the geometry with the element
+  fractions (-0.001 [-0.005, +0.003]); an average with equal weights dilutes the best parts, so
+  this row is not a test of the fields.
+* **Geometry explains almost all of the label.** Six numbers give q² = 0.937, and the label is
+  therefore close to a function of density, free volume and pore size. The periodic fields alone
+  reach 0.752. They trail the geometry by 0.185 (-0.206 to -0.166). The kernel is normalised by the
+  length of each row, which divides out the amount of material per volume, and that is probably the
+  reason; item M15 describes this effect.
+* **Methane in the pores does not help.** Alone it is better than the element fractions (0.433
+  against 0.334), and added to the geometry it adds nothing (+0.001, inside the margin). One methane
+  molecule in the largest pore and one in the tightest are two sites of a pore network. One
+  possible reason is that the uptake depends on the whole network; this was not tested.
+* **The families do not matter here.** With random folds the geometry has q² = 0.938 against
+  0.937 with families held out, the periodic fields 0.758 against 0.752, and geometry with periodic
+  fields 0.949 against 0.948. The gain of the fields is +0.010 [+0.008, +0.013] with random folds.
+
+**What this says.** On this simulated label a description from atom-centred fields adds about one
+point of q² to six geometry numbers, and the score of a methane molecule in a pore adds none. The
+fields are a tool for the composition and the pore structure together when no pore analysis is
+available (q² = 0.75 from the structure file alone); they are not a replacement for the pore
+analysis. Item NT12 asked for a MOF uptake set with the invariances tested: the supercell, the
+rotation and the shift of a framework change no descriptor of this item (`tests/test_mofuptake.py`).
+
+**Limits.** (1) The unit and the conditions of the label are not documented, and it is simulated, so
+the result is about this label and not about measured uptake. (2) A random half of the set is used;
+a larger subset would narrow the intervals but not change the order. (3) The methane molecule is
+one rigid conformer at two pore centres with the charges of an electronegativity scheme, not an
+adsorption simulation. (4) The framework atom types are those of item M7 (element and number of
+bonded neighbours); a metal node is not told apart from its ligands beyond that. (5) Other gases
+(carbon dioxide, hydrogen) and measured isotherms are not tested.
+
+```bash
+python benchmarks/prepare_mofuptake.py --fetch --table --features   # 14 minutes
+python benchmarks/run_mofuptake.py                                  # 13 minutes
+python benchmarks/run_mofuptake.py --report                         # results/mofuptake/table.md
 ```
 
 ## Docking

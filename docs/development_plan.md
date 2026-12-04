@@ -3335,7 +3335,7 @@ kept: MAE 92 cm⁻¹ on Matbench phonons) as the reference every item has to bea
   oxygen radius of 1.32 A. The cavity of a lone macrocycle is a saddle of the free distance, not a
   maximum, so its frame comes from its units; saddle finding was tried and dropped as unstable.
   *Open:* windows as a second kind of pore; field parameters for framework atoms (the steric
-  field treats a zeolite's silicon as exposed); a measured property, which is NT10 and SC8.
+  field treats a zeolite's silicon as exposed); a measured property, which is SC8 (NT10 is done: gas uptake).
 * **M8. Molecules inside crystals.** Molecular crystals, co-crystals and MOF linkers want the five
   classical fields for the molecule and the periodic kernel for the packing. The missing piece is
   bond and charge perception for molecules extracted from a periodic cell (connectivity across the
@@ -4397,6 +4397,37 @@ tests whether the target is reproducible between sources before any kernel is co
   `cmfqsar/complementarity.py` read a PDB protein and resolve scores by residue. A framework read
   from CIF with periodic images, and scores resolved by framework atom type, extend the same dialog
   to MOFs and zeolites. This is M7; NT10 is its measurement on a gas-uptake set.
+  **Done 5 December 2026; the gate is met by a small amount.** The set is the simulated methane
+  uptake of 5,896 metal-organic frameworks (Wang, Wang, Wei, Shi and Sun; Zenodo 21803305, CC BY
+  4.0; the structures are described as CoRE MOF 2019; the record gives no unit and no pressure
+  or temperature, so the label is a number of unknown unit). `benchmarks/prepare_mofuptake.py`
+  downloads the 23 MB archive (MD5 checked), reads the CIF files with a plain reader (100 times
+  faster than `ase.io.read`; six files with symmetry operations are refused), writes
+  `examples/mof_uptake/mof_uptake.csv` and computes the descriptors of a random subset of 2,500
+  frameworks (at most 1,200 atoms, seed 0) in 14 minutes with ten processes. `benchmarks/
+  run_mofuptake.py` (13 minutes): folds that hold out whole families of frameworks (the first four
+  letters of a reference code), five folds repeated three times; six geometry numbers (density,
+  atoms per volume, free share, reachable share, largest pore, number of pores), element
+  fractions, framework atom types, the periodic fields of item M4, and the M7 score of one
+  methane molecule in the largest and in the tightest pore; a Gaussian kernel at four widths on
+  each description of numbers, the width and ridge chosen by the evidence (one eigendecomposition
+  for all ridges, tested against `log_evidence`). **Pre-registered gate (in the runner):** periodic
+  fields added to the geometry, and methane in the pores added to the geometry, as differences of
+  q² with a paired bootstrap interval; helps if the interval lies above zero, does not help if it
+  lies inside ±0.02; met if one helps. **Result.** Geometry q² = 0.937 (root mean squared error
+  0.678); geometry with periodic fields 0.948 (0.617): +0.010 [+0.007, +0.012], **helps**; geometry
+  with methane in the pores 0.938: +0.001 [-0.001, +0.002], **does not help**. Alone: periodic
+  fields 0.752, methane in the pores 0.433, framework atom types 0.346, element fractions 0.334.
+  Element fractions added to the geometry give +0.005 [+0.002, +0.007]. Random folds give the same
+  numbers to 0.006 (geometry 0.938, fields 0.758), so the families do not leak on this label. The
+  label is close to a function of the geometry, and the gain of the fields is one point of q².
+  In 126 frameworks the largest pore is wider than the pocket cut of 8 A and has no score.
+  **Not done:** a measured uptake (the label is simulated, with unknown conditions); the other
+  1,000 to 3,400 frameworks of the set; other gases; the pocket score summed over a pore network;
+  the 252,000-framework methane working-capacity set (Zenodo 18522489) and the CO2 set (18478768),
+  which are open under CC BY. NT12 is the same family of work for the structure sets; its MOF
+  uptake set is now this one, and the invariance tests of the supercell, rotation and shift are in
+  `tests/test_mofuptake.py`.
 
 **Application panels, command line and proof**
 
@@ -11322,7 +11353,7 @@ own text has to stop before it, and five entries state their status in a form of
 | F. Interpretation | 7 | 7 | -- |
 | G. The application and the tool | 6 | 5 | G5 |
 | H. Materials and periodicity | 16 | 15 | M16 |
-| H. Nanotechnology | 12 | 10 | NT10, NT12 |
+| H. Nanotechnology | 12 | 11 | NT12 |
 | H. Electrochemistry | 12 | 11 | EC9 |
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
@@ -11335,7 +11366,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 169 finished, 9 partly, 10 open.**
+**188 items: 170 finished, 9 partly, 9 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

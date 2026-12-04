@@ -287,6 +287,18 @@ def registry() -> List[Benchmark]:
                   "run_hostguest.py", "hostguest", compute=[[]], minutes="1",
                   report=lambda: _mod("run_hostguest").write_table(),
                   tables=["hostguest/table.md"]),
+        Benchmark("mofuptake", "methane uptake of metal-organic frameworks (plan item NT10): 2,500 "
+                  "of the 5,896 frameworks of a published simulated-uptake set read from CIF "
+                  "with the M7 tools, six geometry numbers against the periodic fields, "
+                  "methane in the pores, element fractions and framework atom types, folds that "
+                  "hold out whole families of frameworks",
+                  "run_mofuptake.py", "mofuptake", compute=[[]], needs="features",
+                  prepare=["prepare_mofuptake.py --fetch --table --features"],
+                  # measured: 12.4 minutes for the folds. The descriptors take 14 more
+                  # (prepare_mofuptake.py --features, ten processes); the archive is 23 MB
+                  minutes="13",
+                  report=lambda: _mod("run_mofuptake").report(),
+                  tables=["mofuptake/table.md"]),
         Benchmark("topomer", "aligned CMF against topomer CMF on the Sutherland sets",
                   "run_topomer.py", "topomer", compute=[[]], minutes="20",
                   report=lambda: _mod("run_topomer").report(

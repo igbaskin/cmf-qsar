@@ -1,0 +1,307 @@
+{
+ "comparisons": [
+  {
+   "above_zero": true,
+   "against": "geometry",
+   "answer": "helps",
+   "below_zero": false,
+   "hi": 0.012371974032848307,
+   "lo": 0.006801722174408531,
+   "mean": 0.009533538383837525,
+   "model": "geometry with periodic fields"
+  },
+  {
+   "above_zero": false,
+   "against": "geometry",
+   "answer": "does not help",
+   "below_zero": false,
+   "hi": 0.0019231100420004778,
+   "lo": -0.000951717177649089,
+   "mean": 0.0005044289453237649,
+   "model": "geometry with methane in the pores"
+  },
+  {
+   "above_zero": false,
+   "against": "geometry",
+   "answer": "not decided",
+   "below_zero": true,
+   "hi": -0.16551060752433486,
+   "lo": -0.2063485718390465,
+   "mean": -0.18477650120635847,
+   "model": "periodic fields"
+  },
+  {
+   "above_zero": true,
+   "against": "element fractions",
+   "answer": "helps",
+   "below_zero": false,
+   "hi": 0.4514729693515416,
+   "lo": 0.382806085060506,
+   "mean": 0.41662847668239267,
+   "model": "periodic fields"
+  },
+  {
+   "above_zero": true,
+   "against": "geometry",
+   "answer": "helps",
+   "below_zero": false,
+   "hi": 0.007370663075295931,
+   "lo": 0.001927096081563981,
+   "mean": 0.0045976565271704795,
+   "model": "geometry with element fractions"
+  },
+  {
+   "above_zero": false,
+   "against": "geometry with element fractions",
+   "answer": "does not help",
+   "below_zero": false,
+   "hi": 0.0034706424047889484,
+   "lo": -0.004586131512725233,
+   "mean": -0.0006896794660891103,
+   "model": "geometry with fields, methane and elements"
+  }
+ ],
+ "comparisons_random_folds": [
+  {
+   "above_zero": true,
+   "against": "geometry",
+   "below_zero": false,
+   "hi": 0.01306823175524562,
+   "lo": 0.008006987085280349,
+   "mean": 0.01043048760759313,
+   "model": "geometry with periodic fields"
+  }
+ ],
+ "elements": [
+  "Ag",
+  "Al",
+  "B",
+  "C",
+  "Ca",
+  "Cd",
+  "Ce",
+  "Cl",
+  "Co",
+  "Cr",
+  "Cu",
+  "Dy",
+  "Eu",
+  "F",
+  "Fe",
+  "Gd",
+  "H",
+  "I",
+  "In",
+  "K",
+  "La",
+  "Mg",
+  "Mn",
+  "Mo",
+  "N",
+  "Na",
+  "Nd",
+  "Ni",
+  "O",
+  "P",
+  "Pr",
+  "S",
+  "Si",
+  "Sm",
+  "Tb",
+  "V",
+  "W",
+  "Zn",
+  "Zr"
+ ],
+ "families": 2073,
+ "folds": 5,
+ "frameworks": 2500,
+ "gate": true,
+ "gate_parts": [
+  true,
+  false
+ ],
+ "geometry_columns": [
+  "mass_density",
+  "atoms_per_volume",
+  "free_share",
+  "reachable_share",
+  "largest_pore",
+  "n_pores"
+ ],
+ "left_out_missing": 0,
+ "margin": 0.02,
+ "models": {
+  "element fractions": {
+   "chosen": {
+    "width 0.5, ridge 1": 15
+   },
+   "q2_mean": 0.3340442100973813,
+   "q2_sd": 0.003165946483592823,
+   "rmse_mean": 2.1993069012264974
+  },
+  "framework atom types": {
+   "chosen": {
+    "width 0.5, ridge 1": 15
+   },
+   "q2_mean": 0.3463201446562074,
+   "q2_sd": 0.005845800456936222,
+   "rmse_mean": 2.17892649995134
+  },
+  "geometry": {
+   "chosen": {
+    "width 1, ridge 0.01": 14,
+    "width 2, ridge 0.001": 1
+   },
+   "q2_mean": 0.9367123912614711,
+   "q2_sd": 0.001570894330600942,
+   "rmse_mean": 0.6779382958453861
+  },
+  "geometry with element fractions": {
+   "chosen": {
+    "width 1, width 4, ridge 0.01": 15
+   },
+   "q2_mean": 0.9424119710752658,
+   "q2_sd": 0.0016602914368660168,
+   "rmse_mean": 0.6466744490999038
+  },
+  "geometry with fields, methane and elements": {
+   "chosen": {
+    "widths 2/1 A, ridge 0.01": 15
+   },
+   "q2_mean": 0.9416365547806121,
+   "q2_sd": 0.0007282192017569193,
+   "rmse_mean": 0.6510680546195214
+  },
+  "geometry with methane in the pores": {
+   "chosen": {
+    "width 1, width 4, ridge 0.01": 15
+   },
+   "q2_mean": 0.9384523784501982,
+   "q2_sd": 0.0013910253338841,
+   "rmse_mean": 0.6685631925566841
+  },
+  "geometry with periodic fields": {
+   "chosen": {
+    "width 1, width 1 A, ridge 0.01": 15
+   },
+   "q2_mean": 0.9476162399794275,
+   "q2_sd": 0.0012387339623992468,
+   "rmse_mean": 0.6167831264074214
+  },
+  "methane in the pores": {
+   "chosen": {
+    "width 0.5, ridge 1": 15
+   },
+   "q2_mean": 0.433174599582131,
+   "q2_sd": 0.0033174688820489014,
+   "rmse_mean": 2.0290238860035923
+  },
+  "periodic fields": {
+   "chosen": {
+    "width 0.25 A, ridge 0.1": 15
+   },
+   "q2_mean": 0.7521687302230272,
+   "q2_sd": 0.003666385337268886,
+   "rmse_mean": 1.3416231044793703
+  }
+ },
+ "n_elements": 39,
+ "n_types": 61,
+ "random_folds": {
+  "geometry": {
+   "chosen": {
+    "width 1, ridge 0.01": 15
+   },
+   "q2_mean": 0.9383519362796794,
+   "q2_sd": 0.00024981316108871267,
+   "rmse_mean": 0.6691495527048031
+  },
+  "geometry with periodic fields": {
+   "chosen": {
+    "width 1, width 1 A, ridge 0.01": 15
+   },
+   "q2_mean": 0.9490900360066203,
+   "q2_sd": 0.0003969160479151368,
+   "rmse_mean": 0.6080824459828859
+  },
+  "periodic fields": {
+   "chosen": {
+    "width 0.25 A, ridge 0.1": 15
+   },
+   "q2_mean": 0.7581383762491499,
+   "q2_sd": 0.0015032535813438064,
+   "rmse_mean": 1.3253962823777707
+  }
+ },
+ "repeats": 3,
+ "seconds": 743.1,
+ "target": "simulated methane uptake, unit not given",
+ "types": [
+  "Ag3",
+  "Ag4",
+  "Al6",
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7",
+  "C8",
+  "C9",
+  "Cd4",
+  "Cd5",
+  "Cd6",
+  "Cl1",
+  "Cl2",
+  "Cl4",
+  "Co4",
+  "Co5",
+  "Co6",
+  "Cu2",
+  "Cu3",
+  "Cu4",
+  "Cu5",
+  "Cu6",
+  "F1",
+  "F2",
+  "Fe6",
+  "H1",
+  "H2",
+  "H3",
+  "I1",
+  "I2",
+  "I3",
+  "Mn4",
+  "Mn5",
+  "Mn6",
+  "N1",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "N6",
+  "N7",
+  "Ni4",
+  "Ni6",
+  "O1",
+  "O2",
+  "O3",
+  "O4",
+  "O5",
+  "P4",
+  "S2",
+  "S3",
+  "S4",
+  "Zn3",
+  "Zn4",
+  "Zn5",
+  "Zn6",
+  "Zn7"
+ ],
+ "y_max": 14.9495,
+ "y_mean": 4.2201849076,
+ "y_min": 0.0595683,
+ "y_sd": 2.695034718931782
+}

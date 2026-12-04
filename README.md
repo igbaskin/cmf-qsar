@@ -3149,6 +3149,18 @@ periodic box gives every guest's score exactly (to 1e-12) once the box is
 117 guests are the same. On three IZA zeolites (LTA, FAU, MFI) the largest sphere that
 fits is reproduced to 0.004 A of the published values with an oxygen radius of 1.32 A.
 
+### Methane uptake of metal-organic frameworks
+
+Plan item NT10 (`benchmarks/prepare_mofuptake.py`, `benchmarks/run_mofuptake.py`,
+`examples/mof_uptake/`): the framework tools of item M7 on a gas-uptake set, the simulated methane
+uptake of 2,500 of the 5,896 frameworks of a published set (Zenodo 21803305, CC BY 4.0; the unit and
+the conditions of the label are not documented). Folds hold out whole families of frameworks. Six
+geometry numbers (density, free volume, reachable volume, largest pore) give q² = 0.937; periodic
+fields add +0.010 (interval +0.007 to +0.012), which meets the pre-registered gate by a small
+amount, and the score of a methane molecule in two pores adds +0.001 (−0.001 to +0.002), which does
+not help. The fields alone reach q² = 0.75 from the structure file; element fractions alone reach
+0.33.
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,
