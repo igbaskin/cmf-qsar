@@ -1,6 +1,6 @@
 {
- "commit": "459a7836ce04783f9c14a86ba35d11678dcc2bc9",
- "created": "2026-12-04T17:59:17",
+ "commit": "85e21e46c70d74bd650b7e76c511135d94d0e57e",
+ "created": "2026-12-04T19:43:30",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -55,8 +55,8 @@
    "sha256": "31b67ccb3c96adb53ffe5a6ea3836ae54b04e845cd620936b9033648b76fdc10"
   },
   "examples/boiling/README.md": {
-   "bytes": 3699,
-   "sha256": "7a4450ba023c4700bf731db1c732de83f28ecca8874c331846980df55ef61787"
+   "bytes": 4167,
+   "sha256": "01c4e59fb7aa46335519bd42aca99a900ac8e901e8c589c3bdad1e7d83403d85"
   },
   "examples/boiling/echemportal.sdf": {
    "bytes": 5294005,
@@ -64,7 +64,7 @@
   },
   "examples/boiling/physprop.sdf": {
    "bytes": 11591843,
-   "sha256": "624b22f9b31b6d553c84968049ce5b98827b64453301f7ee21776066eaaad2c2"
+   "sha256": "f26e3cb3869bead6fc8b5e43420c5e9348be57ad8e32424a064e69d2b306e270"
   },
   "examples/boiling/provenance.json": {
    "bytes": 1591,
@@ -1451,8 +1451,8 @@
    "sha256": "3cb947885d62789f35e4fbb53914232900b733817494199f55e8eea20cea11d0"
   },
   "examples/logp/README.md": {
-   "bytes": 3636,
-   "sha256": "5fb4f6b261ea056f7ec3cf712a7a6c84908c575a24312082a462f2380159fb4c"
+   "bytes": 4134,
+   "sha256": "0c39b39187ed667ea526f9129c601d7e17cf3c0cc3cee6b3fa09ce0fb0f4982b"
   },
   "examples/logp/huuskonen.sdf": {
    "bytes": 4010890,
@@ -1464,7 +1464,7 @@
   },
   "examples/logp/sangster_p.sdf": {
    "bytes": 10112240,
-   "sha256": "4bbe200550cb3d8c06ba94b105e68a3afc6b51e58425edb1d279486b4b313866"
+   "sha256": "edf43dfd0e1fefa489d439dc973e51c486973a00cc906b758082bc745a73a4d4"
   },
   "examples/make_alloy_examples.py": {
    "bytes": 18582,
@@ -2951,12 +2951,12 @@
    "sha256": "06428acc8ef9e745b70e0a72401d8bcafcb39617118493b9df81406c60716ea7"
   },
   "examples/solubility/README.md": {
-   "bytes": 3998,
-   "sha256": "015af0c38d0fc169d7670b944ae4691e7086586e0036bc28341b174fe6fc9c3c"
+   "bytes": 4400,
+   "sha256": "4c4e4c3be11fc20870c3fb34e90ec598bbe4ccdbee7d3eabf79e7579031a9e2c"
   },
   "examples/solubility/aqsoldb_reliable.sdf": {
    "bytes": 2653772,
-   "sha256": "6d1a03489669dda608efcf72070b7e6ff2f45395369f5c5f7d2574fbc581f237"
+   "sha256": "ee3f59d4415bd12947c899466b60d45bdce5b4d5bb4b0e234a16e68e3786a2ca"
   },
   "examples/solubility/delaney.sdf": {
    "bytes": 2719844,
@@ -3047,12 +3047,12 @@
    "sha256": "ae21e57833b6eef2a99dc8562e02a462dc79f5b44122063068c2e674b4ae6eb4"
   },
   "examples/vapour/README.md": {
-   "bytes": 4068,
-   "sha256": "a09dd85100d81337132009abe2299eea48d4689728c358160bd64950349bcd54"
+   "bytes": 4484,
+   "sha256": "03927b90ea1ba7ec081558727ee7b197541f62c89a89c45685ed21eac46ec9c3"
   },
   "examples/vapour/echemportal.sdf": {
    "bytes": 10137246,
-   "sha256": "940c6de528370124555b2e63cbb9408217a0d2402e1e1020ed8de242d03a554a"
+   "sha256": "f7853b141ec3ee3e2da4c7d7b903e29c5644c7777eab5309538049cde93c4e2e"
   },
   "examples/vapour/physprop.sdf": {
    "bytes": 6536978,
