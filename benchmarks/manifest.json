@@ -1,6 +1,6 @@
 {
- "commit": "a56f226f8ba695aa45808ab7b775c388201a9174",
- "created": "2026-12-04T14:36:03",
+ "commit": "7197d67f8dcf901b7aa506c4031721130caac8e1",
+ "created": "2026-12-04T16:28:29",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4386,6 +4386,15 @@
   "benchmarks/results/fusion/DHFR.json": "264a912812e17e82ba0f21b11385ebcb2867430dec94d9f73b8c99f2f1f517ce",
   "benchmarks/results/fusion/THR.json": "f3117ddac2aeaf5b8a9c9bddfc647ddde139e07acf086b206a92e12012d90ab5",
   "benchmarks/results/fusion/table.md": "c358c3340d388e25f327be9b196f22e9f5de356a86ff6a1f105bf015f0d27e22",
+  "benchmarks/results/gauss_view/boiling_echemportal.json": "07c27a2df3a01a7db6947dcecefb380b2f03d14746d5a866ee9cb80bdb009697",
+  "benchmarks/results/gauss_view/boiling_physprop_train.json": "0931e39ad66a91567962345b19c769deaa9abef80ebb402279def2d2c8b095c5",
+  "benchmarks/results/gauss_view/logp_huuskonen.json": "f8cdbb19a9dbb9ffabc94aa2c540b028849d051287244d0c89df6c45122a0cb9",
+  "benchmarks/results/gauss_view/logp_sangster_p.json": "4acd2961e2cf31814ee3bc6091f7f8ab7ffa785cbf78308ad7eec4f4a0fdac24",
+  "benchmarks/results/gauss_view/solubility_aqsoldb_reliable.json": "5be09d88fafe997d39fcb05d94197f67e4738eee2c9be92addcd4b43280cc936",
+  "benchmarks/results/gauss_view/solubility_delaney.json": "aef1ce31ef7b0f7aa1f6cb8f2490bf77cd9bc736c30cfa573d74f8056f8c4ab1",
+  "benchmarks/results/gauss_view/table.md": "41f5420662ebdeb63c8d126c5771466b71b8a6e2b2e29708f5db00974b6fc4ea",
+  "benchmarks/results/gauss_view/vapour_echemportal.json": "b411a42f8b22512dcd336a725130095606c5cc397b98d472c6bb48f94afc95da",
+  "benchmarks/results/gauss_view/vapour_physprop_train.json": "1a3e0869adbbfbb88cc721db93461a3fc91f85b0b59e766057f33dcc1de92601",
   "benchmarks/results/gntk/ACE.json": "47d0a95a036292aa5604d3dd7fbcd460c99d2826b11aac6ccc458c482937d9c1",
   "benchmarks/results/gntk/AChE.json": "ea830fd4a79f2d5a80502a8a6584b1bef1fe64ff64bab74087d26ece66354b92",
   "benchmarks/results/gntk/BZR.json": "e925c6009e12b5a216ed6347048a8c21e7714c81a1b8b5f3a4fbfb0e55c37ded",
