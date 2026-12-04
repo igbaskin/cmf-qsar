@@ -2282,14 +2282,69 @@ fingerprint along the trajectory. Both are reported, not measured, under rule 5.
   than its field needs. Within the sizes the set is made of the error is steady and grows mildly
   (0.09 at seven rings, 0.14 at ten, rank correlation with the ring count +0.25). A decoder whose
   pseudo-atom count follows the size of the molecule is the obvious remedy and is not built.
-  **Not done:** versions (ii) denoising, (iii) variational and (iv) semi-supervised, so gates (c)
-  and (d) are not approached and `sample` draws from a Gaussian fitted to the training codes
+  **Not done on 31 October 2026 (versions (ii) to (iv) were measured on 4 December 2026, in the
+  paragraph below):** versions (ii) denoising, (iii) variational and (iv) semi-supervised, so gates (c)
+  and (d) were not approached and `sample` draws from a Gaussian fitted to the training codes
   rather than from a variational prior -- it is the pre-image entry point the design items need
   and is labelled as what it is; no subcommand and no panel, which rule 5 now allows since gate
   (a) passes; the loss is minimised in single precision, which is reliable while the relative
   error is above about 1e-3 (two orders of magnitude below anything measured here) and would
   need double precision below that; and continuous integration does not exercise the module,
   because installing PyTorch there costs a large download for one optional module.
+  **Versions (ii) to (iv) measured 4 December 2026. Gate (ii) is not met. Gate (iii) is met by
+  small margins. Gate (iv) is met as written, and two controls show that the autoencoder is not
+  what produces it.** `cmfqsar/fieldae.py` gained a variational encoder (`variational=True`, a
+  weight `beta` on the Kullback-Leibler distance to the standard normal, and `sample` from that
+  prior), denoising training (`corrupt` removes atoms and moves the others, and `fit` takes the
+  features of the corrupted copies as `noisy`), `overlap_matrix` (the closed-form overlap of
+  every set of atoms with every other, with a gradient) and `code_kernel`. 13 new tests.
+  `benchmarks/run_fieldae_versions.py` states the gates in its docstring before any number; the
+  data are COMPAS-1D with the model of record and the split of `run_fieldae.py`, and every
+  autoencoder has 16 code dimensions and 32 pseudo-atoms
+  (`results/fieldae_versions/table.md`).
+  (ii) *Denoising.* The corruption is atoms removed with probability 0.1 and a step of 0.1 A for
+  the others, two copies per training molecule. On a corrupted input the reconstruction error is
+  0.118 against 0.172 for the plain autoencoder, and on a clean input 0.096 against 0.083. The
+  gate is the one the entry states: a kernel ridge model on the decoded fields of 2,000 training
+  molecules beats the model on the raw fields. It does not. The mean absolute error on the 868
+  test molecules is 0.176 eV for the denoising decoder, 0.170 for the plain decoder and 0.145 for
+  the raw fields; denoising minus raw is +0.030 eV (interval +0.018 to +0.043). The decoded kernel
+  agrees with the raw kernel (correlation 0.993 to 0.997), and the small differences cost
+  accuracy. COMPAS-1D has one conformation per molecule, so the plan expected a null result.
+  (iii) *Variational.* Three weights, 1e-4, 1e-3 and 1e-2, were trained, and the rule chose 1e-4:
+  the largest weight whose validation error is at most 1.2 times that of the plain autoencoder
+  (0.0845 against 0.0838; 1e-3 gives 0.105). The prior and the reconstruction pull against each
+  other: at 1e-4 the code stays far from the prior (distance 41) and at 1e-2 it is near (5.0) but
+  the reconstruction error is 0.210. Part (c1): 500 decoded samples from the prior have a largest
+  cosine overlap with the training set of 0.970, against 0.961 for samples from the Gaussian
+  fitted to the codes of the plain autoencoder (difference +0.009, interval +0.007 to +0.010);
+  met, by a small margin. The pseudo-atoms of a sample can stand almost on each other (smallest
+  distance 0.14 A), so a sample is a field and not a molecule. Part (c2): 100 validation
+  molecules, 20 steps of 0.1 along the gradient of the prediction of a ridge model on the raw
+  fields (the gradient passes through the decoded pseudo-atoms, so no grid enters), decoded and
+  matched to the 868 test molecules. The predicted gap falls from 3.14 to 1.59 eV; the measured
+  gap of the matched molecule falls from 3.197 to 3.120 eV, a change of -0.076 (interval -0.134
+  to -0.020), and a move in a random direction changes it by +0.018 (-0.040 to +0.079). The
+  direction is right and the size is far below the prediction: the steered fields leave the
+  region of real molecules (cosine overlap with the match 0.972 before, 0.964 after), where the
+  model extrapolates. The fragment library of the entry was replaced by the 868 test molecules,
+  because MC7 did not pass its own gate and COMPAS has no fragments to hold out.
+  (iv) *Semi-supervised.* A Gaussian kernel on the codes, with the median distance as its width,
+  is mixed with the joint kernel of record by evidence mixing. 200 and 1,000 molecules carry a
+  label (ten draws each) and the other training molecules do not. The error on the test molecules
+  is 0.199 and 0.163 eV for the fields alone and 0.189 and 0.146 with the code; the differences
+  are -0.010 (-0.013 to -0.008) and -0.017 (-0.023 to -0.012), so the gate of E10, an interval
+  below zero at both sizes, is met. Two controls were added after that first run and are not part
+  of the gate. A Gaussian kernel on the field distance, with no autoencoder, gives 0.181 and 0.127
+  (-0.018 and -0.035). A Gaussian kernel on 16 kernel PCA coordinates gives 0.185 and 0.135. Both
+  gain more than the code, so the gain comes from adding a Gaussian-shaped kernel to the overlap
+  kernel and not from anything the autoencoder learned. The variational code gives 0.186 and
+  0.139, which is also behind the first control.
+  **What follows.** Under rule 5 nothing is built on (ii) or (iv). The variational option and the
+  pre-image stay in the module as a research tool. The control of (iv) raises a question that is
+  not part of this item: a Gaussian kernel on the field distance, mixed in by evidence, lowers
+  the error by 9 % at 200 labels and 22 % at 1,000 on COMPAS-1D. It has not been tried on any
+  other set, and no claim is made until it has.
 
 ## F. Interpretation (months 4 to 9)
 
@@ -11159,8 +11214,8 @@ LP2. MC11 last, after E1, MC2 and MC4.
 its own completion in bold with a date -- "Done 27 October 2026", "Built 27 October 2026",
 "measured 1 November 2026" -- so an item named below as not finished is one whose entry carries no
 such statement, and one marked *partly* carries a date for a part of itself and says in its entry
-what is left. Five entries do not follow that convention and were read by hand: E11 (version (i)
-of four measured), EC8 (a pilot measured, without the cut-and-terminate step and without M5), and PBH1 and PBH2,
+what is left. Five entries do not follow that convention and were read by hand: E11 (all four versions
+measured), EC8 (a pilot measured, without the cut-and-terminate step and without M5), and PBH1 and PBH2,
 which record completion in their titles.
 
 The previous version of this table was written by hand and had drifted far enough to mislead: 29
@@ -11181,7 +11236,7 @@ own text has to stop before it, and five entries state their status in a form of
 | B. Scale and speed | 6 | 6 | -- |
 | C. The alignment problem | 7 | 7 | -- |
 | D. Fields and kernels | 11 | 11 | -- |
-| E. Learning | 11 | 10 | E11 (partly) |
+| E. Learning | 11 | 11 | -- |
 | F. Interpretation | 7 | 7 | -- |
 | G. The application and the tool | 6 | 5 | G5 |
 | H. Materials and periodicity | 16 | 15 | M16 |
@@ -11223,8 +11278,7 @@ equally blocked.
   arrows, and the chart of channel weight against distance that the kernels without a co-field
   are read by, in both windows. The window, the viewer and the panels those three added are what
   G5 extends.
-* **Open on their own merits.** SC8, MC10, E11's remaining three
-  versions, and the deep-learning part ND3 to ND14. ND1, the fields as a vector for the neural device,
+* **Open on their own merits.** SC8, MC10, and the deep-learning part ND3 to ND14. ND1, the fields as a vector for the neural device,
   was measured on 20 November 2026, and ND2, the learnable layer, on 21 November 2026; the
   other stages have not been started. BT9 to BT11,
   the three electrolyte parameters of a cell model that MS9 found without a prediction, were

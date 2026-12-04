@@ -7956,7 +7956,86 @@ What the construction is for, then: a decoded field is a target a design step ca
 `pre_image` returns one as ordinary `MoleculeFields`, `export_decoded` writes it as a cube file
 for the viewer, and `sample` draws codes around the training codes and decodes them -- which is a
 hypothesis field, not a molecule, and this manual labels it as such. The variational form that
-would make that sampling principled is version (iii) of the item and is not built.
+would make that sampling principled is version (iii) of the item, and it is measured next.
+
+### Three more versions: denoising, variational and semi-supervised
+
+Item E11 lists four versions of the autoencoder. The plain one is described above. The other
+three use the same autoencoder (16 code dimensions, 32 pseudo-atoms) on the same data (COMPAS-1D,
+6,942 training, 868 validation and 868 test molecules). The gates were written before any number
+was measured. The script is `benchmarks/run_fieldae_versions.py` and the tables are in
+`benchmarks/results/fieldae_versions/table.md`. All errors are in eV, and every interval is a 95 %
+bootstrap interval over the 868 test molecules.
+
+**Denoising.** The decoder is trained to give the clean field of a molecule from a corrupted copy:
+every atom is removed with probability 0.1, and the other atoms are moved by 0.1 angstrom in each
+direction (`fieldae.corrupt`, and `noisy=` in `fieldae.fit`). The denoising decoder reconstructs a
+corrupted molecule better than the plain one (relative error 0.118 against 0.172) and a clean one
+a little worse (0.096 against 0.083). The gate asks the question the item asks: does a model fitted
+on the decoded fields beat the model fitted on the raw fields? Kernel ridge regression on 2,000
+training molecules gives a mean absolute error of 0.145 for the raw fields, 0.170 for the fields
+decoded by the plain autoencoder and 0.176 for the fields decoded by the denoising one. Denoising
+minus raw is +0.030 (interval +0.018 to +0.043), so the gate is **not met**. The decoded kernel
+agrees closely with the raw kernel (correlation 0.993 to 0.997), and the small differences cost
+accuracy. COMPAS-1D has one conformation per molecule, so the plan expected this null result.
+
+**Variational.** The encoder gives a mean and a spread, and the loss adds the Kullback-Leibler
+distance (a measure of how far the code distribution is from the standard normal distribution) with
+a weight. Three weights were trained. The rule written before the measurement takes the largest
+weight whose validation error is at most 1.2 times that of the plain autoencoder, and that is
+1e-4. The weights pull against each other: with 1e-4 the code stays far from the standard normal
+(distance 41), and with 1e-2 it is close (5.0) but the reconstruction error is 0.210.
+
+The gate has two parts, and both are met.
+
+| Part | What is measured | Result |
+|---|---|---|
+| (c1) samples | the largest cosine overlap of a decoded sample with any training molecule, 500 samples from the standard normal against 500 from a Gaussian fitted to the codes of the plain autoencoder | 0.970 against 0.961, difference +0.009 (+0.007 to +0.010) |
+| (c2) steering | for 100 validation molecules, 20 steps of length 0.1 in the code along the gradient of a ridge model on the raw fields, then the measured gap of the library molecule that matches the decoded field | 3.197 before, 3.120 after, difference -0.076 (-0.134 to -0.020) |
+
+Both gains are small. In (c1), the pseudo-atoms of a sample can stand almost on each other (the
+smallest distance is 0.14 angstrom), so a sample is a field and not a molecule. In (c2), the model
+predicts that the gap falls from 3.14 to 1.59 eV, and the measured gap of the matched molecule falls
+by 0.076 eV. A move of the same length in a random direction changes it by +0.018 (-0.040 to
++0.079). The direction is right, and the size is far below the prediction. The steered fields leave
+the region of real molecules (the cosine overlap with the best match falls from 0.972 to 0.964), and
+there the model extrapolates. The library is the 868 test molecules and not a fragment library,
+because the fragment ranking of item MC7 did not pass its gate and COMPAS has no fragments to hold
+out.
+
+**Semi-supervised.** The code enters a kernel model as one more view: a Gaussian kernel on the
+codes, with the median distance as its width, mixed with the joint kernel by evidence mixing. A
+random 200 and a random 1,000 training molecules have a label (ten draws of each), and the other
+training molecules have none. Two controls use no autoencoder. The first is a Gaussian kernel on
+the field distance. The second is a Gaussian kernel on 16 kernel PCA coordinates, which is the
+linear counterpart of the code. The controls were added after the first run had met the gate, to
+find out what the gain is made of.
+
+| Model | 200 labels | 1,000 labels |
+|---|---:|---:|
+| fields only | 0.199 | 0.163 |
+| fields and code, plain autoencoder | 0.189 (-0.010) | 0.146 (-0.017) |
+| fields and code, variational autoencoder | 0.186 (-0.013) | 0.139 (-0.024) |
+| control: fields and Gaussian of the field distance | 0.181 (-0.018) | 0.127 (-0.035) |
+| control: fields and Gaussian of 16 kernel PCA coordinates | 0.185 (-0.015) | 0.135 (-0.028) |
+
+(Mean absolute error; the difference to the fields-only model is in brackets, and every interval
+lies below zero.) The gate of item E10 is met as it was written: the interval of the plain code
+lies below zero at both sizes. But both controls gain more than the code does. So the gain does not
+come from anything the autoencoder learned. It comes from adding a Gaussian-shaped kernel to the
+overlap kernel. A Gaussian kernel on the field distance lowers the error by 9 % at 200 labels and
+by 22 % at 1,000 labels on this set. It has been measured on no other set, and no claim is made
+for it until it has.
+
+**What is kept.** Nothing is built on the denoising or the semi-supervised version (rule 5). The
+variational option, `sample` from the standard normal prior and `pre_image` stay in
+`cmfqsar.fieldae` as a research tool, with the limits above: a sample is a field and not a
+molecule, and a steered field leaves the region of real molecules.
+
+```bash
+python benchmarks/run_fieldae_versions.py --stage noise     # then train, gate_ii, gate_iii, gate_iv
+python benchmarks/run_fieldae_versions.py --report          # results/fieldae_versions/table.md
+```
 
 # Classification and virtual screening
 

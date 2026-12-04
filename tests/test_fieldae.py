@@ -477,3 +477,180 @@ def test_the_whole_training_set_is_reconstructed_by_as_many_components(built):
     train = np.arange(table.n_mol)
     err = fieldae.kpca_relative_errors(K, K, tens.self_k[train], table.n_mol - 1)
     assert float(np.max(err)) < 1e-6
+
+
+# --------------------------------------------------------------------------- #
+# Versions (ii) to (iv): denoising, variational, and the code kernel
+# --------------------------------------------------------------------------- #
+
+def test_corrupting_removes_atoms_moves_the_rest_and_keeps_the_weights(gauss_only):
+    fs, table, geom, tens = gauss_only
+    rows = np.arange(table.n_mol)
+    noisy = fieldae.corrupt(tens, rows, seed=3, drop=0.3, jitter=0.2)
+    assert noisy.n_mol == table.n_mol
+    for i, m in enumerate(noisy.molecules):
+        k = int(tens.counts[i])
+        assert 3 <= m.coords.shape[0] <= k
+        # every kept atom is one of the molecule's atoms, moved by a small step: its weights are
+        # those of an atom of the original molecule
+        orig = tens.weights[i, :k]
+        for w in m.weights:
+            assert np.min(np.abs(orig - w).sum(axis=1)) < 1e-12
+    assert any(m.coords.shape[0] < int(tens.counts[i]) for i, m in enumerate(noisy.molecules))
+
+
+def test_corrupting_with_no_drop_and_no_jitter_returns_the_molecules(gauss_only):
+    fs, table, geom, tens = gauss_only
+    rows = np.arange(table.n_mol)
+    same = fieldae.corrupt(tens, rows, seed=1, drop=0.0, jitter=0.0)
+    for i, m in enumerate(same.molecules):
+        k = int(tens.counts[i])
+        assert np.allclose(m.coords, tens.coords[i, :k])
+        assert np.allclose(m.weights, tens.weights[i, :k])
+
+
+def test_corrupting_is_repeatable_and_the_seed_matters(gauss_only):
+    fs, table, geom, tens = gauss_only
+    rows = np.arange(table.n_mol)
+    a = fieldae.corrupt(tens, rows, seed=5)
+    b = fieldae.corrupt(tens, rows, seed=5)
+    c = fieldae.corrupt(tens, rows, seed=6)
+    assert np.array_equal(a.coords, b.coords)
+    assert a.coords.shape != c.coords.shape or not np.allclose(a.coords, c.coords)
+
+
+@needs_torch
+def test_the_overlap_matrix_is_the_kernel_of_the_program(built):
+    fs, table, geom, tens = built
+    rows_a, rows_b = np.arange(0, 5), np.arange(3, 8)
+    got = fieldae.overlap_matrix(fieldae.tensor_arrays(tens, rows_a),
+                                 fieldae.tensor_arrays(tens, rows_b), geom, block=3)
+    P = AtomTable.from_molecules([table.molecules[i] for i in rows_a])
+    Q = AtomTable.from_molecules([table.molecules[i] for i in rows_b])
+    want = fieldae.joint_kernel(P, Q, fs, geom)
+    assert got.shape == (5, 5)
+    assert np.allclose(got, want, rtol=2e-5, atol=1e-6 * float(np.abs(want).max()))
+
+
+@needs_torch
+def test_the_overlap_matrix_carries_a_gradient_to_the_first_side(gauss_only):
+    import torch
+
+    fs, table, geom, tens = gauss_only
+    x, w, r = fieldae.tensor_arrays(tens, [0, 1])
+    xa = torch.as_tensor(x[:1], dtype=torch.float32).clone().requires_grad_(True)
+    out = fieldae.overlap_matrix((xa, torch.as_tensor(w[:1], dtype=torch.float32),
+                                  torch.as_tensor(r[:1], dtype=torch.float32)),
+                                 (x, w, r), geom, grad=True)
+    out.sum().backward()
+    assert xa.grad is not None and float(xa.grad.abs().sum()) > 0.0
+
+
+@needs_torch
+def test_a_variational_encoder_gives_a_mean_and_a_spread(gauss_only):
+    import torch
+
+    fs, table, geom, tens = gauss_only
+    feats = np.random.RandomState(0).randn(table.n_mol, 5)
+    ae = fieldae.FieldAutoencoder(geom, 5, code=3, n_pseudo=4, hidden=(8,), variational=True)
+    x = torch.as_tensor(feats, dtype=torch.float32)
+    code, mean, logvar = ae.encode(x)
+    assert code.shape == mean.shape == logvar.shape == (table.n_mol, 3)
+    assert torch.equal(code, mean)                      # no draw unless asked for
+    drawn, _m, _lv = ae.encode(x, sample=True)
+    assert not torch.equal(drawn, mean)
+    plain = fieldae.FieldAutoencoder(geom, 5, code=3, n_pseudo=4, hidden=(8,))
+    assert plain.encode(x)[1] is None
+    assert float(plain.kl_distance(x).abs().sum()) == 0.0
+
+
+@needs_torch
+def test_the_kl_distance_is_zero_for_the_prior_and_positive_otherwise(gauss_only):
+    import torch
+
+    fs, table, geom, tens = gauss_only
+    ae = fieldae.FieldAutoencoder(geom, 4, code=2, n_pseudo=3, hidden=(8,), variational=True)
+    with torch.no_grad():
+        for p in ae.encoder.net.parameters():
+            p.zero_()                                   # mean 0 and log-variance 0
+    x = torch.zeros(3, 4)
+    assert float(ae.kl_distance(x).abs().max()) < 1e-6
+    with torch.no_grad():
+        ae.encoder.net[-1].bias.copy_(torch.tensor([1.0, 0.0, 0.0, 0.0]))
+    assert float(ae.kl_distance(x)[0]) == pytest.approx(0.5)
+
+
+@needs_torch
+def test_the_kl_weight_pulls_the_means_to_zero(gauss_only):
+    fs, table, geom, tens = gauss_only
+    feats = np.random.RandomState(0).randn(table.n_mol, 6)
+    rows = np.arange(table.n_mol)
+
+    def mean_size(beta):
+        ae = fieldae.FieldAutoencoder(geom, 6, code=2, n_pseudo=6, hidden=(32,), box=tens.box(),
+                                      weight_scale=tens.weight_scale(), seed=0, variational=True)
+        fieldae.fit(ae, feats, tens, rows, None, epochs=60, batch=2, lr=5e-3, patience=0,
+                    beta=beta)
+        return float(np.mean(np.abs(ae.codes(feats))))
+
+    assert mean_size(50.0) < mean_size(0.0)
+
+
+@needs_torch
+def test_a_variational_model_samples_from_the_standard_prior(gauss_only):
+    fs, table, geom, tens = gauss_only
+    feats = np.random.RandomState(0).randn(table.n_mol, 5)
+    ae = fieldae.FieldAutoencoder(geom, 5, code=3, n_pseudo=4, hidden=(16,), box=tens.box(),
+                                  weight_scale=tens.weight_scale(), seed=0, variational=True)
+    got = ae.sample(2, seed=0, spread=0.0)
+    zero = ae.pre_image(np.zeros(3))
+    assert all(np.allclose(m.coords, zero.coords) for m in got)
+    with pytest.raises(ValueError, match="prior"):
+        ae.sample(1, prior="uniform")
+    plain = fieldae.FieldAutoencoder(geom, 5, code=3, n_pseudo=4, hidden=(16,))
+    plain.set_code_distribution(feats[:, :3] + 4.0)
+    assert not np.allclose(plain.sample(1, spread=0.0)[0].coords, zero.coords)
+
+
+@needs_torch
+def test_a_denoising_fit_reads_the_noisy_copies_and_checks_their_shape(gauss_only):
+    fs, table, geom, tens = gauss_only
+    rng = np.random.RandomState(0)
+    feats = rng.randn(table.n_mol, 6)
+    noisy = np.stack([feats + 0.5 * rng.randn(*feats.shape) for _ in range(2)])
+    rows = np.arange(table.n_mol)
+    ae = fieldae.FieldAutoencoder(geom, 6, code=2, n_pseudo=6, hidden=(32,), box=tens.box(),
+                                  weight_scale=tens.weight_scale(), seed=0)
+    before = float(np.mean(fieldae.relative_errors(ae, feats, tens, rows)))
+    fieldae.fit(ae, feats, tens, rows, None, epochs=40, batch=2, lr=5e-3, patience=0,
+                noisy=noisy)
+    assert float(np.mean(fieldae.relative_errors(ae, feats, tens, rows))) < before
+    with pytest.raises(ValueError, match="noisy"):
+        fieldae.fit(ae, feats, tens, rows, None, epochs=1, noisy=noisy[:, :3])
+
+
+@needs_torch
+def test_the_batch_takes_the_noisy_features_for_some_molecules_and_the_clean_for_others(gauss_only):
+    fs, table, geom, tens = gauss_only
+    feats = np.zeros((table.n_mol, 3))
+    noisy = np.ones((2, table.n_mol, 3))
+    rng = np.random.RandomState(0)
+    x, *_ = fieldae._batch(None, feats, tens, np.tile(np.arange(table.n_mol), 20),
+                           noisy=noisy, rng=rng)
+    values = set(np.unique(x.numpy()))
+    assert values == {0.0, 1.0}
+
+
+def test_the_code_kernel_is_a_gaussian_with_the_median_width():
+    rng = np.random.RandomState(0)
+    A = rng.randn(30, 4)
+    K, width = fieldae.code_kernel(A)
+    assert K.shape == (30, 30)
+    assert np.allclose(np.diag(K), 1.0) and np.allclose(K, K.T)
+    d = np.linalg.norm(A[:, None] - A[None], axis=2)
+    assert width == pytest.approx(np.median(d[np.triu_indices(30, 1)]))
+    assert K[1, 2] == pytest.approx(np.exp(-d[1, 2] ** 2 / (2 * width ** 2)))
+    B = rng.randn(5, 4)
+    K2, w2 = fieldae.code_kernel(A, B, width=2.0)
+    assert K2.shape == (30, 5) and w2 == 2.0
+    assert np.linalg.eigvalsh(K).min() > -1e-9          # a Gaussian kernel is positive

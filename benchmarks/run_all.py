@@ -1365,6 +1365,25 @@ def registry() -> List[Benchmark]:
                   minutes="90",
                   report=lambda: _mod("run_fieldae").report(),
                   tables=["fieldae/table.md"]),
+        Benchmark("fieldae_versions",
+                  "the three other versions of the field autoencoder (plan item E11): a "
+                  "denoising one judged by a model on its decoded fields, a variational one "
+                  "judged by its prior samples and by steps along the gradient of a fitted "
+                  "model, and the code as one more kernel view with 200 and 1,000 labels, "
+                  "with two controls that use no autoencoder (needs PyTorch, the stored "
+                  "COMPAS-1D kernels of the compas benchmark, and the fields of the fieldae "
+                  "benchmark, which it builds if they are missing)",
+                  "run_fieldae_versions.py", "fieldae_versions",
+                  compute=[["--stage", "noise"], ["--stage", "train"], ["--stage", "gate_ii"],
+                           ["--stage", "gate_iii"], ["--stage", "gate_iv"]],
+                  # measured on four threads: 5 minutes for the corrupted copies, about 100 for
+                  # the five autoencoders (150 epochs each), 21 for the decoded kernels of the
+                  # denoising test, 76 for the prior samples and the 20 steering steps, 11 for
+                  # the label draws
+                  minutes="215",
+                  report=lambda: _write_table("fieldae_versions",
+                                              _mod("run_fieldae_versions").write_table()),
+                  tables=["fieldae_versions/table.md"]),
         Benchmark("solvent",
                   "is a ligand's water worth a field of its own",
                   "run_solvent.py", "solvent", compute=[[]],

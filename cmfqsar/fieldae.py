@@ -52,10 +52,21 @@ two gates that decide whether the nonlinearity is worth anything:
 (b) the reconstruction error as an applicability-domain score, against the five scores of
     :mod:`cmfqsar.oneclass` under the protocol of item E5 (:mod:`cmfqsar.errorpred`).
 
-Versions (ii) denoising, (iii) variational and (iv) semi-supervised are not here.
-:meth:`FieldAutoencoder.sample` draws a code from the Gaussian fitted to the training codes,
-which is the pre-image entry point the design items need; it is not the variational prior of
-version (iii), and it is labelled as what it is.
+Versions (ii) denoising, (iii) variational and (iv) semi-supervised are measured by
+`benchmarks/run_fieldae_versions.py`, with the pieces of this module that they need:
+
+(ii) :func:`corrupt` removes atoms at random and moves the rest, and :func:`fit` takes the
+     features of the corrupted copies (``noisy``) as the input, with the clean field as the
+     target, so that the decoder learns the field without the noise;
+(iii) ``FieldAutoencoder(variational=True)`` has an encoder that gives a mean and a spread, and
+     :func:`fit` adds the Kullback-Leibler distance to the standard normal prior (``beta``), so
+     that :meth:`FieldAutoencoder.sample` can draw from that prior;
+(iv) :func:`code_kernel` makes a Gaussian kernel on the codes, which enters a kernel model as one
+     more view (:func:`cmfqsar.mixing.with_views`), so the model stays a kernel model.
+
+Without the variational option, :meth:`FieldAutoencoder.sample` draws a code from the Gaussian
+fitted to the training codes. That is the pre-image entry point the design items need; it is not
+a prior, and it is labelled as what it is.
 
 Using it
 --------
@@ -373,9 +384,12 @@ class LandmarkEncoder(_Base):
     orders of magnitude and the first layer cannot see the small ones.
     """
 
-    def __init__(self, n_features: int, code: int, hidden: Sequence[int] = (256, 256)):
+    def __init__(self, n_features: int, code: int, hidden: Sequence[int] = (256, 256),
+                 variational: bool = False):
         super().__init__()
-        self.net = _mlp([int(n_features), *[int(h) for h in hidden]], int(code))
+        # a variational encoder gives a mean and a log-variance for every dimension of the code
+        self.net = _mlp([int(n_features), *[int(h) for h in hidden]],
+                        int(code) * (2 if variational else 1))
         self.register_buffer("mean_", torch.zeros(int(n_features)))
         self.register_buffer("sd_", torch.ones(int(n_features)))
 
@@ -426,7 +440,8 @@ class FieldAutoencoder(_Base):
     def __init__(self, geom: FieldGeometry, n_features: int, code: int = 8, n_pseudo: int = 32,
                  hidden: Sequence[int] = (256, 256), radius: float = PSEUDO_RADIUS,
                  box: Sequence[float] = (10.0, 10.0, 5.0),
-                 weight_scale: Optional[Sequence[float]] = None, seed: int = 0):
+                 weight_scale: Optional[Sequence[float]] = None, seed: int = 0,
+                 variational: bool = False):
         require()
         if seed is not None:
             torch.manual_seed(int(seed))
@@ -434,7 +449,8 @@ class FieldAutoencoder(_Base):
         self.geom = geom
         self.code_dim = int(code)
         self.radius = float(radius)
-        self.encoder = LandmarkEncoder(n_features, code, hidden)
+        self.variational = bool(variational)
+        self.encoder = LandmarkEncoder(n_features, code, hidden, variational=self.variational)
         self.decoder = PseudoAtomDecoder(code, n_pseudo, geom.n_fields, hidden, box, weight_scale)
         self.register_buffer("code_mean_", torch.zeros(int(code)))
         self.register_buffer("code_sd_", torch.ones(int(code)))
@@ -444,15 +460,38 @@ class FieldAutoencoder(_Base):
     def n_pseudo(self) -> int:
         return self.decoder.n_pseudo
 
+    def encode(self, features, sample: bool = False):
+        """(code, mean, log-variance) of every row of `features`.
+
+        A plain autoencoder has no spread, and the last two are None. A variational one returns
+        its mean as the code, or a draw around it when `sample` is true, which is what training
+        uses so that the decoder meets the spread of the prior.
+        """
+        out = self.encoder(features)
+        if not self.variational:
+            return out, None, None
+        mean, logvar = out[..., :self.code_dim], torch.clamp(out[..., self.code_dim:], -10.0, 5.0)
+        if sample:
+            return mean + torch.exp(0.5 * logvar) * torch.randn_like(mean), mean, logvar
+        return mean, mean, logvar
+
     def forward(self, features):
         """(positions, weights) of the pseudo-atoms of every row of `features`."""
-        return self.decoder(self.encoder(features))
+        code, _m, _lv = self.encode(features, sample=self.training and self.variational)
+        return self.decoder(code)
+
+    def kl_distance(self, features):
+        """The Kullback-Leibler distance of every row's code distribution to the standard normal."""
+        _c, mean, logvar = self.encode(features)
+        if mean is None:
+            return torch.zeros(features.shape[0], dtype=features.dtype, device=features.device)
+        return 0.5 * (mean.pow(2) + torch.exp(logvar) - logvar - 1.0).sum(dim=-1)
 
     def _radii(self, positions):
         return torch.full(positions.shape[:-1], self.radius, dtype=positions.dtype,
                           device=positions.device)
 
-    def squared_error(self, features, coords, weights, radii, self_k):
+    def squared_error(self, features, coords, weights, radii, self_k, with_kl: bool = False):
         """``||f - f'||^2`` of every molecule of the batch, in the field Hilbert space.
 
         The three terms are each of the size of ``k(f, f)`` and their sum is much smaller, so the
@@ -461,10 +500,18 @@ class FieldAutoencoder(_Base):
         of magnitude below anything measured here.  A fit that has to go below that must be run
         in double precision.
         """
-        positions, w = self(features)
+        if with_kl:
+            code, mean, logvar = self.encode(features, sample=self.variational)
+            positions, w = self.decoder(code)
+            kl = (0.5 * (mean.pow(2) + torch.exp(logvar) - logvar - 1.0).sum(dim=-1)
+                  if mean is not None else torch.zeros_like(self_k))
+        else:
+            positions, w = self(features)
         rp = self._radii(positions)
         cross = overlap(coords, weights, radii, positions, w, rp, self.geom)
         own = overlap(positions, w, rp, positions, w, rp, self.geom)
+        if with_kl:
+            return self_k - 2.0 * cross + own, positions, w, kl
         return self_k - 2.0 * cross + own, positions, w
 
     def relative_error(self, features, coords, weights, radii, self_k):
@@ -483,7 +530,7 @@ class FieldAutoencoder(_Base):
             for lo in range(0, len(f), int(batch)):
                 hi = min(lo + int(batch), len(f))
                 x = torch.as_tensor(f[lo:hi], dtype=torch.float32)
-                out[lo:hi] = self.encoder(x).detach().cpu().numpy()
+                out[lo:hi] = self.encode(x)[0].detach().cpu().numpy()
         return out
 
     def pre_image(self, code: Sequence[float], name: str = "pseudo") -> MoleculeFields:
@@ -505,19 +552,28 @@ class FieldAutoencoder(_Base):
             self.code_sd_.copy_(torch.as_tensor(np.where(sd > 1e-12, sd, 1.0),
                                                 dtype=self.code_sd_.dtype))
 
-    def sample(self, n: int = 1, seed: Optional[int] = 0,
-               spread: float = 1.0) -> List[MoleculeFields]:
-        """`n` decoded fields from codes drawn around the training codes.
+    def sample(self, n: int = 1, seed: Optional[int] = 0, spread: float = 1.0,
+               prior: Optional[str] = None) -> List[MoleculeFields]:
+        """`n` decoded fields from codes drawn at random.
 
-        This is **not** the variational prior of version (iii) of the item: the codes are drawn
-        from an independent Gaussian fitted to the training codes, which says nothing about
-        whether the region between two codes decodes to anything sensible.  It is the pre-image
-        entry point the design items need, and it is labelled as what it is.
+        `prior` is "standard" (the standard normal that a variational autoencoder was trained
+        towards) or "fitted" (an independent Gaussian fitted to the training codes). The default
+        is "standard" for a variational autoencoder and "fitted" for a plain one. A fitted
+        Gaussian is **not** a prior: it says nothing about whether the region between two codes
+        decodes to anything sensible. It is the pre-image entry point the design items need, and
+        it is labelled as what it is.
         """
         require()
+        which = prior or ("standard" if self.variational else "fitted")
+        if which not in ("standard", "fitted"):
+            raise ValueError(f"unknown prior {prior!r}; use 'standard' or 'fitted'")
         rng = np.random.RandomState(seed if seed is not None else 0)
-        mean = self.code_mean_.detach().cpu().numpy()
-        sd = self.code_sd_.detach().cpu().numpy() * float(spread)
+        if which == "standard":
+            mean = np.zeros(self.code_dim)
+            sd = np.full(self.code_dim, float(spread))
+        else:
+            mean = self.code_mean_.detach().cpu().numpy()
+            sd = self.code_sd_.detach().cpu().numpy() * float(spread)
         out = []
         for i in range(int(n)):
             out.append(self.pre_image(mean + sd * rng.randn(len(mean)), name=f"sample{i}"))
@@ -600,7 +656,8 @@ def fit(ae: "FieldAutoencoder", features: np.ndarray, tens: FieldTensors,
         epochs: int = 200, batch: int = 128, lr: float = 1e-3, weight_decay: float = 0.0,
         repulsion: float = 0.0, min_distance: float = 0.75, patience: int = 20,
         loss: str = "relative", seed: int = 0,
-        progress: Optional[Callable[[str, float], None]] = None) -> Training:
+        progress: Optional[Callable[[str, float], None]] = None,
+        beta: float = 0.0, noisy: Optional[np.ndarray] = None) -> Training:
     """Fit the autoencoder by Adam on the closed-form reconstruction loss.
 
     `loss` is "relative" -- the mean of ``||f - f'||^2 / ||f||^2`` -- or "absolute", the mean of
@@ -610,10 +667,25 @@ def fit(ae: "FieldAutoencoder", features: np.ndarray, tens: FieldTensors,
     measures.  `repulsion` weights the penalty of :func:`_repulsion`, which keeps pseudo-atoms
     from collapsing onto one position.
 
+    `beta` is the weight of the Kullback-Leibler distance of a variational autoencoder to its
+    standard normal prior; it is ignored by a plain one.
+
+    `noisy` makes the fit a **denoising** one (version (ii) of the item). It holds the features
+    of corrupted copies of every molecule, shape ``(copies, molecules, features)``, in the order
+    of `features`. In every step each molecule of the batch is encoded from one copy chosen at
+    random, the clean molecule being one of the choices, and the target is always the clean
+    field. Validation uses the clean features, so the epoch that is kept is the best one at
+    reconstructing a clean molecule.
+
     The state of the best epoch on `valid_rows` is restored at the end, so the returned model is
     the one the validation part chose and not the one the last epoch left.
     """
     require()
+    if noisy is not None:
+        noisy = np.asarray(noisy, float)
+        if noisy.ndim != 3 or noisy.shape[1:] != np.asarray(features).shape:
+            raise ValueError(f"noisy must be (copies, {np.asarray(features).shape[0]}, "
+                             f"{np.asarray(features).shape[1]}), not {noisy.shape}")
     if loss not in ("relative", "absolute"):
         raise ValueError(f"unknown loss {loss!r}; use 'relative' or 'absolute'")
     torch.manual_seed(int(seed))
@@ -639,10 +711,12 @@ def fit(ae: "FieldAutoencoder", features: np.ndarray, tens: FieldTensors,
         seen = 0
         for part in batches(order, batch):
             opt.zero_grad(set_to_none=True)
-            x, c, w, r, k = _batch(ae, feats, tens, part)
-            sq, positions, _pw = ae.squared_error(x, c, w, r, k)
+            x, c, w, r, k = _batch(ae, feats, tens, part, noisy=noisy, rng=rng)
+            sq, positions, _pw, kl = ae.squared_error(x, c, w, r, k, with_kl=True)
             value = sq / k if loss == "relative" else sq
             objective = value.mean()
+            if ae.variational and beta:
+                objective = objective + float(beta) * kl.mean()
             if repulsion:
                 objective = objective + float(repulsion) * _repulsion(positions,
                                                                       min_distance).mean()
@@ -677,12 +751,23 @@ def fit(ae: "FieldAutoencoder", features: np.ndarray, tens: FieldTensors,
 
 
 def _batch(ae: "FieldAutoencoder", features: np.ndarray, tens: FieldTensors,
-           rows: Sequence[int]):
-    """The tensors of one batch of molecules, trimmed to the atoms those molecules really have."""
+           rows: Sequence[int], noisy: Optional[np.ndarray] = None, rng=None):
+    """The tensors of one batch of molecules, trimmed to the atoms those molecules really have.
+
+    With `noisy`, the input of every molecule is the features of one copy chosen at random
+    among the corrupted ones and the clean one; the field to reconstruct is the clean one.
+    """
     idx = np.asarray(rows, int)
     a = int(tens.counts[idx].max())
     f32 = torch.float32
-    x = torch.as_tensor(np.asarray(features, float)[idx], dtype=f32)
+    feats = np.asarray(features, float)[idx]
+    if noisy is not None:
+        pick = rng.randint(0, noisy.shape[0] + 1, size=len(idx))       # 0 is the clean molecule
+        for c in range(noisy.shape[0]):
+            sel = pick == c + 1
+            if sel.any():
+                feats[sel] = noisy[c][idx[sel]]
+    x = torch.as_tensor(feats, dtype=f32)
     c = torch.as_tensor(tens.coords[idx, :a], dtype=f32)
     w = torch.as_tensor(tens.weights[idx, :a], dtype=f32)
     r = torch.as_tensor(tens.radii[idx, :a], dtype=f32)
@@ -723,6 +808,100 @@ def decode_rows(ae: "FieldAutoencoder", features: np.ndarray, rows: Sequence[int
             pos[lo:lo + len(part)] = p.cpu().numpy()
             wts[lo:lo + len(part)] = w.cpu().numpy()
     return pos, wts
+
+
+# --------------------------------------------------------------------------- #
+# Corrupted molecules, overlap matrices and the code kernel (versions ii to iv)
+# --------------------------------------------------------------------------- #
+
+
+def corrupt(tens: FieldTensors, rows: Sequence[int], seed: int = 0, drop: float = 0.1,
+            jitter: float = 0.1, min_atoms: int = 3) -> AtomTable:
+    """A corrupted copy of every molecule of `rows`, as one table of atoms.
+
+    Every atom is removed with probability `drop` (at least `min_atoms` stay, the ones with the
+    largest random draw) and every atom that stays is moved by a Gaussian step of `jitter`
+    angstrom in each direction. The weights and the radii of the atoms that stay are not
+    changed. This is the noise of version (ii): a pose that is a little different and a few
+    atoms that are not there, which is the kind of difference two conformations of a molecule
+    or two alignments of a series make.
+    """
+    rng = np.random.RandomState(int(seed))
+    mols: List[MoleculeFields] = []
+    for i in np.asarray(rows, int):
+        k = int(tens.counts[i])
+        keep = rng.rand(k) >= float(drop)
+        if keep.sum() < min(int(min_atoms), k):
+            keep[np.argsort(-rng.rand(k))[:min(int(min_atoms), k)]] = True
+        x = tens.coords[i, :k][keep] + float(jitter) * rng.randn(int(keep.sum()), 3)
+        mols.append(pre_image_fields(x, tens.weights[i, :k][keep], PSEUDO_RADIUS,
+                                     tens.names[int(i)]))
+        mols[-1].radii = np.asarray(tens.radii[i, :k][keep], float)
+    return AtomTable.from_molecules(mols)
+
+
+def overlap_matrix(a: Tuple[np.ndarray, np.ndarray, np.ndarray],
+                   b: Tuple[np.ndarray, np.ndarray, np.ndarray], geom: FieldGeometry,
+                   block: int = 16, grad: bool = False):
+    """The joint overlap of every set of atoms of `a` with every set of atoms of `b`.
+
+    Each side is a tuple ``(coordinates (N, P, 3), weights (N, P, F), radii (N, P))`` of arrays
+    or tensors; the sets of one side may have padded atoms, as in :class:`FieldTensors`. The
+    result is an ``(Na, Nb)`` tensor, built block by block so that the memory stays small. With
+    `grad` the first side may be a tensor that needs a gradient, and so may the result; without
+    it the result is a NumPy array.
+    """
+    require()
+
+    def as_t(v):
+        return v if torch.is_tensor(v) else torch.as_tensor(np.asarray(v, float),
+                                                            dtype=torch.float32)
+
+    xa, wa, ra = (as_t(v) for v in a)
+    xb, wb, rb = (as_t(v) for v in b)
+    rows = []
+    ctx = torch.enable_grad() if grad else torch.no_grad()
+    with ctx:
+        for lo in range(0, xb.shape[0], int(block)):
+            hi = min(lo + int(block), xb.shape[0])
+            rows.append(overlap(xa.unsqueeze(1), wa.unsqueeze(1), ra.unsqueeze(1),
+                                xb[lo:hi].unsqueeze(0), wb[lo:hi].unsqueeze(0),
+                                rb[lo:hi].unsqueeze(0), geom))
+        out = torch.cat(rows, dim=1)
+    return out if grad else out.detach().cpu().numpy().astype(float)
+
+
+def decoded_arrays(ae: "FieldAutoencoder", features: np.ndarray, rows: Sequence[int]):
+    """The decoded fields of `rows` as the ``(coordinates, weights, radii)`` of the overlap."""
+    pos, wts = decode_rows(ae, features, rows)
+    return pos, wts, np.full(pos.shape[:2], float(ae.radius))
+
+
+def tensor_arrays(tens: FieldTensors, rows: Sequence[int]):
+    """The ``(coordinates, weights, radii)`` of `rows`, trimmed to their largest atom count."""
+    idx = np.asarray(rows, int)
+    a = int(tens.counts[idx].max())
+    return tens.coords[idx, :a], tens.weights[idx, :a], tens.radii[idx, :a]
+
+
+def code_kernel(A: np.ndarray, B: Optional[np.ndarray] = None,
+                width: Optional[float] = None) -> Tuple[np.ndarray, float]:
+    """A Gaussian kernel on codes, ``exp(-|a - b|^2 / (2 s^2))``, and the width s it used.
+
+    When `width` is not given it is the median distance between the rows of `A`, which makes the
+    kernel a view that neither sees everything as equal nor everything as different. This is the
+    view of version (iv): it enters a kernel model through :func:`cmfqsar.mixing.with_views`.
+    """
+    A = np.asarray(A, float)
+    Bm = A if B is None else np.asarray(B, float)
+    if width is None:
+        sub = A[:min(len(A), 2000)]
+        d = np.sqrt(np.maximum(((sub[:, None, :] - sub[None, :, :]) ** 2).sum(-1), 0.0))
+        iu = np.triu_indices(len(sub), 1)
+        width = float(np.median(d[iu])) if len(iu[0]) else 1.0
+        width = width if width > 1e-12 else 1.0
+    d2 = ((A[:, None, :] - Bm[None, :, :]) ** 2).sum(-1)
+    return np.exp(-d2 / (2.0 * float(width) ** 2)), float(width)
 
 
 # --------------------------------------------------------------------------- #

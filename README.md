@@ -2303,6 +2303,24 @@ gate (a) is what loses gate (b) -- a decoder trained to reconstruct every field 
 molecules unlike the training set, so reconstructing well stops meaning being near it. Use the
 one-class scores of `cmfqsar.oneclass` for the domain and the decoder for the pre-image.
 
+Plan item E11 lists three more versions of the autoencoder, measured on 4 December 2026 on COMPAS-1D
+(`benchmarks/run_fieldae_versions.py`). A **denoising** decoder, trained to give the clean field of a
+molecule with atoms removed and moved, does not help: a model on its decoded fields has a mean
+absolute error of 0.176 eV against 0.145 eV on the raw fields, so the gate is not met. A
+**variational** decoder (`FieldAutoencoder(variational=True)`) gives samples that lie slightly
+closer to the training set than a fitted Gaussian does (cosine overlap 0.970 against 0.961), and 20
+steps along the gradient of a fitted model lower the measured gap of the matching molecule by 0.076 eV
+(interval -0.134 to -0.020), where the model predicts 1.5 eV; the gate is met by small margins. The
+code as one more **kernel view** lowers the error with 200 and 1,000 labelled molecules by 0.010 and
+0.017 eV, so that gate is met as written, but two controls without an autoencoder lower it by more
+(a Gaussian kernel on the field distance: 0.018 and 0.035 eV), so the gain is not what the
+autoencoder learned.
+
+```bash
+python benchmarks/run_fieldae_versions.py --stage noise    # then train, gate_ii, gate_iii, gate_iv
+python benchmarks/run_fieldae_versions.py --report         # results/fieldae_versions/table.md
+```
+
 ### GRID-like probe fields
 
 *Probe fields* (`--probes water,carbonyl`) add a field per probe: what a water, methyl, carbonyl
