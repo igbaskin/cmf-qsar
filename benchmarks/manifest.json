@@ -1,6 +1,6 @@
 {
- "commit": "29d4fb8e3bb6c9389ca7409cb402c9db6a3db2c0",
- "created": "2026-12-04T23:46:50",
+ "commit": "d4ff7f4a781e5ca484a59486534a32d34f2a78a5",
+ "created": "2026-12-05T00:03:08",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -1414,6 +1414,46 @@
    "bytes": 13660,
    "sha256": "f941b082772fad699a250676c4160da6c329bf50a0c755c4fac87c64da594c83"
   },
+  "examples/hostguest/README.md": {
+   "bytes": 2331,
+   "sha256": "966ae7417150322534232da0d046c0ce6770805dbd581486c3d12f0e3db12eb9"
+  },
+  "examples/hostguest/cb8.csv": {
+   "bytes": 3806,
+   "sha256": "8a9749424a585a110e94fbfdd7da666881a21314b0072ceddfd3717e92281937"
+  },
+  "examples/hostguest/cb8_drugs.csv": {
+   "bytes": 2079,
+   "sha256": "6b8b51cc765bf2a8fafc67a821081ba11c5b9224c96688dc44b2172e46f44173"
+  },
+  "examples/hostguest/checksums.txt": {
+   "bytes": 504,
+   "sha256": "7fb0b9c9a28f2301391ff9e1294dc3bc6da742294db23fca38306a89bb931bdb"
+  },
+  "examples/hostguest/exo_octa_acid.csv": {
+   "bytes": 1754,
+   "sha256": "3cbeb8eb7ddcd7d97f28f8db0692d719bed7c324aac7ad821b1a42c89b9f36d9"
+  },
+  "examples/hostguest/octa_acid.csv": {
+   "bytes": 2858,
+   "sha256": "0d8b879b53b7d30209b8ec733624f1595ac38463b6db721d4acba81d672052a6"
+  },
+  "examples/hostguest/teetoa.csv": {
+   "bytes": 965,
+   "sha256": "9ad3139dea13319f4a4d908bcd60df7109d6c3133724ef01d646d0fd785876f3"
+  },
+  "examples/hostguest/temoa.csv": {
+   "bytes": 2631,
+   "sha256": "81466f77206244aa22afb8c512eff2d270392e1ba0fb44717ef82bb1aa9efba3"
+  },
+  "examples/hostguest/trimertrip.csv": {
+   "bytes": 3858,
+   "sha256": "da96034c0293097ecdd35167470c7423d8b0a85dd75b83c6bde71139c5af5c4c"
+  },
+  "examples/hostguest/wp6.csv": {
+   "bytes": 3367,
+   "sha256": "ee6363a1fc2922a263c90ed8a62b6302aada50138a01e0540fe3f8c88d3fb627"
+  },
   "examples/litpcba/ESR1_ant.sdf": {
    "bytes": 323259,
    "sha256": "4357bb86c100c7bd382a93780f21fc9a650b38bbc0f79a6cada8161d8e037910"
@@ -1529,6 +1569,10 @@
   "examples/make_host_structures.py": {
    "bytes": 4978,
    "sha256": "c2d8e3d8b1541f0e354cd426ad415b58f536a820c2f47e92ca1064922addfc2f"
+  },
+  "examples/make_hostguest_examples.py": {
+   "bytes": 15794,
+   "sha256": "83dc0a6dd743a2d93d0e39ac7a54cfc1d3e3469c61acd4c4e0181730327e7f6c"
   },
   "examples/make_litpcba_examples.py": {
    "bytes": 12863,
@@ -4475,6 +4519,8 @@
   "benchmarks/results/host_pocket/beta.json": "f7b76adb515241408fe237ad95507b09071d6dbd1cc786455ef1484cc4a2d1cb",
   "benchmarks/results/host_pocket/gamma.json": "b0a3b62310603e04566a59c4fa55060ae30acff0e81189fdf6c60d02b5706a38",
   "benchmarks/results/host_pocket/table.md": "997275d5c6471b86637711c1699b2068e8b382dc2ada8bc9eee86a57b3184684",
+  "benchmarks/results/hostguest/hostguest.json": "4e6f1abf0c40c7c2bc027289f11aab2dd4cf388a6d19fee15f617bac5e1c2e8e",
+  "benchmarks/results/hostguest/table.md": "2b891f0463662846055556c974ca89a6d5454f31d064b19cb37844bf7cb82f9d",
   "benchmarks/results/hsic/calibration.json": "fac3df95ce33c611746f5e6b5085527f56f23bef1aae88b208084b812a4c4998",
   "benchmarks/results/hsic/ether.json": "c510b3608e09651e07ed59eb49f7af3d6f357c1455c4a05f629075b29c79a1a8",
   "benchmarks/results/hsic/real.json": "7f78b9cd95208277c9600608ed081c25e6c8979b268727b91ed8796bfb50ad41",
