@@ -2321,6 +2321,18 @@ python benchmarks/run_fieldae_versions.py --stage noise    # then train, gate_ii
 python benchmarks/run_fieldae_versions.py --report         # results/fieldae_versions/table.md
 ```
 
+A Gaussian kernel added to the field kernel as one more view (the form of the last control of E11) was
+then measured on eight larger sets, `benchmarks/run_gauss_view.py`: logP, solubility, boiling point
+and vapour pressure, with 100, 300 and 1,000 labelled compounds. Its weight is set by the evidence and
+no width is searched. It lowers the error on all eight sets, by 8.6 % on average at the largest size
+(1.7 % with 100 labels, 6.5 % with 300, 9.7 % with 1,000), and it stays 0.1 % behind the Gaussian layer
+with a searched width, so it confirms the layer and does not improve on it.
+
+```bash
+python benchmarks/run_gauss_view.py            # about 16 minutes, needs the cached features of
+python benchmarks/run_gauss_view.py --report   # the logp, solubility, boiling and vapour benchmarks
+```
+
 ### GRID-like probe fields
 
 *Probe fields* (`--probes water,carbonyl`) add a field per probe: what a water, methyl, carbonyl

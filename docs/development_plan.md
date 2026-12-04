@@ -2345,6 +2345,21 @@ fingerprint along the trajectory. Both are reported, not measured, under rule 5.
   not part of this item: a Gaussian kernel on the field distance, mixed in by evidence, lowers
   the error by 9 % at 200 labels and 22 % at 1,000 on COMPAS-1D. It has not been tried on any
   other set, and no claim is made until it has.
+  **The Gaussian view on eight sets, measured 4 December 2026.** The Gaussian layer was already
+  known (`docs/benchmark.md`: +0.027 in q2 on about 86 sets), so the open part was the form of
+  the control: a Gaussian kernel as one more term, with its weight set by the evidence and no
+  width searched. `benchmarks/run_gauss_view.py` measures it against the linear kernel and
+  against the searched layer on eight logP, solubility, boiling-point and vapour-pressure sets
+  (1,002 to 4,059 compounds), with 100, 300 and 1,000 labelled compounds and ten draws each,
+  the cosine-normalised field autocorrelation kernel of the logP benchmark at one width per
+  set. The gate was written before the first run: the interval of mixed view minus linear
+  below zero on at least 6 of 8 sets, a mean relative change of at most -3 %, and at most 2 %
+  behind the searched layer. **The gate is met:** 8 of 8 sets, -8.6 % at the largest size of
+  each set, +0.1 % against the searched layer (-8.7 % against linear). The gain grows with the
+  labels: -1.7 % at 100, -6.5 % at 300, -9.7 % at 1,000 (three sets), from -18.6 % on the
+  PHYSPROP boiling points to -2.6 % on the eChemPortal vapour pressures. So the form works as
+  the searched layer does and needs no width search; it is not better than the layer. A
+  program option for it is possible and is not built (`results/gauss_view/table.md`).
 
 ## F. Interpretation (months 4 to 9)
 

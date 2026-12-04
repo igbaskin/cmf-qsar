@@ -8024,8 +8024,7 @@ lies below zero.) The gate of item E10 is met as it was written: the interval of
 lies below zero at both sizes. But both controls gain more than the code does. So the gain does not
 come from anything the autoencoder learned. It comes from adding a Gaussian-shaped kernel to the
 overlap kernel. A Gaussian kernel on the field distance lowers the error by 9 % at 200 labels and
-by 22 % at 1,000 labels on this set. It has been measured on no other set, and no claim is made
-for it until it has.
+by 22 % at 1,000 labels on this set. The next section measures it on eight other sets.
 
 **What is kept.** Nothing is built on the denoising or the semi-supervised version (rule 5). The
 variational option, `sample` from the standard normal prior and `pre_image` stay in
@@ -8035,6 +8034,67 @@ molecule, and a steered field leaves the region of real molecules.
 ```bash
 python benchmarks/run_fieldae_versions.py --stage noise     # then train, gate_ii, gate_iii, gate_iv
 python benchmarks/run_fieldae_versions.py --report          # results/fieldae_versions/table.md
+```
+
+### A Gaussian kernel as one more view of the field kernel
+
+The control of the last section raised a question. The Gaussian layer itself is old: the
+benchmark of the literature sets (`docs/benchmark.md`) measured it on about 86 sets, and it
+raised the cross-validated q² by 0.027 on average. What the control did was different in form.
+The Gaussian kernel was not a replacement of the linear kernel. It was one more term of the sum
+of kernels. Its weight was set by the evidence (the marginal likelihood), and its width was not
+searched. The benchmark `run_gauss_view.py` asks whether that form works on other sets.
+
+Three models use the same kernel: the cosine-normalised field autocorrelation kernel K of the
+logP benchmark (five fields, one width per set, chosen on pool compounds only). Its diagonal is
+one, so the squared distance of two molecules in the field space is d² = 2 − 2K.
+
+| Model | Kernel | What is chosen by the evidence |
+|---|---|---|
+| linear | K | the ridge |
+| searched layer | exp(−g d²) in place of K | g (five values around the median width) and the ridge |
+| mixed view | h₁ K + h₂ exp(−g d²), g at the median width | h₁, h₂ and the ridge; no width is searched |
+
+The eight sets have 1,002 to 4,059 compounds: logP (Huuskonen, class P of SangsterLogP),
+solubility (Delaney, the reliable part of AqSolDB), boiling point (the PHYSPROP training part,
+eChemPortal) and vapour pressure (the same two sources). A random fifth of each set is the
+test block. The labelled compounds are drawn from the rest, 100, 300 and 1,000 of them (a size is
+used only if it is at most half of the rest), ten draws each. The gate was fixed before the first
+run. It has three parts, judged at the largest size of each set: (a) the mixed view lowers the
+mean absolute error, with the whole 95 % interval below zero, on at least 6 of the 8 sets; (b) the
+mean relative change of the error is at most −3 %; (c) the mixed view is at most 2 % worse than
+the searched layer, as a mean over the sets.
+
+**The gate is met.** The mixed view lowers the error on all 8 sets (the interval lies below zero
+on every one), by 8.6 % on average at the largest size. The searched layer lowers it by 8.7 %, so
+the mixed view is 0.1 % behind it. The gain grows with the number of labelled compounds:
+
+| Labelled compounds | Sets | Mixed view against linear | Searched layer against linear |
+|---:|---:|---:|---:|
+| 100 | 8 | −1.7 % | −2.0 % |
+| 300 | 8 | −6.5 % | −6.5 % |
+| 1,000 | 3 | −9.7 % | −9.7 % |
+
+The range at 1,000 labels is wide: −18.6 % on the boiling points of PHYSPROP, −8.0 % on class P
+of the logP sets and −2.6 % on the eChemPortal vapour pressures. With 100 labels the gain is
+small, and on the eChemPortal vapour pressures it is zero within the noise (+0.2 %; the
+difference of the errors is +0.0034 with an interval of −0.0005 to +0.0073). The weight of the Gaussian term in the mixed kernel rises with the number
+of labels, from 0.14 to 0.55 at 100 labels to 0.42 to 0.90 at 1,000.
+
+**What this says.** The result confirms the Gaussian layer on a different kind of model and
+shows one small gain: the mixed view needs no search for the width, and it reaches the error of
+the searched layer. It is not better than the searched layer, and it is not a new kind of gain.
+The gain of the control in the last section (9 % and 22 % on COMPAS-1D) is of the same order as
+the gains here. **Limits.** One kernel only (the invariant autocorrelation kernel, not the
+grid-free overlap kernel of COMPAS), one width per set, the evidence in place of the
+cross-validation that the program uses for the layer, a fixed test fifth and ten draws. The
+sizes of 1,000 labels exist on three sets only. No other model (fingerprints, a neural network)
+was compared. The program has no option for the mixed view; `--kernel-layer gauss` remains the
+way to use the layer.
+
+```bash
+python benchmarks/run_gauss_view.py                  # all eight sets (about 16 minutes)
+python benchmarks/run_gauss_view.py --report         # results/gauss_view/table.md
 ```
 
 # Classification and virtual screening

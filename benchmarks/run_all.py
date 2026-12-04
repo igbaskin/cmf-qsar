@@ -104,6 +104,8 @@ class Benchmark:
     needs: Optional[str] = None                  # "data-root" | "orca" | "xtb" | "openmm" | ...
                                                  # | "pybamm" (not in requirements-lock.txt)
                                                  # | "vasp" (VASP and ORCA grids in the cache)
+                                                 # | "features" (field features that other
+                                                 # benchmarks keep in benchmarks/cache)
                                                  # | "uma" (the UMA potential in the WSL
                                                  # environment of examples/corrosion_fe110,
                                                  # with a GPU)
@@ -1384,6 +1386,23 @@ def registry() -> List[Benchmark]:
                   report=lambda: _write_table("fieldae_versions",
                                               _mod("run_fieldae_versions").write_table()),
                   tables=["fieldae_versions/table.md"]),
+        Benchmark("gauss_view",
+                  "a Gaussian kernel added to the field kernel as one more view, with the "
+                  "weights set by the evidence and no width searched, against the linear "
+                  "kernel and the searched Gaussian layer, on eight logP, solubility, "
+                  "boiling-point and vapour-pressure sets with 100, 300 and 1,000 labels "
+                  "(reads the field features that the logp, solubility, boiling and vapour "
+                  "benchmarks keep in benchmarks/cache)",
+                  "run_gauss_view.py", "gauss_view", compute=[[]],
+                  # the cached features are not in the repository, so a reproduction run
+                  # cannot start it
+                  needs="features",
+                  # measured on one thread: 16 minutes, most of it in the draws of the sets
+                  # with 1,000 labels
+                  minutes="16",
+                  report=lambda: _write_table("gauss_view",
+                                              _mod("run_gauss_view").write_table()),
+                  tables=["gauss_view/table.md"]),
         Benchmark("solvent",
                   "is a ligand's water worth a field of its own",
                   "run_solvent.py", "solvent", compute=[[]],
