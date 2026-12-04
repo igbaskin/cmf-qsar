@@ -1,0 +1,13 @@
+smiles,name,activity,logK,dG_kcal_mol,dG_error,n_values,spread,host,medium,pH,T_K,n_fitted,charge,smiles_neutral,smiles_given,repaired,source,id
+C=CCC(C)(C)C(=O)[O-],"2,2-dimethyl-4-pentenoic acid",3.0294,3.0294,-4.13,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,C=CCC(C)(C)C(=O)O,C=CCC(C)(C)C(O)=O,,SAMPL6,TEMOA-G7
+C=CC[C@@H](C)C(=O)[O-],2-methyl-4-pentenoic acid,3.0531,3.0531,-4.16,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,C=CC[C@@H](C)C(=O)O,C=CC[C@H](C(O)=O)C,,SAMPL6,TEMOA-G5
+CC(C)CCC(=O)[O-],4-methylpentanoic acid,3.9590,3.9590,-5.40,0.03,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,CC(C)CCC(=O)O,OC(CCC(C)C)=O,,SAMPL6,TEMOA-G6
+C=CCCCC(=O)[O-],5-hexenoic acid,4.1072,4.1072,-5.60,0.04,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,C=CCCCC(=O)O,C=CCCCC(O)=O,,SAMPL6,TEMOA-G3
+O=C([O-])CC1CCCC1,cyclopentyl acetic acid,4.3439,4.3439,-5.92,0.02,2,0.2066,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,O=C(O)CC1CCCC1,OC(CC1CCCC1)=O,,SAMPL6+SAMPL8,TEMOA-G0+TEMOA-G3
+CCC/C=C/C(=O)[O-],trans-2-hexenoic acid,4.3802,4.3802,-5.97,0.04,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,CCC/C=C/C(=O)O,O=C(O)/C=C/CCC,,SAMPL6,TEMOA-G1
+Cc1ccc(C(=O)[O-])cc1,p-toluic acid,4.8921,4.8921,-6.67,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,Cc1ccc(C(=O)O)cc1,Cc1ccc(cc1)C(=O)O,,SAMPL8,TEMOA-G5
+C=C(C)[C@@H]1CC=C(C(=O)[O-])CC1,(s)-(-)-perillic acid,4.9912,4.9912,-6.81,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,C=C(C)[C@@H]1CC=C(C(=O)O)CC1,OC(C1=CC[C@@H](C(C)=C)CC1)=O,,SAMPL6,TEMOA-G2
+O=C([O-])c1cc2ccccc2cc1[O-],3-hydroxy-2-napththoic acid,5.1139,5.1139,-6.96,0.05,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-2,O=C(O)c1cc2ccccc2cc1O,c1ccc2cc(c(cc2c1)C(=O)O)O,,SAMPL8,TEMOA-G1
+O=C([O-])c1ccc2c(c1)OCO2,piperonylic acid,5.6628,5.6628,-7.72,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,O=C(O)c1ccc2c(c1)OCO2,c1cc2c(cc1C(=O)O)OCO2,,SAMPL8,TEMOA-G4
+CC(C)=CCC[C@H](C)CC(=O)[O-],(s)-(-)-citronellic acid,5.7076,5.7076,-7.79,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,CC(C)=CCC[C@H](C)CC(=O)O,C/C(C)=C/CC[C@H](C)CC(O)=O,,SAMPL6,TEMOA-G4
+[O-]c1ccc(Br)cc1,p-bromophenol,6.1703,6.1703,-8.41,0.02,1,0.0000,tetra-endo-methyl octa acid (TEMOA),10 mM sodium phosphate,11.7,298,1,-1,Oc1ccc(Br)cc1,c1cc(ccc1O)Br,,SAMPL8,TEMOA-G2

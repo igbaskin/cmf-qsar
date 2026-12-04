@@ -279,6 +279,14 @@ def registry() -> List[Benchmark]:
                   "run_cyclodextrin.py", "cyclodextrin", compute=[[]], minutes="20",
                   report=lambda: _mod("run_cyclodextrin").report(_r("cyclodextrin/table.md")),
                   tables=["cyclodextrin/table.md"]),
+        Benchmark("hostguest", "guests of synthetic cavity hosts (plan item SC4): 87 guests of "
+                  "eight hosts (octa acids, TEETOA, cucurbit[8]uril, a cucurbituril-like clip, "
+                  "WP6) from the SAMPL6 to SAMPL9 answer sheets, all hosts in one model with the "
+                  "host level removed, the five fields against the water probe, the heavy-atom "
+                  "count and atom-type counts, one guest held out at a time",
+                  "run_hostguest.py", "hostguest", compute=[[]], minutes="1",
+                  report=lambda: _mod("run_hostguest").write_table(),
+                  tables=["hostguest/table.md"]),
         Benchmark("topomer", "aligned CMF against topomer CMF on the Sutherland sets",
                   "run_topomer.py", "topomer", compute=[[]], minutes="20",
                   report=lambda: _mod("run_topomer").report(

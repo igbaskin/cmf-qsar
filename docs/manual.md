@@ -20856,6 +20856,95 @@ were widened twice after first runs chose values at their ends. Building the geo
 minutes on 24 processes (`examples/make_crown_examples.py --build`) and needs xtb; the benchmark
 reads the stored geometries and needs neither.
 
+## Guests of synthetic cavity hosts: the SAMPL sets and the water probe
+
+A *host* is a molecule with a cavity, and a *guest* is a molecule that enters it. Plan item SC4
+asked for a second host family beside the cyclodextrins, prepared by a script with the medium and
+the stoichiometry as columns, and for a first test of the water probe field (see "GRID-like probe
+fields") on binding in water. The hosts are the ones of the SAMPL blind challenges (Mobley, Gilson
+and others): the octa acids of Gibb (OA, TEMOA, exo-OA, TEETOA), cucurbit[8]uril (CB8) and a
+cucurbituril-like clip (TrimerTrip) of Isaacs, and the water-soluble pillar[6]arene WP6 of
+Isaacs. The experimental answer sheets are public (repositories `samplchallenges/SAMPL6` to
+`SAMPL9`, MIT licence). `python examples/make_hostguest_examples.py --fetch` downloads four
+files (about 20 kB) from fixed commits, checks their SHA-256 and writes `examples/hostguest/`
+(8 tables, 87 guests; the built tables are part of the repository, so nothing has to be
+downloaded to run the benchmark).
+
+**What the script keeps and repairs.** The activity is log10 of the association constant K (in
+1/M), as in the cyclodextrin tables. A guest that was measured twice (for example perillic acid
+with OA in two challenges) gets the median, with the spread in its own column. A guest with no
+measured constant is left out (two cases). The free energy of binding, its error, the medium, the
+pH, the temperature and the stoichiometry of the ITC fit are columns; a value that the sheet does
+not give is left empty. The medium is not the same for all hosts: pH 11.5 to 11.7 for the octa
+acids, pH 7.4 for CB8 and WP6. For this reason every structure is written in the charge state of
+its medium with Dimorphite-DL (a carboxylic acid is an anion at pH 11.7, an amine is a cation at
+pH 7.4). The structure before this step stays in `smiles_neutral`, and the text of the answer
+sheet in `smiles_given`. Two kinds of structure in the sheets had to be repaired, by rule and
+with a test: the WP6 sheet writes the counter-ion on the nitrogen (`Cl[NH3]R`, `[NMe3I]`), and
+one cation in the SAMPL7 sheet is drawn as a nitrogen with a carbocation arm. The 18 rows of the
+cyclodextrin derivatives of SAMPL7 are not used: they are two guests on nine hosts, which is a
+series of hosts and not of guests.
+
+**What was measured.** `benchmarks/run_hostguest.py` was written down before its first run. The
+largest host has 16 guests and the smallest has 4, so the guests of all eight hosts are modelled
+together and each guest is held out once. In the *pooled* model the target of a training guest
+is its log K minus the mean of the training guests of its own host; the held-out guest is
+predicted as the mean of the training guests of its host plus the model. This removes the level
+of a host (its cavity and medium) and assumes that what makes a guest bind well is shared by the
+hosts. The *within-host* model needs no such assumption and uses only the other guests of the
+same host. All models are kernel ridge regressions with a fixed ridge of 0.1: the
+rotation-invariant autocorrelation kernel of the five fields (the settings of ND9), the same
+with the water probe added, the water probe alone, atom-type counts, and a straight line in the
+number of heavy atoms. The statistic is the mean squared error in log10 K, and a difference is
+the mean of paired differences with a 95 % bootstrap interval over the guests. The water probe
+*helps* if that interval lies below zero. It *does not help* if the interval lies inside
+±10 % of the error of the five fields. Otherwise the answer is *not resolved*. One figure that was planned as a second report, a rank
+correlation inside each host, was dropped after the first run, because with a guest held out the
+host mean has a rank correlation of −1 by construction.
+
+| Model, all hosts together | Mean squared error | Share of the error of the host mean removed |
+|---|---:|---:|
+| Mean of the host (no model) | 1.788 | 0 % |
+| Heavy-atom count, one line | 1.815 | −1 % |
+| Atom-type counts | 1.956 | −9 % |
+| Five fields | 1.580 | +12 % |
+| Five fields and water probe | 1.572 | +12 % |
+| Water probe alone | 1.742 | +3 % |
+
+* **The water probe does not help.** The difference is −0.008 (95 % interval −0.089 to +0.065),
+  inside the margin of ±0.158. Within a host it is −0.008 (−0.109 to +0.092). At ridge 0.01 and
+  ridge 1 the two field models stay within 0.09 of each other. The data show that the effect, if
+  there is one, is small; they do not show that it is zero.
+* **The five fields are only a little better than no model.** They remove 12 % of the error of the
+  host mean in the pooled model and 21 % within a host. They are better than the heavy-atom count
+  by 0.235 in the mean squared error, but the interval (−0.654 to +0.235) includes zero, so they
+  are not shown to be better. By host, the fields are better than the host mean on five of the
+  eight hosts (TEMOA, exo-OA, TEETOA, CB8, TrimerTrip), level on OA and worse on two (CB8 with
+  drugs of abuse, WP6).
+* **The size of the set limits every statement.** With 87 guests, a difference of about 0.08 in
+  the mean squared error is the smallest that the paired comparison of the two field models can
+  resolve, and the comparison with the heavy-atom count is several times coarser.
+
+**What this says.** On eight hosts with 87 guests the water probe adds nothing that can be seen,
+and the fields predict the binding of a guest only weakly. The probe stays an option (rule 5).
+The result is no evidence against the fields in cavity binding: one conformer per guest, no
+host in the model and one fixed ridge are weak tests, and a larger host family would be needed.
+
+**Limits.** (1) The cucurbit[7]uril tabulation that the plan names (Barrow et al., Chem. Rev.
+115 (2015) 12320) is not open and was not entered. CB7 is not in the tables; only CB8, the clip
+and WP6 stand for the cucurbituril family. (2) The media differ between hosts, and the clip
+sheet gives no medium. (3) The charge state of 3-hydroxy-2-naphthoic acid as a dianion at pH
+11.7 is the choice of the rules of Dimorphite-DL. (4) Guests share a host level that is removed
+by the mean of only 3 to 15 guests. (5) The hosts are not in the model, so a host-specific
+effect of a field cannot be seen. (6) The study of binding with a hydrophobic cavity needs
+the solvent that leaves the cavity, and a field of the guest alone has no term for it.
+
+```bash
+python examples/make_hostguest_examples.py --fetch   # download, check, write examples/hostguest/
+python benchmarks/run_hostguest.py                   # 1 minute
+python benchmarks/run_hostguest.py --report          # results/hostguest/table.md
+```
+
 ## The ion with its shell as the molecule: a solvation complex
 
 The section above models the solvent molecule. For almost every property of an electrolyte the

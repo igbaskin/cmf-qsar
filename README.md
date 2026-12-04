@@ -1202,6 +1202,20 @@ the ring, because the frame leaves the turn about z free. The geometries are hos
 around the ion under a restraint, not energy minima: GFN1-xTB, GFN2-xTB and GFN-FF all draw the
 K⁺-O contact too short.
 
+### Guests of synthetic cavity hosts (SAMPL)
+
+Plan item SC4 (`examples/make_hostguest_examples.py`, `benchmarks/run_hostguest.py`): eight hosts
+of the SAMPL challenges (the octa acids OA, TEMOA, exo-OA and TEETOA; cucurbit[8]uril; the clip
+TrimerTrip; the pillar[6]arene WP6) with 87 guests, prepared from the public answer sheets with
+the medium, the pH, the temperature and the stoichiometry as columns, and the structures written
+in the charge state of the medium (`examples/hostguest/`, MIT-licensed source). The tables are too
+small for one model per host, so one model serves all hosts, with the level of each host removed.
+The five fields remove 12 % of the error of the host mean; they are not shown to be better than a
+line in the heavy-atom count (difference in the mean squared error −0.235, interval −0.654 to
++0.235). The water probe field adds nothing that can be seen: −0.008 (−0.089 to +0.065), inside
+the pre-registered margin of ±10 %. The cucurbit[7]uril tabulation of the plan is not open and is
+not included.
+
 ### Coated particles from structure files
 
 Plan item NT11 (`cmfqsar/periodic.py`, `cmfqsar/cli.py`, the crystal window): the particle

@@ -7653,6 +7653,36 @@ the numbers above; on a series of hosts, the five-field aligned model.
   preparation under rule 6, scripted per set. The first run on each set includes the water probe
   field, which is the closest the field set comes to the hydrophobic effect, so that its value is
   settled by measurement and not by argument.
+  **Done 5 December 2026 for the SAMPL sets; the water probe is settled, cucurbit[7]uril is
+  open.** `examples/make_hostguest_examples.py` downloads four answer sheets of the SAMPL6 to
+  SAMPL9 challenges (repositories `samplchallenges/SAMPL6` to `SAMPL9`, MIT licence; fixed commits,
+  SHA-256 checked) and writes eight tables to `examples/hostguest/`: the octa acids OA, TEMOA,
+  exo-OA and TEETOA, cucurbit[8]uril twice (SAMPL6, and the drugs of abuse of SAMPL8), the clip
+  TrimerTrip and WP6; 87 guests, log10 K as the activity, the median of repeated guests with the
+  spread, and the medium, pH, temperature and ITC stoichiometry as columns (left empty where the
+  sheet gives none). The structures are written in the charge state of the medium with
+  Dimorphite-DL (pH 11.5 to 11.7 for the octa acids, 7.4 for CB8 and WP6). Two kinds of structure
+  in the sheets are repaired by rule, with tests: counter-ions written on the nitrogen (WP6) and
+  one cation drawn with a carbocation arm (SAMPL7). The non-binders (two) and the SAMPL7
+  cyclodextrin derivatives (two guests on nine hosts) are left out. `benchmarks/run_hostguest.py`
+  (1 minute): all hosts in one model, the level of each host removed, each guest held out once,
+  ridge 0.1 fixed; the five fields, the five fields with the water probe, the water probe alone,
+  atom-type counts, a line in the heavy-atom count and the host mean. **Pre-registered gate
+  (in the runner):** the water probe helps if the 95 % interval of the paired difference in the
+  mean squared error is below zero, does not help if it is inside ±10 % of the error of the five
+  fields, and is otherwise not resolved. **Result.** Five fields 1.580, with the water probe
+  1.572, host mean 1.788, heavy-atom count 1.815, counts 1.956. The water probe: −0.008
+  (−0.089 to +0.065), **does not help**; within host −0.008 (−0.109 to +0.092). The five fields
+  against the heavy-atom count: −0.235 (−0.654 to +0.235), not shown better. They remove 12 % of the
+  error of the host mean (21 % within a host) and are better than it on five hosts, level on one
+  and worse on two (CB8 drugs, WP6). The set resolves a difference of about 0.08 between the two
+  field models. The probe stays an option under rule 5. A rank correlation planned as a second
+  reported figure was dropped after the first run, since the host mean has -1.00 by construction
+  when a guest is held out. **Open:** cucurbit[7]uril (the tabulation of Barrow et al., Chem. Rev.
+  115 (2015) 12320, is not open and needs the PDF; Moghaddam et al., J. Am. Chem. Soc. 133 (2011)
+  3570, and the reference scale of Org. Biomol. Chem. 19 (2021) 8521 are readable and were not
+  entered); SAMPL4 and SAMPL5 (the octa acid and CB7 sheets are not in the public repositories);
+  a model with the host in it; a conformer ensemble for the guests.
 
 **Medium (one to two weeks each)**
 
@@ -11296,7 +11326,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Electrochemistry | 12 | 11 | EC9 |
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
-| H. Supramolecular and host-guest | 8 | 6 | SC4, SC8 |
+| H. Supramolecular and host-guest | 8 | 7 | SC8 |
 | H. Physical organic | 10 | 10 | -- |
 | H. Deep learning | 19 | 16 | ND3, ND4a, ND4d |
 | H. Multiscale modelling | 9 | 9 | -- |
@@ -11305,7 +11335,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 168 finished, 9 partly, 11 open.**
+**188 items: 169 finished, 9 partly, 10 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

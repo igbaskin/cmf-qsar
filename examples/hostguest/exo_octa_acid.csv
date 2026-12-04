@@ -1,0 +1,8 @@
+smiles,name,activity,logK,dG_kcal_mol,dG_error,n_values,spread,host,medium,pH,T_K,n_fitted,charge,smiles_neutral,smiles_given,repaired,source,id
+O=C([O-])c1ccc(Cl)cc1,4-chlorobenzoate,0.9542,0.9542,-1.30,0.3,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,-1,O=C([O-])c1ccc(Cl)cc1,O=C([O-])C1=CC=C(Cl)C=C1,,SAMPL7,exoOA-g2
+C=C(C)[C@@H]1CC=C(C(=O)[O-])CC1,(4~{S})-4-isopropenylcyclohexene-1-carboxylate,2.4771,2.4771,-3.37,0.07,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,-1,C=C(C)[C@@H]1CC=C(C(=O)[O-])CC1,[O-]C(C1=CC[C@@H](C(C)=C)CC1)=O,,SAMPL7,exoOA-g3
+CC(C)=CCC[C@H](C)CC(=O)[O-],"(3~{S})-3,7-dimethyloct-6-enoate",2.6435,2.6435,-3.61,0.02,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,-1,CC(C)=CCC[C@H](C)CC(=O)[O-],C/C(C)=C/CC[C@H](C)CC([O-])=O,,SAMPL7,exoOA-g4
+C[N+](C)(C)CCc1ccccc1,trimethyl(2-phenylethyl)ammonium,4.0828,4.0828,-5.57,0.02,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,1,C[N+](C)(C)CCc1ccccc1,C[N](C)([CH2+])CCC1=CC=CC=C1,yes,SAMPL7,exoOA-g5
+CCCCCC[N+](C)(C)C,hexyl(trimethyl)ammonium,4.2765,4.2765,-5.83,0.02,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,1,CCCCCC[N+](C)(C)C,CCCCCC[N+](C)(C)C,,SAMPL7,exoOA-g6
+C[N+](C)(C)[C@H]1CC[C@H](C)CC1,trimethyl-(4-methylcyclohexyl)ammonium,5.1139,5.1139,-6.98,0.1,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,1,C[N+](C)(C)[C@H]1CC[C@H](C)CC1,C[C@H]1CC[C@H]([N+](C)(C)C)CC1,,SAMPL7,exoOA-g7
+C[N+](C)(C)C12C[C@H]3C[C@@H](C1)C[C@@H](C2)C3,1-adamantyl(trimethyl)ammonium,5.6232,5.6232,-7.67,0.02,1,0.0000,exo-octa acid (exo-OA),10 mM sodium phosphate,11.7,298,1,1,C[N+](C)(C)C12C[C@H]3C[C@@H](C1)C[C@@H](C2)C3,C[N+](C12C[C@@H]3C[C@H](C1)C[C@H](C2)C3)(C)C,,SAMPL7,exoOA-g8

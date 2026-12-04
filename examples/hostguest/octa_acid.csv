@@ -1,0 +1,15 @@
+smiles,name,activity,logK,dG_kcal_mol,dG_error,n_values,spread,host,medium,pH,T_K,n_fitted,charge,smiles_neutral,smiles_given,repaired,source,id
+C=CC[C@@H](C)C(=O)[O-],2-methyl-4-pentenoic acid,3.3674,3.3674,-4.59,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,C=CC[C@@H](C)C(=O)O,C=CC[C@H](C(O)=O)C,,SAMPL6,OA-G5
+CCC/C=C/C(=O)[O-],trans-2-hexenoic acid,3.4150,3.4150,-4.65,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,CCC/C=C/C(=O)O,O=C(O)/C=C/CCC,,SAMPL6,OA-G1
+C[N+](C)(C)CCc1ccccc1,trimethyl(2-phenylethyl)ammonium,3.4771,3.4771,-4.73,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,1,C[N+](C)(C)CCc1ccccc1,C[N](C)([CH2+])CCC1=CC=CC=C1,yes,SAMPL7,OA-g5
+CC(C)CCC(=O)[O-],4-methylpentanoic acid,3.6435,3.6435,-4.97,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,CC(C)CCC(=O)O,OC(CCC(C)C)=O,,SAMPL6,OA-G6
+CCCCCC(=O)[O-],hexanoate,3.6435,3.6435,-4.97,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,CCCCCC(=O)[O-],CCCCCC([O-])=O,,SAMPL7,OA-g1
+CCCCCC[N+](C)(C)C,hexyl(trimethyl)ammonium,3.6435,3.6435,-4.97,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,1,CCCCCC[N+](C)(C)C,CCCCCC[N+](C)(C)C,,SAMPL7,OA-g6
+C=CCCCC(=O)[O-],5-hexenoic acid,3.7924,3.7924,-5.18,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,C=CCCCC(=O)O,C=CCCCC(O)=O,,SAMPL6,OA-G3
+O=C([O-])CC1CCCC1,cyclopentyl acetic acid,4.1673,4.1673,-5.68,0.03,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,O=C(O)CC1CCCC1,OC(CC1CCCC1)=O,,SAMPL6,OA-G0
+C[N+](C)(C)[C@H]1CC[C@H](C)CC1,trimethyl-(4-methylcyclohexyl)ammonium,4.4472,4.4472,-6.07,0.05,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,1,C[N+](C)(C)[C@H]1CC[C@H](C)CC1,C[C@H]1CC[C@H]([N+](C)(C)C)CC1,,SAMPL7,OA-g7
+C=CCC(C)(C)C(=O)[O-],"2,2-dimethyl-4-pentenoic acid",4.5563,4.5563,-6.22,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,C=CCC(C)(C)C(=O)O,C=CCC(C)(C)C(O)=O,,SAMPL6,OA-G7
+O=C([O-])c1ccc(Cl)cc1,4-chlorobenzoate,5.0645,5.0645,-6.91,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,O=C([O-])c1ccc(Cl)cc1,O=C([O-])C1=CC=C(Cl)C=C1,,SAMPL7,OA-g2
+CC(C)=CCC[C@H](C)CC(=O)[O-],(s)-(-)-citronellic acid,5.0869,5.0869,-6.94,0.02,2,0.2558,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,CC(C)=CCC[C@H](C)CC(=O)O,C/C(C)=C/CC[C@H](C)CC(O)=O,,SAMPL6+SAMPL7,OA-G4+OA-g4
+C=C(C)[C@@H]1CC=C(C(=O)[O-])CC1,(s)-(-)-perillic acid,6.0428,6.0428,-8.24,0.02,2,0.2066,octa acid (OA),10 mM sodium phosphate,11.7,298,1,-1,C=C(C)[C@@H]1CC=C(C(=O)O)CC1,OC(C1=CC[C@@H](C(C)=C)CC1)=O,,SAMPL6+SAMPL7,OA-G2+OA-g3
+C[N+](C)(C)C12C[C@H]3C[C@@H](C1)C[C@@H](C2)C3,1-adamantyl(trimethyl)ammonium,6.0453,6.0453,-8.25,0.02,1,0.0000,octa acid (OA),10 mM sodium phosphate,11.7,298,1,1,C[N+](C)(C)C12C[C@H]3C[C@@H](C1)C[C@@H](C2)C3,C[N+](C12C[C@@H]3C[C@H](C1)C[C@H](C2)C3)(C)C,,SAMPL7,OA-g8

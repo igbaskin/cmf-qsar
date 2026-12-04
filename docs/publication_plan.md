@@ -773,6 +773,14 @@ correlates at -0.35 with log K where the guest's size alone gives +0.35, because
 no term for the water that leaves the cavity (`host_pocket/`). The last is the result a
 supramolecular reader will recognise, and the paper is built around it.
 
+A second host family was added on 5 December 2026 (`hostguest/`, plan item SC4): 87 guests of
+eight hosts of the SAMPL challenges (octa acids, cucurbit[8]uril, a clip, WP6). In one model with
+the level of each host removed, the five fields remove 12 % of the error of the host mean, are not
+shown to be better than a line in the heavy-atom count (mean squared error difference -0.235,
+interval -0.654 to +0.235), and a water probe field adds nothing that can be seen (-0.008, interval
+-0.089 to +0.065). It belongs to this paper as a second, small data set that agrees with the
+statement that a field of the guest alone has no term for the solvent.
+
 ### 14. Continuous molecular fields of periodic structures
 
 **The claim in one sentence: the field description of this program applies to a periodic

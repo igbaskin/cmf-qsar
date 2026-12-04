@@ -1,0 +1,5 @@
+smiles,name,activity,logK,dG_kcal_mol,dG_error,n_values,spread,host,medium,pH,T_K,n_fitted,charge,smiles_neutral,smiles_given,repaired,source,id
+Cc1ccc(C(=O)[O-])cc1,p-toluic acid,2.4314,2.4314,-3.32,0.02,1,0.0000,tetra-endo-ethyl octa acid (TEETOA),10 mM sodium phosphate,11.5,298,1,-1,Cc1ccc(C(=O)O)cc1,Cc1ccc(cc1)C(=O)O,,SAMPL8,TEETOA-G5
+O=C([O-])c1ccc2c(c1)OCO2,piperonylic acid,3.2788,3.2788,-4.47,0.05,1,0.0000,tetra-endo-ethyl octa acid (TEETOA),10 mM sodium phosphate,11.5,298,1,-1,O=C(O)c1ccc2c(c1)OCO2,c1cc2c(cc1C(=O)O)OCO2,,SAMPL8,TEETOA-G4
+O=C([O-])c1cc2ccccc2cc1[O-],3-hydroxy-2-napththoic acid,3.3010,3.3010,-4.49,0.05,1,0.0000,tetra-endo-ethyl octa acid (TEETOA),10 mM sodium phosphate,11.5,298,1,-2,O=C(O)c1cc2ccccc2cc1O,c1ccc2cc(c(cc2c1)C(=O)O)O,,SAMPL8,TEETOA-G1
+[O-]c1ccc(Br)cc1,p-bromophenol,3.7853,3.7853,-5.16,0.02,1,0.0000,tetra-endo-ethyl octa acid (TEETOA),10 mM sodium phosphate,11.5,298,1,-1,Oc1ccc(Br)cc1,c1cc(ccc1O)Br,,SAMPL8,TEETOA-G2
