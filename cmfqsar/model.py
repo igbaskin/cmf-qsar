@@ -1141,6 +1141,55 @@ def median_gamma_scale(K: np.ndarray) -> float:
     return 1.0 / m if m > 1e-300 else 1.0
 
 
+#: the largest number of training molecules on which the weights of the mixed layer are derived;
+#: with more, a random subset of this size is used (the evidence costs one Cholesky
+#: factorisation of that size per step of the search)
+MIXED_MAX_ROWS = 2000
+
+
+def mixed_layer_weights(K_lin: np.ndarray, y: np.ndarray, fit_bias: bool = True,
+                        max_rows: int = MIXED_MAX_ROWS, seed: int = 0) -> Tuple[float, float, float]:
+    """The weights of the mixed layer, and the width of its Gaussian term.
+
+    The mixed layer is the sum ``w_lin K + w_gauss exp(-g d^2)`` of the linear kernel and a
+    Gaussian kernel of the distance ``d^2 = K(x, x) + K(z, z) - 2 K(x, z)`` between two
+    molecules in the field space.  The width ``g`` is the median one (``median_gamma_scale``)
+    and is not searched.  The two weights are the ones of :func:`cmfqsar.mixing.evidence_mixing`:
+    they maximise the marginal likelihood of the mixture, and they are scaled so that the mean
+    diagonal of the sum is the one it would have with equal weights, which keeps the grid of the
+    ridge comparable with the other layers.
+
+    Returns ``(w_lin, w_gauss, g)``.  The weights come from the activities, so they have to be
+    derived again inside every fold of a cross-validation.
+    """
+    from .mixing import evidence_mixing, with_views
+    K_lin = np.asarray(K_lin, float)
+    y = np.asarray(y, float)
+    d = np.diag(K_lin)
+    g = median_gamma_scale(K_lin)
+    n = K_lin.shape[0]
+    if n > max_rows:
+        rows = np.sort(np.random.RandomState(seed).permutation(n)[:max_rows])
+    else:
+        rows = np.arange(n)
+    Ks, ds = K_lin[np.ix_(rows, rows)], d[rows]
+    G = np.exp(-g * np.maximum(ds[:, None] + ds[None, :] - 2.0 * Ks, 0.0))
+    mean_d = float(np.mean(d))
+    c_lin = 1.0 / mean_d if mean_d > 1e-300 else 0.0
+    stack, _names, sc = with_views(Ks[None], {"gauss": G}, names=["linear"],
+                                   scale=np.array([c_lin]))
+    h = evidence_mixing(stack, y[rows], scale=sc, fit_bias=fit_bias)
+    w = np.asarray(h, float) * np.asarray(sc, float)
+    return float(w[0]), float(w[1]), float(g)
+
+
+def mix_apply(K: np.ndarray, diag_p: np.ndarray, diag_q: np.ndarray, w_lin: float,
+              w_gauss: float, g: float) -> np.ndarray:
+    """``w_lin K + w_gauss exp(-g d^2)`` for a block of the linear kernel."""
+    d2 = np.asarray(diag_p, float)[:, None] + np.asarray(diag_q, float)[None, :] - 2.0 * K
+    return w_lin * K + w_gauss * np.exp(-g * np.maximum(d2, 0.0))
+
+
 # --------------------------------------------------------------------------- #
 # The CMF model
 # --------------------------------------------------------------------------- #
@@ -1266,7 +1315,7 @@ class CMFModel:
     # optional nonlinear layer on top of the CMF kernel: "linear" keeps the model linear in the
     # molecular field, which is what makes the co-field and the atom contributions valid; the other
     # layers predict better on several sets but destroy that interpretation (see the README)
-    kernel_layer: str = "linear"            # linear | gauss | arccos1 | arccos2
+    kernel_layer: str = "linear"            # linear | gauss | mixed | arccos1 | arccos2
     # multiple kernel learning: None keeps the mixing coefficients of the FieldSet, "align" or
     # "alignf" derive them by centred kernel alignment (set by grid_search; see align_mixing)
     mkl: Optional[str] = None
@@ -1867,6 +1916,30 @@ class CMFModel:
         """True when the kernel is the plain overlap integral, so co-fields are meaningful."""
         return self.kernel_layer in (None, "", "linear")
 
+    @property
+    def is_mixed(self) -> bool:
+        """True for the mixed layer: the linear kernel plus a Gaussian one, weights by evidence."""
+        return self.kernel_layer == "mixed"
+
+    def mixed_weights(self) -> Tuple[float, float]:
+        """The weights (linear, Gaussian) of the mixed layer, set by ``fit`` and by the search."""
+        w = getattr(self, "mix_weights_", None)
+        if w is None:
+            raise RuntimeError("the mixed layer has no weights yet: fit the model, or run the "
+                               "search, first")
+        return float(w[0]), float(w[1])
+
+    def check_mixed_supported(self) -> None:
+        """Refuse what the mixed layer cannot do: its weights are the evidence of a regression."""
+        if self.task != "regression" or self.method not in ("krr", "gp"):
+            raise ValueError("the mixed layer sets its weights by the evidence, which is the "
+                             "marginal likelihood of a Gaussian process: it is available for "
+                             "regression with krr or gp. For the other learners use the "
+                             "Gaussian layer ('gauss')")
+        if self.warp:
+            raise ValueError("the mixed layer and a monotone transform of the activity both "
+                             "use the evidence, and the two are not combined")
+
     def joint_self(self, table: AtomTable) -> np.ndarray:
         """Diagonal of the linear joint kernel, i.e. K(x, x) for every molecule of `table`."""
         if not self.uses_fields:
@@ -1895,6 +1968,9 @@ class CMFModel:
         """
         if self.is_linear:
             return d_linear
+        if self.kernel_layer == "mixed":
+            w_lin, w_gauss = self.mixed_weights()
+            return w_lin * np.asarray(d_linear, float) + w_gauss
         if self.kernel_layer == "gauss":
             return np.ones_like(np.asarray(d_linear, float))
         return np.asarray(d_linear, float)
@@ -1905,6 +1981,8 @@ class CMFModel:
         ::
 
             gauss    : exp(-gamma d^2), a radial basis function in the Hilbert space of the fields.
+            mixed    : w_lin K + w_gauss exp(-g d^2), the linear kernel and a Gaussian one at the
+                       median width, with the two weights set by the evidence (``mixed_layer_weights``).
             arccos1/2: the degree-1 arc-cosine kernel of Cho & Saul (2009), the kernel of an infinitely
                        wide one- (or two-) hidden-layer network; its self-kernel equals the base one,
                        so the same diagonals serve both layers.
@@ -1915,6 +1993,10 @@ class CMFModel:
             g = float(self.params.get("gamma", 1.0)) * float(getattr(self, "gamma_scale_", None) or 1.0)
             d2 = diag_p[:, None] + diag_q[None, :] - 2.0 * K
             return np.exp(-g * np.maximum(d2, 0.0))
+        if self.kernel_layer == "mixed":
+            w_lin, w_gauss = self.mixed_weights()
+            return mix_apply(K, diag_p, diag_q, w_lin, w_gauss,
+                             float(getattr(self, "gamma_scale_", None) or 1.0))
         if self.kernel_layer in ("arccos1", "arccos2"):
             def arccos(Kx):
                 npn = np.sqrt(np.maximum(diag_p, 1e-300))[:, None]
@@ -1926,10 +2008,36 @@ class CMFModel:
             return arccos(out) if self.kernel_layer == "arccos2" else out
         raise ValueError(f"unknown kernel layer {self.kernel_layer}")
 
+    def _mixed_cv_predict(self, K_lin: np.ndarray, y: np.ndarray, folds: int,
+                          seed: Optional[int]) -> np.ndarray:
+        """Cross-validated predictions of the mixed layer, with its weights derived inside each fold.
+
+        The weights come from the activities.  Taking them from all molecules and then
+        cross-validating would let the left-out activities into the kernel, as for the mixing
+        by alignment, so every fold derives its own weights from its training part.
+        """
+        y = np.asarray(y, float)
+        n = len(y)
+        d = np.diag(K_lin)
+        yp = np.full(n, np.nan)
+        for te in _kfold_indices(n, max(2, min(folds, n)), seed):
+            tr = np.setdiff1d(np.arange(n), te)
+            Ktt = K_lin[np.ix_(tr, tr)]
+            w_lin, w_gauss, g = mixed_layer_weights(Ktt, y[tr], self.fit_bias)
+            K_tr = mix_apply(Ktt, d[tr], d[tr], w_lin, w_gauss, g)
+            K_te = mix_apply(K_lin[np.ix_(te, tr)], d[te], d[tr], w_lin, w_gauss, g)
+            learner = _Learner(self.method, self.params, self.fit_bias).fit(K_tr, y[tr])
+            yp[te] = learner.predict(K_te)
+        return yp
+
     def _cv_predictions(self, K: np.ndarray, y: np.ndarray, folds: int,
-                        seed: Optional[int]) -> np.ndarray:
+                        seed: Optional[int], K_lin: Optional[np.ndarray] = None) -> np.ndarray:
         """Cross-validated predictions, with the mixing coefficients re-derived per fold if the
         model obtained them by kernel alignment (otherwise they would use the left-out activities)."""
+        if self.kernel_layer == "mixed":
+            if K_lin is None:
+                raise ValueError("the mixed layer is cross-validated from the linear kernel")
+            return self._mixed_cv_predict(K_lin, y, folds, seed)
         if self.mkl and self.K_fields_train is not None and len(self.fieldset.specs) > 1:
             yp, _ = mkl_cv_predict(self.K_fields_train, y, self, self.params, folds=folds,
                                    seed=seed, mode=self.mkl, rho=self.mkl_rho)
@@ -2057,6 +2165,11 @@ class CMFModel:
         self.base_diag_ = np.diag(K_lin).copy()
         self._surrogate = None
         self.gamma_scale_ = median_gamma_scale(K_lin) if self.kernel_layer == "gauss" else None
+        self.mix_weights_ = None
+        if self.kernel_layer == "mixed":
+            self.check_mixed_supported()
+            w_lin, w_gauss, self.gamma_scale_ = mixed_layer_weights(K_lin, y, self.fit_bias)
+            self.mix_weights_ = (w_lin, w_gauss)
         K = self.apply_layer(K_lin, self.base_diag_, self.base_diag_)
         self.warp_ = self._fit_warp(K, y)          # None unless the model asks for one (ND11)
         y_model = y if self.warp_ is None else self.warp_.forward(y)
@@ -2110,7 +2223,8 @@ class CMFModel:
             if cv_folds and cv_folds >= 2 and n_lab >= 3:
                 if progress:
                     progress("Cross-validation", 0.9)
-                ycv = (self._cv_predictions(K, y, cv_folds, cv_seed) if self.warp_ is None
+                ycv = (self._cv_predictions(K, y, cv_folds, cv_seed, K_lin=K_lin)
+                       if self.warp_ is None
                        else self._cv_predictions_warped(K, y, cv_folds, cv_seed))
                 st.q2 = r2_score(y[lab], ycv[lab])
                 st.rmse_cv = rmse(y[lab], ycv[lab])
@@ -2976,6 +3090,7 @@ class CMFModel:
             "kernel_layer": self.kernel_layer,
             "base_diag": getattr(self, "base_diag_", None),
             "gamma_scale": getattr(self, "gamma_scale_", None),
+            "mix_weights": getattr(self, "mix_weights_", None),
             "mkl": self.mkl,
             "mkl_rho": self.mkl_rho,
             "fit_bias": self.fit_bias,
@@ -3106,6 +3221,8 @@ class CMFModel:
         else:
             m.warp_ = None
         m.gamma_scale_ = st.get("gamma_scale")
+        mw = st.get("mix_weights")
+        m.mix_weights_ = None if mw is None else (float(mw[0]), float(mw[1]))
         m.train, m.y, m.coef, m.bias = st["train"], st["y"], st["coef"], st["bias"]
         m.conformal_ = st.get("conformal")
         m._set_low_rank_state(st.get("low_rank"))
@@ -3461,6 +3578,16 @@ def grid_search(train: AtomTable, y: np.ndarray, model: CMFModel,
         if alpha_search == "nelder-mead" or lam_search == "brent":
             raise ValueError("the continuous alpha/lambda searches of the original scripts are "
                              "implemented for the linear kernel only; use the grids instead")
+    if model.kernel_layer == "mixed":
+        model.check_mixed_supported()
+        if select != "evidence":
+            raise ValueError("the weights of the mixed layer come from the activities, so a "
+                             "cross-validated search would have to derive them again in every "
+                             "fold of every candidate; the mixed layer is searched by the "
+                             "evidence: pass select='evidence' (--select evidence)")
+        if optimize_h:
+            raise ValueError("the coordinate-descent refinement of h and the mixed layer both "
+                             "set weights from the activities, and the two are not combined")
     if mkl and optimize_h:
         raise ValueError("choose either alignment-based multiple kernel learning or the "
                          "coordinate-descent refinement of h, not both")
@@ -3538,6 +3665,9 @@ def grid_search(train: AtomTable, y: np.ndarray, model: CMFModel,
         dg = np.diag(K_lin).copy()
         if model.kernel_layer == "gauss":
             model.gamma_scale_ = median_gamma_scale(K_lin)
+        if model.kernel_layer == "mixed":
+            w_lin, w_gauss, model.gamma_scale_ = mixed_layer_weights(K_lin, y, model.fit_bias)
+            model.mix_weights_ = (w_lin, w_gauss)
         for gamma in (gammas if (gammas and model.kernel_layer == "gauss") else [None]):
             if gamma is not None:
                 model.params["gamma"] = float(gamma)
@@ -3731,7 +3861,7 @@ def nested_cv(train: AtomTable, y: np.ndarray, model_template: CMFModel,
               progress: Optional[ProgressFn] = None, cancel: Optional[CancelFn] = None,
               lam_search: str = "grid", precompute: bool = True,
               max_precompute_bytes: float = 2e9, alpha_search: str = "grid",
-              nm_start: Sequence[float] = (0.25, 5.0), inner_seed="same",
+              nm_start: Sequence[float] = (0.25, 5.0), inner_seed="same", select: str = "cv",
               components: Sequence[int] = (),
               manifolds: Sequence[float] = ()) -> NestedCVResult:
     """External k-fold cross-validation with the hyper-parameters selected in an
@@ -3796,7 +3926,7 @@ def nested_cv(train: AtomTable, y: np.ndarray, model_template: CMFModel,
                               progress=(lambda msg, fr: progress(f"repeat {rep + 1}/{repeats}, fold {k + 1}/{outer_folds}: {msg}", base + span * fr)) if progress else None,
                               cancel=cancel, lam_search=lam_search, precomputed=pre,
                               alpha_search=alpha_search, nm_start=nm_start,
-                              components=components, manifolds=manifolds)
+                              components=components, manifolds=manifolds, select=select)
             model.fit(sub_train, y[tr], cv_folds=0, reuse_kernels=True)
             fold_hyper.append((float(res.best_alpha), dict(res.best_params)))
             if pre_full is not None and model.is_linear:

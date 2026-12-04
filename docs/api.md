@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 150 modules, 287 classes with 905 public methods, and 1556 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 153 modules, 293 classes with 920 public methods, and 1588 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -66,6 +66,7 @@ for.
 | [cmfqsar.dataio](#cmfqsardataio) | Reading structure-activity data sets (SDF / MOL2 / SMILES), saving models and exporting results. |
 | [cmfqsar.decoys](#cmfqsardecoys) | Preparing a background (decoy) set for field-based virtual screening. |
 | [cmfqsar.delivery](#cmfqsardelivery) | What a predicted binding constant means for a delivery formulation (plan item SC2). |
+| [cmfqsar.densityfield](#cmfqsardensityfield) | A density field from the electron density of GFN2-xTB (plan item ND10). |
 | [cmfqsar.descriptors](#cmfqsardescriptors) | Non-field descriptors: one number per molecule, beside the fields rather than instead of them. |
 | [cmfqsar.design](#cmfqsardesign) | The last step of the design cycle: what to put at a position, ranked by the model (E3). |
 | [cmfqsar.device](#cmfqsardevice) | The co-field as an atom feature, and a network that sums over the atoms (item ND14c). |
@@ -80,6 +81,7 @@ for.
 | [cmfqsar.fastkernel](#cmfqsarfastkernel) | A compiled, threaded atom-pair loop for the field kernels (plan item B5). |
 | [cmfqsar.fieldae](#cmfqsarfieldae) | A field autoencoder with an analytic decoder (plan item E11). |
 | [cmfqsar.fielddiff](#cmfqsarfielddiff) | What one molecule's fields have that another's do not. |
+| [cmfqsar.fielddiffusion](#cmfqsarfielddiffusion) | Steering a pretrained diffusion model of molecules with a fitted CMF model (plan item ND9). |
 | [cmfqsar.fieldflow](#cmfqsarfieldflow) | A normalizing flow on the landmark features: the density of a series in field space (plan item ND12). |
 | [cmfqsar.fieldgraph](#cmfqsarfieldgraph) | Field-point graphs: an alignment that needs neither a common substructure nor a model. |
 | [cmfqsar.fields](#cmfqsarfields) | Parameterisation of continuous molecular fields. |
@@ -134,6 +136,7 @@ for.
 | [cmfqsar.poses](#cmfqsarposes) | A protocol that can judge an alignment, because q2 cannot. |
 | [cmfqsar.pretrained](#cmfqsarpretrained) | A pretrained 3D representation as a kernel view (plan item ND8). |
 | [cmfqsar.probes](#cmfqsarprobes) | GRID-like probe fields, written as sums of Gaussians so that CMF can keep its algebra. |
+| [cmfqsar.probetokens](#cmfqsarprobetokens) | Learned probe tokens: a set of Gaussian probes in the frame, trained with the model (item ND4c). |
 | [cmfqsar.project](#cmfqsarproject) | Projects (plan item G2): a session that can be saved and reopened, the poses before every alignment step so that a step can be undone, and two models compared on one set of molecules. |
 | [cmfqsar.protein](#cmfqsarprotein) | Protein structures for display behind the molecules, their fields and the co-fields. |
 | [cmfqsar.protonation](#cmfqsarprotonation) | Protonation ensembles: one molecule as the weighted mean of its ionisation states (item D4). |
@@ -538,7 +541,10 @@ amplitudes), so that the model predicts other molecules without the training tab
 `correction` is the root mean square of the network output over the corrected atoms of
 the training molecules, one number per learned field, in units of the field scale.
 `pred` holds the prediction of the wanted molecules, `history` one record per
-evaluation.
+evaluation.  With `channels = D > 0` every learned field has D extra channels: `land`
+then also holds `extra`, for every learned field an array (D, landmarks, atoms) with the
+amplitudes of the extra channels, and `correction` also names `"field|c"` for channel
+c.
 
 Attributes:
 
@@ -570,6 +576,7 @@ Attributes:
 - `seconds: float` = `0.0`
 - `pass_seconds: float` = `0.0`
 - `by_criterion: Optional['TrainedAmplitudes']` = `None`
+- `channels: int` = `0`
 
 #### `TrainedAmplitudes.settings() -> dict`
 
@@ -597,7 +604,7 @@ The result holds everything `cmfqsar.learnable.pack` returns and, in addition:
 the training table as `like`: the atom types and the scales are then taken from it, so
 that the columns mean the same.  An atom type that `like` does not have gets no column.
 
-### `train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]]=None, alpha=1.0, h=None, lam: float=0.01, gamma: Optional[float]=None, hidden: int=16, rounds: int=2, penalty: float=0.1, learn_lam: bool=True, normalize: str='cosine', layer: Optional[str]=None, steps: int=30, folds: int=5, seed: int=0, select: Optional[str]=None, predict=None, keep_criterion: bool=False, first_step: float=FIRST_STEP, device=None, dtype=None, budget: float=L.BUDGET, log: Optional[Callable[[str], None]]=None) -> TrainedAmplitudes`
+### `train(graph, y, train, landmarks, valid=None, fields: Optional[Sequence[str]]=None, alpha=1.0, h=None, lam: float=0.01, gamma: Optional[float]=None, hidden: int=16, rounds: int=2, penalty: float=0.1, learn_lam: bool=True, normalize: str='cosine', layer: Optional[str]=None, steps: int=30, folds: int=5, seed: int=0, select: Optional[str]=None, predict=None, keep_criterion: bool=False, first_step: float=FIRST_STEP, device=None, dtype=None, budget: float=L.BUDGET, channels: int=0, spread: float=SPREAD, log: Optional[Callable[[str], None]]=None) -> TrainedAmplitudes`
 
 Train the network that corrects the atom amplitudes, and fit the ridge model with them.
 
@@ -617,19 +624,39 @@ learned fields.  `select` is `"valid"` (keep the evaluation with the lowest vali
 error; the default when `valid` is given) or `"cv"` (keep the lowest objective).
 `predict` lists the rows whose predictions are wanted (default: every molecule).
 
+`channels` is the number D of extra channels of the atom embedding (plan item ND4b).  With
+D = 0 an atom has one amplitude per field, and the pair of atoms `i` and `j` weighs
+`a_i a_j`.  With D > 0 an atom has the embedding `e_i = (a_i, u_1(i), ..., u_D(i))`
+and the pair weighs the inner product `<e_i, e_j>`; the first channel is the amplitude
+of item ND14a, with the fixed amplitude in it.  The extra channels are scaled outputs of
+the same network that start small (`spread` is the standard deviation of their output
+weights; the first channel starts at zero correction) and are held near zero by the
+penalty.  The kernel stays a sum of kernels of fields, so it is positive definite, and
+the co-field is one map for every channel.
+
 ### `amplitudes(trained: TrainedAmplitudes, graph, rows=None, device=None) -> List[np.ndarray]`
 
 The amplitudes of every field for the molecules `rows` of `graph`: one (molecules,
 atoms) array per field, in the layout of the packed blocks.  A field that the network
 does not correct returns its fixed amplitudes.
 
-### `atom_weights(trained: TrainedAmplitudes, graph, weights, columns=None, device=None) -> np.ndarray`
+### `channel_amplitudes(trained: TrainedAmplitudes, graph, rows=None, device=None) -> List[np.ndarray]`
+
+The embedding of every atom (plan item ND4b): one array per field, (channels, molecules,
+atoms) in the layout of the packed blocks.  Channel 0 holds the amplitudes of
+`amplitudes`; the others, if the model has any, hold the extra channels.  A field
+that the network does not correct has one channel with its fixed amplitudes.
+
+### `atom_weights(trained: TrainedAmplitudes, graph, weights, columns=None, device=None, channel: int=0) -> np.ndarray`
 
 A copy of the atom weights of a table with the trained amplitudes written into it.
 
 `weights` is `table.weights` of the table that `graph` was packed from, (atoms, fields
 of the table); `columns` are the columns of the fields of the model (default 0, 1, 2,
-...).  The result can replace the weights of the atoms anywhere in the program.
+...).  The result can replace the weights of the atoms anywhere in the program.  A model
+with extra channels (item ND4b) is a sum over the channels: the weights of one channel
+give that channel's kernel only, so for such a model pass `channel` (0 is the channel
+with the fixed amplitudes) and add the kernels of all channels.
 
 ### `predict(trained: TrainedAmplitudes, graph, rows=None, device=None, dtype=None, budget: float=L.BUDGET) -> np.ndarray`
 
@@ -638,9 +665,13 @@ The predictions of a trained model for the molecules `rows` of `graph`.
 `graph` may be the training table or the table of other molecules packed with
 `pack_graph(..., like=<graph of the training table>)`.
 
-### `cofield_gaussians(trained: TrainedAmplitudes, f: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]`
+### `cofield_gaussians(trained: TrainedAmplitudes, f: int, channel: int=0) -> Tuple[np.ndarray, np.ndarray, np.ndarray]`
 
 (centres, coefficients, widths) of the co-field of field `f` of a trained linear model.
+
+With extra channels (item ND4b) the model has one co-field for every channel `channel`
+(0 is the channel with the fixed amplitudes), and its prediction is the sum of the
+overlaps of the channels, each with the amplitudes of that channel of the molecule.
 
 The three arrays have the form of `cmfqsar.lowrank.cofield_gaussians`, so
 `cmfqsar.cofields.evaluate_gaussians` draws the map and
@@ -4545,6 +4576,141 @@ A time in the largest unit that keeps it above 1, for a reader.
 
 One record per molecule: the quantities, with their interval when the ends are given.
 
+## cmfqsar.densityfield
+
+Source: `cmfqsar/densityfield.py`
+
+A density field from the electron density of GFN2-xTB (plan item ND10).
+
+The electrostatic field of CMF puts a point charge on every atom. A point charge cannot show the
+electrons that sit between two atoms: the bonding density, the pi cloud of a ring. This module
+reads the electron density that GFN2-xTB computes and turns it into charges on *sites*: the
+atoms and the midpoints of the bonds. The sites are Gaussians, so the kernel of the field stays in
+closed form, and the field is one more field of the program.
+
+Where the numbers come from
+---------------------------
+`xtb molecule.xyz --gfn 2 --molden` writes the orbitals in a Molden file. The basis of GFN2 is
+a minimal basis of contracted Gaussians (one s and one p shell on a heavy atom, one s shell on
+hydrogen, and a d shell on some heavier elements, written as six cartesian functions). This module reads that file, builds the density
+matrix `P` (the occupied orbitals, each with its occupation), and computes the overlap matrix
+`S` and the dipole integrals of the basis itself, with its own integrals (`integrals`).
+Nothing else is needed: the numbers are checked against xtb in the tests, namely the Mulliken
+charges of xtb and the molecular dipole moment of xtb.
+
+The sites and their charges
+---------------------------
+The electrons of the density are divided as in a Mulliken population analysis, but the part that
+sits between two atoms is kept between them:
+
+* the *on-site population* of atom A is `sum P_mn S_mn` over the basis functions m, n of A;
+* the *overlap population* of a pair of atoms A and B is `2 sum P_mn S_mn` over m of A and n of B.
+
+The site of atom A carries the charge `Z_A - (on-site population of A)`, with `Z_A` the number
+of valence electrons that GFN2 gives the atom. The site at the midpoint of a bond A-B carries the
+charge `-(overlap population of A and B)`. The overlap population of two atoms that are not
+bonded is divided between them, one half to each atom. The charges of all sites add up to the
+total charge of the molecule, and the charge of an atom plus half the charges of its bonds is its
+Mulliken charge (the charge xtb reports), so the field holds the same information as the xtb
+charges and places part of it where the bonds are.
+
+With `dipoles=True` every atom also gets its *atomic dipole*: the dipole of the on-site part of
+the density, `-sum P_mn <m|r - R_A|n>` for m, n of A. A dipole is written as two charges of
+opposite sign, `+/- |d| / (2 s)` at the distance `s` from the atom, along the dipole. This is
+what puts charge at a lone pair or above a ring.
+
+What the module does not do
+---------------------------
+It does not run xtb (see `cmfqsar.xtb`), and it does not compute the density on a grid. It
+reads one file per molecule. The basis functions up to `l = 2` are supported (s, p and d, as
+cartesian functions).
+
+### `class Orbitals  (dataclass)`
+
+What the Molden file of xtb holds.
+
+Attributes:
+
+- `numbers: np.ndarray`
+- `coords: np.ndarray`
+- `shells: List[List[Tuple[int, np.ndarray, np.ndarray]]]`
+- `energy: np.ndarray`
+- `occupation: np.ndarray`
+- `coefficients: np.ndarray`
+
+### `class Populations  (dataclass)`
+
+The division of the electrons of one molecule.
+
+Attributes:
+
+- `numbers: np.ndarray`
+- `coords: np.ndarray`
+- `onsite: np.ndarray`
+- `overlap: np.ndarray`
+- `dipole: np.ndarray`
+- `valence: np.ndarray`
+- `total_dipole: np.ndarray`
+- `electrons: float`
+
+#### `Populations.mulliken` -> np.ndarray  (property)
+
+The Mulliken charge: Z - on-site population - half of every overlap population.
+
+### `class Sites  (dataclass)`
+
+Attributes:
+
+- `coords: np.ndarray`
+- `charges: np.ndarray`
+- `kind: List[str]`
+- `atom: np.ndarray`
+
+### `read_molden(path_or_text: str) -> Orbitals`
+
+Read the atoms, the basis and the molecular orbitals of an xtb Molden file.
+
+### `basis_functions(orb: Orbitals)`
+
+The contracted cartesian functions of the basis of the file.
+
+Returns `(centres, powers, exps, coefs, atom)`: for each function its centre (bohr), its
+powers (lx, ly, lz), its primitives (exponents and coefficients; the coefficients include the
+normalisation of the contracted function) and its atom.
+
+### `integrals(orb: Orbitals, use_numba: bool=True)`
+
+(S, D, atom): overlap and dipole integrals of the basis of the file.
+
+`S` is (n, n) and `D` is (3, n, n), the dipole integrals `<m|x|n>` about the origin, in
+bohr. The functions are normalised, so the diagonal of `S` is one.
+
+### `density_matrix(orb: Orbitals) -> np.ndarray`
+
+The density matrix of the basis of the file, from its occupied orbitals.
+
+### `populations(orb: Orbitals) -> Populations`
+
+The populations and the atomic dipoles of the density of an xtb calculation.
+
+### `sites(pop: Populations, bonds: Sequence[Tuple[int, int]], dipoles: bool=False, offset: float=DIPOLE_OFFSET) -> Sites`
+
+The charges of the atoms and of the bond midpoints (and of the dipole pairs).
+
+`bonds` are the atom pairs that carry a bond site. The overlap population of every other
+pair is divided between the two atoms. The charges add up to the charge of the molecule.
+
+### `populations_of(mol, name: str, jobdir: str, xtb: Optional[str]=None, timeout: float=600.0) -> Populations`
+
+Run GFN2-xTB on a molecule (a single point, its geometry as it stands) and divide its density.
+
+The result is kept in `jobdir/populations.npz`; a second call reads it and runs nothing.
+The molecule needs its hydrogen atoms and a conformer.
+
+### `molecule_sites(mol, pop: Populations, dipoles: bool=False) -> Sites`
+
+The sites of a molecule whose populations are known; its bonds carry the bond sites.
+
 ## cmfqsar.descriptors
 
 Source: `cmfqsar/descriptors.py`
@@ -6213,10 +6379,21 @@ two gates that decide whether the nonlinearity is worth anything:
 (b) the reconstruction error as an applicability-domain score, against the five scores of
     `cmfqsar.oneclass` under the protocol of item E5 (`cmfqsar.errorpred`).
 
-Versions (ii) denoising, (iii) variational and (iv) semi-supervised are not here.
-`FieldAutoencoder.sample` draws a code from the Gaussian fitted to the training codes,
-which is the pre-image entry point the design items need; it is not the variational prior of
-version (iii), and it is labelled as what it is.
+Versions (ii) denoising, (iii) variational and (iv) semi-supervised are measured by
+`benchmarks/run_fieldae_versions.py`, with the pieces of this module that they need:
+
+(ii) `corrupt` removes atoms at random and moves the rest, and `fit` takes the
+     features of the corrupted copies (`noisy`) as the input, with the clean field as the
+     target, so that the decoder learns the field without the noise;
+(iii) `FieldAutoencoder(variational=True)` has an encoder that gives a mean and a spread, and
+     `fit` adds the Kullback-Leibler distance to the standard normal prior (`beta`), so
+     that `FieldAutoencoder.sample` can draw from that prior;
+(iv) `code_kernel` makes a Gaussian kernel on the codes, which enters a kernel model as one
+     more view (`cmfqsar.mixing.with_views`), so the model stays a kernel model.
+
+Without the variational option, `FieldAutoencoder.sample` draws a code from the Gaussian
+fitted to the training codes. That is the pre-image entry point the design items need; it is not
+a prior, and it is labelled as what it is.
 
 Using it
 --------
@@ -6288,7 +6465,7 @@ Half the extent of the frame along each axis, which bounds the pseudo-atoms.
 
 A typical size of an atom weight in each field, used to condition the decoder.
 
-### `class LandmarkEncoder(n_features: int, code: int, hidden: Sequence[int]=(256, 256))  — bases: _Base`
+### `class LandmarkEncoder(n_features: int, code: int, hidden: Sequence[int]=(256, 256), variational: bool=False)  — bases: _Base`
 
 The whitened landmark kernel of a molecule, mapped to a code of a few dimensions.
 
@@ -6310,17 +6487,29 @@ either sign, because a charge field has both.
 
 #### `PseudoAtomDecoder.forward(code)`
 
-### `class FieldAutoencoder(geom: FieldGeometry, n_features: int, code: int=8, n_pseudo: int=32, hidden: Sequence[int]=(256, 256), radius: float=PSEUDO_RADIUS, box: Sequence[float]=(10.0, 10.0, 5.0), weight_scale: Optional[Sequence[float]]=None, seed: int=0)  — bases: _Base`
+### `class FieldAutoencoder(geom: FieldGeometry, n_features: int, code: int=8, n_pseudo: int=32, hidden: Sequence[int]=(256, 256), radius: float=PSEUDO_RADIUS, box: Sequence[float]=(10.0, 10.0, 5.0), weight_scale: Optional[Sequence[float]]=None, seed: int=0, variational: bool=False)  — bases: _Base`
 
 The encoder, the decoder and the field geometry that makes the loss closed form.
 
 #### `FieldAutoencoder.n_pseudo` -> int  (property)
 
+#### `FieldAutoencoder.encode(features, sample: bool=False)`
+
+(code, mean, log-variance) of every row of `features`.
+
+A plain autoencoder has no spread, and the last two are None. A variational one returns
+its mean as the code, or a draw around it when `sample` is true, which is what training
+uses so that the decoder meets the spread of the prior.
+
 #### `FieldAutoencoder.forward(features)`
 
 (positions, weights) of the pseudo-atoms of every row of `features`.
 
-#### `FieldAutoencoder.squared_error(features, coords, weights, radii, self_k)`
+#### `FieldAutoencoder.kl_distance(features)`
+
+The Kullback-Leibler distance of every row's code distribution to the standard normal.
+
+#### `FieldAutoencoder.squared_error(features, coords, weights, radii, self_k, with_kl: bool=False)`
 
 `||f - f'||^2` of every molecule of the batch, in the field Hilbert space.
 
@@ -6346,14 +6535,16 @@ The pseudo-atoms a code decodes to, as fields the rest of the program can read.
 
 Remember the mean and the spread of the training codes, for `sample`.
 
-#### `FieldAutoencoder.sample(n: int=1, seed: Optional[int]=0, spread: float=1.0) -> List[MoleculeFields]`
+#### `FieldAutoencoder.sample(n: int=1, seed: Optional[int]=0, spread: float=1.0, prior: Optional[str]=None) -> List[MoleculeFields]`
 
-`n` decoded fields from codes drawn around the training codes.
+`n` decoded fields from codes drawn at random.
 
-This is **not** the variational prior of version (iii) of the item: the codes are drawn
-from an independent Gaussian fitted to the training codes, which says nothing about
-whether the region between two codes decodes to anything sensible.  It is the pre-image
-entry point the design items need, and it is labelled as what it is.
+`prior` is "standard" (the standard normal that a variational autoencoder was trained
+towards) or "fitted" (an independent Gaussian fitted to the training codes). The default
+is "standard" for a variational autoencoder and "fitted" for a plain one. A fitted
+Gaussian is **not** a prior: it says nothing about whether the region between two codes
+decodes to anything sensible. It is the pre-image entry point the design items need, and
+it is labelled as what it is.
 
 ### `class Training  (dataclass)`
 
@@ -6444,7 +6635,7 @@ whatever the size of the set.
 
 The smallest distance between two pseudo-atoms of a set, which says whether they collapsed.
 
-### `fit(ae: 'FieldAutoencoder', features: np.ndarray, tens: FieldTensors, train_rows: Sequence[int], valid_rows: Optional[Sequence[int]]=None, epochs: int=200, batch: int=128, lr: float=0.001, weight_decay: float=0.0, repulsion: float=0.0, min_distance: float=0.75, patience: int=20, loss: str='relative', seed: int=0, progress: Optional[Callable[[str, float], None]]=None) -> Training`
+### `fit(ae: 'FieldAutoencoder', features: np.ndarray, tens: FieldTensors, train_rows: Sequence[int], valid_rows: Optional[Sequence[int]]=None, epochs: int=200, batch: int=128, lr: float=0.001, weight_decay: float=0.0, repulsion: float=0.0, min_distance: float=0.75, patience: int=20, loss: str='relative', seed: int=0, progress: Optional[Callable[[str, float], None]]=None, beta: float=0.0, noisy: Optional[np.ndarray]=None) -> Training`
 
 Fit the autoencoder by Adam on the closed-form reconstruction loss.
 
@@ -6454,6 +6645,16 @@ molecules of a large set differ in size by an order of magnitude, so an absolute
 almost entirely the largest molecules, and because the relative error is what gate (a)
 measures.  `repulsion` weights the penalty of `_repulsion`, which keeps pseudo-atoms
 from collapsing onto one position.
+
+`beta` is the weight of the Kullback-Leibler distance of a variational autoencoder to its
+standard normal prior; it is ignored by a plain one.
+
+`noisy` makes the fit a **denoising** one (version (ii) of the item). It holds the features
+of corrupted copies of every molecule, shape `(copies, molecules, features)`, in the order
+of `features`. In every step each molecule of the batch is encoded from one copy chosen at
+random, the clean molecule being one of the choices, and the target is always the clean
+field. Validation uses the clean features, so the epoch that is kept is the best one at
+reconstructing a clean molecule.
 
 The state of the best epoch on `valid_rows` is restored at the end, so the returned model is
 the one the validation part chose and not the one the last epoch left.
@@ -6465,6 +6666,43 @@ the one the validation part chose and not the one the last epoch left.
 ### `decode_rows(ae: 'FieldAutoencoder', features: np.ndarray, rows: Sequence[int], batch: int=256) -> Tuple[np.ndarray, np.ndarray]`
 
 The pseudo-atom positions and weights of several molecules, as NumPy arrays.
+
+### `corrupt(tens: FieldTensors, rows: Sequence[int], seed: int=0, drop: float=0.1, jitter: float=0.1, min_atoms: int=3) -> AtomTable`
+
+A corrupted copy of every molecule of `rows`, as one table of atoms.
+
+Every atom is removed with probability `drop` (at least `min_atoms` stay, the ones with the
+largest random draw) and every atom that stays is moved by a Gaussian step of `jitter`
+angstrom in each direction. The weights and the radii of the atoms that stay are not
+changed. This is the noise of version (ii): a pose that is a little different and a few
+atoms that are not there, which is the kind of difference two conformations of a molecule
+or two alignments of a series make.
+
+### `overlap_matrix(a: Tuple[np.ndarray, np.ndarray, np.ndarray], b: Tuple[np.ndarray, np.ndarray, np.ndarray], geom: FieldGeometry, block: int=16, grad: bool=False)`
+
+The joint overlap of every set of atoms of `a` with every set of atoms of `b`.
+
+Each side is a tuple `(coordinates (N, P, 3), weights (N, P, F), radii (N, P))` of arrays
+or tensors; the sets of one side may have padded atoms, as in `FieldTensors`. The
+result is an `(Na, Nb)` tensor, built block by block so that the memory stays small. With
+`grad` the first side may be a tensor that needs a gradient, and so may the result; without
+it the result is a NumPy array.
+
+### `decoded_arrays(ae: 'FieldAutoencoder', features: np.ndarray, rows: Sequence[int])`
+
+The decoded fields of `rows` as the `(coordinates, weights, radii)` of the overlap.
+
+### `tensor_arrays(tens: FieldTensors, rows: Sequence[int])`
+
+The `(coordinates, weights, radii)` of `rows`, trimmed to their largest atom count.
+
+### `code_kernel(A: np.ndarray, B: Optional[np.ndarray]=None, width: Optional[float]=None) -> Tuple[np.ndarray, float]`
+
+A Gaussian kernel on codes, `exp(-|a - b|^2 / (2 s^2))`, and the width s it used.
+
+When `width` is not given it is the median distance between the rows of `A`, which makes the
+kernel a view that neither sees everything as equal nor everything as different. This is the
+view of version (iv): it enters a kernel model through `cmfqsar.mixing.with_views`.
 
 ### `fit_pseudo_atoms(tens: FieldTensors, rows: Sequence[int], geom: FieldGeometry, n_pseudo: int=32, steps: int=400, lr: float=0.05, repulsion: float=0.0, min_distance: float=0.75, seed: int=0, progress: Optional[Callable[[str, float], None]]=None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]`
 
@@ -6674,6 +6912,132 @@ Tversky's index over all fields together, with the mixing coefficients applied.
 
 The counterpart of `overall_similarity`, which is the cosine of the same three
 quantities; `alpha = beta = 1` gives the Tanimoto index of the mixed fields.
+
+## cmfqsar.fielddiffusion
+
+Source: `cmfqsar/fielddiffusion.py`
+
+Steering a pretrained diffusion model of molecules with a fitted CMF model (plan item ND9).
+
+A 3D diffusion model makes a molecule from noise in many small steps.  At each step the network
+predicts the noise in the atom positions.  *Guidance* changes that prediction by the gradient of
+a score of the molecule, so that the steps move the atoms towards a higher score, in the way a
+protein pocket steers a docking model.  Here the score is the activity that a fitted CMF model
+predicts, and its gradient with respect to the atom positions is the one of
+`cmfqsar.gradients`.  The generator itself is trained once, without any activity data.
+
+The generator
+-------------
+The generator is the equivariant diffusion model (EDM) of Hoogeboom, Satorras, Vignac and
+Welling (ICML 2022), with the weights that its authors published for the GEOM-Drugs set.  The
+source code and the weights are *not* part of this repository.  The class
+`EDMGenerator` loads them from a folder that the caller names (the upstream repository
+`ehoogeboom/e3_diffusion_for_molecules`, MIT licence).  The arguments file is read with a
+restricted unpickler that accepts only a namespace of plain values, and the weights are read
+with `torch.load(weights_only=True)`, so a file with other content is refused.
+
+The generator makes atoms with positions and one of 16 chemical elements, hydrogens included.
+It makes no bonds.  A bond is perceived from the distance of two atoms (a table of the upstream
+code), and the perception gives single bonds only.  So a molecule from this generator has the
+right atoms and a plausible graph, but no aromatic or multiple bonds, and a ring such as benzene
+has the formula of a ring of single bonds.  This limits what the fields of a generated molecule
+mean, because the charges and the hydrophobic contributions are computed from the graph.
+
+Guidance
+--------
+At step `t` the network predicts the noise `eps` of the positions `z`.  The predicted
+molecule is `x0 = (z - sigma_t eps) / alpha_t`.  The guide receives `x0` and the predicted
+elements, perceives the bonds, builds the fields and returns the gradient `g` of the score.
+The gradient is centred (the sum over the atoms is removed, because the model does not move the
+centre of gravity) and divided by its root mean square over the atoms, so that the size of the
+guidance does not depend on the size of the model's output.  The noise is then changed to
+
+    eps' = eps - scale * sigma_t * g,
+
+which is the guidance of Dhariwal and Nichol (2021) with the gradient taken at the predicted
+molecule.  Guidance is applied only in the steps with `t / T <= start`, because the predicted
+molecule of a very noisy state is not a molecule.  If the bonds of the predicted molecule cannot
+be perceived or its fields cannot be built, that step is not guided.
+
+PyTorch and RDKit are needed.
+
+### `class EDMGenerator(upstream: str, weights: str=WEIGHTS)`
+
+The pretrained diffusion model, loaded from the folder of the upstream code.
+
+`upstream` is the folder with `egnn`, `equivariant_diffusion`, `qm9` and `configs`,
+and the weights in `outputs/edm_geom_drugs`.  Sampling makes molecules of the stated
+number of atoms; the network sees only those atoms.
+
+#### `EDMGenerator.perceive(positions: np.ndarray, types: Sequence[int])`
+
+The molecule of atoms at `positions` with the bonds that their distances give
+(single bonds only), as an RDKit `RWMol` without a conformer.
+
+#### `EDMGenerator.symbols_of(types: Sequence[int]) -> List[str]`
+
+#### `EDMGenerator.sample_sizes(n: int, seed: int=0) -> np.ndarray`
+
+`n` numbers of atoms from the distribution of the training set.
+
+#### `EDMGenerator.sample(n_atoms: int, seed: int=0, guide: Optional[Callable[[np.ndarray, np.ndarray], Optional[np.ndarray]]]=None, scale: float=1.0, start: float=0.5, log: Optional[Callable[[str], None]]=None) -> Tuple[np.ndarray, np.ndarray, Dict[str, int]]`
+
+One molecule of `n_atoms` atoms: `(positions, types, counts)`.
+
+`guide(positions, types)` returns the gradient of a score with respect to the
+positions, (atoms, 3), or None when it cannot (the step is then not guided).  Without
+a guide this is the sampling of the upstream code.  `counts` holds the number of steps
+that were guided and that were not.
+
+### `class ModelGuide(generator: EDMGenerator, model, fieldset)`
+
+A guide that follows the predicted activity of a fitted CMF model.
+
+`__call__(positions, types)` perceives the molecule, builds its fields with `fieldset`
+(the field set the model was fitted with) and returns the gradient of the prediction with
+respect to the atom positions, with the per-atom weights held fixed.
+
+#### `ModelGuide.score(positions: np.ndarray, types: Sequence[int]) -> Optional[float]`
+
+The predicted activity of a finished structure, or None if it has no fields.
+
+### `available() -> bool`
+
+Whether PyTorch is installed.
+
+### `read_arguments(path: str)`
+
+The training arguments of the generator from its pickle, refusing any other class.
+
+### `guided_noise(eps_x: np.ndarray, grad: np.ndarray, sigma_t: float, scale: float) -> np.ndarray`
+
+The noise of the positions after guidance: `eps - scale * sigma_t * g`.
+
+`eps_x` and `grad` are (atoms, 3).  The gradient is centred and divided by its root mean
+square over the atoms (a zero gradient gives no guidance).
+
+### `sanitized(generator: EDMGenerator, positions: np.ndarray, types: Sequence[int])`
+
+The perceived molecule with a conformer, sanitised; `None` if RDKit refuses it.
+
+### `fragments(mol) -> int`
+
+The number of connected pieces of a molecule.
+
+### `largest_piece(generator: EDMGenerator, positions: np.ndarray, types: Sequence[int]) -> Tuple[np.ndarray, np.ndarray, int]`
+
+The atoms of the largest connected piece of a generated structure: `(positions, types,
+number of pieces)`.  The upstream code counts a molecule as valid by its largest piece in the
+same way.
+
+### `sa_score(mol) -> float`
+
+The synthetic-accessibility score of Ertl and Schuffenhauer (RDKit contribution): 1 is
+easy to make, 10 is very hard.
+
+### `fields_of(mol, fieldset, name: str='generated')`
+
+The fields of a sanitised molecule with a conformer, or `None` if they cannot be built.
 
 ## cmfqsar.fieldflow
 
@@ -13199,6 +13563,18 @@ The descriptor block's own diagonal, which the variance and one-class scores nee
 
 True when the kernel is the plain overlap integral, so co-fields are meaningful.
 
+#### `CMFModel.is_mixed` -> bool  (property)
+
+True for the mixed layer: the linear kernel plus a Gaussian one, weights by evidence.
+
+#### `CMFModel.mixed_weights() -> Tuple[float, float]`
+
+The weights (linear, Gaussian) of the mixed layer, set by `fit` and by the search.
+
+#### `CMFModel.check_mixed_supported() -> None`
+
+Refuse what the mixed layer cannot do: its weights are the evidence of a regression.
+
 #### `CMFModel.joint_self(table: AtomTable) -> np.ndarray`
 
 Diagonal of the linear joint kernel, i.e. K(x, x) for every molecule of `table`.
@@ -13219,6 +13595,8 @@ Apply the nonlinear layer to a block of the linear kernel.
 
 
     gauss    : exp(-gamma d^2), a radial basis function in the Hilbert space of the fields.
+    mixed    : w_lin K + w_gauss exp(-g d^2), the linear kernel and a Gaussian one at the
+               median width, with the two weights set by the evidence (`mixed_layer_weights`).
     arccos1/2: the degree-1 arc-cosine kernel of Cho & Saul (2009), the kernel of an infinitely
                wide one- (or two-) hidden-layer network; its self-kernel equals the base one,
                so the same diagonals serve both layers.
@@ -13729,6 +14107,25 @@ The bandwidth of the Gaussian kernel layer is expressed in these units, so that
 gamma = 1 is the median-distance bandwidth whatever the size of the fields; the usual
 "median heuristic" of kernel methods.
 
+### `mixed_layer_weights(K_lin: np.ndarray, y: np.ndarray, fit_bias: bool=True, max_rows: int=MIXED_MAX_ROWS, seed: int=0) -> Tuple[float, float, float]`
+
+The weights of the mixed layer, and the width of its Gaussian term.
+
+The mixed layer is the sum `w_lin K + w_gauss exp(-g d^2)` of the linear kernel and a
+Gaussian kernel of the distance `d^2 = K(x, x) + K(z, z) - 2 K(x, z)` between two
+molecules in the field space.  The width `g` is the median one (`median_gamma_scale`)
+and is not searched.  The two weights are the ones of `cmfqsar.mixing.evidence_mixing`:
+they maximise the marginal likelihood of the mixture, and they are scaled so that the mean
+diagonal of the sum is the one it would have with equal weights, which keeps the grid of the
+ridge comparable with the other layers.
+
+Returns `(w_lin, w_gauss, g)`.  The weights come from the activities, so they have to be
+derived again inside every fold of a cross-validation.
+
+### `mix_apply(K: np.ndarray, diag_p: np.ndarray, diag_q: np.ndarray, w_lin: float, w_gauss: float, g: float) -> np.ndarray`
+
+`w_lin K + w_gauss exp(-g d^2)` for a block of the linear kernel.
+
 ### `align_mixing(K_fields: np.ndarray, y: np.ndarray, scale: Optional[np.ndarray]=None, enabled: Optional[Sequence[bool]]=None, mode: str='align', rho: float=1.0) -> np.ndarray`
 
 Mixing coefficients h_f by centred kernel alignment (multiple kernel learning).
@@ -13819,7 +14216,7 @@ the simplex search is used as it is (no comparison with the grid), the model's
 (used by `nested_cv` to avoid recomputing kernels for every outer fold).
 `seed=None` selects the deterministic interleaved folds of the original scripts.
 
-### `nested_cv(train: AtomTable, y: np.ndarray, model_template: CMFModel, alphas: Sequence[float], lams=(1.0,), Cs=(1.0,), epsilons=(0.1,), nus=(0.5,), outer_folds: int=5, inner_folds: int=10, repeats: int=1, seed: Optional[int]=0, optimize_h: bool=False, mkl=False, mkl_rho: float=1.0, alpha_fields=None, gammas: Sequence[float]=(), progress: Optional[ProgressFn]=None, cancel: Optional[CancelFn]=None, lam_search: str='grid', precompute: bool=True, max_precompute_bytes: float=2000000000.0, alpha_search: str='grid', nm_start: Sequence[float]=(0.25, 5.0), inner_seed='same', components: Sequence[int]=(), manifolds: Sequence[float]=()) -> NestedCVResult`
+### `nested_cv(train: AtomTable, y: np.ndarray, model_template: CMFModel, alphas: Sequence[float], lams=(1.0,), Cs=(1.0,), epsilons=(0.1,), nus=(0.5,), outer_folds: int=5, inner_folds: int=10, repeats: int=1, seed: Optional[int]=0, optimize_h: bool=False, mkl=False, mkl_rho: float=1.0, alpha_fields=None, gammas: Sequence[float]=(), progress: Optional[ProgressFn]=None, cancel: Optional[CancelFn]=None, lam_search: str='grid', precompute: bool=True, max_precompute_bytes: float=2000000000.0, alpha_search: str='grid', nm_start: Sequence[float]=(0.25, 5.0), inner_seed='same', select: str='cv', components: Sequence[int]=(), manifolds: Sequence[float]=()) -> NestedCVResult`
 
 External k-fold cross-validation with the hyper-parameters selected in an
 inner cross-validation loop on each working set (Baskin & Zhokhova 2013).
@@ -17380,14 +17777,15 @@ target is always the crystal pose). The best state on `validation` (pairs) is ke
 
 The mean kernel distance (the narrowest width) of the last pass, over pairs.
 
-#### `PoseNetwork.predict(queries: Sequence[PoseMol], template: PoseMol, coords: Optional[Sequence[np.ndarray]]=None, batch: int=64)`
+#### `PoseNetwork.predict(queries: Sequence[PoseMol], template: PoseMol, coords: Optional[Sequence[np.ndarray]]=None, batch: int=64, signals: bool=False)`
 
 Predict the poses of `queries` in the frame of `template`.
 
 `coords` gives, for every query, the coordinates of all atoms it arrives with (any pose, any
 conformation); the default is the stored coordinates. Returns a list of (N, 3) arrays, one
 for every query, and the predicted kernel distance of each (the confidence: small is
-confident).
+confident). With `signals` a third value is returned: a dict of arrays, one per query, of
+the checks of `_signals` (`drift`, `overlap` and `cycle`; small is confident).
 
 #### `PoseNetwork.calibrate(confidence: np.ndarray, correct: np.ndarray, precision: float=0.95, min_share: float=0.1) -> float`
 
@@ -17439,6 +17837,12 @@ One minus the normalised overlap of two poses of one molecule, per molecule (B,)
 
 The overlap of every field is divided by the square root of the two self overlaps, and the
 fields are averaged with equal weight, as `field_align` does. 0 is the same pose.
+
+### `calibrate_threshold(confidence, correct, precision: float=0.95, min_share: float=0.1) -> float`
+
+The largest value of a signal (small is confident) below which at least `precision` of the
+poses are right, if that covers at least `min_share` of the poses; otherwise -1 (no pose is
+trusted). `correct` is a boolean per pose. Works for any signal, not only the head.
 
 ### `place_in_frame(mols: Sequence, network: PoseNetwork, template: PoseMol, fieldset, coords: Optional[Sequence[np.ndarray]]=None) -> List[float]`
 
@@ -17876,6 +18280,161 @@ charge and the rounding moves the energy far less than the capping does.
 ### `fit_report(name: str='water', symbols: Sequence[str]=('C', 'N', 'O', 'S', 'Cl', 'H'), n_terms: int=4, charge: float=0.0, hbond: float=0.0) -> str`
 
 How faithfully the expansion reproduces the attraction, element by element.
+
+## cmfqsar.probetokens
+
+Source: `cmfqsar/probetokens.py`
+
+Learned probe tokens: a set of Gaussian probes in the frame, trained with the model (item ND4c).
+
+The Nystroem construction of `cmfqsar.lowrank` describes a molecule by its fields at a
+fixed set of landmarks.  A landmark can be a whole molecule or one Gaussian placed in the
+frame of the superposition.  This module uses landmarks of the second kind and lets the
+training move them.  A *probe* `j` is a Gaussian with a centre `c_j` (three numbers) and a
+width factor `t_j` (one number).  The response of a molecule `x` in field `f` at probe
+`j` is the overlap of the field of the molecule with the probe,
+
+    r_fj(x) = sum_i  w_f(i) E_f(i, j),
+
+where `w_f(i)` is the amplitude of atom `i` in field `f` and `E_f(i, j)` is the same
+overlap of two Gaussians that the kernels of CMF use (`cmfqsar.amplitudes._pair_overlap`):
+the probe is a landmark that holds one atom with amplitude one.  For a field with the width
+factor `c_i` of the atom, the probe has the width factor `t_j` (`t_j = 1` is the width of
+the field itself for an ordinary field).
+
+The model
+---------
+The responses of one field are normalised and the fields are joined with the field weights
+`h_f`:
+
+    z(x) = ( sqrt(h_f) r_f(x) / n_f(x) ) over the fields f,    y(x) = z(x) . w + b.
+
+`n_f(x)` is the length of the vector of responses of the molecule in field `f`
+(`normalize="cosine"`, the cosine kernel of CMF), or one number for all molecules, the root
+mean square of that length over the training molecules (`normalize="mean"`).  The weights
+`w` and the bias `b` are the closed-form ridge solution with the penalty `lam |w|^2`.  The
+kernel of this model, `z(x) . z(x')`, is positive definite and a sum of one kernel per field.
+The model is linear in the responses, so it has a regression-coefficient field (co-field): a
+sum of Gaussians with the centres and widths of the probes, `cofield_gaussians`.
+
+What is trained
+---------------
+The centres, the widths, the logarithm of the ridge, and with `depth=2` the weights of one
+more layer.  The objective is the one of `cmfqsar.amplitudes`: the squared error of the
+out-of-fold predictions inside the training part, divided by the variance of the activity,
+and the same quasi-Newton method (L-BFGS-B) and early stopping on the validation rows.  A
+centre may move at most `CENTRE_BOUND` angstrom from its start and a width factor may change
+by at most `exp(WIDTH_BOUND)` either way.  The start is `initial_probes`: the probes
+stand on atoms of randomly chosen training molecules, each with the width factor of its atom.
+The gradient is the exact derivative of the objective (PyTorch autograd; the responses are
+recomputed in the backward pass, one block of molecules at a time).
+
+Depth
+-----
+With `depth=2` the model has a second layer: `z` is joined with `tanh(z W + a)`, the
+hidden values of `HIDDEN` units, and the ridge solution is taken over both.  `W` starts at
+small random values (standard deviation `SPREAD / sqrt(inputs)`), so the model starts close
+to the one-layer model.  A model with the second layer has no co-field.
+
+PyTorch is needed; without it the module imports and `available` is false.
+
+### `class TrainedProbes  (dataclass)`
+
+The probes a training found and the ridge model fitted with their responses.
+
+`centres0` and `centres` are the probes at the start and at the end, `theta` the
+logarithm of the width factors relative to the start (`base` is the start for the
+steric fields), `coef` and `bias` the ridge model over the joined responses (and over
+the hidden values when `depth` is 2, whose weights are `W` and `a`), `scale` the
+normalisation of `normalize="mean"`.  `pred` holds the prediction of the wanted
+molecules and `history` one record per evaluation.
+
+Attributes:
+
+- `names: List[str]`
+- `kinds: List[str]`
+- `alpha: np.ndarray`
+- `h: np.ndarray`
+- `lam: float`
+- `normalize: str`
+- `depth: int`
+- `centres0: np.ndarray`
+- `centres: np.ndarray`
+- `theta: np.ndarray`
+- `base: np.ndarray`
+- `coef: np.ndarray`
+- `bias: float`
+- `scale: Optional[np.ndarray]`
+- `W: Optional[np.ndarray]`
+- `a: Optional[np.ndarray]`
+- `pred: np.ndarray`
+- `history: List[dict]` = `field(default_factory=list)`
+- `start: Dict[str, object]` = `field(default_factory=dict)`
+- `evaluations: int` = `0`
+- `seconds: float` = `0.0`
+- `learned: bool` = `True`
+
+#### `TrainedProbes.probes` -> int  (property)
+
+#### `TrainedProbes.moves() -> np.ndarray`
+
+The distance every centre moved, in angstrom.
+
+#### `TrainedProbes.widths() -> np.ndarray`
+
+The factor `exp(theta)` by which every width factor changed.
+
+#### `TrainedProbes.settings() -> dict`
+
+### `available() -> bool`
+
+Whether PyTorch is installed, so that the probes can be trained.
+
+### `anchor_field(graph) -> int`
+
+The field whose atoms carry the probes at the start: the first steric field.
+
+### `initial_probes(graph, rows, count: int, seed: int=0)`
+
+`count` probes on atoms of the molecules `rows`: `(centres, base)`.
+
+The atoms are drawn without replacement, uniformly over the atoms that carry weight in
+the anchor field (all atoms if there are fewer).  `base` is the width factor of the atom
+that a probe stands on, which is the width factor of a steric field and 1 otherwise.
+
+### `train(graph, y, train, valid=None, probes: int=100, alpha=1.0, h=None, lam: float=0.01, normalize: str='cosine', depth: int=1, learn_probes: bool=True, learn_lam: bool=True, steps: int=30, folds: int=5, seed: int=0, predict=None, first_step: float=FIRST_STEP, hidden: int=HIDDEN, spread: float=SPREAD, budget: float=BUDGET, log: Optional[Callable[[str], None]]=None) -> TrainedProbes`
+
+Train the probes and fit the ridge model with their responses.
+
+`graph` is the result of `cmfqsar.amplitudes.pack_graph` (or of
+`cmfqsar.learnable.pack`), `y` one activity per molecule, `train` and `valid` rows of
+the table.  `probes` is the number of probes, shared by all fields.  `alpha`, `h`, `lam` and
+`normalize` are the attenuations, the field weights, the start of the ridge and the
+normalisation; they are not trained here, except the ridge (`learn_lam`).  With
+`learn_probes=False` the probes stay where they start and only the ridge is trained.
+`depth` is 1 (a linear model of the responses) or 2 (one more layer).  `steps` bounds the
+iterations of L-BFGS-B (at most `steps + 10` evaluations).  With validation rows the
+evaluation with the lowest validation error is kept.  `predict` lists the rows whose
+predictions are wanted (default: every molecule).
+
+### `features(trained: TrainedProbes, graph, rows=None, budget: float=BUDGET) -> np.ndarray`
+
+The joined, normalised responses of the molecules `rows` (all by default).
+
+### `predict(trained: TrainedProbes, graph, rows=None, budget: float=BUDGET) -> np.ndarray`
+
+The prediction of the trained model for the molecules `rows` of `graph`.
+
+### `cofield_gaussians(trained: TrainedProbes, f: int)`
+
+The regression-coefficient field of field `f` as Gaussians: `(centres, coefficients,
+widths)`.
+
+For a model of one layer, `y = b + sum_f sum_j coefficient_fj r_fj / n_f` with the
+response `r_fj` of the field of a molecule at probe `j`.  The coefficient of probe `j`
+is `sqrt(h_f) w_fj`.  The widths are the width factors of the probes in this field
+(`base * exp(theta)` for a steric field, `exp(theta)` otherwise): a probe is a Gaussian
+with the exponent `alpha_f` times that factor.  Not available with `depth=2`.
 
 ## cmfqsar.project
 

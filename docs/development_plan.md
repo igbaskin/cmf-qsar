@@ -2360,6 +2360,14 @@ fingerprint along the trajectory. Both are reported, not measured, under rule 5.
   PHYSPROP boiling points to -2.6 % on the eChemPortal vapour pressures. So the form works as
   the searched layer does and needs no width search; it is not better than the layer. A
   program option for it is possible and is not built (`results/gauss_view/table.md`).
+  **The option, built 4 December 2026.** `--kernel-layer mixed` (`CMFModel`, the window, `cmf build`
+  and `cmf build-crystals`). The weights come from `mixed_layer_weights`, the same evidence mixing as
+  the benchmark, on at most 2,000 training molecules. They come from the activities, so `fit`
+  cross-validates with weights derived inside every fold, the search is by the evidence only
+  (`--select evidence`; a cross-validated search is refused), and classification, the
+  support-vector learners, a warped activity and site models are refused. The derivative code
+  (`gradients.py`, `nonlinearity.py` including the second derivatives, `shapley.py`) covers the
+  layer, and the finite-difference tests of those modules run with it. 13 new tests.
 
 ## F. Interpretation (months 4 to 9)
 

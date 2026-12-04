@@ -84,7 +84,7 @@ def test_the_gradient_matches_finite_differences(normalize):
     assert ew < TOL, f"weight gradient off by {ew}"
 
 
-@pytest.mark.parametrize("layer", ["gauss", "arccos1", "arccos2"])
+@pytest.mark.parametrize("layer", ["gauss", "mixed", "arccos1", "arccos2"])
 @pytest.mark.parametrize("normalize", [False, True])
 def test_the_nonlinear_layers_are_differentiated_too(layer, normalize):
     """A layer depends on the molecule's own self-kernel as well as on the kernel row, and
@@ -395,7 +395,7 @@ def _ac_args(layer=None, **extra):
     return args
 
 
-@pytest.mark.parametrize("layer", [None, "gauss", "arccos1", "arccos2"])
+@pytest.mark.parametrize("layer", [None, "gauss", "mixed", "arccos1", "arccos2"])
 def test_the_invariant_gradient_matches_finite_differences(layer):
     """Every kernel layer, against the derivative of the prediction the program makes."""
     model, fs, probe = _fitted(**_ac_args(layer))

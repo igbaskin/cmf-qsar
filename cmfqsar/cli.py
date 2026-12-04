@@ -905,7 +905,7 @@ def cmd_build(args):
                           seed=seed, optimize_h=args.optimize_h, mkl=args.mkl or False, mkl_rho=args.mkl_rho, progress=prog,
                           lam_search=args.lam_search, alpha_search=args.alpha_search, nm_start=nm_start,
                           components=_ints(args.pls_components),
-                          manifolds=_floats(args.manifold_weights))
+                          manifolds=_floats(args.manifold_weights), select=args.select)
         print()
         print(f"After realignment: alpha = {res.best_alpha:g}, {res.best_params}, "
               f"RMSEcv = {res.best_rmse:.3f}, q2 = {res.best_q2:.3f}")
@@ -938,7 +938,7 @@ def cmd_build(args):
                         progress=prog, lam_search=args.lam_search,
                         alpha_search=args.alpha_search, nm_start=nm_start,
                         components=_ints(args.pls_components),
-                        manifolds=_floats(args.manifold_weights))
+                        manifolds=_floats(args.manifold_weights), select=args.select)
         print()
         model.stats.q2_ex, model.stats.rmse_ex = ncv.q2_ex, ncv.rmse_ex
         model.stats.q2_ex_sd, model.stats.rmse_ex_sd = ncv.q2_ex_sd, ncv.rmse_ex_sd
@@ -1340,7 +1340,8 @@ def cmd_build_crystals(args):
 
     res = grid_search(train, y[idx], model, [1.0], lams=_floats(args.lams),
                       epsilons=_floats(args.epsilons), nus=_floats(args.nus),
-                      gammas=_floats(args.gammas), folds=args.folds, seed=seed, progress=prog)
+                      gammas=_floats(args.gammas), folds=args.folds, seed=seed, progress=prog,
+                      select=args.select)
     print()
     print(f"Best: {res.best_params}, RMSEcv = {res.best_rmse:.4g}, q2 = {res.best_q2:.3f}")
     model.fit(train, y[idx], cv_folds=args.folds, cv_seed=seed)
@@ -1350,7 +1351,8 @@ def cmd_build_crystals(args):
         ncv = nested_cv(train, y[idx], model, [1.0], lams=_floats(args.lams),
                         epsilons=_floats(args.epsilons), nus=_floats(args.nus),
                         outer_folds=args.external_cv, inner_folds=args.folds,
-                        repeats=args.external_repeats, seed=seed, precompute=False, progress=prog)
+                        repeats=args.external_repeats, seed=seed, precompute=False, progress=prog,
+                        select=args.select)
         print()
         print(f"External {args.external_cv}-fold CV x {args.external_repeats}: q2ex = {ncv.q2_ex:.3f} "
               f"+/- {ncv.q2_ex_sd:.3f}, RMSEcvex = {ncv.rmse_ex:.4g} +/- {ncv.rmse_ex_sd:.4g}")
@@ -5190,11 +5192,13 @@ def main(argv=None):
     b.add_argument("--mkl-rho", type=float, default=1.0,
                    help="shrinkage of the joint alignment towards equal weights (0 = none)")
     b.add_argument("--kernel-layer", default="linear",
-                   choices=["linear", "gauss", "arccos1", "arccos2"],
+                   choices=["linear", "gauss", "mixed", "arccos1", "arccos2"],
                    help="nonlinear layer on top of the CMF kernel: a radial basis function in the "
-                        "field Hilbert space ('gauss') or the arc-cosine kernel of an infinitely "
-                        "wide network with one or two hidden layers; co-fields and atom "
-                        "contributions are then unavailable")
+                        "field Hilbert space ('gauss'), the linear kernel plus such a function at "
+                        "the median width with the two weights set by the evidence ('mixed': no "
+                        "width is searched; regression with krr or gp, and --select evidence), or "
+                        "the arc-cosine kernel of an infinitely wide network with one or two "
+                        "hidden layers; co-fields and atom contributions are then unavailable")
     b.add_argument("--gammas", default="0.25,0.5,1,2,4",
                    help="bandwidth grid of the Gaussian layer in units of the inverse median "
                         "squared distance between the training molecules")
@@ -5516,7 +5520,14 @@ def main(argv=None):
     bc.add_argument("--block-rho", type=float, default=1.0, metavar="R",
                     help="--block-weights alignf: shrinkage towards equal block weights")
     bc.add_argument("--method", default="krr", choices=["krr", "gp", "svr", "nusvr"])
-    bc.add_argument("--kernel-layer", default="linear", choices=["linear", "gauss", "arccos1", "arccos2"])
+    bc.add_argument("--kernel-layer", default="linear",
+                    choices=["linear", "gauss", "mixed", "arccos1", "arccos2"],
+                    help="nonlinear layer on top of the kernel; 'mixed' is the linear kernel plus a "
+                         "Gaussian one at the median width, weights by the evidence (regression "
+                         "with krr or gp, and --select evidence)")
+    bc.add_argument("--select", default="cv", choices=["cv", "evidence"],
+                    help="how lambda is chosen: by cross-validation or by the evidence (regression "
+                         "with krr or gp only; the mixed layer needs the evidence)")
     bc.add_argument("--lams", default="1e-4,1e-3,1e-2,0.1,1")
     bc.add_argument("--epsilons", default="0.1")
     bc.add_argument("--nus", default="0.5")

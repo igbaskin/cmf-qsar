@@ -86,7 +86,7 @@ def test_normalised_linear_model_is_not_additive_but_stays_efficient():
     assert res.values.sum() + res.baseline == pytest.approx(res.prediction, abs=1e-10)
 
 
-@pytest.mark.parametrize("layer", ["gauss", "arccos1"])
+@pytest.mark.parametrize("layer", ["gauss", "mixed", "arccos1"])
 def test_nonlinear_models_can_be_decomposed_exactly(layer):
     _, mf, table, y, fs = _dataset()
     m = _model(fs, table, y, normalize=True, kernel_layer=layer, params={"gamma": 1.0})

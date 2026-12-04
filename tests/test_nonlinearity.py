@@ -73,7 +73,7 @@ def _gauss_field(model):
 
 # ------------------------------------------------------------------------------ the layer
 
-@pytest.mark.parametrize("layer", ["linear", "gauss", "arccos1", "arccos2"])
+@pytest.mark.parametrize("layer", ["linear", "gauss", "mixed", "arccos1", "arccos2"])
 def test_layer_derivatives_are_the_layer_and_its_finite_differences(data, layer):
     m, table = _fit(data, layer, normalize=False)
     K = m.joint_kernel(m.K_fields_train)
@@ -119,7 +119,7 @@ def test_for_a_linear_model_everything_reduces_to_the_cofield(data):
 
 # ------------------------------------------------------------------------ the derivative
 
-@pytest.mark.parametrize("layer", ["gauss", "arccos1", "arccos2"])
+@pytest.mark.parametrize("layer", ["gauss", "mixed", "arccos1", "arccos2"])
 @pytest.mark.parametrize("normalize", [True, False])
 @pytest.mark.parametrize("held_out", [False, True])
 def test_the_local_cofield_is_the_derivative_of_the_prediction(data, layer, normalize, held_out):
@@ -313,8 +313,9 @@ def _second_difference(predict, eps):
     return (predict(eps, eps) - predict(eps, -eps) - predict(-eps, eps) + predict(-eps, -eps)) / (4 * eps * eps)
 
 
-def test_layer_second_derivatives_are_the_finite_differences_of_the_first(data):
-    m, table = _fit(data, "gauss", normalize=False)
+@pytest.mark.parametrize("layer", ["gauss", "mixed"])
+def test_layer_second_derivatives_are_the_finite_differences_of_the_first(data, layer):
+    m, table = _fit(data, layer, normalize=False)
     K = m.joint_kernel(m.K_fields_train)
     d = np.diag(K)
     Kb, dp = K[:4].copy(), d[:4].copy()

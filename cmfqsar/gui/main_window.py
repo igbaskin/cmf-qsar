@@ -2235,6 +2235,7 @@ class MainWindow(QMainWindow):
                 res = grid_search(train, y_all[tr], model, alphas, lams=lams, Cs=Cs, epsilons=eps,
                                   nus=nus, gammas=gammas, folds=folds, seed=seed,
                                   optimize_h=optimize_h, mkl=mkl,
+                                  select="evidence" if layer == "mixed" else "cv",
                                   progress=lambda m_, f_: progress(m_, 0.05 + 0.85 * f_), cancel=cancel)
                 progress("Final fit and cross-validation", 0.92)
                 model.fit(train, y_all[tr], cv_folds=folds, cv_seed=seed, reuse_kernels=True)
@@ -2310,6 +2311,7 @@ class MainWindow(QMainWindow):
         rp = self.results_panel
         tr, te = self.model_train_idx, self.model_test_idx
         kern = {"linear": "linear (overlap integral)", "gauss": "Gaussian layer",
+                "mixed": "linear kernel plus a Gaussian one (weights by the evidence)",
                 "arccos1": "arc-cosine layer", "arccos2": "two arc-cosine layers"}.get(
                     m.kernel_layer, str(m.kernel_layer))
         if not m.is_linear:
@@ -2507,6 +2509,7 @@ class MainWindow(QMainWindow):
             return nested_cv(train, y[tr], template, alphas, lams=lams, Cs=Cs, epsilons=eps, nus=nus,
                              gammas=gammas, outer_folds=outer, inner_folds=folds, repeats=repeats,
                              seed=seed, optimize_h=optimize_h, mkl=mkl,
+                             select="evidence" if layer == "mixed" else "cv",
                              progress=progress, cancel=cancel)
 
         def done(ncv):

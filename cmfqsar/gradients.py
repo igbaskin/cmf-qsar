@@ -265,6 +265,14 @@ def _layer_terms(model: CMFModel, K_lin: np.ndarray, d_self: float):
         L = np.exp(-g * np.maximum(raw, 0.0))
         live = (raw > 0.0).astype(float)      # the layer clamps a negative squared distance
         return L, 2.0 * g * L * live, -g * L * live
+    if model.kernel_layer == "mixed":
+        w_lin, w_gauss = model.mixed_weights()
+        g = float(getattr(model, "gamma_scale_", None) or 1.0)
+        raw = d_self + d_train - 2.0 * K_lin
+        G = np.exp(-g * np.maximum(raw, 0.0))
+        live = (raw > 0.0).astype(float)
+        return (w_lin * K_lin + w_gauss * G, w_lin + 2.0 * g * w_gauss * G * live,
+                -g * w_gauss * G * live)
     if model.kernel_layer in ("arccos1", "arccos2"):
         p = np.sqrt(max(float(d_self), TINY))
         q = np.sqrt(np.maximum(d_train, TINY))

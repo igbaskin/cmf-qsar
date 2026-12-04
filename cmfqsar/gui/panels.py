@@ -750,12 +750,16 @@ class ModelPanel(QWidget):
         self.cmb_kernel = QComboBox()
         self.cmb_kernel.addItems(["none: linear CMF kernel (overlap integral)",
                                   "Gaussian layer (RBF on the fields)",
+                                  "mixed: linear kernel + Gaussian, weights by evidence",
                                   "arc-cosine layer", "two arc-cosine layers"])
         self.cmb_kernel.setToolTip("\n".join([
             "A nonlinear layer on top of the CMF kernel, which makes the model more",
             "expressive than the overlap integral alone:",
             "  Gaussian - a radial basis function of the distance between the fields,",
             "    exp(-gamma d^2) with d^2 = K(i,i) + K(j,j) - 2 K(i,j);",
+            "  mixed - the linear kernel plus a Gaussian one at the median width; the two",
+            "    weights are set by the evidence and no width is searched (regression with",
+            "    KRR or the Gaussian process; alpha and lambda are chosen by the evidence);",
             "  arc-cosine - the kernel of an infinitely wide network with one or two",
             "    hidden layers (Cho & Saul 2009).",
             "The model is then no longer linear in the molecular field, so co-fields and",
@@ -1014,7 +1018,7 @@ class ModelPanel(QWidget):
     def task_key(self) -> str:
         return ["regression", "classification", "oneclass"][self.cmb_task.currentIndex()]
 
-    KERNEL_KEYS = ["linear", "gauss", "arccos1", "arccos2"]
+    KERNEL_KEYS = ["linear", "gauss", "mixed", "arccos1", "arccos2"]
 
     def kernel_layer(self) -> str:
         return self.KERNEL_KEYS[self.cmb_kernel.currentIndex()]

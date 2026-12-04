@@ -402,6 +402,10 @@ def fit_site_model(model, crystals: Sequence[CrystalFields], targets: AtomTarget
                          "structure out")
     K_lin = model.training_kernel(table)
     d = np.diag(K_lin).copy()
+    if model.kernel_layer == "mixed":
+        raise ValueError("site models do not support the mixed layer: its weights are derived "
+                         "from the activities of the molecules, and a site model has one "
+                         "activity per site. Use the Gaussian layer ('gauss')")
     if model.kernel_layer == "gauss":
         model.gamma_scale_ = median_gamma_scale(K_lin)   # what fit() sets first
     K = model.apply_layer(K_lin, d, d)

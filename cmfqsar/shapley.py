@@ -239,6 +239,11 @@ def _apply_layer_rowwise(model, K: np.ndarray, diag_p: np.ndarray, diag_q: np.nd
         g = float(model.params.get("gamma", 1.0)) * float(getattr(model, "gamma_scale_", None) or 1.0)
         d2 = diag_p[:, None] + diag_q - 2.0 * K
         return np.exp(-g * np.maximum(d2, 0.0))
+    if model.kernel_layer == "mixed":
+        w_lin, w_gauss = model.mixed_weights()
+        g = float(getattr(model, "gamma_scale_", None) or 1.0)
+        d2 = diag_p[:, None] + diag_q - 2.0 * K
+        return w_lin * K + w_gauss * np.exp(-g * np.maximum(d2, 0.0))
     if model.kernel_layer in ("arccos1", "arccos2"):
         def arccos(Kx):
             npn = np.sqrt(np.maximum(diag_p, 1e-300))[:, None]

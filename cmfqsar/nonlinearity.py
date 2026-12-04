@@ -119,6 +119,12 @@ def layer_derivatives(model: CMFModel, K: np.ndarray, diag_p: np.ndarray,
         d2 = np.maximum(dp + dq - 2.0 * K, 0.0)
         val = np.exp(-g * d2)
         return val, 2.0 * g * val, -g * val
+    if layer == "mixed":
+        w_lin, w_gauss = model.mixed_weights()
+        g = float(getattr(model, "gamma_scale_", None) or 1.0)
+        d2 = np.maximum(dp + dq - 2.0 * K, 0.0)
+        val = np.exp(-g * d2)
+        return w_lin * K + w_gauss * val, w_lin + 2.0 * g * w_gauss * val, -g * w_gauss * val
     if layer in ("arccos1", "arccos2"):
         val, v_s, v_n = _arccos_derivatives(K, dp, dq)
         if layer == "arccos2":
@@ -387,6 +393,13 @@ def layer_second_derivatives(model: CMFModel, K: np.ndarray, diag_p: np.ndarray,
         g = float(model.params.get("gamma", 1.0)) * float(getattr(model, "gamma_scale_", None) or 1.0)
         d2 = np.maximum(dp + dq - 2.0 * K, 0.0)
         val = np.exp(-g * d2)
+        return 4.0 * g * g * val, -2.0 * g * g * val, g * g * val
+    if model.kernel_layer == "mixed":
+        # the linear term has no second derivative; the Gaussian one is the layer above
+        w_gauss = model.mixed_weights()[1]
+        g = float(getattr(model, "gamma_scale_", None) or 1.0)
+        d2 = np.maximum(dp + dq - 2.0 * K, 0.0)
+        val = w_gauss * np.exp(-g * d2)
         return 4.0 * g * g * val, -2.0 * g * g * val, g * g * val
     raise ValueError(
         f"the second derivatives of the '{model.kernel_layer}' layer are not defined everywhere: "

@@ -842,7 +842,7 @@ without leaving the panel.
 | Task | regression, binary classification, or one-class (virtual screening) |
 | Classes | for classification: a threshold on the activity, with *active below* for data where small is potent, or a class property from the file |
 | Method | the learner; the list changes with the task — KRR, GP, ε-SVR, ν-SVR for regression; C-SVC, ν-SVC, Laplace GP for classification; 1-SVM, centroid, k-NN, one-class GP and kernel PCA for one-class work |
-| Nonlinear kernel | none (the linear CMF kernel), a Gaussian layer, or one or two arc-cosine layers |
+| Nonlinear kernel | none (the linear CMF kernel), a Gaussian layer, a mixed layer (the linear kernel plus a Gaussian one, weights by the evidence), or one or two arc-cosine layers |
 | Mixing coeff. h | fixed from the table, optimised by coordinate descent, or set by centred kernel alignment |
 | Attenuation α | a single value, or the grid below |
 | Kernel from | overlap integrals of the fields, which need one frame; the rotation-invariant autocorrelation, which does not; or the surface autocorrelation for poses over a surface at $z = 0$, which needs only the normal (command line) |
@@ -5466,7 +5466,8 @@ kernel ridge.
 ## Nonlinear kernel layers and multiple kernel learning
 
 A layer on top of the CMF kernel makes the model more expressive than an overlap integral: a
-Gaussian layer, $\exp(-\gamma d^2)$ with $d^2 = K(i,i) + K(j,j) - 2K(i,j)$, or one or two
+Gaussian layer, $\exp(-\gamma d^2)$ with $d^2 = K(i,i) + K(j,j) - 2K(i,j)$, a mixed layer
+(the sum of the linear kernel and such a Gaussian one, see below), or one or two
 arc-cosine layers,
 the kernel of an infinitely wide neural network [14]. The cost is interpretability: the
 model is then no longer linear in the field, so the co-field and the atom contributions of the
@@ -5479,6 +5480,51 @@ set whose molecules are combinations of a few parts in a grid, the layer is need
 too: there the linear kernel is a Free-Wilson model, which can give no pair of parts an effect
 of its own (the end of *Second derivatives: the pair-interaction field and the interaction
 modes* gives the measured case and the check).
+
+### The mixed layer: the linear kernel plus a Gaussian one
+
+`--kernel-layer mixed` (in the window: *mixed: linear kernel + Gaussian, weights by evidence*)
+gives the model the kernel
+
+$$
+K_{\text{mixed}}(i,j) = w_{\text{lin}}\, K(i,j) + w_{\text{gauss}}\, \exp(-g\, d^2(i,j)),
+\qquad d^2 = K(i,i) + K(j,j) - 2K(i,j).
+$$
+
+The Gaussian term has the median width: $g$ is the inverse of the median squared distance
+between the training molecules, and it is not searched. The two weights are set by the evidence,
+the marginal likelihood of the mixture (the function `evidence_mixing` of the section *Which
+fields does this series need?*), and are scaled so that the grid of $\lambda$ means what it
+means for the other layers. So the mixed layer has no $\gamma$ grid: the search over $\gamma$ of
+the Gaussian layer is replaced by two weights that cost one optimisation.
+
+* **When to use it.** With few labelled molecules and no wish to search a width. On eight logP,
+  solubility, boiling-point and vapour-pressure sets it lowered the mean absolute error by 8.6 %
+  on average at the largest number of labels (1.7 % with 100 labels, 6.5 % with 300, 9.7 % with
+  1,000), and it came within 0.1 % of the Gaussian layer with a searched width (section *A
+  Gaussian kernel as one more view of the field kernel*). It is not more accurate than the
+  searched Gaussian layer.
+* **What it needs.** Regression with `krr` or `gp`. The weights are the evidence of a Gaussian
+  process, so the support-vector learners, the classifiers, one-class models, a warped activity
+  and the site models are refused with a message. Alpha and lambda are chosen by the evidence:
+  `--select evidence` (the window does it for you). A cross-validated search is refused, because
+  the weights come from the activities and would have to be derived again in every fold of every
+  candidate.
+* **Cross-validation.** The q² of cross-validation that `build` prints derives the weights again
+  inside each fold from its training part, so the left-out activities do not enter the kernel.
+  For more than 2,000 training molecules the weights are derived on a fixed random subset of
+  2,000 (the cost of one step of the search is one factorisation of that size).
+* **What it keeps.** The layer is not linear in the field, so the co-field and the atom
+  contributions of the linear model are unavailable, as for the Gaussian layer. The local co-field
+  (`cmf cofield --kind local`), the spread map, the pair-interaction field, the Shapley values and
+  the gradient of the prediction work, because the layer has a closed-form derivative.
+* **An example.** DEMO_LINE
+
+```bash
+python cmf_cli.py build train.sdf --activity logP --kernel autocorrelation --ac-sigma 0.1 \
+    --fields electrostatic,steric,hydrophobic,hba,hbd --lams 1e-4,1e-3,1e-2,0.1,1 \
+    --kernel-layer mixed --select evidence --save model.cmf
+```
 
 Multiple kernel learning chooses the mixing coefficients $h_f$ rather than leaving them at 1,
 either by coordinate descent on the cross-validated error, by centred kernel alignment
@@ -8089,8 +8135,8 @@ the gains here. **Limits.** One kernel only (the invariant autocorrelation kerne
 grid-free overlap kernel of COMPAS), one width per set, the evidence in place of the
 cross-validation that the program uses for the layer, a fixed test fifth and ten draws. The
 sizes of 1,000 labels exist on three sets only. No other model (fingerprints, a neural network)
-was compared. The program has no option for the mixed view; `--kernel-layer gauss` remains the
-way to use the layer.
+was compared. The mixed view is available as `--kernel-layer mixed` (section *The mixed layer:
+the linear kernel plus a Gaussian one*).
 
 ```bash
 python benchmarks/run_gauss_view.py                  # all eight sets (about 16 minutes)
@@ -23261,7 +23307,7 @@ not every option.
 **Kernel.** `--kernel fields|autocorrelation|surface`, `--ac-sigma S`, `--ac-dmax D`,
 `--surface-z ZMIN ZMAX ZSTEP`, `--ac-chirality`, `--ac-chirality-shells S`,
 `--block-weights W`, `--block-groups G`, `--block-rho R`,
-`--kernel-layer linear|gauss|arccos1|arccos2`, `--gammas LIST`, `--normalize`, `--raw-scale`,
+`--kernel-layer linear|gauss|mixed|arccos1|arccos2`, `--gammas LIST`, `--normalize`, `--raw-scale`,
 `--optimize-h`, `--mkl [align|alignf]`, `--mkl-rho R`.
 
 **Task and learner.** `--task regression|classification|oneclass`,

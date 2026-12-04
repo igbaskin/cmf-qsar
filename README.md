@@ -1640,6 +1640,12 @@ second kernel with the CMF kernel, which is what a deep kernel is:
   the fields. The bandwidth is expressed in units of the inverse median squared distance of the training
   molecules, so `γ = 1` is the median heuristic whatever the size of the fields, and the `γ` grid is
   searched together with α and λ.
+* `mixed` — the linear kernel plus a Gaussian one at the median width, `w_lin K + w_gauss exp(-g d²)`,
+  with the two weights set by the evidence and no `γ` grid. It needs a regression with `krr` or `gp`
+  and `--select evidence`, derives its weights again inside every cross-validation fold, and keeps the
+  local co-field, the Shapley values and the gradient. On eight logP, solubility, boiling-point and
+  vapour-pressure sets it lowers the error by 8.6 % on average at the largest number of labels and is
+  0.1 % behind the Gaussian layer with a searched width (`results/gauss_view/`).
 * `arccos1` / `arccos2` — the degree-1 arc-cosine kernel of Cho & Saul (2009), the kernel of an
   infinitely wide neural network with one or two hidden layers, applied once or stacked twice. Its
   self-kernel is the base one, so the same diagonals serve every layer.
