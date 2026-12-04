@@ -1,6 +1,6 @@
 {
- "commit": "d4ff7f4a781e5ca484a59486534a32d34f2a78a5",
- "created": "2026-12-05T00:03:08",
+ "commit": "ff2889c509fea532c9441acc3b19417d4df57ed1",
+ "created": "2026-12-05T01:36:03",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -1849,6 +1849,18 @@
   "examples/mittal/YOPH.sdf": {
    "bytes": 122782,
    "sha256": "5e3e7e69e57970ca33563aa766ea73668389808ec06a8f18058d23d647bbcb7b"
+  },
+  "examples/mof_uptake/README.md": {
+   "bytes": 1896,
+   "sha256": "c4b89ff07c973187e57318e925314e570ec5cb166efa32c72944701e8c612a41"
+  },
+  "examples/mof_uptake/checksums.txt": {
+   "bytes": 151,
+   "sha256": "613a17dbed72ecfd9b8fb23687539bfa2351bfb9d230d5cbce2c7dfcac14550f"
+  },
+  "examples/mof_uptake/mof_uptake.csv": {
+   "bytes": 386793,
+   "sha256": "2d572154e81235037a3b301a29e23f9d83a67ac20afef212d16300f2e1253ea3"
   },
   "examples/mutants/1AOY/1AOY.pdb": {
    "bytes": 89351,
@@ -4966,6 +4978,8 @@
   "benchmarks/results/mlip/relaxed/THER.npz": "7212113c7d9b9ccaf7af504ebca62b1423562a4ee47e05fc0387f74a2c8e3f87",
   "benchmarks/results/mlip/relaxed/THR.npz": "f7e62b7612cbea650fa8537fcdddf5821b3583d1dd51abc14c9c90d46a20b691",
   "benchmarks/results/mlip/table.md": "4a60402d8308d866665a4edbec0b2d0fb1aadbd043fe7c93055b99dc16be813b",
+  "benchmarks/results/mofuptake/mofuptake.json": "9614990dd2a7eddeb748ae808cfb0d486134a79df8844361300760c4a3080472",
+  "benchmarks/results/mofuptake/table.md": "3bc4fac475c4732929025e6c9cf3e74eecb2f87496ca3ffe9ab3ad36858baf20",
   "benchmarks/results/molcrystals/melting.json": "0cfe01db1e01e53cc33bae9121553da512860f11c519ce9f960e2a9ed6781a2d",
   "benchmarks/results/molcrystals/table.md": "5172f3e581fe008d7960aeaa9090a3da052f020d01b507ff1e089f4465c58df3",
   "benchmarks/results/multitask/0_c1ccccc1__activity__dG_ads.json": "8b6483f20cb49e09a5b7d704c5932cb48d14174cd04d679c17927df505fe8209",
