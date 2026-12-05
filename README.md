@@ -4113,6 +4113,13 @@ for it:
   reading. The split of the prediction over the atoms names the atom that carries most of the
   spin of the radical ion in 36 % (reduction) and 51 % (oxidation) of the species, against 17 %
   for a random atom. It is not better than the largest Fukui function of the reactant.
+- Part (b) of item BT13 asks whether the lithium hop model is inside its domain for the crystals of
+  the film ([run_film_phases.py](benchmarks/run_film_phases.py), `examples/sei_phases/`). Five
+  vacancy hops of LiF, Li₂O and Li₂CO₃ were calculated with VASP (nudged elastic band, PBE) and
+  compared with a forest on the field rows of 1,652 hops. The root mean square of z is 0.89 and
+  the largest |z| 1.30, so the film is inside the domain by the gate fixed before the run. The
+  test is weak: the deviations are wide (0.2 to 0.7 eV), the mean absolute error is 0.29 eV, and
+  the model does not put the five hops in order (rank correlation −0.10).
 
 ```bash
 python benchmarks/run_diffusion.py --stage analyse    # 10 minutes, after the simulations; needs pybamm

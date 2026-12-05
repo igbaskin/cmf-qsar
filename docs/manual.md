@@ -22273,7 +22273,7 @@ and 0.464 for the co-field.
 What is not done: the check against measured onsets, which are read by hand from papers; the
 species with lithium bound, restated against the free molecule; the sensitivity to the two other
 free-energy columns of the set; the tolerance stage of the plan, which needs an ageing run of the
-cell model; and part (b), the barrier through the film.
+cell model. Part (b), the barrier through the film, is the next section.
 
 ```bash
 python benchmarks/run_interphase.py --stage series                       # a few minutes, needs the LIBE file
@@ -22283,6 +22283,80 @@ python benchmarks/run_interphase.py --stage models --kind oxidation      # 100 m
 python benchmarks/run_interphase.py --stage cofield --kind reduction     # 2 minutes, the atom that is named
 python benchmarks/run_interphase.py --stage cofield --kind oxidation     # 2 minutes
 python benchmarks/run_interphase.py --stage report                       # 2 minutes, the table
+```
+
+## The crystals of the film: is the hop model inside its domain?
+
+After the film has formed, it matters through the barrier that a lithium ion meets in its
+crystals. Part (b) of plan item BT13 asks a narrow question: is the lithium hop model of item BT7
+still reliable for the crystal phases of the film, lithium fluoride (LiF), lithium oxide (Li2O)
+and lithium carbonate (Li2CO3)? The model was fitted to the barriers of 1,652 hops in 852 crystals
+of the public set nebDFT2k, and that set holds no crystal that has only lithium, carbon, oxygen and
+fluorine. The question does not ask for a film resistivity. Grain boundaries and the amorphous
+outer layer of the film are not described by a hop model.
+
+**The test, fixed before any barrier of the film was calculated.** The model is a random forest of
+300 trees on the invariant field rows of the hop (the rows of item BT7). Its *deviation* is the
+spread of the predictions of its trees, multiplied by one factor (here 1.07) so that the errors on
+hops it has not seen, divided by the deviation, have a root mean square of one. The factor comes
+from ten folds that hold out whole crystals. The error divided by the deviation is the *z value*.
+The gate: the film is **inside the domain** if every |z| is at most 2 and the root mean square of
+the z values is at most 1.5; **outside** if any |z| is above 3 or the root mean square is above 2;
+**not decided** otherwise.
+
+**The reference.** A calculation with VASP (`benchmarks/vasp_neb.py`, in WSL): PBE, plane waves to
+520 eV, the gamma point, no spin, a supercell of 63 to 74 atoms with a lithium vacancy of charge
+-1, and a nudged elastic band of five images with the climbing image between the two end states.
+The barrier is the highest image minus the initial state. The hops are the nearest-neighbour
+hops of each phase, one for every orbit of the space group (`benchmarks/prepare_film_phases.py`):
+one in LiF, one in Li2O and three in Li2CO3. Only the vacancy mechanism is tested, because it is the
+one of the training labels; the interstitial and the knock-off mechanisms are not. The five bands
+took about 70 minutes. Lithium ethylene dicarbonate, the fourth phase that the plan names, has no
+public crystal structure, so it is not tested.
+
+| Hop | Length (A) | VASP barrier (eV) | Predicted (eV) | Deviation (eV) | z |
+|---|---:|---:|---:|---:|---:|
+| LiF | 2.89 | 0.624 | 0.656 | 0.618 | -0.05 |
+| Li2O | 2.33 | 0.230 | 0.978 | 0.668 | -1.12 |
+| Li2CO3, hop 1 | 2.66 | 0.599 | 0.422 | 0.218 | +0.81 |
+| Li2CO3, hop 2 | 2.99 | 0.276 | 0.416 | 0.233 | -0.60 |
+| Li2CO3, hop 3 | 3.08 | 0.116 | 0.480 | 0.280 | -1.30 |
+
+| Question | Root mean square of z | Largest abs(z) | Mean absolute error (eV) | Answer |
+|---|---:|---:|---:|---|
+| Is the film inside the domain of the hop model? | 0.89 | 1.30 | 0.292 | **inside the domain** |
+
+* **The gate is met, and it is a weak test.** The deviations are wide (0.22 to 0.67 eV), so z
+  values near one are easy to reach. The model's mean absolute error here is 0.29 eV, against 0.23
+  eV on its own held-out hops. The rank correlation of the five predicted and calculated barriers
+  is -0.10: the model does not put the hops in order. Li2O is predicted 0.75 eV too high, inside its
+  deviation of 0.67 eV. The model is not shown to be wrong on the phases of the film. It is not
+  shown to be useful on them either.
+* **The bond-valence column.** Adding the bond-valence barrier as one more column gives a mean
+  absolute error of 0.24 eV and a root mean square of z of 0.84. It is not the gate, because the
+  bond-valence barrier of the training hops comes from the collection, and the one of the new
+  hops is computed here by another program of the same method. On 30 training hops the two agree
+  with a correlation of 0.93 and a mean absolute error of 0.21 eV.
+* **Two paths are not clean.** The band of Li2CO3 hop 3 passes a state that lies 0.07 eV below both
+  end states, so it holds two steps. Hop 2 is not monotone either. The three vacancy states of
+  Li2CO3 that should be equal by symmetry differ by up to 15 meV. With five images and these
+  supercells (8.2 to 8.3 A wide) a barrier of one hop is known to some tens of meV at best.
+
+**Limits.** (1) Five hops in three phases. (2) The reference is this calculation. The barriers
+that other groups published for the same phases were not read, and a second supercell size was
+not tried. (3) The charge state of the labels of nebDFT2k is not documented; all 646 of its hops
+without a transition metal have a total magnetic moment of zero, so the vacancy here is a charged
+one with no spin. (4) The optimizers of the VTST code are not active in this build of VASP. The
+first band, with the optimizer FIRE (IOPT = 7), left every ion where it was and was discarded; the
+quasi-Newton optimizer of VASP (IBRION = 1) is used.
+
+```bash
+python benchmarks/prepare_film_phases.py                          # structures, hops, jobs
+# in WSL, for every job of examples/sei_phases/jobs.json (about 70 minutes in all):
+#   python3 benchmarks/vasp_neb.py examples/sei_phases/jobs.json LiF_0 --np 20
+python benchmarks/run_film_phases.py --collect                    # copy the barriers
+python benchmarks/run_film_phases.py                              # 6 minutes
+python benchmarks/run_film_phases.py --report                     # results/film_phases/table.md
 ```
 
 ## Which atom is attacked: a site of metabolism

@@ -1,0 +1,202 @@
+{
+ "Li2CO3_0": {
+  "atoms": 71,
+  "band": {
+   "converged": true,
+   "image_energies": [
+    -464.78736,
+    -464.46858,
+    -464.26332,
+    -464.45953,
+    -464.78104
+   ],
+   "max_total_force": [
+    0.2843902944792596,
+    0.6155088839886877,
+    0.04838730339665562,
+    0.6254645408798167,
+    0.3253370427203149
+   ],
+   "steps": 72
+  },
+  "barrier": 0.5994399999999587,
+  "barrier_reverse": 0.6048599999999738,
+  "final": {
+   "converged": true,
+   "energy": -464.86818,
+   "max_force": 0.028182554071623813,
+   "steps": 55
+  },
+  "hop_length": 2.6639,
+  "initial": {
+   "converged": true,
+   "energy": -464.86276,
+   "max_force": 0.026529202532303908,
+   "steps": 42
+  },
+  "name": "Li2CO3_0",
+  "nelect": 334,
+  "phase": "Li2CO3",
+  "reaction_energy": -0.005420000000015079
+ },
+ "Li2CO3_1": {
+  "atoms": 71,
+  "band": {
+   "converged": true,
+   "image_energies": [
+    -464.70568,
+    -464.57725,
+    -464.62514,
+    -464.63563,
+    -464.73096
+   ],
+   "max_total_force": [
+    0.4054848148932337,
+    0.0514001594258228,
+    0.05209261793191046,
+    0.04784535615919271,
+    0.3318162320517187
+   ],
+   "steps": 33
+  },
+  "barrier": 0.2761899999999855,
+  "barrier_reverse": 0.290930000000003,
+  "final": {
+   "converged": true,
+   "energy": -464.86818,
+   "max_force": 0.028182554071623813,
+   "steps": 55
+  },
+  "hop_length": 2.988,
+  "initial": {
+   "converged": true,
+   "energy": -464.85344,
+   "max_force": 0.025201311652372382,
+   "steps": 56
+  },
+  "name": "Li2CO3_1",
+  "nelect": 334,
+  "phase": "Li2CO3",
+  "reaction_energy": -0.014740000000017517
+ },
+ "Li2CO3_2": {
+  "atoms": 71,
+  "band": {
+   "converged": true,
+   "image_energies": [
+    -464.74424,
+    -464.73752,
+    -464.78099,
+    -464.93923,
+    -464.87666
+   ],
+   "max_total_force": [
+    0.24145995659322064,
+    0.168670310028173,
+    0.14550172605849046,
+    0.0948356238129955,
+    0.14429130805769277
+   ],
+   "steps": 96
+  },
+  "barrier": 0.11581999999998516,
+  "barrier_reverse": 0.13065999999997757,
+  "final": {
+   "converged": true,
+   "energy": -464.86818,
+   "max_force": 0.028182554071623813,
+   "steps": 55
+  },
+  "hop_length": 3.0842,
+  "initial": {
+   "converged": true,
+   "energy": -464.85334,
+   "max_force": 0.019982796325839887,
+   "steps": 53
+  },
+  "name": "Li2CO3_2",
+  "nelect": 334,
+  "phase": "Li2CO3",
+  "reaction_energy": -0.014839999999992415
+ },
+ "Li2O_0": {
+  "atoms": 74,
+  "band": {
+   "converged": true,
+   "image_energies": [
+    -352.20094,
+    -352.08783,
+    -352.03218,
+    -352.08768,
+    -352.20103
+   ],
+   "max_total_force": [
+    0.2734152806647792,
+    0.29127085073175446,
+    0.025806726874983588,
+    0.2891865857556329,
+    0.26997360608955834
+   ],
+   "steps": 18
+  },
+  "barrier": 0.23002000000002454,
+  "barrier_reverse": 0.23014000000000578,
+  "final": {
+   "converged": true,
+   "energy": -352.26232,
+   "max_force": 0.018681083694475544,
+   "steps": 28
+  },
+  "hop_length": 2.3269,
+  "initial": {
+   "converged": true,
+   "energy": -352.2622,
+   "max_force": 0.029682518575754317,
+   "steps": 27
+  },
+  "name": "Li2O_0",
+  "nelect": 298,
+  "phase": "Li2O",
+  "reaction_energy": -0.00011999999998124622
+ },
+ "LiF_0": {
+  "atoms": 63,
+  "band": {
+   "converged": true,
+   "image_energies": [
+    -301.07783,
+    -300.77732,
+    -300.57159,
+    -300.77752,
+    -301.07809
+   ],
+   "max_force": [
+    0.36809198640285556,
+    0.6113612475926161,
+    0.02035164202220548,
+    0.6113733060160542,
+    0.37199338739552884
+   ],
+   "steps": 96
+  },
+  "barrier": 0.6243099999999799,
+  "barrier_reverse": 0.6237699999999791,
+  "final": {
+   "converged": true,
+   "energy": -301.19536,
+   "max_force": 0.026576102611180593,
+   "steps": 10
+  },
+  "hop_length": 2.8874,
+  "initial": {
+   "converged": true,
+   "energy": -301.1959,
+   "max_force": 0.01620966396937333,
+   "steps": 12
+  },
+  "name": "LiF_0",
+  "nelect": 318,
+  "phase": "LiF",
+  "reaction_energy": 0.0005400000000008731
+ }
+}

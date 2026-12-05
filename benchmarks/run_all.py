@@ -749,6 +749,21 @@ def registry() -> List[Benchmark]:
                   needs="xtb", minutes="155",
                   report=lambda: _mod("run_interphase").write_table(),
                   tables=["interphase/table.md"]),
+        Benchmark("film_phases",
+                  "part (b) of plan item BT13: is the lithium hop model of item BT7 inside its "
+                  "domain for the crystal phases of the film on the negative electrode? A "
+                  "random forest on the field rows of 1,652 hops of nebDFT2k predicts the "
+                  "vacancy hops of LiF, Li2O and Li2CO3 (five hops) with a calibrated deviation, "
+                  "and the z values against nudged-elastic-band barriers from VASP (stored in "
+                  "examples/sei_phases/barriers.json; they are calculated by vasp_neb.py in WSL "
+                  "and are not repeated by this benchmark)",
+                  "run_film_phases.py", "film_phases", compute=[[]],
+                  # measured: 4.4 minutes for the two forests with their calibration and 80
+                  # seconds for the rows of the training hops (the first run; then cached). The
+                  # ten end states and five bands took about 70 minutes with VASP and are not part of the run
+                  minutes="6",
+                  report=lambda: _mod("run_film_phases").report(),
+                  tables=["film_phases/table.md"]),
         Benchmark("onsager",
                   "a free pilot for plan item BT10: the cation transference number from the "
                   "Onsager coefficients in the frame of the solvent, read from the stored "

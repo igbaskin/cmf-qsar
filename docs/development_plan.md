@@ -7093,8 +7093,8 @@ concentration was driven, and the stage counts only discharges that ended at the
   fields. The co-field is not a better way to find the atom than the Fukui function itself.
   *What is not done.* The check against measured onsets (they are read by hand from papers),
   the sub-series of lithium-coordinated species against the free molecule, the sensitivity to
-  the two other free-energy columns, the tolerance stage with the ageing run, and part (b).
-  The run costs about 2.5 hours on this machine, most of it the model selection for oxidation.
+  the two other free-energy columns, and the tolerance stage with the ageing run (part (b) is
+  measured, below). The run costs about 2.5 hours on this machine, most of it the model selection for oxidation.
   *Part (b), the barrier through the film.* After the film has formed, the SEI matters through
   the Li⁺ barrier of its phases. Li₂CO₃, LiF, Li₂O and lithium ethylene dicarbonate are
   crystals, and BT7's hop model predicts barriers in crystals at 0.21 to 0.29 eV on the public
@@ -7108,6 +7108,42 @@ concentration was driven, and the stage counts only discharges that ended at the
   the phases are outside the model's domain and the entry says so. Grain boundaries and the
   amorphous outer layer of the film are not describable by the hop model and are not
   attempted.
+  **Part (b) measured 5 December 2026: inside the domain, with a weak test.** Three of the four
+  phases: LiF (mp-1138), Li₂O (mp-1960) and Li₂CO₃ (mp-3054) from the Materials Project. Lithium
+  ethylene dicarbonate has no public crystal structure (only a molecular dynamics model of it),
+  so it is not tested. Only the vacancy mechanism is tested, because it is the one of the
+  training labels (nebDFT2k holds no crystal with only Li, C, O and F). `benchmarks/
+  prepare_film_phases.py` lists one nearest-neighbour hop for every orbit of the space group
+  (LiF 1, Li₂O 1, Li₂CO₃ 3) and builds supercells of 63 to 74 atoms with a lithium vacancy at
+  each end. `benchmarks/vasp_neb.py` (WSL, VASP 6.5.1 gamma-only, PBE, 520 eV, Li_sv, vacancy of
+  charge −1, spin-unpolarised) relaxes the ends and runs a nudged elastic band of five images
+  with the climbing image; the barrier is the highest image minus the initial state. The five
+  hops took about 70 minutes. The optimizers of the VTST code are not active in this build (the
+  first band, with IOPT = 7, left every ion where it was and was discarded); the quasi-Newton
+  optimizer of VASP (IBRION = 1) is used. `benchmarks/run_film_phases.py` (6 minutes,
+  **gate written in the runner before any barrier of the film was calculated**): a random forest
+  of 300 trees on the invariant field rows of the 1,652 hops, its deviation the spread of the
+  trees times a factor of 1.07 measured on ten folds that hold out whole structures (MAE 0.228
+  eV, 96 % within 2 deviations). z = (VASP minus predicted) / deviation. Inside the domain if
+  every |z| ≤ 2 and the root mean square ≤ 1.5; outside if any |z| > 3 or the root mean square
+  > 2. **Result.** LiF 0.62 eV (predicted 0.66, z −0.05); Li₂O 0.23 (0.98, z −1.12); Li₂CO₃
+  0.60 (0.42, z +0.81), 0.28 (0.42, z −0.60) and 0.12 (0.48, z −1.30). Root mean square of z
+  0.89, largest |z| 1.30, mean absolute error 0.29 eV against 0.23 on the model's own held-out
+  hops: **inside the domain**. **What the gate does not say:** the deviations are wide (0.22 to
+  0.67 eV), so z near one is easy; the rank correlation of the five predicted and calculated
+  barriers is −0.10, so the model does not order these hops; Li₂O is predicted 0.75 eV too high.
+  The model is not shown to be wrong on the film phases and is not shown to be useful there.
+  The bond-valence barrier here (computed by another program of the same method) correlates 0.93
+  with the one of the collection on 30 training hops with a mean absolute error of 0.21 eV, which
+  is why the gate arm does not use it; with it the mean absolute error is 0.24 eV and the root
+  mean square of z 0.84. **Not done / limits:** the interstitial and the knock-off mechanisms
+  (they are not a labelled kind in the training set); lithium ethylene dicarbonate; published
+  barriers of the same hops were not read, so the reference is this calculation, at one
+  supercell size (8.2 to 8.3 A) and one setting; the bands have five images, and the path of
+  Li₂CO₃ hop 3 passes a state 0.07 eV below both end states (two steps in one band; hop 2 is not
+  monotone either); the three Li₂CO₃ vacancy states that should be equal by symmetry differ by
+  up to 15 meV; the charge state of the training labels is not documented (all 646 hops without a
+  transition metal have a total moment of zero).
   *What to expect, and what the item is not.* Part (a) is a place where fields have a reason
   over a composition descriptor: the electron goes to one place on the molecule, the Fukui
   field shows that place, and the co-field names the atom where the decomposition starts. The

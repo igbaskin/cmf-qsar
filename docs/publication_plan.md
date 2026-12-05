@@ -104,7 +104,10 @@ repairs that changed numbers in five others.
   computed binding energy of Li⁺ to one solvent molecule gains 7.6 kJ/mol [+0.2, +13.2] over the
   mean of the series for solvents with one donor atom, and nothing when the two chelating solvents
   are included. The table cannot separate a field model from that regression, so none was built
-  (`results/charge_transfer/`).
+  (`results/charge_transfer/`). Part (b) of item BT13 (`results/film_phases/`) tested the hop
+  model on five vacancy hops of LiF, Li₂O and Li₂CO₃ calculated with VASP: the root mean square
+  of z is 0.89 (the gate said inside the domain at 1.5), the mean absolute error 0.29 eV, and the
+  rank correlation of the five barriers −0.10. The paper has to say that the test is weak.
 * **The hop barrier on DFT labels (paper 17).** On the public LiTraj set (1,801 hops, bond-valence
   labels) the kernel reaches q² +0.600 and a random forest on the same rows +0.742, or +0.844 with
   the rows before normalisation, against +0.94 published on 96,849 hops: the distance is the
