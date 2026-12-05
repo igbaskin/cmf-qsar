@@ -7914,6 +7914,20 @@ the numbers above; on a series of hosts, the five-field aligned model.
   the difficulty: published loadings are per formulation, with the solvent and the activation
   differing between studies, and the first task is the reproducibility check that the
   nanotechnology section prescribes.
+  **Data search, 5 December 2026: no data set was found that has measured loadings and crystal
+  structures, so the item has not been started.** The survey is in `docs/public_3dqsar_datasets.md`
+  (section "Drug loading in porous carriers"). The literature-curated sets of loadings are
+  small and describe a MOF by its parts, not by a structure: 40 ibuprofen values (Bioengineering
+  2022, 9, 517, CC BY 4.0, the table is in a supplement), and 161 loadings in g/g with 110
+  descriptors (two papers of 2026 in Frontiers journals, rebuilt from the supplementary tables
+  of one earlier paper). One paper of 2025 has simulated loadings of three drugs in 143
+  biocompatible MOFs, with its data in a supplement. Another set of 2025 is available only on
+  request. No GitHub, Zenodo or figshare record with loadings was found, and the carriers of
+  mesoporous silica have no atomic structure to read. The reproducibility check needs the same
+  carrier and the same drug in two studies. It cannot be run until a supplementary table is
+  downloaded (a file the user must allow) and the names of its MOFs are matched to the CIF files
+  of the CoRE MOF set that item NT10 already reads. A simulated loading (a Monte Carlo
+  calculation on CoRE MOF) would be a label of another kind, as in NT10.
 
 **What this does not cover.** Carriers without a defined atomic structure: liposomes, micelles,
 polymer nanoparticles and dendrimers have no host geometry. Partition into such a carrier can be

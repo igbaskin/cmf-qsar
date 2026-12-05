@@ -680,3 +680,49 @@ Notes
 - No set of HSQC spectra with a class for every sample was found. A LC-MS study of
   MetaboLights with a feature table is the next thing to look for if the item goes on to
   peak lists.
+
+
+## Drug loading in porous carriers (survey of 5 December 2026)
+
+Question of plan item SC8: is there a public set of measured drug loadings in metal-organic
+frameworks (MOF) or mesoporous silica, with the crystal structure of the carrier, so that the
+framework tools of item M7 can be measured on it? Searches with Europe PMC (open access full
+texts, through its interface for programs) and with a web search.
+
+### What was found
+
+- **Ibuprofen in MOFs.** Bioengineering 2022, 9, 517 (CC BY 4.0). Forty documents, found from more
+  than 100 records, give the ibuprofen loading of different MOFs together with metal, linker,
+  functional groups, surface area and pore volume. A row is a category of MOFs, described by
+  features, and not a crystal structure. The complete table is in a supplement of the journal. It
+  was not downloaded.
+- **Loading capacity and cell viability.** Two papers of 2026 (Frontiers journals) use 161
+  loadings in g/g and 444 cell viabilities, with 110 sparse descriptors (metal, ligand, functional
+  group, fingerprint). One of them says that the data were rebuilt from the supplementary tables
+  of an earlier paper. The data are in a supplement. The authors do not publish crystal structures.
+- **A simulated screening.** A paper of 2025 (CC BY 4.0) screens 143 biocompatible MOFs for the
+  loading of gemcitabine, paclitaxel and SN-38, then tests PCN-222 in experiments. Its data are in
+  a supplement. The loadings are calculated, not measured.
+- **On request only.** A paper of 2025 in Scientific Reports gives its data "on reasonable request".
+
+### What was not found
+
+- A repository (GitHub, Zenodo, figshare, Materials Cloud) with measured loadings and structures
+  of the carriers.
+- A set for mesoporous silica with atomic structures. Silica carriers are amorphous, and the
+  papers report pore size and surface area.
+- Two studies of the same carrier and the same drug in one machine-readable table, which the
+  reproducibility check needs.
+
+### How the pages could be read
+
+The web site of the PMC archive answers a program with a page that asks for a check by a person.
+ScienceDirect and ChemRxiv answer with an error 403, and Nature redirects to a login page. These
+protections were not bypassed. The Europe PMC interface returns the same open access articles as
+text and was used.
+
+### What would be needed
+
+Download the supplementary table of one of the papers above (a file of unknown size, which needs
+the permission of the user), match its MOF names to the CIF files of the CoRE MOF 2019 set that
+item NT10 reads, and look first for MOFs and drugs that appear in more than one source.

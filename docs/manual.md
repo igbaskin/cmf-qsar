@@ -22823,7 +22823,8 @@ it sits inside its oxygens.
 
 What is open: a measured property in a framework, which is item SC8 (drug loading; item NT10, the
 gas uptake of the next section, is done); windows as a second kind of pore; and field parameters
-for framework atoms.
+for framework atoms. A search on 5 December 2026 found no public set of measured drug loadings with the crystal structures
+of the carriers, so item SC8 has not been started (see `docs/public_3dqsar_datasets.md`).
 
 ```bash
 python benchmarks/run_frameworks.py --stage limit --stage zeolites   # about 17 minutes
