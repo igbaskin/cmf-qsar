@@ -3161,6 +3161,18 @@ amount, and the score of a methane molecule in two pores adds +0.001 (−0.001 t
 not help. The fields alone reach q² = 0.75 from the structure file; element fractions alone reach
 0.33.
 
+### Energies of metal clusters
+
+Plan item NT12 (`benchmarks/prepare_clusters.py`, `benchmarks/run_clusters.py`,
+`examples/cluster_energies/`): DFT energies (VASP, PBE) of 2,963 clusters of six metals (Cu, Ag, Au,
+Ni, Pd, Pt) with 3 to 55 atoms, from the Quantum Cluster Database (CC BY 4.0). The file of 103 MB
+is downloaded by hand, because the site refuses scripts. Folds hold out whole sizes. For the
+energy above the lowest cluster of the same metal and size, counts of neighbours and shape numbers
+give q² = 0.687; periodic fields with open boundaries add +0.019 (interval +0.010 to +0.035), which
+meets the pre-registered gate by a small amount. With random folds the gain is +0.004 (−0.006 to
++0.012). The fields alone reach 0.227, worse than the counts. For the energy per atom the error
+falls from 36.0 to 31.5 meV per atom.
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,

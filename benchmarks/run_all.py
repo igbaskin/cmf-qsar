@@ -299,6 +299,21 @@ def registry() -> List[Benchmark]:
                   minutes="13",
                   report=lambda: _mod("run_mofuptake").report(),
                   tables=["mofuptake/table.md"]),
+        Benchmark("clusters", "DFT energies of metal clusters (plan item NT12): 2,963 clusters of six "
+                  "metals with 3 to 55 atoms from the Quantum Cluster Database, counts of "
+                  "neighbours and shape numbers against the periodic fields of an open cluster, "
+                  "energy per atom and energy above the lowest cluster of the same size, "
+                  "folds that hold out whole sizes",
+                  "run_clusters.py", "clusters", compute=[[]], needs="features",
+                  prepare=["prepare_clusters.py --fetch --table --features"],
+                  # measured: 63 minutes for the folds in the last run, which also holds the check
+                  # with random folds; the first run took 22 minutes without that check, so the
+                  # machine was about three times slower in the last one. The descriptors take
+                  # 3 seconds. The archive of 103 MB cannot be fetched by a script (the site
+                  # answers with a 403 page): it is downloaded by hand into benchmarks/cache/nt12
+                  minutes="63",
+                  report=lambda: _mod("run_clusters").report(),
+                  tables=["clusters/table.md"]),
         Benchmark("topomer", "aligned CMF against topomer CMF on the Sutherland sets",
                   "run_topomer.py", "topomer", compute=[[]], minutes="20",
                   report=lambda: _mod("run_topomer").report(

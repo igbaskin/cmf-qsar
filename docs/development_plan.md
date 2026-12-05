@@ -4462,6 +4462,41 @@ tests whether the target is reproducible between sources before any kernel is co
   script under `benchmarks/`, a results folder, and tests of the invariances (a rotated or
   re-centred particle gives the same channels; a supercell of a tube gives the same channels per
   atom). One week per set.
+  **Partly done 5 December 2026: two of the three sets are measured.** The MOF uptake set is item
+  NT10 (finished 5 December 2026). The metal-cluster set is the Quantum Cluster Database (Manna,
+  Hamilton, Soriano, Mueller and others, Scientific Data 10, 308, 2023; CC BY 4.0; DFT energies
+  with VASP, PBE; the plan named the Cambridge Cluster Database, whose structures are among its
+  clusters). The file `data_csv.tar.gz` (103 MB, 61,689 clusters of 55 elements, an earlier
+  version of the 63,015 clusters of the paper) cannot be fetched by a script, because the site
+  answers with a protection page; it is downloaded by hand into `benchmarks/cache/nt12`.
+  `benchmarks/prepare_clusters.py` checks it (MD5), writes `examples/cluster_energies/clusters.csv`
+  and computes the descriptors in 3 seconds: for six metals (Cu, Ag, Au, Ni, Pd, Pt) and every
+  size from 3 to 55 atoms, the cluster of lowest energy and up to nine others drawn at random,
+  2,963 clusters in 318 systems (a metal at one size). `benchmarks/run_clusters.py` (63 minutes
+  in the last run) asks two questions: the energy per atom, and the energy above the lowest
+  cluster of the same metal and size, which is the question of a search for the global minimum.
+  The folds hold out whole sizes (the same arrangement of atoms recurs in several metals at one
+  size), five folds repeated three times. Descriptions: the metal alone, a regression on the size,
+  counts (26 numbers: size, neighbours, bond length, radius, asphericity, the metal), periodic
+  fields with open boundaries at three window widths, and combinations. **Pre-registered gate (in
+  the runner):** periodic fields added to the counts, energy above the lowest cluster, as a
+  difference of q² with a bootstrap interval over sizes; helps if the interval lies above zero,
+  does not help if it lies inside ±0.02; met if it helps. **Result: met, by a small amount.**
+  Counts q² = 0.687 (root mean squared error 0.660 eV); counts with periodic fields 0.724 (0.620
+  eV): +0.019 [+0.010, +0.035], **helps**. Fields alone 0.227 (−0.485 [−0.541, −0.398] against
+  the counts, worse); size regression 0.089; the metal alone 0.030. The lowest cluster of a system
+  is found in 48 % of the systems by the counts, 49 % with the fields and 31 % by the fields alone
+  (chance 12 %). With random folds the gain is +0.004 [−0.006, +0.012], so it is seen only when
+  whole sizes are held out. Energy per atom: q² = 0.999 for both; the error falls from 36.0 to
+  31.5 meV per atom (size regression 54.1). A tied-prediction fault in the first version of the
+  "lowest cluster found" measure (a model that gives equal values to all clusters of a system
+  counted as right, because the lowest cluster is listed first) was found and repaired before
+  any result was kept; the runner now divides a hit among tied clusters. Tests:
+  `tests/test_metal_clusters.py` (rotation, shift and atom order change no count and no row; a
+  cluster in a box of 60 A gives the rows of the open cluster). **Not done:** the nanotube set
+  with band gaps (the supercell test of a tube per atom belongs to it); the 49 other elements of
+  the database; the structures of the other 5,000 clusters of the six metals; other methods than
+  VASP and PBE.
 
 **What this does not cover.** Properties that depend on long-range shape, such as the plasmon
 resonance of a particle above a few nanometres, are set by continuum electrodynamics and not by pair
@@ -11353,7 +11388,7 @@ own text has to stop before it, and five entries state their status in a form of
 | F. Interpretation | 7 | 7 | -- |
 | G. The application and the tool | 6 | 5 | G5 |
 | H. Materials and periodicity | 16 | 15 | M16 |
-| H. Nanotechnology | 12 | 11 | NT12 |
+| H. Nanotechnology | 12 | 11 | NT12 (partly) |
 | H. Electrochemistry | 12 | 11 | EC9 |
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
@@ -11366,7 +11401,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
 
-**188 items: 170 finished, 9 partly, 9 open.**
+**188 items: 170 finished, 10 partly, 8 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

@@ -971,6 +971,15 @@ structure file, and element fractions alone 0.334. It belongs to this paper as t
 what the periodic description is worth on a label that geometry nearly fixes: small, and not a
 replacement for a pore analysis. The unit and the conditions of the label are not documented.
 
+A second structure-set measurement followed on the same day (`clusters/`, plan item NT12): DFT
+energies of 2,963 clusters of six metals from the Quantum Cluster Database, with folds that hold
+out whole sizes. Counts of neighbours and shape numbers explain 0.687 of the variance of the energy
+above the lowest cluster of the same size. The periodic fields add +0.019 [+0.010, +0.035], which
+met the gate that was fixed before the run, and they add +0.004 [-0.006, +0.012] with random
+folds. Alone, the fields reach 0.227. It belongs to this paper as the second statement of the
+same kind: on a label that simple counts nearly fix, the fields give a small gain that depends on
+the split.
+
 ### 15. Review
 
 Year 2, after the first four tiers are in print: the CMF series from the 2009 Doklady paper to

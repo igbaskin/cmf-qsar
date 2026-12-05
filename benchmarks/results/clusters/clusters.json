@@ -1,0 +1,348 @@
+{
+ "clusters": 2963,
+ "count_columns": 26,
+ "folds": 5,
+ "gate": true,
+ "gate_row": {
+  "against": "counts",
+  "answer": "helps",
+  "hi": 0.034704126246713235,
+  "lo": 0.010243731150089896,
+  "mean": 0.018600722816072945,
+  "model": "counts with periodic fields"
+ },
+ "margin": 0.02,
+ "metals": [
+  "Cu",
+  "Ag",
+  "Au",
+  "Ni",
+  "Pd",
+  "Pt"
+ ],
+ "repeats": 3,
+ "seconds": 3776.0,
+ "sizes": 53,
+ "systems": 318,
+ "targets": {
+  "energy above the lowest cluster": {
+   "comparisons": [
+    {
+     "against": "counts",
+     "answer": "helps",
+     "hi": 0.034704126246713235,
+     "lo": 0.010243731150089896,
+     "mean": 0.018600722816072945,
+     "model": "counts with periodic fields"
+    },
+    {
+     "against": "counts",
+     "answer": "is worse",
+     "hi": -0.39767366423563955,
+     "lo": -0.5405587380389986,
+     "mean": -0.4853309335806423,
+     "model": "periodic fields"
+    },
+    {
+     "against": "counts",
+     "answer": "is worse",
+     "hi": -0.39083191488506897,
+     "lo": -0.5373800235521714,
+     "mean": -0.47821237626591573,
+     "model": "periodic fields with metal"
+    },
+    {
+     "against": "size regression",
+     "answer": "helps",
+     "hi": 0.6895200517806662,
+     "lo": 0.5215498196616528,
+     "mean": 0.6287663185696526,
+     "model": "counts"
+    },
+    {
+     "against": "metal only",
+     "answer": "helps",
+     "hi": 0.08664554609203574,
+     "lo": 0.03160210689459949,
+     "mean": 0.059231667095955065,
+     "model": "size regression"
+    }
+   ],
+   "models": {
+    "counts": {
+     "chosen": {
+      "width 1, ridge 0.01": 12,
+      "width 1, ridge 0.1": 1,
+      "width 2, ridge 0.001": 2
+     },
+     "q2_mean": 0.6870991258053372,
+     "q2_sd": 0.0184040246667651,
+     "rmse_mean": 0.6596394898431107
+    },
+    "counts with periodic fields": {
+     "chosen": {
+      "width 1, window 0.25 A, ridge 0.01": 15
+     },
+     "q2_mean": 0.7240066116281173,
+     "q2_sd": 0.012365084490687562,
+     "rmse_mean": 0.6196251024431371
+    },
+    "metal only": {
+     "chosen": {
+      "metal, ridge 10": 15
+     },
+     "q2_mean": 0.030187071184875958,
+     "q2_sd": 0.006387746774708824,
+     "rmse_mean": 1.1617999614808243
+    },
+    "periodic fields": {
+     "chosen": {
+      "window 0.25 A, ridge 0.001": 4,
+      "window 0.25 A, ridge 0.01": 11
+     },
+     "q2_mean": 0.22662467304843784,
+     "q2_sd": 0.010690561812348431,
+     "rmse_mean": 1.037467448653355
+    },
+    "periodic fields with metal": {
+     "chosen": {
+      "window 0.25 A, ridge 0.001": 12,
+      "window 0.25 A, ridge 0.01": 3
+     },
+     "q2_mean": 0.23310755318016038,
+     "q2_sd": 0.012836322604851536,
+     "rmse_mean": 1.0330983267246643
+    },
+    "size regression": {
+     "chosen": {
+      "regression, ridge 0.1": 15
+     },
+     "q2_mean": 0.08890466559712946,
+     "q2_sd": 0.007349432500569598,
+     "rmse_mean": 1.126077039064862
+    }
+   },
+   "random_folds": {
+    "counts": {
+     "chosen": {
+      "width 1, ridge 0.01": 13,
+      "width 1, ridge 0.1": 1,
+      "width 2, ridge 0.001": 1
+     },
+     "q2_mean": 0.7390818263109248,
+     "q2_sd": 0.03157688965170117,
+     "rmse_mean": 0.6015379089007729
+    },
+    "counts with periodic fields": {
+     "chosen": {
+      "width 1, window 0.25 A, ridge 0.01": 15
+     },
+     "q2_mean": 0.7507619252423088,
+     "q2_sd": 0.013350842974028375,
+     "rmse_mean": 0.5887626884657512
+    }
+   },
+   "random_folds_comparison": {
+    "against": "counts",
+    "answer": "does not help",
+    "hi": 0.012410172861093877,
+    "lo": -0.0055696225023094985,
+    "mean": 0.004177974010229457,
+    "model": "counts with periodic fields"
+   },
+   "random_folds_ranking": {
+    "counts": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.5,
+     "spearman": 0.6516656954156953,
+     "systems": 318
+    },
+    "counts with periodic fields": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.5094339622641509,
+     "spearman": 0.6650696525696526,
+     "systems": 318
+    }
+   },
+   "ranking": {
+    "counts": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.4811320754716981,
+     "spearman": 0.6136197136197136,
+     "systems": 318
+    },
+    "counts with periodic fields": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.49056603773584906,
+     "spearman": 0.6566301753801753,
+     "systems": 318
+    },
+    "metal only": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.117097184785864,
+     "spearman": NaN,
+     "systems": 318
+    },
+    "periodic fields": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.3113207547169811,
+     "spearman": 0.40547716172716175,
+     "systems": 318
+    },
+    "periodic fields with metal": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.37735849056603776,
+     "spearman": 0.42113025863025855,
+     "systems": 318
+    },
+    "size regression": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.117097184785864,
+     "spearman": NaN,
+     "systems": 318
+    }
+   },
+   "y_max": 24.21605065999998,
+   "y_mean": 1.0892245774620315,
+   "y_min": 0.0,
+   "y_sd": 1.1797492863140788
+  },
+  "energy per atom": {
+   "comparisons": [
+    {
+     "against": "counts",
+     "answer": "helps",
+     "hi": 0.00045329677896863147,
+     "lo": 7.087387481501117e-05,
+     "mean": 0.00023280415246307307,
+     "model": "counts with periodic fields"
+    },
+    {
+     "against": "counts",
+     "answer": "is worse",
+     "hi": -0.027718468764490804,
+     "lo": -0.04253039490144167,
+     "mean": -0.03428216370301551,
+     "model": "periodic fields"
+    },
+    {
+     "against": "counts",
+     "answer": "does not help",
+     "hi": -0.000776307855989198,
+     "lo": -0.0016956026811893621,
+     "mean": -0.0012116294924785498,
+     "model": "periodic fields with metal"
+    },
+    {
+     "against": "size regression",
+     "answer": "helps",
+     "hi": 0.002536512539420426,
+     "lo": 0.0009530177207887319,
+     "mean": 0.0016163088739529208,
+     "model": "counts"
+    },
+    {
+     "against": "metal only",
+     "answer": "helps",
+     "hi": 0.15714949373399045,
+     "lo": 0.06482640112410129,
+     "mean": 0.10600227139957097,
+     "model": "size regression"
+    }
+   ],
+   "models": {
+    "counts": {
+     "chosen": {
+      "width 4, ridge 1e-05": 15
+     },
+     "q2_mean": 0.9988096809810288,
+     "q2_sd": 0.00028661826207044237,
+     "rmse_mean": 0.036037129514344415
+    },
+    "counts with periodic fields": {
+     "chosen": {
+      "width 4, window 0.25 A, ridge 1e-05": 3,
+      "width 4, window 0.5 A, ridge 1e-05": 12
+     },
+     "q2_mean": 0.9991004301074526,
+     "q2_sd": 0.00013520227822351382,
+     "rmse_mean": 0.03145670391489567
+    },
+    "metal only": {
+     "chosen": {
+      "metal, ridge 0.1": 15
+     },
+     "q2_mean": 0.8910026654520773,
+     "q2_sd": 0.0017121075183564017,
+     "rmse_mean": 0.3471971831866754
+    },
+    "periodic fields": {
+     "chosen": {
+      "window 0.25 A, ridge 1e-06": 15
+     },
+     "q2_mean": 0.9641142203093809,
+     "q2_sd": 0.0003770888836026143,
+     "rmse_mean": 0.19922177156998855
+    },
+    "periodic fields with metal": {
+     "chosen": {
+      "window 0.25 A, ridge 1e-06": 15
+     },
+     "q2_mean": 0.9977189922635793,
+     "q2_sd": 8.43151271425318e-05,
+     "rmse_mean": 0.050219421045499174
+    },
+    "size regression": {
+     "chosen": {
+      "regression, ridge 0.0001": 15
+     },
+     "q2_mean": 0.9973496296514671,
+     "q2_sd": 2.5782513869083947e-05,
+     "rmse_mean": 0.05414143165999521
+    }
+   },
+   "ranking": {
+    "counts": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.4748427672955975,
+     "spearman": 0.6577110389610389,
+     "systems": 318
+    },
+    "counts with periodic fields": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.5345911949685535,
+     "spearman": 0.7088952713952713,
+     "systems": 318
+    },
+    "metal only": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.117097184785864,
+     "spearman": NaN,
+     "systems": 318
+    },
+    "periodic fields": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.21069182389937108,
+     "spearman": 0.07069180819180818,
+     "systems": 318
+    },
+    "periodic fields with metal": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.2861635220125786,
+     "spearman": 0.2540147352647352,
+     "systems": 318
+    },
+    "size regression": {
+     "lowest_chance": 0.117097184785864,
+     "lowest_found": 0.117097184785864,
+     "spearman": NaN,
+     "systems": 318
+    }
+   },
+   "y_max": -1.03494882,
+   "y_mean": -3.301530401725727,
+   "y_min": -5.181299644545454,
+   "y_sd": 1.0516750721039905
+  }
+ }
+}

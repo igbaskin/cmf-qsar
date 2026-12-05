@@ -1,0 +1,3 @@
+# source: https://doi.org/10.1038/s41597-023-02200-4
+# archive: https://muellergroup.jhu.edu/qcd/data_csv.tar.gz
+103005452 bytes, md5 73c5d1174394b945a953f365757d45f9  data_csv.tar.gz

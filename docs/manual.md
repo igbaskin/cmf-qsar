@@ -22863,6 +22863,122 @@ python benchmarks/run_mofuptake.py                                  # 13 minutes
 python benchmarks/run_mofuptake.py --report                         # results/mofuptake/table.md
 ```
 
+## Energies of metal clusters
+
+Item NT2 measured the particle tools on energies from a model potential of shapes that a program
+builds. Plan item NT12 asks for sets with public atomic structures and measured or calculated
+labels. This section uses the Quantum Cluster Database (Manna, Hamilton, Soriano, Mueller and
+others, Scientific Data 10, 308, 2023; CC BY 4.0). It lists clusters of 55 elements, each with the
+total energy from one density-functional method (VASP, PBE, spin-polarised, gamma point only). The
+file used here, `data_csv.tar.gz` (103 MB), holds 61,689 clusters; the paper describes 63,015, so
+the file is an earlier version. The web site refuses downloads by scripts (a protection service
+answers with an error page), so the file is saved by hand from <https://muellergroup.jhu.edu/qcd/>
+into `benchmarks/cache/nt12`. Then `python benchmarks/prepare_clusters.py --fetch --table
+--features` checks the MD5 sum, unpacks it, writes the small table
+`examples/cluster_energies/clusters.csv` and computes the descriptors in about 3 seconds.
+
+**The subset.** Six metals (Cu, Ag, Au, Ni, Pd, Pt) have 7,892 clusters of 3 to 55 atoms in the
+file. For every metal and every size the benchmark takes the cluster of lowest energy and up to nine
+others drawn at random (seed 0): 2,963 clusters in 318 *systems* (a metal at one size).
+
+**Two questions.** *Energy per atom* asks how the energy changes with size and metal. *Energy above
+the lowest cluster of the same metal and size* (in eV) asks which of the clusters of one size is the
+stable one. This is the question of a search for the global minimum, and the size cannot answer it.
+
+**The folds.** The same arrangement of atoms recurs at one size in several metals, and the clusters
+of one system are alike. A random split would put a near-copy of every test cluster into the
+training set. Every fold therefore holds out whole sizes (all metals together), five folds repeated
+three times. The intervals resample whole sizes as well.
+
+**What was compared.** `benchmarks/run_clusters.py` was written down before its first run.
+
+* *Metal only:* the mean of the training clusters of the same metal. It uses no geometry.
+* *Size regression:* a linear regression on n^(-1/3), where n is the number of atoms (this number is
+  proportional to the share of surface atoms of a compact cluster), with its own intercept and
+  slope for each metal.
+* *Counts:* 26 numbers: n^(-1/3); the mean number of neighbours of an atom (neighbours lie within
+  0.85 of the lattice constant of the bulk metal); the share of atoms with each number of
+  neighbours; the mean nearest-neighbour distance relative to the bulk; the radius of gyration; the
+  asphericity (zero for a sphere); and the metal. This is where a study of cluster energies starts,
+  and it is the reference that a field description has to add to.
+* *Periodic fields:* the periodic autocorrelation of the inorganic field set, with open boundaries
+  (a cluster has no cell), a cutoff of 10 A and three window widths (0.25, 0.5 and 1 A).
+* *Periodic fields with metal*, and *counts with periodic fields:* averages of kernels.
+
+Each description is a Gaussian kernel with the width and the ridge chosen by the evidence on the
+training block (the choice of item NT10).
+
+**The gate, fixed before the first run.** One difference of cross-validated q² (the share of the
+variance of the held-out values that the model explains): counts with periodic fields minus counts,
+for the energy above the lowest cluster, with a 95 % interval from a bootstrap over sizes. The
+difference *helps* if its interval lies wholly above zero, *does not help* if it lies wholly inside
+plus or minus 0.02, and is *not decided* otherwise. The item is met if it helps.
+
+Energy above the lowest cluster of the same metal and size (mean 1.089 eV, spread 1.180 eV):
+
+| Description | q² | Root mean squared error (eV) | Systems whose lowest cluster is found (chance 0.12) | Mean rank correlation inside a system |
+|---|---:|---:|---:|---:|
+| Metal only | +0.030 | 1.162 | 0.12 | not defined |
+| Size regression | +0.089 | 1.126 | 0.12 | not defined |
+| Periodic fields | +0.227 | 1.038 | 0.31 | +0.41 |
+| Periodic fields with metal | +0.233 | 1.033 | 0.38 | +0.42 |
+| Counts | +0.687 | 0.660 | 0.48 | +0.61 |
+| Counts with periodic fields | +0.724 | 0.620 | 0.49 | +0.66 |
+
+| Question | Difference in q² (95 % interval) | Answer |
+|---|---|---|
+| Periodic fields added to the counts | +0.019 [+0.010, +0.035] | **helps** |
+
+* **The gate is met, by a small amount.** The fields lower the root mean squared error of the
+  counts from 0.660 to 0.620 eV, which is 6 %. The gain in q² is 0.019 (interval 0.010 to 0.035).
+* **Counts do most of the work.** The counts gain 0.629 [+0.522, +0.690] in q² over the size
+  regression. The size regression gains 0.059 [+0.032, +0.087] over the metal alone. Neighbour
+  numbers and shape tell stable clusters from unstable ones; the size alone hardly does.
+* **The fields alone are worse than the counts** (−0.485 [−0.541, −0.398]), and the metal does not
+  change that (−0.478 [−0.537, −0.391]). One possible reason is that the kernel is normalised by the
+  length of each row, which divides out the number of atoms (item M15 describes this effect); this
+  was not tested here.
+* **The lowest cluster.** In 48 % of the 318 systems the counts name the true lowest cluster among
+  the (at most ten) clusters of the system, with the fields 49 %, against 12 % by chance. The
+  fields do not improve this choice; they improve the order of the whole system a little (rank
+  correlation +0.61 to +0.66).
+* **The gain depends on the split.** With random folds (the clusters of a size are then in both
+  blocks) q² is 0.739 for the counts and 0.751 with the fields, and the difference is +0.004
+  [−0.006, +0.012]: the interval includes zero. The fields help only where whole sizes are held
+  out. This is a small gain, and it has to be read as such.
+* **Energy per atom.** Both reach q² = 0.999, because the label varies mostly with the metal and
+  the size, so the root mean squared error is the number to read: counts 36.0 meV per atom, counts
+  with periodic fields 31.5, size regression 54.1, periodic fields with metal 50.2, fields alone
+  199 and the metal alone 347. The difference counts with fields minus counts is +0.0002 [+0.0001,
+  +0.0005] in q². Item NT2 found 26 meV per atom on energies of a model potential of 150 particles;
+  the two labels differ and the numbers are not to be compared as a ranking of methods.
+
+**A repaired fault.** The first version of the measure "the lowest cluster is found" counted a
+model that gives the same value to all clusters of a system as right, because the table lists the
+lowest cluster first. Such a model now scores the chance level. A test (`tests/
+test_metal_clusters.py`) fixes this.
+
+**Invariances.** Item NT12 asks that a rotated or re-centred particle gives the same channels. For
+the clusters of this item a rotation, a shift and a new order of the atoms change no count and no
+row of the field (`tests/test_metal_clusters.py`, on six clusters of 7 to 55 atoms). A cluster in a
+box of 60 A with periodic images gives the same rows as the open cluster. The supercell of a
+nanotube per atom belongs to the nanotube set, which is not done.
+
+**Limits.** (1) One method of calculation (VASP, PBE) and one version of the database; the lowest
+cluster is the lowest that the database lists, which is not a proof of the global minimum.
+(2) A subset of 2,963 of the 7,892 clusters of six metals; 49 other elements are not used.
+(3) The counts use the lattice constant of the bulk metal to define a neighbour; another cut would
+change the counts a little. (4) The question of the lowest cluster is asked among at most ten
+clusters of a system, so a higher number of candidates is not tested. (5) Nanotube band gaps, the
+third set that item NT12 names, are not tested.
+
+```bash
+# save data_csv.tar.gz by hand into benchmarks/cache/nt12 first (103 MB)
+python benchmarks/prepare_clusters.py --fetch --table --features   # about 3 seconds
+python benchmarks/run_clusters.py                                  # 63 minutes in the last run
+python benchmarks/run_clusters.py --report                         # results/clusters/table.md
+```
+
 ## Docking
 
 *Tools → Dock into the pocket…* places the conformations of a molecule in the site by rigid-body
