@@ -1,6 +1,6 @@
 {
- "commit": "e6d1844ebc4c7cb677e7f75b931768950c72e637",
- "created": "2026-12-05T12:40:04",
+ "commit": "87e947268778997f6e329e2d3e5e37ecb5a8b395",
+ "created": "2026-12-05T15:07:45",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -2994,6 +2994,22 @@
    "bytes": 106103,
    "sha256": "70e8701f64d54fc0f7e7fe31290998659d870f79759f361b45cc98b66f3de100"
   },
+  "examples/sei_phases/README.md": {
+   "bytes": 2094,
+   "sha256": "8110728ea31c0ac9457044c4a44df5e28c3a7a9b2f057a3f2a54d0a36049a5f8"
+  },
+  "examples/sei_phases/barriers.json": {
+   "bytes": 3914,
+   "sha256": "73bcfe5d4980c3decac61a1669296b267610dc7d938cfe26d75760a089abaf3e"
+  },
+  "examples/sei_phases/jobs.json": {
+   "bytes": 52599,
+   "sha256": "095e9061e1e301ce732635df0f745da687d99f7f6f40b42ecc52f6898ebcd112"
+  },
+  "examples/sei_phases/phases.json": {
+   "bytes": 2990,
+   "sha256": "e63db148a6a6e2f258d9eed3d76059e939d6cf1db7ce5c7bb3be420e4afad38a"
+  },
   "examples/selectivity/README.md": {
    "bytes": 2449,
    "sha256": "8e495acec1bb52ce0cda998c15a77d9f93b13aeca2b26353f2ab823afb7f7108"
@@ -4443,6 +4459,8 @@
   "benchmarks/results/fieldflow/sweep_3D_8.json": "96b6b01a5d8a54a3bc3aec486f24a331241b12f8ecb9ffbb90cc3ef6c69c831c",
   "benchmarks/results/fieldflow/sweep_3D_9.json": "065eb8a2f58615d423e8d93e761dd91f14c0609836efebefac5e631c01fd9a5d",
   "benchmarks/results/fieldflow/table.md": "f8ab886878055b2352686dc196c0325b610e047d6eec1d4acbf248499c39fa33",
+  "benchmarks/results/film_phases/film_phases.json": "87c79c8099337219661defe4afad1bdce1439588b4c96af8dc5d372792cc135d",
+  "benchmarks/results/film_phases/table.md": "4f09f2d0681a9d15488dd17143a15beb0d34d500e2e1801c38e456d07cbaab97",
   "benchmarks/results/flowgen/DHFR_split0_dir0.json": "5df325aacdc9a7ba49a16893a6284fe9c6bec4f9ea9a305c0bd7426bfa9cca5d",
   "benchmarks/results/flowgen/DHFR_split0_dir1.json": "a988a730efd0d334bb00e50f05a93a16f464d57e34c2b887730d3d19127e61e3",
   "benchmarks/results/flowgen/DHFR_split1_dir0.json": "843f06f059433fd5f4bde7fb8fb1d02672f27000e359ef008f1d2dc768115b48",
