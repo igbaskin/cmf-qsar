@@ -932,6 +932,23 @@ def registry() -> List[Benchmark]:
                   minutes="10",
                   report=lambda: _mod("run_restriction").write_table(_r("restriction")),
                   tables=["restriction/table.md"]),
+        Benchmark("mimetics",
+                  "peptide mimetics scored against the bound peptide (plan item MC10): the bound "
+                  "conformation of Ala-Val-Pro-Ile from 1G73 as the template, a mask on its side "
+                  "chains, a rigid-body search over the conformations of 634 compounds of XIAP "
+                  "BIR3 assays from ChEMBL, the area under the ROC curve of the masked cosine in "
+                  "14 assays against the whole-molecule cosine, the fingerprint similarity and "
+                  "the number of heavy atoms, and the change of the cosine at a ring closure in "
+                  "410 pairs",
+                  "run_mimetics.py", "mimetics",
+                  compute=[["--stage", "score", "--jobs", "20"], ["--stage", "analyse"]],
+                  prepare=["prepare_mimetics.py"],
+                  # measured: 371 minutes for the scoring with 20 worker processes (19:41 to
+                  # 01:52), the analysis takes about two minutes; a part of the time the
+                  # machine was shared with another job
+                  minutes="373",
+                  report=lambda: _mod("run_mimetics").write_table(),
+                  tables=["mimetics/table.md"]),
         Benchmark("metabolism",
                   "which atom a cytochrome P450 attacks, against a count over bonds, a count "
                   "over distance and the properties a rule-based predictor scores an atom with",

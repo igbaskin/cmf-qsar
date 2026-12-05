@@ -11338,6 +11338,32 @@ below is measured on those two and reports that limit, as E3's benchmark does.
   mimetic scaffold that was active ranks above the ones that were not, and the predicted order of
   two restrictions of the same peptide agrees with the measured potencies. Until that gate is passed
   this is a hypothesis, and the plan expects peptides to stay hard.
+  **Done 6 December 2026: measured, gate not met.** The published peptide is Ala-Val-Pro-Ile of the
+  Smac protein, bound to the BIR3 domain of XIAP (PDB 1G73, 2.0 A); the template is its bound
+  conformation, and ChEMBL (CC BY-SA 3.0) holds the binding values of its mimetics. The code is
+  `cmfqsar/mimetic.py` (nine tests in `tests/test_mimetic.py`). A mask of Gaussians on the 13
+  side-chain atoms and the N-terminal nitrogen of the template selects the region. A compound is
+  placed by a rigid-body search over 30 conformations (48 starting orientations, 2 refined) that
+  maximises the overlap of the five fields inside the mask. No model is fitted. The data
+  (`benchmarks/prepare_mimetics.py`, five selection rules fixed before any score) are 1,383 records
+  of 1,290 compounds in 69 assays, in `examples/xiap_mimetics/`. **Pre-registered gate (in
+  `benchmarks/run_mimetics.py`):** A1, the mean AUC of the masked cosine over assays with at least
+  three active (at most 1,000 nM) and three inactive (at least 5,000 nM) compounds has an interval
+  above 0.5; A2, it beats the whole-molecule cosine; B1, the change of the Boltzmann-weighted mean
+  masked cosine at a ring closure (the pairs of item MC9) has a rank correlation with the gain in
+  pActivity whose interval is above zero. Intervals are 95 % and resample documents. **Result: not
+  met, all three tests are not decided.** 634 compounds in 14 assays: mean AUC 0.596
+  (0.494 to 0.693); the whole-molecule cosine 0.562, and the difference +0.034 (−0.012 to +0.093);
+  the fingerprint similarity to AVPI 0.586; the masked coverage 0.708; **the number of heavy atoms
+  alone 0.720 (0.666 to 0.781)**. Five of the 14 assays have an AUC below 0.5. 410 pairs in 14
+  documents: the rank correlation is +0.024 (−0.200 to +0.158) for the change of the mean masked
+  cosine, +0.073 for the whole-molecule version and +0.023 for the number of rotatable bonds removed
+  (the reference of MC9). The change of the best masked cosine reaches +0.290 (+0.062 to +0.446);
+  it was not the named predictor, so it is a lead and not a result. The Boltzmann mean (0.481) is
+  worse than the best conformation. The scoring took 6 hours with 20 worker processes. **Not done:**
+  another peptide with its mimetics; a template taken from a constrained analogue; a new test of the
+  best-conformation predictor on pairs that were not used here; a placement that allows the
+  template to move (induced fit).
 * **MC11. A design loop with more than one objective.** E2 and E3 close the loop on potency alone.
   Lead optimisation has at least three objectives, and once E1 and MC4 are done they live on one
   kernel: potency, selectivity against the panel, and whatever property of the same series is
@@ -11449,9 +11475,9 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
-| I. Medicinal chemistry | 11 | 9 | MC3 (partly), MC10 |
+| I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 170 finished, 10 partly, 8 open.**
+**188 items: 171 finished, 10 partly, 7 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.
@@ -11476,7 +11502,7 @@ equally blocked.
   arrows, and the chart of channel weight against distance that the kernels without a co-field
   are read by, in both windows. The window, the viewer and the panels those three added are what
   G5 extends.
-* **Open on their own merits.** SC8, MC10, and the deep-learning part ND3 to ND14. ND1, the fields as a vector for the neural device,
+* **Open on their own merits.** SC8, and the deep-learning part ND3 to ND14. ND1, the fields as a vector for the neural device,
   was measured on 20 November 2026, and ND2, the learnable layer, on 21 November 2026; the
   other stages have not been started. BT9 to BT11,
   the three electrolyte parameters of a cell model that MS9 found without a prediction, were

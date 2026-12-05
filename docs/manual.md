@@ -23054,6 +23054,112 @@ python benchmarks/run_clusters.py                                  # 63 minutes 
 python benchmarks/run_clusters.py --report                         # results/clusters/table.md
 ```
 
+## Peptide mimetics scored against a bound peptide
+
+Plan item MC10 asks for a route that never aligns whole molecules. The 130 decapeptides of
+`examples/mittal/` are modelled by no configuration, because no superposition of a flexible chain is
+good enough (items C2, C3 and C4). A *mimetic* is a compound that replaces the backbone of a
+peptide with another scaffold and keeps the side chains that bind. This section tests one such
+route on one published peptide.
+
+**The peptide and the data.** The four residues Ala-Val-Pro-Ile (AVPI) at the start of the Smac
+protein bind to the BIR3 domain of the protein XIAP. The crystal structure 1G73 (2.0 A) gives the
+bound conformation, which is the *template*. The ChEMBL web service (CC BY-SA 3.0) holds binding
+values of many mimetics. `benchmarks/prepare_mimetics.py` selects them by five rules that were fixed
+before any score was computed (binding assays of XIAP; the description names BIR3 and not BIR2; 8 to 60
+heavy atoms; repeated values of one compound in one assay are combined by their geometric mean;
+assays of one document with one description are one assay). It writes
+`examples/xiap_mimetics/records.csv` (1,383 records of 1,290 compounds in 69 assays) and
+`examples/xiap_mimetics/template.pdb`.
+
+**The route.** `cmfqsar/mimetic.py` does three things.
+
+1. *A mask.* Gaussians on the heavy atoms of the side chains of the template, and on the
+   N-terminal nitrogen (13 atoms), mark the region that carries the binding. The backbone, which the
+   mimetic is meant to replace, is left out.
+2. *A placement.* A compound is placed in the frame of the template by a rigid-body search over its
+   conformations (30 conformations from the ETKDG generator of RDKit; 48 fixed starting
+   orientations; the best 2 are refined with L-BFGS-B). The search maximises the overlap of the
+   five fields (electrostatic, steric, hydrophobic, hydrogen-bond acceptor, hydrogen-bond donor;
+   Gasteiger charges; alpha 0.3) inside the mask.
+3. *Scores.* The *masked cosine* is the masked overlap divided by the square roots of the two masked
+   self-overlaps. The *masked coverage* is the masked overlap divided by the masked self-overlap of the
+   template alone, so it does not penalise atoms outside the mask. The *whole-molecule cosine* is the
+   same code with the mask on all 27 heavy atoms of the template. The *Boltzmann mean* weights the
+   conformations by their force-field energy.
+
+No model is fitted. All integrals are closed forms (the overlap of Gaussians), so the score has no
+grid. Nine tests in `tests/test_mimetic.py` compare the masked overlap with a sum on a fine grid,
+a rotated frame with the same molecule built at the new place, and a hidden pose with the pose that
+the search recovers (cosine above 0.97).
+
+**Two questions, and the gate, fixed before the first score.** `benchmarks/run_mimetics.py` states
+them in its docstring.
+
+* *Part A, which compound is active.* In every assay with at least 3 active (at most 1,000 nM) and 3
+  inactive (at least 5,000 nM) compounds, rank the compounds by the masked cosine. The measure is
+  the area under the ROC curve (AUC: 0.5 is no better than chance, 1 is a perfect ranking), averaged
+  over assays. Intervals (95 %) resample documents, not compounds, because the compounds of one
+  document are one series. **A1:** the interval of the mean AUC lies wholly above 0.5. **A2:** the
+  interval of the mean AUC of the masked cosine minus that of the whole-molecule cosine lies wholly
+  above zero.
+* *Part B, which restriction is better.* Pairs of a compound and its analogue with one ring more
+  (the rule of item MC9), in one assay with exact values. The predictor is the change of the
+  Boltzmann-weighted mean masked cosine. The measure is its Spearman rank correlation with the gain
+  in pActivity (9 minus log10 of the value in nM). **B1:** the interval lies wholly above zero.
+
+The gate is met if A1, A2 and B1 all hold. An interval wholly below its bound counts as failed.
+An interval that contains the bound is *not decided*.
+
+**Result: the gate is not met.** 634 compounds in 14 assays and 410 pairs in 14 documents were
+scored (6 hours with 20 worker processes; no compound failed).
+
+| Ranking by | Mean AUC | Interval |
+|---|---:|---|
+| masked cosine | 0.596 | 0.494 to 0.693 |
+| masked cosine, Boltzmann mean | 0.481 | 0.409 to 0.559 |
+| masked coverage | 0.708 | 0.617 to 0.800 |
+| whole-molecule cosine | 0.562 | 0.462 to 0.665 |
+| Tanimoto to AVPI (Morgan fingerprint) | 0.586 | 0.467 to 0.698 |
+| number of heavy atoms | 0.720 | 0.666 to 0.781 |
+
+| Test | Value (95 % interval) | Answer |
+|---|---|---|
+| A1: masked cosine, AUC above 0.5 | 0.596 (0.494 to 0.693) | not decided |
+| A2: masked cosine minus whole-molecule cosine | +0.034 (−0.012 to +0.093) | not decided |
+| B1: change of the mean masked cosine, rank correlation | +0.024 (−0.200 to +0.158) | not decided |
+
+* **Part A.** The mean AUC is 0.596, and the interval reaches 0.494, so the masked cosine is not
+  shown to rank active compounds above inactive ones. It is also not distinguished from the
+  whole-molecule cosine (+0.034) or from the fingerprint similarity to AVPI (+0.010). Five of the 14
+  assays give an AUC below 0.5 for the masked cosine, so the sign changes from series to series.
+* **A size effect.** The number of heavy atoms alone reaches a mean AUC of 0.720
+  (0.666 to 0.781), above the masked cosine. The masked coverage (0.708) follows the size in the same way,
+  because a larger compound covers more of the mask. In these assays the larger compounds are
+  mostly the more active ones. The number of heavy atoms was not in the gate. It is reported
+  because it is the simplest reference that any score has to beat.
+* **Part B.** The change of the Boltzmann-weighted mean masked cosine is not related to the gain of a
+  ring closure (+0.024). The same holds for the whole-molecule version (+0.073) and for the number of
+  rotatable bonds removed, the reference of item MC9 (+0.023). The change of the *best* masked
+  cosine (the best of the 30 conformations) correlates at +0.290 (+0.062 to +0.446). This
+  predictor was not the one named before the run, so it is a lead that needs a new test, not a
+  result.
+* **The Boltzmann mean is worse than the best conformation** (0.481 against 0.596 in Part A). A possible
+  reason is that the force-field energy of the free compound favours conformations that are not the
+  bound one. This was not tested.
+
+**Limits.** (1) One peptide, one protein and one template; a mimetic that binds in another way is
+ranked low by construction. (2) The chemists who made the compounds knew the bound conformation, so
+the set resembles the template more than random compounds do. (3) Only 14 assays pass the rule of 3 active and 3 inactive compounds, and they differ much in size (8 to 181 compounds); `benchmarks/results/mimetics/table.md` lists each one. (4) A rigid-body search on
+30 conformations can miss the bound pose of a flexible compound. (5) The free-compound force-field
+energies are not binding energies.
+
+```bash
+python benchmarks/prepare_mimetics.py                           # ChEMBL and RCSB, cached
+python benchmarks/run_mimetics.py --stage score --jobs 20      # 6 hours in the last run
+python benchmarks/run_mimetics.py --stage analyse              # results/mimetics/table.md
+```
+
 ## Docking
 
 *Tools → Dock into the pocket…* places the conformations of a molecule in the site by rigid-body

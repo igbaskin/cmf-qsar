@@ -1,0 +1,249 @@
+{
+ "alpha": 0.3,
+ "conformers": 30,
+ "active_nM": 1000.0,
+ "inactive_nM": 5000.0,
+ "assays": [
+  {
+   "document": "CHEMBL1138671",
+   "assay": "CHEMBL840078",
+   "n": 8,
+   "active": 3,
+   "masked cosine": 0.39999999999999997,
+   "masked cosine, Boltzmann mean": 0.6,
+   "masked coverage": 0.4666666666666667,
+   "whole-molecule cosine": 0.39999999999999997,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.9666666666666667,
+   "number of heavy atoms": 0.7
+  },
+  {
+   "document": "CHEMBL1138686",
+   "assay": "CHEMBL826995",
+   "n": 39,
+   "active": 33,
+   "masked cosine": 0.6515151515151515,
+   "masked cosine, Boltzmann mean": 0.3939393939393939,
+   "masked coverage": 0.4696969696969697,
+   "whole-molecule cosine": 0.6262626262626263,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.654040404040404,
+   "number of heavy atoms": 0.5631313131313131
+  },
+  {
+   "document": "CHEMBL1144303",
+   "assay": "CHEMBL840084",
+   "n": 10,
+   "active": 7,
+   "masked cosine": 0.7142857142857143,
+   "masked cosine, Boltzmann mean": 0.23809523809523814,
+   "masked coverage": 1.0,
+   "whole-molecule cosine": 0.7142857142857143,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.6666666666666667,
+   "number of heavy atoms": 0.6428571428571428
+  },
+  {
+   "document": "CHEMBL1152291",
+   "assay": "CHEMBL940389",
+   "n": 25,
+   "active": 18,
+   "masked cosine": 0.7698412698412699,
+   "masked cosine, Boltzmann mean": 0.761904761904762,
+   "masked coverage": 0.5476190476190477,
+   "whole-molecule cosine": 0.8174603174603174,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.6865079365079365,
+   "number of heavy atoms": 0.5674603174603174
+  },
+  {
+   "document": "CHEMBL1152772",
+   "assay": "CHEMBL1010647",
+   "n": 15,
+   "active": 11,
+   "masked cosine": 0.7727272727272727,
+   "masked cosine, Boltzmann mean": 0.5,
+   "masked coverage": 0.9545454545454546,
+   "whole-molecule cosine": 0.6136363636363636,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.7045454545454546,
+   "number of heavy atoms": 0.6363636363636364
+  },
+  {
+   "document": "CHEMBL1201862",
+   "assay": "CHEMBL1613926",
+   "n": 101,
+   "active": 9,
+   "masked cosine": 0.7669082125603863,
+   "masked cosine, Boltzmann mean": 0.6763285024154589,
+   "masked coverage": 0.7028985507246377,
+   "whole-molecule cosine": 0.7294685990338164,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.7028985507246376,
+   "number of heavy atoms": 0.7053140096618358
+  },
+  {
+   "document": "CHEMBL1800023",
+   "assay": "CHEMBL1803423",
+   "n": 26,
+   "active": 13,
+   "masked cosine": 0.6745562130177515,
+   "masked cosine, Boltzmann mean": 0.3905325443786982,
+   "masked coverage": 0.8165680473372781,
+   "whole-molecule cosine": 0.6982248520710059,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.5029585798816567,
+   "number of heavy atoms": 0.7218934911242605
+  },
+  {
+   "document": "CHEMBL2401611",
+   "assay": "CHEMBL2406570",
+   "n": 24,
+   "active": 6,
+   "masked cosine": 0.7407407407407408,
+   "masked cosine, Boltzmann mean": 0.5833333333333333,
+   "masked coverage": 0.6759259259259259,
+   "whole-molecule cosine": 0.7222222222222223,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.7731481481481481,
+   "number of heavy atoms": 0.8240740740740741
+  },
+  {
+   "document": "CHEMBL3232969",
+   "assay": "CHEMBL3241791",
+   "n": 25,
+   "active": 7,
+   "masked cosine": 0.2619047619047619,
+   "masked cosine, Boltzmann mean": 0.4126984126984127,
+   "masked coverage": 0.6825396825396826,
+   "whole-molecule cosine": 0.35714285714285715,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.5396825396825397,
+   "number of heavy atoms": 0.7182539682539681
+  },
+  {
+   "document": "CHEMBL3639218",
+   "assay": "CHEMBL3705917",
+   "n": 181,
+   "active": 149,
+   "masked cosine": 0.4356124161073825,
+   "masked cosine, Boltzmann mean": 0.4637164429530201,
+   "masked coverage": 0.8840184563758389,
+   "whole-molecule cosine": 0.3447986577181208,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.20165687919463088,
+   "number of heavy atoms": 0.939911912751678
+  },
+  {
+   "document": "CHEMBL3886164",
+   "assay": "CHEMBL3887094",
+   "n": 44,
+   "active": 28,
+   "masked cosine": 0.35044642857142855,
+   "masked cosine, Boltzmann mean": 0.33035714285714285,
+   "masked coverage": 0.5982142857142857,
+   "whole-molecule cosine": 0.30580357142857145,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.5703125,
+   "number of heavy atoms": 0.8035714285714286
+  },
+  {
+   "document": "CHEMBL3886507",
+   "assay": "CHEMBL3887923",
+   "n": 45,
+   "active": 38,
+   "masked cosine": 0.3533834586466166,
+   "masked cosine, Boltzmann mean": 0.481203007518797,
+   "masked coverage": 0.7857142857142857,
+   "whole-molecule cosine": 0.40601503759398494,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.2218045112781955,
+   "number of heavy atoms": 0.6146616541353385
+  },
+  {
+   "document": "CHEMBL3886594",
+   "assay": "CHEMBL3888130",
+   "n": 38,
+   "active": 35,
+   "masked cosine": 0.6,
+   "masked cosine, Boltzmann mean": 0.28571428571428575,
+   "masked coverage": 0.44761904761904764,
+   "whole-molecule cosine": 0.26666666666666666,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.2380952380952381,
+   "number of heavy atoms": 0.7476190476190476
+  },
+  {
+   "document": "CHEMBL4251755",
+   "assay": "CHEMBL4256812",
+   "n": 32,
+   "active": 29,
+   "masked cosine": 0.8505747126436782,
+   "masked cosine, Boltzmann mean": 0.6206896551724138,
+   "masked coverage": 0.8735632183908046,
+   "whole-molecule cosine": 0.8620689655172413,
+   "Tanimoto to AVPI (Morgan fingerprint)": 0.7701149425287357,
+   "number of heavy atoms": 0.896551724137931
+  }
+ ],
+ "arms": {
+  "masked cosine": [
+   0.5958925966115824,
+   0.49429003261681775,
+   0.6925161511989165
+  ],
+  "masked cosine, Boltzmann mean": [
+   0.4813223372129255,
+   0.4092330357778463,
+   0.5594434454078272
+  ],
+  "masked coverage": [
+   0.7075421170621375,
+   0.6173216961574622,
+   0.8000743343688133
+  ],
+  "whole-molecule cosine": [
+   0.5617183179313934,
+   0.4615607771439739,
+   0.6646089744700695
+  ],
+  "Tanimoto to AVPI (Morgan fingerprint)": [
+   0.5856499298543508,
+   0.46713964394201807,
+   0.6978104922405489
+  ],
+  "number of heavy atoms": [
+   0.7201188371529981,
+   0.6655995296704278,
+   0.7806235905315891
+  ]
+ },
+ "difference_to_whole": [
+  0.034174278680189005,
+  -0.012343909434822994,
+  0.09275500809943604
+ ],
+ "difference_to_tanimoto": [
+  0.010242666757231714,
+  -0.11468933301700832,
+  0.11438585499747779
+ ],
+ "pairs_used": 410,
+ "pair_documents": 14,
+ "correlations": {
+  "change of the Boltzmann-weighted mean masked cosine": [
+   0.02428443975885284,
+   -0.20008743968623366,
+   0.1579141127615349
+  ],
+  "change of the best masked cosine": [
+   0.2904644753986896,
+   0.06152595186953133,
+   0.44614525229028934
+  ],
+  "change of the Boltzmann-weighted mean whole-molecule cosine": [
+   0.07308559004370344,
+   -0.1769466411052193,
+   0.21538161763165503
+  ],
+  "rotatable bonds removed (the reference of item MC9)": [
+   0.02280405465847087,
+   -0.16726376769023,
+   0.21777615988995525
+  ]
+ },
+ "answers": {
+  "A1": "not decided",
+  "A2": "not decided",
+  "B1": "not decided"
+ },
+ "gate_met": false,
+ "failed_compounds": 0
+}

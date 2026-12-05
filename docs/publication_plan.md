@@ -983,6 +983,17 @@ folds. Alone, the fields reach 0.227. It belongs to this paper as the second sta
 same kind: on a label that simple counts nearly fix, the fields give a small gain that depends on
 the split.
 
+A third measurement of a different kind followed on 6 December 2026 (`mimetics/`, plan item MC10): a
+route for peptide mimetics that never aligns whole molecules. The template is the bound conformation
+of Ala-Val-Pro-Ile from the crystal structure 1G73, a mask on its side-chain atoms selects the
+region, and 634 compounds of 14 XIAP BIR3 assays from ChEMBL are placed by a rigid-body search. The
+gate fixed before the run was not met: the mean AUC of the masked cosine is 0.596 [0.494, 0.693], not
+distinguished from the whole-molecule cosine (+0.034 [-0.012, +0.093]) or from the number of heavy
+atoms alone (0.720 [0.666, 0.781]), and the change of the mean masked cosine at a ring closure does
+not follow the measured gain (rank correlation +0.024 [-0.200, +0.158] in 410 pairs). It belongs to
+this paper as a negative result with a size reference: the plan expected peptides to stay hard, and
+the one lead, the change of the best masked cosine (+0.290 [+0.062, +0.446]), needs a new test.
+
 ### 15. Review
 
 Year 2, after the first four tiers are in print: the CMF series from the 2009 Doklady paper to

@@ -3173,6 +3173,19 @@ meets the pre-registered gate by a small amount. With random folds the gain is +
 +0.012). The fields alone reach 0.227, worse than the counts. For the energy per atom the error
 falls from 36.0 to 31.5 meV per atom.
 
+### Peptide mimetics scored against a bound peptide
+
+Plan item MC10 (`cmfqsar/mimetic.py`, `benchmarks/prepare_mimetics.py`,
+`benchmarks/run_mimetics.py`, `examples/xiap_mimetics/`): a route that never aligns whole molecules.
+The template is the bound conformation of the peptide Ala-Val-Pro-Ile in the crystal structure 1G73
+(Smac with the BIR3 domain of XIAP). A mask on its side-chain atoms selects the region, a compound is
+placed by a rigid-body search over its conformations, and no model is fitted. The test uses 634
+compounds in 14 assays and 410 ring-closure pairs from ChEMBL (CC BY-SA 3.0). **The gate is not
+met.** The mean AUC of the masked cosine is 0.596 (95 % interval 0.494 to 0.693), which does not
+exclude 0.5. It is not distinguished from the whole-molecule cosine (+0.034, interval −0.012 to
++0.093). The number of heavy atoms alone reaches 0.720. The change of the mean masked cosine does not
+predict the gain of a ring closure (rank correlation +0.024, interval −0.200 to +0.158).
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,
