@@ -1,6 +1,6 @@
 {
- "commit": "ff2889c509fea532c9441acc3b19417d4df57ed1",
- "created": "2026-12-05T01:36:03",
+ "commit": "e6d1844ebc4c7cb677e7f75b931768950c72e637",
+ "created": "2026-12-05T12:40:04",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -113,6 +113,22 @@
   "examples/charge_transfer/sources.csv": {
    "bytes": 18188,
    "sha256": "1e4dbc30e96d2da5911fe41dfb4e5b1f3c2484412755aa642d24f245727ce366"
+  },
+  "examples/cluster_energies/README.md": {
+   "bytes": 2359,
+   "sha256": "82b44121c3759394bc89c8b116c0b3409785907bb525f3ace64c540455bc2a9e"
+  },
+  "examples/cluster_energies/checksums.txt": {
+   "bytes": 184,
+   "sha256": "825ad353bab3f0e412b7acad780b0829f84c3193dbaeb53c272a295806c70c77"
+  },
+  "examples/cluster_energies/clusters.csv": {
+   "bytes": 189043,
+   "sha256": "6ba351ffc28e00b9d09ac128cd2a75b02b2b628149fe366cb81bbcf37fb32370"
+  },
+  "examples/cluster_energies/few.xyz": {
+   "bytes": 4983,
+   "sha256": "8e6e1792e4d0f0b8ba19d5005da8e8408275b561d2ec9f2486cc630b7fad33b6"
   },
   "examples/cmc/LICENSE_SurfPro.md": {
    "bytes": 20850,
@@ -3482,6 +3498,8 @@
   "benchmarks/results/cif_data/ameu-activity.txt": "9534065cbe2af07602ecb22d11d1d90427c357a9f77888e3314a254b864d7a36",
   "benchmarks/results/cif_data/dyes-activity.txt": "4e8c78e188652587cf2da392009d214c50276f78270f0c69646b1aa1755fe147",
   "benchmarks/results/cif_data/thrombin-activity.txt": "3a4cefcba1b6d9d21536c177b0205585d1b2ef277a91d395f93b179699a7be40",
+  "benchmarks/results/clusters/clusters.json": "c497bbb41f9c26dc3df751f373325352cc2b13dc13f3370b1ba834c1ae00558b",
+  "benchmarks/results/clusters/table.md": "63413966e10ef758c1c3a283ef4559b7a0c5500a470238df3d7d331a3809efbc",
   "benchmarks/results/cmc/cmc.json": "cb3a5ea7e62b1787479b195c33fe9619e791349bac8cee8a3432a3e0dffcc573",
   "benchmarks/results/cmc/table.md": "34f1bd78af9a13390538e0132df81fa8ec02367a56e1277da5420432c4343162",
   "benchmarks/results/cme/ACE.json": "e549e3e1312926706131f9032b0ad66eb7da2784bd162f59713fbaaa0dfb6819",
