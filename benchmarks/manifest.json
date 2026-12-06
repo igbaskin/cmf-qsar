@@ -1,6 +1,6 @@
 {
- "commit": "2ad815cc9931243455711ca1cf958fb63a6d9036",
- "created": "2026-12-06T11:12:02",
+ "commit": "bc687b6a7f827c9c6ea6e8096d275b7339270148",
+ "created": "2026-12-06T13:53:45",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -2169,6 +2169,26 @@
   "examples/mutants/README.md": {
    "bytes": 5484,
    "sha256": "8b9a4ddf8bf9b237cdb919b889bacd2d121a322e001e7a0378a596ff4b1a14e3"
+  },
+  "examples/ocx24_curves/README.md": {
+   "bytes": 1962,
+   "sha256": "2b9d02759ef6d945fd22de6a0a6f02e50bbfe722718e813b93952acd2299131c"
+  },
+  "examples/ocx24_curves/checksums.txt": {
+   "bytes": 465,
+   "sha256": "8a1773dc6109656e3fa190f51468e85ef92ced65c7291122c0fbddfa6261ba96"
+  },
+  "examples/ocx24_curves/curves.csv": {
+   "bytes": 35177,
+   "sha256": "72b2a41b506b9b750b24cd9cd71b64d190971df4f1ac47190eb1a0609f289b58"
+  },
+  "examples/ocx24_curves/phases.csv": {
+   "bytes": 5068,
+   "sha256": "bba5e79a05c048c74fcb7f7c1d943b5c27a08528ffe3036f46ed410820ea2655"
+  },
+  "examples/ocx24_curves/structures.extxyz": {
+   "bytes": 17830,
+   "sha256": "bdc7acc198406bf9c5ee74c32e6ae24b57f475af01fb252701884051da5d99cc"
   },
   "examples/openff/LICENSE_openff_protein-ligand-benchmark.txt": {
    "bytes": 1071,
@@ -5079,6 +5099,8 @@
   "benchmarks/results/nystrom/select.json": "4771519914d32ee0a893e66a06f5bfdacf2d6fe3dec27fbb88780bb3f7ae6c63",
   "benchmarks/results/nystrom/table.md": "ba0427b7787242c1ce6c8e867a9bcd37c70805e0ce25a4b49abd94dfa3b60a58",
   "benchmarks/results/nystrom/width.json": "67c75027ba4c42e1578a49d07a8e9dafde144fd353edd663776ecb59cf8ec61a",
+  "benchmarks/results/ocx24/ocx24.json": "4471fac6a769c95bafeaa61ca8ddf0afdc179e7846455b7da8c6fdc0be98ab84",
+  "benchmarks/results/ocx24/table.md": "bf5b3d6ead4d3f8f1027415dd1bfd8df8de6ecf2c6bb730eb7af07231230025b",
   "benchmarks/results/onsager/all62.json": "c779521187c6042afd0682ba699d7a023dff375a80741880d270a9d416594bb7",
   "benchmarks/results/onsager/series.json": "9cc7b4004287a5a5073b423f1cb28855e5a71961e8d6d75ec53f8ec25d12f38c",
   "benchmarks/results/onsager/table.md": "e9c685ff235839c1124e43d6002ed534d2da7eda4df1aa9e4ca3e16d9f25a211",
