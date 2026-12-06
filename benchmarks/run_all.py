@@ -965,6 +965,21 @@ def registry() -> List[Benchmark]:
                   minutes="136",
                   report=lambda: _mod("run_bilayers").write_table(),
                   tables=["bilayers/table.md"]),
+        Benchmark("ocx24",
+                  "a catalytic curve as one object (plan item EC9): 56 electrodes of 52 "
+                  "compositions of the Open Catalyst Experiments 2024 with the voltage and the "
+                  "efficiencies of hydrogen and carbon monoxide at five current densities, a "
+                  "product kernel over catalysts and current density against separate models "
+                  "at a new current density, and the fields of the fitted crystal phases against "
+                  "a composition reference for a new catalyst, with folds that hold out whole "
+                  "compositions, repeated on a second set of folds",
+                  "run_ocx24.py", "ocx24", compute=[[]],
+                  prepare=["prepare_ocx24.py --features"],
+                  # measured: 100 seconds for the 36 cross-validations; the descriptors of the
+                  # 40 phases take 2 seconds (the structures are in examples/ocx24_curves)
+                  minutes="2",
+                  report=lambda: _mod("run_ocx24").write_table(),
+                  tables=["ocx24/table.md"]),
         Benchmark("metabolism",
                   "which atom a cytochrome P450 attacks, against a count over bonds, a count "
                   "over distance and the properties a rule-based predictor scores an atom with",

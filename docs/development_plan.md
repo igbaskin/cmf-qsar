@@ -5178,6 +5178,37 @@ for anything molecular.
   over potential, fitted on the whole catalytic Tafel plot, is the model of the curve. Exploratory
   in the sense of the reactions bullet of H: no commitment until EC4 has shown that the catalyst
   kernel carries signal at one potential.
+  **Done 6 December 2026: measured on a small set, gate not met.** The data are the Open Catalyst
+  Experiments 2024 (OCx24, Abed et al., arXiv:2411.11783, CC BY 4.0): 433 electrodes with the
+  voltage and the Faradaic efficiencies of hydrogen, carbon monoxide and ethylene at 50, 100, 150,
+  200 and 300 mA per square centimetre, and an X-ray diffraction fit to known crystal phases. The
+  current is controlled in that experiment, not the potential, so the axis of the curve is the
+  current density; no public set with turnover frequency against overpotential and with structures
+  was found. The code is `benchmarks/prepare_ocx24.py` and `benchmarks/run_ocx24.py` (eleven tests
+  in `tests/test_ocx24.py`), the data `examples/ocx24_curves/`. Three rules fixed before any score
+  leave **56 electrodes of 52 compositions and 40 phases**: 192 electrodes have a fit with Rwp below
+  40, but the phases of 136 of them are in COD or OQMD, whose servers gave no structure (COD did not
+  answer; OQMD answered but cannot look a structure up by the identifier that OCx24 uses). **Gate
+  (in the docstring of `benchmarks/run_ocx24.py`):** for one of three targets (voltage, efficiency of
+  hydrogen, efficiency of carbon monoxide), (a) a product kernel over catalysts and log current
+  density predicts a new current density (fitted at 50, 100 and 300, tested at 150 and 200)
+  better than separate models at 100 and 300 interpolated in log current density, with the
+  composition as the kernel over catalysts; (b) composition + fields of the fitted phases beats
+  the composition for a new catalyst; (c) both again on a second set of folds. Folds hold out whole
+  compositions. **Result: not met; (a) holds for one target, (b) for none.** Carbon monoxide: the
+  product kernel +0.671 against +0.610 for separate models (+0.061 [+0.003, +0.106] and +0.075
+  [+0.015, +0.123] on the two sets of folds); hydrogen +0.055 [−0.038, +0.127] and +0.058
+  [+0.006, +0.103]; voltage −0.048 [−0.133, +0.008] and −0.048 [−0.173, +0.027]. For a new
+  catalyst the composition kernel reaches +0.768 (carbon monoxide), +0.524 (hydrogen) and +0.844
+  (voltage); the fields alone +0.290, +0.235 and +0.711; composition + fields against composition
+  is −0.019 [−0.076, +0.065], −0.026 [−0.156, +0.092] and −0.064 [−0.119, −0.005]. The kernel of
+  the fields correlates at +0.260 with the kernel of the composition. **Finding:** the curve can
+  be modelled as a whole, with a gain that is small and not general, and the fields of the crystal
+  structure add nothing to the composition on this set. A reason that was not tested: the diffraction
+  fits are rough, and a solid solution is matched to an ordered phase. The run took 100 seconds.
+  **Not done:** the 136 electrodes without structures (rerun `prepare_ocx24.py --fetch --table` when
+  COD and OQMD answer); the efficiency of ethylene, which 56 electrodes almost never make; a set
+  with turnover frequency against overpotential; a voltage against a reference electrode.
 * **EC10. The application.** None of this is visible in the GUI: no slab behind the molecules
   (the protein viewer is the model), no vector co-field, no surface frame. It belongs to G and
   waits for EC2, EC5 and EC6, which decide what there is to draw.
@@ -11508,7 +11539,7 @@ own text has to stop before it, and five entries state their status in a form of
 | G. The application and the tool | 6 | 5 | G5 |
 | H. Materials and periodicity | 16 | 16 | -- |
 | H. Nanotechnology | 12 | 11 | NT12 (partly) |
-| H. Electrochemistry | 12 | 11 | EC9 |
+| H. Electrochemistry | 12 | 12 | -- |
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 7 | SC8 |
@@ -11520,13 +11551,13 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 173 finished, 10 partly, 5 open.**
+**188 items: 174 finished, 10 partly, 4 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.
 
-* **Waiting for data, not for code.** EC9 needs a measured catalytic property at more than one
-  potential, EC8 one at a periodic site, SC4
+* **Waiting for data, not for code.** EC9 was measured on 6 December 2026 on a small set at five
+  current densities (not at several potentials), EC8 needs one at a periodic site, SC4
   a host-guest set curated by conditions, and NT12 the structure sets the nanotechnology part
   would be judged on. Four items in a row had recorded that no machine-readable series could be
   found for the catalytic case; PO1 found one on 5 November 2026, a measured enantioselectivity

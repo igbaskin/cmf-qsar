@@ -1,0 +1,5 @@
+# source: https://github.com/facebookresearch/fairchem (packages/fairchem-applications/fairchem-applications-ocx/src/fairchem/applications/ocx/data/experimental_data)
+# paper: https://arxiv.org/abs/2411.11783 (Abed et al., CC BY 4.0)
+526042 bytes, md5 616877ae1b8cb098c42b9bb1fb7c44d1  ExpDataDump_241113_clean.csv
+575235 bytes, md5 5d6ef3e6b776dbacbe1ec23cb135fbbc  XRDDataDump-241113.csv
+261739 bytes, md5 970c3e891fd49533e6d95bcd064d95f3  XRFDataDump-241113.csv

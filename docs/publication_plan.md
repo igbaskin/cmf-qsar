@@ -1005,6 +1005,16 @@ cell added to the reference is not decided (+0.161 [−0.028, +0.337]). It belon
 a negative result on the question whether an interface needs a class of its own, with one lead: the
 field on the dividing plane (+0.074 [+0.018, +0.134] on the binding energy).
 
+A fifth measurement followed on 6 December 2026 (`ocx24/`, plan item EC9): should a catalyst be
+described by its whole curve? The public set with curves and structures was the Open Catalyst
+Experiments 2024, with 56 electrodes of 52 compositions measured at five current densities. The gate
+fixed before the run was not met. A product kernel over catalysts and current density predicts a
+new current density better than interpolated separate models for one target of three (the
+efficiency of carbon monoxide, +0.061 [+0.003, +0.106]), and the fields of the fitted crystal phases do
+not add to a composition reference (−0.019 [−0.076, +0.065]). It belongs to this paper as a negative
+result on a small set, with the limits that the diffraction fits are rough and 136 more electrodes
+could not be used.
+
 ### 15. Review
 
 Year 2, after the first four tiers are in print: the CMF series from the 2009 Doklady paper to

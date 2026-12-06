@@ -23279,6 +23279,99 @@ python benchmarks/run_bilayers.py                                   # 133 minute
 python benchmarks/run_bilayers.py --report                          # rebuild the table
 ```
 
+## A catalytic curve as one object: electrodes of the Open Catalyst Experiments 2024
+
+Plan item EC9 asks whether a catalyst should be described by its whole curve and not by one number.
+A catalyst is measured at several conditions. The item proposes one model for all of them: a
+*product kernel*, the product of a kernel over catalysts and a kernel over the condition.
+
+**The data.** The plan said that no public set with whole curves and crystal structures had been
+found. One was found: Open Catalyst Experiments 2024 (OCx24, Abed et al., CC BY 4.0). It has
+electrodes made from two or three metals, measured for the reduction of carbon dioxide at five
+current densities (50, 100, 150, 200 and 300 mA per square centimetre). Every point has the full-cell
+voltage and the *Faradaic efficiency* of each product (the share of the charge that went to that
+product). X-ray diffraction fits the film to known crystal phases with weights.
+`benchmarks/prepare_ocx24.py` selects electrodes by three rules fixed before any score: a full curve
+with no missing value; a diffraction fit with Rwp below 40; every phase with a weight of at least 0.05
+has a structure that can be fetched. The result is `examples/ocx24_curves/`: **56 electrodes of 52
+compositions and 40 phases.** The set is small. A further 136 electrodes pass the first two rules,
+but a phase of each comes from COD or OQMD, whose servers gave no structure on 6 December 2026.
+
+**What is different from the plan.** In this experiment the current is controlled, not the potential.
+The axis of the curve is the current density. The voltage is one of the three measured targets, with
+the efficiency of hydrogen and of carbon monoxide. The efficiency of ethylene is not used: it is
+0.8 on average (standard deviation 3.4), so almost all electrodes make none. The plan item speaks of
+turnover frequency against overpotential. No public set with that target and with structures was found.
+
+**Two questions, and the gate, fixed before the first score.** `benchmarks/run_ocx24.py` states them
+in its docstring. Every fold holds out whole compositions; five folds, repeated three times; a second
+set of folds with another seed. The measure is q², the cross-validated share of the variance that a
+model explains. Intervals (95 %) resample compositions.
+
+* *Part A, a new current density.* All models are fitted at 50, 100 and 300 and tested on the held-out
+  compositions at 150 and 200. The product kernel is compared with separate models fitted at 100 and
+  at 300, whose predictions are interpolated linearly in the logarithm of the current density. Both
+  use the same kernel over catalysts, which knows the composition only.
+* *Part B, a new catalyst.* All five current densities of the training electrodes are known. The
+  kernel over catalysts is the composition (the shares of the common elements, the mean and the
+  spread of the electronegativity, the covalent radius, the atomic number), or the periodic
+  autocorrelation of the fitted phases (the fields of item M1), or the average of the two. The
+  comparison is composition + fields against composition.
+
+The gate is met for a target if **(a)** part A helps, **(b)** part B helps, and **(c)** both hold
+again on the second set of folds. A difference *helps* if its interval lies wholly above zero.
+
+**Result: the gate is not met.** The run takes 100 seconds. The kernel of the fields correlates
+at +0.260 with the kernel of the composition. The numbers below are for the first set of folds.
+
+| Target | Part B, a new catalyst: composition | fields | composition + fields | mean curve |
+|---|---:|---:|---:|---:|
+| efficiency of carbon monoxide | +0.768 | +0.290 | +0.749 | +0.149 |
+| efficiency of hydrogen | +0.524 | +0.235 | +0.498 | +0.101 |
+| voltage | +0.844 | +0.711 | +0.780 | +0.796 |
+
+| Target | Part A, a new current density: product kernel | separate models | mean curve |
+|---|---:|---:|---:|
+| efficiency of carbon monoxide | +0.671 | +0.610 | −0.064 |
+| efficiency of hydrogen | +0.422 | +0.367 | −0.090 |
+| voltage | +0.414 | +0.462 | +0.177 |
+
+| Target | (a) product kernel against separate models, folds 1 and 2 | (b) composition + fields against composition, folds 1 and 2 |
+|---|---|---|
+| efficiency of carbon monoxide | +0.061 (+0.003 to +0.106) and +0.075 (+0.015 to +0.123): helps | −0.019 (−0.076 to +0.065) and −0.058 (−0.117 to +0.010): not decided |
+| efficiency of hydrogen | +0.055 (−0.038 to +0.127): not decided; +0.058 (+0.006 to +0.103): helps | −0.026 (−0.156 to +0.092) and −0.035 (−0.163 to +0.088): not decided |
+| voltage | −0.048 (−0.133 to +0.008) and −0.048 (−0.173 to +0.027): not decided | −0.064 (−0.119 to −0.005) and −0.036 (−0.079 to +0.013): not decided |
+
+Part (a) holds for one target (carbon monoxide) on both sets of folds, part (b) for none, so (c)
+holds for none. The finding, in the terms of the plan: **the curve can be modelled as a whole, but
+the fields of the crystal structure add nothing to the composition.**
+
+* **One model for the curve.** For the efficiency of carbon monoxide the product kernel is better
+  than interpolated separate models on both sets of folds (+0.061 and +0.075). For hydrogen it is
+  better on one. For the voltage it is not: the separate models are as good or better. The gain is
+  small and the set is small.
+* **The composition already carries most of the signal.** For a new catalyst the composition kernel
+  reaches +0.768 for carbon monoxide against +0.149 for the mean curve. The fields alone reach +0.290,
+  and their point estimate is lower than the composition for every target and both sets of folds;
+  for carbon monoxide the interval of the difference excludes zero (−0.477, −0.872 to −0.151).
+  Adding them to the composition gives point estimates below zero in all six comparisons.
+* **Why the fields may lose here.** The phases come from a diffraction fit with Rwp from 17 to 40, and
+  a film of a solid solution is matched to an ordered phase, for example a film of Ag 0.11 Au 0.89 to
+  Ag 0.5 Au 0.5. The structure that the fields read is then not the structure of the film. This was
+  not tested.
+
+**Limits.** (1) 56 electrodes, 40 phases, so the intervals are wide and "not decided" is the usual
+answer. (2) The 136 electrodes whose structures could not be fetched may differ from these. (3) The
+voltage is a full-cell voltage, not a potential against a reference. (4) Three targets make three
+tries for one gate; the intervals are not corrected for this. (5) A curve with five points at
+related conditions, not a Tafel plot of turnover frequency.
+
+```bash
+python benchmarks/prepare_ocx24.py --features      # 40 phases, 2 seconds
+python benchmarks/run_ocx24.py                     # 100 seconds
+python benchmarks/prepare_ocx24.py --fetch --table # all electrodes, when COD and OQMD answer
+```
+
 ## Docking
 
 *Tools → Dock into the pocket…* places the conformations of a molecule in the site by rigid-body

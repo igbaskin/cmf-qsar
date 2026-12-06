@@ -1,0 +1,665 @@
+{
+ "compositions": 52,
+ "fold_seeds": [
+  0,
+  100
+ ],
+ "gate": {
+  "a_pass": 1,
+  "b_pass": 0,
+  "c_pass": 0,
+  "cells": [
+   {
+    "a": [
+     "not decided",
+     "not decided"
+    ],
+    "a_first": false,
+    "b": [
+     "not decided",
+     "not decided"
+    ],
+    "b_first": false,
+    "c": false,
+    "target": "voltage"
+   },
+   {
+    "a": [
+     "not decided",
+     "helps"
+    ],
+    "a_first": false,
+    "b": [
+     "not decided",
+     "not decided"
+    ],
+    "b_first": false,
+    "c": false,
+    "target": "efficiency of hydrogen"
+   },
+   {
+    "a": [
+     "helps",
+     "helps"
+    ],
+    "a_first": true,
+    "b": [
+     "not decided",
+     "not decided"
+    ],
+    "b_first": false,
+    "c": false,
+    "target": "efficiency of carbon monoxide"
+   }
+  ],
+  "met": false,
+  "tries": 3,
+  "verdict": "the curve is modelled as a whole, but the fields add nothing to the composition"
+ },
+ "kernel_correlation": 0.2601778598332309,
+ "margin": 0.02,
+ "samples": 56,
+ "seconds": 99.7,
+ "targets": {
+  "efficiency of carbon monoxide": {
+   "A": {
+    "0": {
+     "comparisons": [
+      {
+       "against": "separate models",
+       "answer": "helps",
+       "hi": 0.10569297028642019,
+       "lo": 0.0030629179745581907,
+       "mean": 0.06114146283277011,
+       "model": "product kernel"
+      },
+      {
+       "against": "separate models, composition + fields",
+       "answer": "helps",
+       "hi": 0.10960910628760573,
+       "lo": 0.021688989461865787,
+       "mean": 0.06339045469992743,
+       "model": "product kernel, composition + fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.9340475182298581,
+       "lo": 0.5440068044021339,
+       "mean": 0.7353066558017263,
+       "model": "product kernel"
+      }
+     ],
+     "models": {
+      "mean curve": {
+       "q2": -0.06412174866062981,
+       "rmse": 20.938923448895544
+      },
+      "product kernel": {
+       "q2": 0.6711849071410968,
+       "rmse": 11.63950634279427
+      },
+      "product kernel, composition + fields": {
+       "q2": 0.6319579920114471,
+       "rmse": 12.31423352378314
+      },
+      "separate models": {
+       "q2": 0.6100434443083267,
+       "rmse": 12.675549696882952
+      },
+      "separate models, composition + fields": {
+       "q2": 0.5685675373115198,
+       "rmse": 13.332607665454521
+      }
+     }
+    },
+    "100": {
+     "comparisons": [
+      {
+       "against": "separate models",
+       "answer": "helps",
+       "hi": 0.12316843944582541,
+       "lo": 0.014847649621367962,
+       "mean": 0.07462233632975834,
+       "model": "product kernel"
+      },
+      {
+       "against": "separate models, composition + fields",
+       "answer": "not decided",
+       "hi": 0.11607146032917946,
+       "lo": -0.008374734539154558,
+       "mean": 0.056930288204804946,
+       "model": "product kernel, composition + fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.9396914170083406,
+       "lo": 0.5681412036100958,
+       "mean": 0.7437394533725542,
+       "model": "product kernel"
+      }
+     ],
+     "models": {
+      "mean curve": {
+       "q2": -0.07922137176244881,
+       "rmse": 21.08695921050514
+      },
+      "product kernel": {
+       "q2": 0.6645180816101053,
+       "rmse": 11.756911479942108
+      },
+      "product kernel, composition + fields": {
+       "q2": 0.5945354123881791,
+       "rmse": 12.925136978393407
+      },
+      "separate models": {
+       "q2": 0.589895745280347,
+       "rmse": 12.998876778676438
+      },
+      "separate models, composition + fields": {
+       "q2": 0.5376051241833739,
+       "rmse": 13.802736454249033
+      }
+     }
+    }
+   },
+   "B": {
+    "0": {
+     "comparisons": [
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": 0.06461989003625553,
+       "lo": -0.07571641281931793,
+       "mean": -0.018544058009057895,
+       "model": "composition + fields"
+      },
+      {
+       "against": "composition",
+       "answer": "is worse",
+       "hi": -0.15123108034380747,
+       "lo": -0.8722461945358867,
+       "mean": -0.4774403802314314,
+       "model": "fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.7450211860610846,
+       "lo": 0.4624285382564534,
+       "mean": 0.6183992701294123,
+       "model": "composition"
+      }
+     ],
+     "models": {
+      "composition": {
+       "q2": 0.7678313126411743,
+       "rmse": 10.396596942840656
+      },
+      "composition + fields": {
+       "q2": 0.7492872546321164,
+       "rmse": 10.803826241330656
+      },
+      "fields": {
+       "q2": 0.290390932409743,
+       "rmse": 18.17602714841356
+      },
+      "mean curve": {
+       "q2": 0.1494320425117619,
+       "rmse": 19.899579230463527
+      }
+     }
+    },
+    "100": {
+     "comparisons": [
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": 0.010244467723000245,
+       "lo": -0.11675447892556011,
+       "mean": -0.05754868060309115,
+       "model": "composition + fields"
+      },
+      {
+       "against": "composition",
+       "answer": "is worse",
+       "hi": -0.16087553049924994,
+       "lo": -0.728841168246814,
+       "mean": -0.4346338242453168,
+       "model": "fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.7668057897332654,
+       "lo": 0.49211091156290254,
+       "mean": 0.6431138595740653,
+       "model": "composition"
+      }
+     ],
+     "models": {
+      "composition": {
+       "q2": 0.7736323923160431,
+       "rmse": 10.26588807660022
+      },
+      "composition + fields": {
+       "q2": 0.7160837117129519,
+       "rmse": 11.497000198927713
+      },
+      "fields": {
+       "q2": 0.33899856807072604,
+       "rmse": 17.542463624420076
+      },
+      "mean curve": {
+       "q2": 0.13051853274197767,
+       "rmse": 20.119609593720284
+      }
+     }
+    }
+   },
+   "y_mean": 27.088702074999997,
+   "y_sd": 21.57691667903883
+  },
+  "efficiency of hydrogen": {
+   "A": {
+    "0": {
+     "comparisons": [
+      {
+       "against": "separate models",
+       "answer": "not decided",
+       "hi": 0.1267360138740895,
+       "lo": -0.03846102504991578,
+       "mean": 0.05500270387253048,
+       "model": "product kernel"
+      },
+      {
+       "against": "separate models, composition + fields",
+       "answer": "not decided",
+       "hi": 0.09205405576215307,
+       "lo": -0.12196544986873657,
+       "mean": -0.0034433563867817263,
+       "model": "product kernel, composition + fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.7656169384568388,
+       "lo": 0.2656942380067864,
+       "mean": 0.5115071065183964,
+       "model": "product kernel"
+      }
+     ],
+     "models": {
+      "mean curve": {
+       "q2": -0.0899396059446933,
+       "rmse": 22.35022727971757
+      },
+      "product kernel": {
+       "q2": 0.42156750057370374,
+       "rmse": 16.281974481293364
+      },
+      "product kernel, composition + fields": {
+       "q2": 0.3836499620149405,
+       "rmse": 16.80716409582171
+      },
+      "separate models": {
+       "q2": 0.36656479670117315,
+       "rmse": 17.03851828315921
+      },
+      "separate models, composition + fields": {
+       "q2": 0.38709331840172223,
+       "rmse": 16.760150135783753
+      }
+     }
+    },
+    "100": {
+     "comparisons": [
+      {
+       "against": "separate models",
+       "answer": "helps",
+       "hi": 0.10271413188535898,
+       "lo": 0.005540078954155265,
+       "mean": 0.058041307999135205,
+       "model": "product kernel"
+      },
+      {
+       "against": "separate models, composition + fields",
+       "answer": "not decided",
+       "hi": 0.11809673559551438,
+       "lo": -0.06102890428293404,
+       "mean": 0.030745525366753457,
+       "model": "product kernel, composition + fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.7501449898911873,
+       "lo": 0.29874766879239795,
+       "mean": 0.5238735875896356,
+       "model": "product kernel"
+      }
+     ],
+     "models": {
+      "mean curve": {
+       "q2": -0.09018160898950689,
+       "rmse": 22.352708390974968
+      },
+      "product kernel": {
+       "q2": 0.4336919786001291,
+       "rmse": 16.110428186663047
+      },
+      "product kernel, composition + fields": {
+       "q2": 0.3955842381747451,
+       "rmse": 16.643651646651044
+      },
+      "separate models": {
+       "q2": 0.37565067060099366,
+       "rmse": 16.915878283127736
+      },
+      "separate models, composition + fields": {
+       "q2": 0.3648387128079916,
+       "rmse": 17.061717107507445
+      }
+     }
+    }
+   },
+   "B": {
+    "0": {
+     "comparisons": [
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": 0.09227633570862592,
+       "lo": -0.15561361783581007,
+       "mean": -0.025884511982783853,
+       "model": "composition + fields"
+      },
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": 0.032884108276265776,
+       "lo": -0.6617095703058349,
+       "mean": -0.2888968362611387,
+       "model": "fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.6166430905547027,
+       "lo": 0.21745544639588174,
+       "mean": 0.4226223090017587,
+       "model": "composition"
+      }
+     ],
+     "models": {
+      "composition": {
+       "q2": 0.5238153616146397,
+       "rmse": 14.876904765682408
+      },
+      "composition + fields": {
+       "q2": 0.49793084963185574,
+       "rmse": 15.275894869749969
+      },
+      "fields": {
+       "q2": 0.2349185253535011,
+       "rmse": 18.85726635796274
+      },
+      "mean curve": {
+       "q2": 0.10119305261288125,
+       "rmse": 20.43892747864095
+      }
+     }
+    },
+    "100": {
+     "comparisons": [
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": 0.08803197408678805,
+       "lo": -0.16295458816287892,
+       "mean": -0.035077365142974104,
+       "model": "composition + fields"
+      },
+      {
+       "against": "composition",
+       "answer": "is worse",
+       "hi": -0.06409034331282618,
+       "lo": -0.592393367284002,
+       "mean": -0.3101778484108787,
+       "model": "fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "helps",
+       "hi": 0.6121220888557254,
+       "lo": 0.2379865974331758,
+       "mean": 0.43324486508012594,
+       "model": "composition"
+      }
+     ],
+     "models": {
+      "composition": {
+       "q2": 0.53226637021131,
+       "rmse": 14.744301080397177
+      },
+      "composition + fields": {
+       "q2": 0.49718900506833574,
+       "rmse": 15.287176340190415
+      },
+      "fields": {
+       "q2": 0.22208852180043115,
+       "rmse": 19.01472208201894
+      },
+      "mean curve": {
+       "q2": 0.09902150513118413,
+       "rmse": 20.463603147645024
+      }
+     }
+    }
+   },
+   "y_mean": 54.37976700000001,
+   "y_sd": 21.558815327044037
+  },
+  "voltage": {
+   "A": {
+    "0": {
+     "comparisons": [
+      {
+       "against": "separate models",
+       "answer": "not decided",
+       "hi": 0.008235463070177926,
+       "lo": -0.13284870734051563,
+       "mean": -0.048428685068915955,
+       "model": "product kernel"
+      },
+      {
+       "against": "separate models, composition + fields",
+       "answer": "is worse",
+       "hi": -0.04600505719716068,
+       "lo": -0.350859011026408,
+       "mean": -0.17224777943121972,
+       "model": "product kernel, composition + fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "not decided",
+       "hi": 0.4350469875111687,
+       "lo": -0.011499407998921038,
+       "mean": 0.2365654763770979,
+       "model": "product kernel"
+      }
+     ],
+     "models": {
+      "mean curve": {
+       "q2": 0.17706464001832467,
+       "rmse": 0.13759870925494713
+      },
+      "product kernel": {
+       "q2": 0.4136301163953946,
+       "rmse": 0.11614949516337332
+      },
+      "product kernel, composition + fields": {
+       "q2": 0.2662874808832032,
+       "rmse": 0.12992551977948802
+      },
+      "separate models": {
+       "q2": 0.46205880146430456,
+       "rmse": 0.11124971353854765
+      },
+      "separate models, composition + fields": {
+       "q2": 0.43853526031440215,
+       "rmse": 0.11365609802016566
+      }
+     }
+    },
+    "100": {
+     "comparisons": [
+      {
+       "against": "separate models",
+       "answer": "not decided",
+       "hi": 0.027353597345118875,
+       "lo": -0.1730009298399199,
+       "mean": -0.04810231603386672,
+       "model": "product kernel"
+      },
+      {
+       "against": "separate models, composition + fields",
+       "answer": "not decided",
+       "hi": 0.007401178332393442,
+       "lo": -0.1791774886559486,
+       "mean": -0.0718438211495489,
+       "model": "product kernel, composition + fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "not decided",
+       "hi": 0.4629793877923548,
+       "lo": -0.00614958679348212,
+       "mean": 0.2544926581241641,
+       "model": "product kernel"
+      }
+     ],
+     "models": {
+      "mean curve": {
+       "q2": 0.18188033490935163,
+       "rmse": 0.13719551497735738
+      },
+      "product kernel": {
+       "q2": 0.4363729930334854,
+       "rmse": 0.11387473927348289
+      },
+      "product kernel, composition + fields": {
+       "q2": 0.37737232020667555,
+       "rmse": 0.11968664968854388
+      },
+      "separate models": {
+       "q2": 0.4844753090673465,
+       "rmse": 0.10890710998201043
+      },
+      "separate models, composition + fields": {
+       "q2": 0.4492161413562159,
+       "rmse": 0.11256985336798805
+      }
+     }
+    }
+   },
+   "B": {
+    "0": {
+     "comparisons": [
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": -0.004923166428321893,
+       "lo": -0.11906494691107175,
+       "mean": -0.06356519498285629,
+       "model": "composition + fields"
+      },
+      {
+       "against": "composition",
+       "answer": "is worse",
+       "hi": -0.042183833907573305,
+       "lo": -0.21370957775080382,
+       "mean": -0.13310113703189674,
+       "model": "fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "not decided",
+       "hi": 0.12375995729328042,
+       "lo": -0.04211523253259029,
+       "mean": 0.04757204729725084,
+       "model": "composition"
+      }
+     ],
+     "models": {
+      "composition": {
+       "q2": 0.8437392740904242,
+       "rmse": 0.11877915608156546
+      },
+      "composition + fields": {
+       "q2": 0.7801740791075695,
+       "rmse": 0.14088175955691604
+      },
+      "fields": {
+       "q2": 0.7106381370585312,
+       "rmse": 0.16163520652509417
+      },
+      "mean curve": {
+       "q2": 0.7961672267931746,
+       "rmse": 0.135660159449847
+      }
+     }
+    },
+    "100": {
+     "comparisons": [
+      {
+       "against": "composition",
+       "answer": "not decided",
+       "hi": 0.013158104036253636,
+       "lo": -0.0786198992140102,
+       "mean": -0.03639948647638924,
+       "model": "composition + fields"
+      },
+      {
+       "against": "composition",
+       "answer": "is worse",
+       "hi": -0.028808367153234402,
+       "lo": -0.17387358964187677,
+       "mean": -0.10015236132064864,
+       "model": "fields"
+      },
+      {
+       "against": "mean curve",
+       "answer": "not decided",
+       "hi": 0.1370154632969311,
+       "lo": -0.01942749185642686,
+       "mean": 0.061911894540768286,
+       "model": "composition"
+      }
+     ],
+     "models": {
+      "composition": {
+       "q2": 0.8590763379089998,
+       "rmse": 0.11279952653982156
+      },
+      "composition + fields": {
+       "q2": 0.8226768514326115,
+       "rmse": 0.12653131851280375
+      },
+      "fields": {
+       "q2": 0.7589239765883539,
+       "rmse": 0.14753407092511828
+      },
+      "mean curve": {
+       "q2": 0.7971644433682332,
+       "rmse": 0.13532790564918368
+      }
+     }
+    }
+   },
+   "y_mean": 3.358689071428571,
+   "y_sd": 0.3004798242511382
+  }
+ }
+}

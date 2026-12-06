@@ -3199,6 +3199,19 @@ a field of the pairs between the two layers adds +0.135 (+0.095 to +0.181) and +
 +0.255) on two sets of folds. Its gain over the plain periodic cell is not decided (+0.161, −0.028
 to +0.337). Nothing is added to the code. A field on the dividing plane is a lead for a new test.
 
+### A catalytic curve as one object
+
+Plan item EC9 (`benchmarks/prepare_ocx24.py`, `benchmarks/run_ocx24.py`, `examples/ocx24_curves/`):
+should a catalyst be described by its whole curve? The test uses 56 electrodes of 52 compositions
+from the Open Catalyst Experiments 2024 (CC BY 4.0), each measured at five current densities, with
+folds that hold out whole compositions. **The gate is not met.** A product kernel over catalysts and
+current density predicts a new current density better than interpolated separate models for the
+efficiency of carbon monoxide (+0.061, 95 % interval +0.003 to +0.106; +0.075 on a second set of
+folds), but not for the voltage. The fields of the fitted crystal phases do not add to the
+composition: composition + fields against composition is −0.019 (−0.076 to +0.065) for carbon
+monoxide, and the fields alone are below the composition for every target. The set is small
+because the structures of 136 more electrodes could not be fetched.
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,
