@@ -8765,6 +8765,19 @@ CMF they keep: the closed-form kernel, the co-field and the exact Shapley values
   overfits. The remedy is to pretrain it on a per-atom quantity the program already computes
   without activity labels (xTB or ORCA charges, `cmfqsar/xtb.py` and `cmfqsar/orca.py`), then
   fine-tune it as a correction to the MMFF values with a penalty toward zero.
+  **Done 6 December 2026, closed: the question was answered by ND14a; no transformer was built.** The
+  question of this item is whether learned atom values beat the physics-based ones inside the same
+  kernel. ND14a measured it with a network on the atoms of the molecular graph in place of a
+  transformer (`cmfqsar/amplitudes.py`; see its entry). The gate of this item, named before the
+  run (COMPAS-1D and DHFR, the interval of the difference excludes zero), **is met**: on COMPAS-1D
+  the mean absolute error falls from 0.114 to 0.085 eV (interval of the difference -0.0293 to
+  -0.0252), and on DHFR it falls by 0.034. On a series of tens to hundreds of molecules the
+  difference is not resolved in six of the eight series. The small-data constraint of this entry
+  was the reason for the choice: a network with far fewer parameters than a transformer was used.
+  **Not done:** the transformer itself (a graph transformer or an equivariant one such as
+  TorchMD-Net or Equiformer), and its pretraining on xTB or ORCA charges. No result of this
+  program says that either would gain over the network of ND14a, and ND4d, the 3D transformer as
+  the regressor, stays excluded for the reason given in its entry.
 * **ND4b. A learned atom-pair score inside the kernel.** Replace the product of two fixed
   coefficients by the inner product of two learned atom embeddings. The result is still a
   positive-definite kernel, because it is the product of a graph-embedding kernel and the
@@ -11500,14 +11513,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 7 | SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 16 | ND3, ND4a, ND4d |
+| H. Deep learning | 19 | 17 | ND3, ND4d |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 172 finished, 10 partly, 6 open.**
+**188 items: 173 finished, 10 partly, 5 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.
