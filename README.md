@@ -3212,6 +3212,18 @@ composition: composition + fields against composition is −0.019 (−0.076 to +
 monoxide, and the fields alone are below the composition for every target. The set is small
 because the structures of 136 more electrodes could not be fetched.
 
+### How accurately the film of a cell has to be known
+
+Plan item BT13, tolerance stage (`benchmarks/run_ageing.py`): a cell model reads the film that grows
+on the negative electrode as a few numbers, and the question is how accurate each number has to be
+before a model of it is worth building. The test cycles the published Chen2020 cell 300 times under
+seven conditions and changes each film parameter of the five PyBaMM film models. **The gate is met,
+and neither part of the item ends at its check.** A barrier of the film has to be known to 6 to
+16 meV, and the best model has an error of 0.212 eV. The potential of the film-forming reaction has
+to be known to about 10 mV (95 mV in one film model), and the best computed error is 0.390 V. The one
+parameter that tolerates a factor of 100 is the rate of the reaction in a film model that loses 55 to
+93 % of the capacity, which is not a plausible cell.
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,

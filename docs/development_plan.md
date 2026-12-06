@@ -7154,8 +7154,7 @@ concentration was driven, and the stage counts only discharges that ended at the
   fields. The co-field is not a better way to find the atom than the Fukui function itself.
   *What is not done.* The check against measured onsets (they are read by hand from papers),
   the sub-series of lithium-coordinated species against the free molecule, the sensitivity to
-  the two other free-energy columns, and the tolerance stage with the ageing run (part (b) is
-  measured, below). The run costs about 2.5 hours on this machine, most of it the model selection for oxidation.
+  the two other free-energy columns (the tolerance stage and part (b) are measured, below). The run costs about 2.5 hours on this machine, most of it the model selection for oxidation.
   *Part (b), the barrier through the film.* After the film has formed, the SEI matters through
   the Li⁺ barrier of its phases. Li₂CO₃, LiF, Li₂O and lithium ethylene dicarbonate are
   crystals, and BT7's hop model predicts barriers in crystals at 0.21 to 0.29 eV on the public
@@ -7205,6 +7204,35 @@ concentration was driven, and the stage counts only discharges that ended at the
   monotone either); the three Li₂CO₃ vacancy states that should be equal by symmetry differ by
   up to 15 meV; the charge state of the training labels is not documented (all 646 hops without a
   transition metal have a total moment of zero).
+  **Done 6 December 2026: the tolerance stage, gate met; neither part ends at its check.**
+  `benchmarks/run_ageing.py` (99 minutes with six workers, 88 cell runs of 300 cycles; ten tests in
+  `tests/test_ageing.py`). The cell is the MS9 cell (Chen2020) with the film parameters of the
+  `OKane2022` set (two differ from Chen2020: the ratio of lithium moles, 1 instead of 2, and the
+  activation energy of the growth, 38 kJ/mol instead of 0). It is cycled under seven of the eight
+  stress conditions; 298 K at 2.5 C is not run, because the single-particle model reaches only
+  about 0.5 A.h and the full model needs about 50 hours. Thirteen parameters of the five film models
+  are changed over a fixed set of points. The quantity is the capacity lost between the first and
+  the last cycle, and the answer is read at 25 % of the published loss. *Two changes after the first
+  run:* the first run used the `OKane2022` cell itself, and the gate was not met, because only three
+  of the eight conditions could be measured (capacities of 0.14 to 0.83 A.h and solver failures at
+  2.5 C and in the cold). The base cell and the dropped condition were changed; the gate and its
+  thresholds were not.
+  *Result.* Part (b): the tolerated shift of a barrier is 6 to 16 meV (resistivity of the film in
+  four film models), and BT7's error is 0.212 eV, 13 to 35 times larger. Part (a): the potential of
+  the film-forming reaction is tolerated to about 10 mV (reaction limited) and 95 mV
+  (electron-migration limited), and the best computed error is 0.390 V, 4 to 38 times larger. The
+  rate of the reaction is tolerated within about a quarter in the reaction-limited model and to a
+  factor of 100 in the ec reaction limited model, which loses 55 to 93 % of the capacity in 300
+  cycles and is not a plausible cell; the default film model does not read the reaction. The other
+  parameters (diffusivity of the solvent, volume, electron conductivity, activation energy) are
+  tolerated to a factor of 1.3 to 3. The shares are shares of the *loss*, which is small in the
+  default model (0.32 % of the first capacity at 298 K and 1 C); the ranges at 10 and 50 % are in
+  the table. *What it decides.* Neither part ends at its check: a barrier or a potential with the
+  model errors above does not give a film parameter that the cell model can use, and the film
+  parameters stay stated spreads. Part (a) beyond the order of the reactions (the check against
+  measured onsets, the sub-series of coordinated species) and the check of the curve at one end of
+  one range (the film resistivity of the ec model, +0.19 instead of +0.25) are what is left; the
+  item stays partly done.
   *What to expect, and what the item is not.* Part (a) is a place where fields have a reason
   over a composition descriptor: the electron goes to one place on the molecule, the Fukui
   field shows that place, and the co-field names the atom where the decomposition starts. The

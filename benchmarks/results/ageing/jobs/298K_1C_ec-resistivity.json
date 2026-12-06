@@ -1,0 +1,130 @@
+{
+ "temperature": 298.15,
+ "rate": 1.0,
+ "key": "ec:resistivity",
+ "film": "ec reaction limited",
+ "cycles": 300,
+ "values": [
+  0.01,
+  0.03,
+  0.1,
+  0.3,
+  0.5,
+  0.7,
+  1.0,
+  1.4,
+  2.0,
+  3.0,
+  10.0,
+  30.0,
+  100.0
+ ],
+ "lost": [
+  1.8326322494648233,
+  1.8425055641178254,
+  1.879288906703278,
+  1.9991344346948687,
+  2.1418405717746554,
+  2.3163537604616473,
+  2.7081692555286194,
+  3.592098713603453,
+  4.9462537406722795,
+  4.9104930677862795,
+  NaN,
+  NaN,
+  NaN
+ ],
+ "first": [
+  4.955519479041398,
+  4.955437905383166,
+  4.95515206905659,
+  4.954332564128599,
+  4.9535088334962065,
+  4.952680833603795,
+  4.9514307313778545,
+  4.949748562947819,
+  4.947191606900847,
+  4.942856792459105,
+  NaN,
+  NaN,
+  NaN
+ ],
+ "ended": [
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "",
+  "",
+  ""
+ ],
+ "messages": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "SolverError: All steps in the cycle ('Discharge at 1C until 2.5 V', 'Charge at 1C until 4.2 V', 'Hold at 4.2 V until 50 mA') are infeasible due to exceeded bounds at initial conditions. skip_ok is True for all ste",
+  "SolverError: All steps in the cycle ('Discharge at 1C until 2.5 V', 'Charge at 1C until 4.2 V', 'Hold at 4.2 V until 50 mA') are infeasible due to exceeded bounds at initial conditions. skip_ok is True for all ste",
+  "SolverError: All steps in the cycle ('Discharge at 1C until 2.5 V', 'Charge at 1C until 4.2 V', 'Hold at 4.2 V until 50 mA') are infeasible due to exceeded bounds at initial conditions. skip_ok is True for all ste"
+ ],
+ "published_loss": 2.7081692555286194,
+ "published_first": 4.9514307313778545,
+ "ranges": {
+  "0.1": {
+   "centre": 1.0,
+   "capacity": 2.7081692555286194,
+   "width": 0.27081692555286196,
+   "low": 0.781509236879737,
+   "high": 1.1085887808680641,
+   "low_ends": "crossed",
+   "high_ends": "crossed",
+   "sd": 0.05259680212256782,
+   "sd_is_a_lower_bound": false
+  },
+  "0.25": {
+   "centre": 1.0,
+   "capacity": 2.7081692555286194,
+   "width": 0.6770423138821549,
+   "low": 0.3364002503544794,
+   "high": 1.2939759299822777,
+   "low_ends": "crossed",
+   "high_ends": "crossed",
+   "sd": 0.13149200530641939,
+   "sd_is_a_lower_bound": false
+  },
+  "0.5": {
+   "centre": 1.0,
+   "capacity": 2.7081692555286194,
+   "width": 1.3540846277643097,
+   "low": 0.01,
+   "high": 1.584561659206982,
+   "low_ends": "open",
+   "high_ends": "crossed",
+   "sd": 0.23485524071163455,
+   "sd_is_a_lower_bound": false
+  }
+ },
+ "edges": {
+  "low": {
+   "value": 0.3364002503544794,
+   "relative": -0.25293779336809874
+  },
+  "high": {
+   "value": 1.2939759299822777,
+   "relative": 0.1855405480821079
+  }
+ },
+ "seconds": 350.9
+}

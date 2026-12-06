@@ -79,8 +79,11 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                        "(oxidation) of the species against 17 % for a random atom, and is "
                        "not better than the largest Fukui function; part (b), the hops of the "
                        "crystal phases of the film, measured 5 December 2026 and inside the "
-                       "domain of the hop model; the measured onsets and the tolerance stage "
-                       "are not done"),
+                       "domain of the hop model; the tolerance stage measured 6 December 2026 "
+                       "(gate met): a film barrier must be known to 6 to 16 meV and the "
+                       "potential of the film reaction to 10 to 95 mV, against model errors "
+                       "of 0.212 eV and 0.390 V, so neither part ends at its check; the "
+                       "measured onsets are not done"),
     "BT10": ("partly", "a free pilot on the stored boxes of BT9 (21 November 2026): one start "
                        "of 4 ns scatters by 0.136 in the number, so a label needs about 30 ns "
                        "per box, and the simulated number does not fall with the concentration "

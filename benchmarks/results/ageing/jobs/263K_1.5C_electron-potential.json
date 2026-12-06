@@ -1,0 +1,110 @@
+{
+ "temperature": 263.15,
+ "rate": 1.5,
+ "key": "electron:potential",
+ "film": "electron-migration limited",
+ "cycles": 300,
+ "values": [
+  -0.1,
+  -0.05,
+  -0.02,
+  -0.01,
+  -0.005,
+  0.0,
+  0.005,
+  0.01,
+  0.02,
+  0.05,
+  0.1
+ ],
+ "lost": [
+  0.0021067690376810333,
+  0.0024695005296875294,
+  0.002683956398388254,
+  0.0027547512150105646,
+  0.002789992772358474,
+  0.002825140478738497,
+  0.0028601768956253437,
+  0.002895116871016512,
+  0.002964634148811207,
+  0.003170304820407921,
+  0.0035038238069322603
+ ],
+ "first": [
+  4.868115096241089,
+  4.8681149035320175,
+  4.868114765977907,
+  4.868114717701199,
+  4.868114693233487,
+  4.868114668538126,
+  4.868114643634519,
+  4.868114618595875,
+  4.868114568184148,
+  4.868114412304819,
+  4.868114140677447
+ ],
+ "ended": [
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]"
+ ],
+ "messages": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "published_loss": 0.002825140478738497,
+ "published_first": 4.868114668538126,
+ "ranges": {
+  "0.1": {
+   "centre": 0.0,
+   "capacity": 0.002825140478738497,
+   "width": 0.0002825140478738497,
+   "low": -0.03977049661263887,
+   "high": 0.04086156135303223,
+   "low_ends": "crossed",
+   "high_ends": "crossed",
+   "sd": 0.020291442560344725,
+   "sd_is_a_lower_bound": false
+  },
+  "0.25": {
+   "centre": 0.0,
+   "capacity": 0.002825140478738497,
+   "width": 0.0007062851196846243,
+   "low": -0.09833398510479716,
+   "high": 0.1,
+   "low_ends": "crossed",
+   "high_ends": "open",
+   "sd": 0.050171322473496,
+   "sd_is_a_lower_bound": false
+  },
+  "0.5": {
+   "centre": 0.0,
+   "capacity": 0.002825140478738497,
+   "width": 0.0014125702393692485,
+   "low": -0.1,
+   "high": 0.1,
+   "low_ends": "open",
+   "high_ends": "open",
+   "sd": 0.05102134569246541,
+   "sd_is_a_lower_bound": true
+  }
+ },
+ "seconds": 461.7
+}

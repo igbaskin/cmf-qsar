@@ -1,0 +1,2239 @@
+{
+ "specs": {
+  "solvent:resistivity": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.01617487027914688,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.01617487027914688,
+      "width": 0.00404371756978672,
+      "low": 0.01,
+      "high": 3.2997843392686836,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.6091219655142376,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 3.2997843392686836,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.015975277644543873,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.015975277644543873,
+      "width": 0.003993819411135968,
+      "low": 0.01,
+      "high": 2.436279675415363,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.4543308752432753,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.436279675415363,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.01679977777000552,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.01679977777000552,
+      "width": 0.00419994444250138,
+      "low": 0.041784374935560566,
+      "high": 1.8925659057877826,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.3254822718569204,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.8925659057877826,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.005143332091034125,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.005143332091034125,
+      "width": 0.0012858330227585313,
+      "low": 0.01,
+      "high": 3.1053744809386306,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.5781403754500113,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 3.1053744809386306,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.005242567863604108,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.005242567863604108,
+      "width": 0.001310641965901027,
+      "low": 0.01,
+      "high": 2.188356440724964,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.39957406593422784,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.188356440724964,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.0034359537097135018,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.0034359537097135018,
+      "width": 0.0008589884274283754,
+      "low": 0.01,
+      "high": 3.037939544433017,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.5669387360935132,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 3.037939544433017,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.00355187673998536,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.00355187673998536,
+      "width": 0.00088796918499634,
+      "low": 0.01,
+      "high": 2.1140153250680718,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.38194025127461045,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.1140153250680718,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 2.0,
+    "published_loss": 0.01679977777000552,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.01679977777000552,
+     "width": 0.00419994444250138,
+     "low": 0.041784374935560566,
+     "high": 1.8925659057877826,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.3254822718569204,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.8925659057877826,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.01617487027914688,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.01617487027914688,
+     "width": 0.00404371756978672,
+     "low": 0.01,
+     "high": 3.2997843392686836,
+     "low_ends": "open",
+     "high_ends": "crossed",
+     "sd": 0.6091219655142376,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 3.2997843392686836,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "the model is not accurate enough"
+  },
+  "solvent:diffusivity": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.01617487027914688,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.01617487027914688,
+      "width": 0.00404371756978672,
+      "low": 0.6297313155169069,
+      "high": 1.4401443424390328,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.18609696364135725,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.4401443424390328,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.015975277644543873,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.015975277644543873,
+      "width": 0.003993819411135968,
+      "low": 0.6335867816817192,
+      "high": 1.4340775834215607,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.1839430960783518,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.4340775834215607,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.01679977777000552,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.01679977777000552,
+      "width": 0.00419994444250138,
+      "low": 0.6364630698368257,
+      "high": 1.4298507473518893,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.18243705964186094,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.4298507473518893,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.005143332091034125,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.005143332091034125,
+      "width": 0.0012858330227585313,
+      "low": 0.685312862310048,
+      "high": 1.3513019847295367,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.15360923118551412,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3513019847295367,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.005242567863604108,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.005242567863604108,
+      "width": 0.001310641965901027,
+      "low": 0.6886625150794938,
+      "high": 1.3458497650697443,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.15154646283747056,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3458497650697443,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.0034359537097135018,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.0034359537097135018,
+      "width": 0.0008589884274283754,
+      "low": 0.7024573337064672,
+      "high": 1.3222797735548384,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.1425318782668999,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3222797735548384,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.00355187673998536,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.00355187673998536,
+      "width": 0.00088796918499634,
+      "low": 0.704799289343851,
+      "high": 1.3175752642742773,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.14071336440926055,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3175752642742773,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 253.15,
+    "rate": 1.5,
+    "published_loss": 0.00355187673998536,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.00355187673998536,
+     "width": 0.00088796918499634,
+     "low": 0.704799289343851,
+     "high": 1.3175752642742773,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.14071336440926055,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.3175752642742773,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.01617487027914688,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.01617487027914688,
+     "width": 0.00404371756978672,
+     "low": 0.6297313155169069,
+     "high": 1.4401443424390328,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.18609696364135725,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.4401443424390328,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "a published value is not enough, and no model of this rate exists"
+  },
+  "solvent:volume": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.01617487027914688,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.01617487027914688,
+      "width": 0.00404371756978672,
+      "low": 0.46802741093826367,
+      "high": 3.2841491862561507,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.3873685539058166,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.1366269936952635,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.015975277644543873,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.015975277644543873,
+      "width": 0.003993819411135968,
+      "low": 0.38871796179643364,
+      "high": 24.390390186715354,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.4821013241689659,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.5725592802004003,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.01679977777000552,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.01679977777000552,
+      "width": 0.00419994444250138,
+      "low": 0.2536361482664863,
+      "high": 7.913215453914737,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.6999386401561557,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 3.9426556775705976,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.005143332091034125,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.005143332091034125,
+      "width": 0.0012858330227585313,
+      "low": 0.12335275903507736,
+      "high": 32.54842274071385,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 1.0677273078647802,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 8.106831236062046,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.005242567863604108,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.005242567863604108,
+      "width": 0.001310641965901027,
+      "low": 0.01,
+      "high": 8.201082036116652,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 1.0736248817769076,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 8.201082036116652,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.0034359537097135018,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.0034359537097135018,
+      "width": 0.0008589884274283754,
+      "low": 0.01,
+      "high": 19.04965777096416,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 1.5036241277281142,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 19.04965777096416,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.00355187673998536,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.00355187673998536,
+      "width": 0.00088796918499634,
+      "low": 0.01,
+      "high": 4.867151973581404,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.8074173648883145,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 4.867151973581404,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.01617487027914688,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.01617487027914688,
+     "width": 0.00404371756978672,
+     "low": 0.46802741093826367,
+     "high": 3.2841491862561507,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.3873685539058166,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 2.1366269936952635,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.01617487027914688,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.01617487027914688,
+     "width": 0.00404371756978672,
+     "low": 0.46802741093826367,
+     "high": 3.2841491862561507,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.3873685539058166,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 2.1366269936952635,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "a published value is not enough, and no model of this rate exists"
+  },
+  "solvent:energy": {
+   "rows": [
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.005143332091034125,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.005143332091034125,
+      "width": 0.0012858330227585313,
+      "low": -5623.356109571596,
+      "high": 7111.040318973666,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 2869.1119601828977,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 5623.356109571596,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.005242567863604108,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.005242567863604108,
+      "width": 0.001310641965901027,
+      "low": -5557.845647955846,
+      "high": 7028.229082638197,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 2835.6876410971963,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 5557.845647955846,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.0034359537097135018,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.0034359537097135018,
+      "width": 0.0008589884274283754,
+      "low": -3917.438004722526,
+      "high": 4924.532755519926,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 1998.7295866774994,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 3917.438004722526,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.00355187673998536,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.00355187673998536,
+      "width": 0.00088796918499634,
+      "low": -3870.671112877978,
+      "high": 4875.360550781288,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 1974.8684891198711,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 3870.671112877978,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 253.15,
+    "rate": 1.5,
+    "published_loss": 0.00355187673998536,
+    "responds": true,
+    "range": {
+     "centre": 0.0,
+     "capacity": 0.00355187673998536,
+     "width": 0.00088796918499634,
+     "low": -3870.671112877978,
+     "high": 4875.360550781288,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 1974.8684891198711,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 3870.671112877978,
+    "ends": "crossed"
+   },
+   "room": null,
+   "responds": true,
+   "answer": "a published value is not enough, and no model of this rate exists"
+  },
+  "reaction:current": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.27170046538712,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.27170046538712,
+      "width": 0.06792511634678,
+      "low": 0.7358354267374366,
+      "high": 1.2488171832645063,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.11336782292843822,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2488171832645063,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.28912082870066413,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.28912082870066413,
+      "width": 0.07228020717516603,
+      "low": 0.738274126274704,
+      "high": 1.2427892490101597,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.11089910304188876,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2427892490101597,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.3288487900196104,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.3288487900196104,
+      "width": 0.0822121975049026,
+      "low": 0.7453883791679419,
+      "high": 1.2235739069845464,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.10294883470658078,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2235739069845464,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.3503970948564996,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.3503970948564996,
+      "width": 0.0875992737141249,
+      "low": 0.7279154112100333,
+      "high": 1.2683248945384606,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12127623315856455,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2683248945384606,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.39175701167515253,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.39175701167515253,
+      "width": 0.09793925291878813,
+      "low": 0.7333183988648777,
+      "high": 1.2530746798009966,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.11510429615863375,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2530746798009966,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.4018803624576872,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.4018803624576872,
+      "width": 0.1004700906144218,
+      "low": 0.7253382691997047,
+      "high": 1.2746439131335343,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12381189537190013,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2746439131335343,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.4586718732951569,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.4586718732951569,
+      "width": 0.11466796832378923,
+      "low": 0.7330925797961345,
+      "high": 1.2528301695162312,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.11500472937893441,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2528301695162312,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 2.0,
+    "published_loss": 0.3288487900196104,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.3288487900196104,
+     "width": 0.0822121975049026,
+     "low": 0.7453883791679419,
+     "high": 1.2235739069845464,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.10294883470658078,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2235739069845464,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.27170046538712,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.27170046538712,
+     "width": 0.06792511634678,
+     "low": 0.7358354267374366,
+     "high": 1.2488171832645063,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.11336782292843822,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2488171832645063,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "a published value is not enough, and no model of this rate exists"
+  },
+  "reaction:potential": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.27170046538712,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.27170046538712,
+      "width": 0.06792511634678,
+      "low": -0.015589915967516226,
+      "high": 0.011858830793085409,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.006050535054024643,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.011858830793085409,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.28912082870066413,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.28912082870066413,
+      "width": 0.07228020717516603,
+      "low": -0.01539272551389052,
+      "high": 0.011653370690728065,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.00594570654494081,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.011653370690728065,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.3288487900196104,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.3288487900196104,
+      "width": 0.0822121975049026,
+      "low": -0.014813059449084662,
+      "high": 0.011019513128658991,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.0056223038869997145,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.011019513128658991,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.3503970948564996,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.3503970948564996,
+      "width": 0.0875992737141249,
+      "low": -0.014374329681798729,
+      "high": 0.011105169912352789,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.005666007130717174,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.011105169912352789,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.39175701167515253,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.39175701167515253,
+      "width": 0.09793925291878813,
+      "low": -0.01398117388003826,
+      "high": 0.010666816037401251,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.005442353084821832,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.010666816037401251,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.4018803624576872,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.4018803624576872,
+      "width": 0.1004700906144218,
+      "low": -0.014015085045691468,
+      "high": 0.010886152813566542,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.005554261659619835,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.010886152813566542,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.4586718732951569,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.4586718732951569,
+      "width": 0.11466796832378923,
+      "low": -0.013466257395599247,
+      "high": 0.010289716065338753,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.005249951604469635,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.010289716065338753,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 253.15,
+    "rate": 1.5,
+    "published_loss": 0.4586718732951569,
+    "responds": true,
+    "range": {
+     "centre": 0.0,
+     "capacity": 0.4586718732951569,
+     "width": 0.11466796832378923,
+     "low": -0.013466257395599247,
+     "high": 0.010289716065338753,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.005249951604469635,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 0.010289716065338753,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.27170046538712,
+    "responds": true,
+    "range": {
+     "centre": 0.0,
+     "capacity": 0.27170046538712,
+     "width": 0.06792511634678,
+     "low": -0.015589915967516226,
+     "high": 0.011858830793085409,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.006050535054024643,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 0.011858830793085409,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "the model is not accurate enough"
+  },
+  "reaction:resistivity": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.27170046538712,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.27170046538712,
+      "width": 0.06792511634678,
+      "low": 0.01,
+      "high": 2.745984768998812,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.5153868992923147,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.745984768998812,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.28912082870066413,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.28912082870066413,
+      "width": 0.07228020717516603,
+      "low": 0.01,
+      "high": 1.9576360883378938,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.34272959772002676,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.9576360883378938,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.3288487900196104,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.3288487900196104,
+      "width": 0.0822121975049026,
+      "low": 0.16478316964725542,
+      "high": 1.4870804384734257,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.202460230704574,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.4870804384734257,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.3503970948564996,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.3503970948564996,
+      "width": 0.0875992737141249,
+      "low": 0.01,
+      "high": 2.477670487188386,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.46292626099990386,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.477670487188386,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.39175701167515253,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.39175701167515253,
+      "width": 0.09793925291878813,
+      "low": 0.01,
+      "high": 1.651712838036614,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.25603166032285973,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.651712838036614,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.4018803624576872,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.4018803624576872,
+      "width": 0.1004700906144218,
+      "low": 0.01,
+      "high": 2.290622428906589,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.4228769457949396,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.290622428906589,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.4586718732951569,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.4586718732951569,
+      "width": 0.11466796832378923,
+      "low": 0.01,
+      "high": 1.5693107741862105,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.22992081956281676,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.5693107741862105,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 2.0,
+    "published_loss": 0.3288487900196104,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.3288487900196104,
+     "width": 0.0822121975049026,
+     "low": 0.16478316964725542,
+     "high": 1.4870804384734257,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.202460230704574,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.4870804384734257,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.27170046538712,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.27170046538712,
+     "width": 0.06792511634678,
+     "low": 0.01,
+     "high": 2.745984768998812,
+     "low_ends": "open",
+     "high_ends": "crossed",
+     "sd": 0.5153868992923147,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 2.745984768998812,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "the model is not accurate enough"
+  },
+  "reaction:volume": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.27170046538712,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.27170046538712,
+      "width": 0.06792511634678,
+      "low": 0.01,
+      "high": 2.7695055972277265,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.5197385398653976,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.7695055972277265,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.28912082870066413,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.28912082870066413,
+      "width": 0.07228020717516603,
+      "low": 0.01,
+      "high": 1.9712954476101985,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.3462772375445235,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.9712954476101985,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.3288487900196104,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.3288487900196104,
+      "width": 0.0822121975049026,
+      "low": 0.16439742058015733,
+      "high": 1.4918091676104648,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.20408007137371761,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.4918091676104648,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.3503970948564996,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.3503970948564996,
+      "width": 0.0875992737141249,
+      "low": 0.01,
+      "high": 2.4898561117421956,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.4654294311290982,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.4898561117421956,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.39175701167515253,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.39175701167515253,
+      "width": 0.09793925291878813,
+      "low": 0.01,
+      "high": 1.657575084570851,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.25783930007386324,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.657575084570851,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.4018803624576872,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.4018803624576872,
+      "width": 0.1004700906144218,
+      "low": 0.01,
+      "high": 2.299296311659431,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.42480531848414366,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 2.299296311659431,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.4586718732951569,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.4586718732951569,
+      "width": 0.11466796832378923,
+      "low": 0.01,
+      "high": 1.5731465334707557,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.2311663779172201,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.5731465334707557,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 2.0,
+    "published_loss": 0.3288487900196104,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.3288487900196104,
+     "width": 0.0822121975049026,
+     "low": 0.16439742058015733,
+     "high": 1.4918091676104648,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.20408007137371761,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.4918091676104648,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.27170046538712,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.27170046538712,
+     "width": 0.06792511634678,
+     "low": 0.01,
+     "high": 2.7695055972277265,
+     "low_ends": "open",
+     "high_ends": "crossed",
+     "sd": 0.5197385398653976,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 2.7695055972277265,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "a published value is not enough, and no model of this rate exists"
+  },
+  "electron:conductivity": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.008806644276881492,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.008806644276881492,
+      "width": 0.002201661069220373,
+      "low": 0.659021542335494,
+      "high": 1.396071395042974,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.17023891675829503,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.396071395042974,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.008868116337102272,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.008868116337102272,
+      "width": 0.002217029084275568,
+      "low": 0.6620734826708157,
+      "high": 1.3907721468044014,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.16829854875338868,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3907721468044014,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.009473444660269337,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.009473444660269337,
+      "width": 0.002368361165067334,
+      "low": 0.6637930552242669,
+      "high": 1.387655780141665,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.16715400736767008,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.387655780141665,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.002667494789571734,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.002667494789571734,
+      "width": 0.0006668736973929335,
+      "low": 0.7096722207730626,
+      "high": 1.3070808028871679,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.13663325347633812,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3070808028871679,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.002825140478738497,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.002825140478738497,
+      "width": 0.0007062851196846243,
+      "low": 0.7107917622236471,
+      "high": 1.3049828230473421,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.13581365799161282,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3049828230473421,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.001784643846398204,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001784643846398204,
+      "width": 0.000446160961599551,
+      "low": 0.7195300048716469,
+      "high": 1.2864328917955405,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.1285090899492756,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2864328917955405,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.0019141227500503177,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.0019141227500503177,
+      "width": 0.00047853068751257943,
+      "low": 0.720835167542412,
+      "high": 1.2842358048475364,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.1276369560945184,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2842358048475364,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 253.15,
+    "rate": 1.5,
+    "published_loss": 0.0019141227500503177,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.0019141227500503177,
+     "width": 0.00047853068751257943,
+     "low": 0.720835167542412,
+     "high": 1.2842358048475364,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.1276369560945184,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2842358048475364,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.008806644276881492,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.008806644276881492,
+     "width": 0.002201661069220373,
+     "low": 0.659021542335494,
+     "high": 1.396071395042974,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.17023891675829503,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.396071395042974,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "a published value is not enough, and no model of this rate exists"
+  },
+  "electron:potential": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.008806644276881492,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.008806644276881492,
+      "width": 0.002201661069220373,
+      "low": -0.09863083224247284,
+      "high": 0.1,
+      "low_ends": "crossed",
+      "high_ends": "open",
+      "sd": 0.050322777877787696,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.09863083224247284,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.008868116337102272,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.008868116337102272,
+      "width": 0.002217029084275568,
+      "low": -0.1,
+      "high": 0.1,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 0.05102134569246541,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 0.1,
+     "ends": "open"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.009473444660269337,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.009473444660269337,
+      "width": 0.002368361165067334,
+      "low": -0.1,
+      "high": 0.1,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 0.05102134569246541,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 0.1,
+     "ends": "open"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.002667494789571734,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.002667494789571734,
+      "width": 0.0006668736973929335,
+      "low": -0.09515093055928882,
+      "high": 0.1,
+      "low_ends": "crossed",
+      "high_ends": "open",
+      "sd": 0.04854728521025246,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.09515093055928882,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.002825140478738497,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.002825140478738497,
+      "width": 0.0007062851196846243,
+      "low": -0.09833398510479716,
+      "high": 0.1,
+      "low_ends": "crossed",
+      "high_ends": "open",
+      "sd": 0.050171322473496,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.09833398510479716,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.001784643846398204,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.001784643846398204,
+      "width": 0.000446160961599551,
+      "low": -0.09586929993011913,
+      "high": 0.0995259547699556,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.048913806930292576,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.09586929993011913,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.0019141227500503177,
+     "responds": true,
+     "range": {
+      "centre": 0.0,
+      "capacity": 0.0019141227500503177,
+      "width": 0.00047853068751257943,
+      "low": -0.09922725899095186,
+      "high": 0.1,
+      "low_ends": "crossed",
+      "high_ends": "open",
+      "sd": 0.05062708283093151,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 0.09922725899095186,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 263.15,
+    "rate": 1.0,
+    "published_loss": 0.002667494789571734,
+    "responds": true,
+    "range": {
+     "centre": 0.0,
+     "capacity": 0.002667494789571734,
+     "width": 0.0006668736973929335,
+     "low": -0.09515093055928882,
+     "high": 0.1,
+     "low_ends": "crossed",
+     "high_ends": "open",
+     "sd": 0.04854728521025246,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 0.09515093055928882,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.008806644276881492,
+    "responds": true,
+    "range": {
+     "centre": 0.0,
+     "capacity": 0.008806644276881492,
+     "width": 0.002201661069220373,
+     "low": -0.09863083224247284,
+     "high": 0.1,
+     "low_ends": "crossed",
+     "high_ends": "open",
+     "sd": 0.050322777877787696,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 0.09863083224247284,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "the model is not accurate enough"
+  },
+  "interstitial:diffusivity": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 0.0010395063735773036,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.0010395063735773036,
+      "width": 0.0002598765933943259,
+      "low": 0.7273887341803232,
+      "high": 1.2690296094449385,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.1215596425420472,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2690296094449385,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 0.001073019367929362,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001073019367929362,
+      "width": 0.0002682548419823405,
+      "low": 0.7286013221061289,
+      "high": 1.2669884225129624,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12073832246264606,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2669884225129624,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 0.001185527880797288,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001185527880797288,
+      "width": 0.000296381970199322,
+      "low": 0.7277879904942556,
+      "high": 1.2680591341602627,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12116931360676486,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2680591341602627,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 0.001498906225872787,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001498906225872787,
+      "width": 0.00037472655646819675,
+      "low": 0.721810648302268,
+      "high": 1.2808266741421446,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.1262807432141622,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2808266741421446,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 0.001611490634978452,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001611490634978452,
+      "width": 0.000402872658744613,
+      "low": 0.7226900821785611,
+      "high": 1.2794991935115727,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12575167107473462,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2794991935115727,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.001765994984270769,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001765994984270769,
+      "width": 0.00044149874606769224,
+      "low": 0.7188205897209178,
+      "high": 1.2870833509638822,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12876700402218552,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2870833509638822,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.001920680642918171,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.001920680642918171,
+      "width": 0.00048017016072954277,
+      "low": 0.7198507504002044,
+      "high": 1.2854624152704004,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.12812404301140357,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2854624152704004,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 1.5,
+    "published_loss": 0.001073019367929362,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.001073019367929362,
+     "width": 0.0002682548419823405,
+     "low": 0.7286013221061289,
+     "high": 1.2669884225129624,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.12073832246264606,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2669884225129624,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 0.0010395063735773036,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 0.0010395063735773036,
+     "width": 0.0002598765933943259,
+     "low": 0.7273887341803232,
+     "high": 1.2690296094449385,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.1215596425420472,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2690296094449385,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "the model is not accurate enough"
+  },
+  "ec:rate": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 2.7081692555286194,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 2.7081692555286194,
+      "width": 0.6770423138821549,
+      "low": 0.011522009163702572,
+      "high": 100.0,
+      "low_ends": "crossed",
+      "high_ends": "open",
+      "sd": 2.277335842677486,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 86.79041873619308,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 3.5501648106282078,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 3.5501648106282078,
+      "width": 0.8875412026570519,
+      "low": 0.012975481179102256,
+      "high": 100.0,
+      "low_ends": "crossed",
+      "high_ends": "open",
+      "sd": 2.2167212253866015,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 77.06843285400132,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 4.470687702874711,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 4.470687702874711,
+      "width": 1.1176719257186778,
+      "low": 0.01,
+      "high": 100.0,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 2.3496198003193363,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 100.0,
+     "ends": "open"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 1.0478929455959092,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 1.0478929455959092,
+      "width": 0.2619732363989773,
+      "low": 0.01,
+      "high": 100.0,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 2.3496198003193363,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 100.0,
+     "ends": "open"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 1.2421213358451473,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 1.2421213358451473,
+      "width": 0.3105303339612868,
+      "low": 0.01,
+      "high": 100.0,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 2.3496198003193363,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 100.0,
+     "ends": "open"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.795727310751178,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.795727310751178,
+      "width": 0.1989318276877945,
+      "low": 0.01,
+      "high": 100.0,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 2.3496198003193363,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 100.0,
+     "ends": "open"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.9366869231916013,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.9366869231916013,
+      "width": 0.23417173079790032,
+      "low": 0.01,
+      "high": 100.0,
+      "low_ends": "open",
+      "high_ends": "open",
+      "sd": 2.3496198003193363,
+      "sd_is_a_lower_bound": true
+     },
+     "nearer": 100.0,
+     "ends": "open"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 1.5,
+    "published_loss": 3.5501648106282078,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 3.5501648106282078,
+     "width": 0.8875412026570519,
+     "low": 0.012975481179102256,
+     "high": 100.0,
+     "low_ends": "crossed",
+     "high_ends": "open",
+     "sd": 2.2167212253866015,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 77.06843285400132,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 2.7081692555286194,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 2.7081692555286194,
+     "width": 0.6770423138821549,
+     "low": 0.011522009163702572,
+     "high": 100.0,
+     "low_ends": "crossed",
+     "high_ends": "open",
+     "sd": 2.277335842677486,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 86.79041873619308,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "a published value is enough"
+  },
+  "ec:resistivity": {
+   "rows": [
+    {
+     "temperature": 298.15,
+     "rate": 1.0,
+     "published_loss": 2.7081692555286194,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 2.7081692555286194,
+      "width": 0.6770423138821549,
+      "low": 0.3364002503544794,
+      "high": 1.2939759299822777,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.13149200530641939,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2939759299822777,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 1.5,
+     "published_loss": 3.5501648106282078,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 3.5501648106282078,
+      "width": 0.8875412026570519,
+      "low": 0.7289379569549195,
+      "high": 1.2646481281257103,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.11979501957869465,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.2646481281257103,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 298.15,
+     "rate": 2.0,
+     "published_loss": 4.470687702874711,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 4.470687702874711,
+      "width": 1.1176719257186778,
+      "low": 0.7166513052203559,
+      "high": 3.0,
+      "low_ends": "crossed",
+      "high_ends": "refused",
+      "sd": 0.16998571604502927,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3953787465614398,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.0,
+     "published_loss": 1.0478929455959092,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 1.0478929455959092,
+      "width": 0.2619732363989773,
+      "low": 0.01,
+      "high": 1.5564710268756703,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.22572919703506758,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.5564710268756703,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 263.15,
+     "rate": 1.5,
+     "published_loss": 1.2421213358451473,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 1.2421213358451473,
+      "width": 0.3105303339612868,
+      "low": 0.4577832005683917,
+      "high": 1.3206217906715736,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.14189172934814068,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.3206217906715736,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.0,
+     "published_loss": 0.795727310751178,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.795727310751178,
+      "width": 0.1989318276877945,
+      "low": 0.01,
+      "high": 1.6453018103428596,
+      "low_ends": "open",
+      "high_ends": "crossed",
+      "sd": 0.25404744303932814,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.6453018103428596,
+     "ends": "crossed"
+    },
+    {
+     "temperature": 253.15,
+     "rate": 1.5,
+     "published_loss": 0.9366869231916013,
+     "responds": true,
+     "range": {
+      "centre": 1.0,
+      "capacity": 0.9366869231916013,
+      "width": 0.23417173079790032,
+      "low": 0.37332194101600763,
+      "high": 1.406869184557019,
+      "low_ends": "crossed",
+      "high_ends": "crossed",
+      "sd": 0.17416993463859792,
+      "sd_is_a_lower_bound": false
+     },
+     "nearer": 1.406869184557019,
+     "ends": "crossed"
+    }
+   ],
+   "worst": {
+    "temperature": 298.15,
+    "rate": 1.5,
+    "published_loss": 3.5501648106282078,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 3.5501648106282078,
+     "width": 0.8875412026570519,
+     "low": 0.7289379569549195,
+     "high": 1.2646481281257103,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.11979501957869465,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2646481281257103,
+    "ends": "crossed"
+   },
+   "room": {
+    "temperature": 298.15,
+    "rate": 1.0,
+    "published_loss": 2.7081692555286194,
+    "responds": true,
+    "range": {
+     "centre": 1.0,
+     "capacity": 2.7081692555286194,
+     "width": 0.6770423138821549,
+     "low": 0.3364002503544794,
+     "high": 1.2939759299822777,
+     "low_ends": "crossed",
+     "high_ends": "crossed",
+     "sd": 0.13149200530641939,
+     "sd_is_a_lower_bound": false
+    },
+    "nearer": 1.2939759299822777,
+    "ends": "crossed"
+   },
+   "responds": true,
+   "answer": "the model is not accurate enough"
+  }
+ },
+ "parts": {
+  "default_film_measured": true,
+  "every_parameter_read": true,
+  "closed_at_room": {
+   "a": true,
+   "b": true
+  }
+ },
+ "met": true
+}

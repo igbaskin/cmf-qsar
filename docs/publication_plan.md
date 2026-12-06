@@ -1015,6 +1015,16 @@ not add to a composition reference (−0.019 [−0.076, +0.065]). It belongs to 
 result on a small set, with the limits that the diffraction fits are rough and 136 more electrodes
 could not be used.
 
+A sixth measurement followed on 6 December 2026 (`ageing/`, plan item BT13, tolerance stage): how
+accurately must the film of the negative electrode be known in a cell model? The published cell was
+cycled 300 times under seven conditions with each film parameter of five film models changed over
+13 points. The gate fixed before the run was met (two changes of the set-up after a first run are
+stated in the table). The tolerated shift of a film barrier is 6 to 16 meV, against an error of
+0.212 eV for the hop model, and the tolerated shift of the potential of the film-forming reaction is
+10 to 95 mV, against 0.390 V for the computed potentials. It belongs to this paper as a result that
+closes two parts of the item without a model: a film parameter has to be far more accurate than a
+computed barrier or potential. The limit is that the tolerance is a share of a small loss.
+
 ### 15. Review
 
 Year 2, after the first four tiers are in print: the CMF series from the 2009 Doklady paper to

@@ -980,6 +980,20 @@ def registry() -> List[Benchmark]:
                   minutes="2",
                   report=lambda: _mod("run_ocx24").write_table(),
                   tables=["ocx24/table.md"]),
+        Benchmark("ageing",
+                  "how accurately the film of the negative electrode has to be known (plan item "
+                  "BT13, tolerance stage): the published Chen2020 cell with the film parameters "
+                  "of the OKane2022 set, cycled 300 times under the seven conditions of the "
+                  "stress stage that the single-particle model can discharge, with each film "
+                  "parameter of the five film models changed over a fixed set of points; the "
+                  "range in which the capacity lost stays within 10, 25 and 50 % of the "
+                  "published loss, read as a shift of a barrier or of a potential and compared "
+                  "with the errors of items BT7 and BT13 part (a) (needs pybamm)",
+                  "run_ageing.py", "ageing", compute=[["--workers", "6"]], needs="pybamm",
+                  # measured: 99 minutes with six workers at once (88 cell runs of 300 cycles)
+                  minutes="99",
+                  report=lambda: _mod("run_ageing").write_table(),
+                  tables=["ageing/table.md"]),
         Benchmark("metabolism",
                   "which atom a cytochrome P450 attacks, against a count over bonds, a count "
                   "over distance and the properties a rule-based predictor scores an atom with",

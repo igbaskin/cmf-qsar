@@ -1,0 +1,100 @@
+{
+ "temperature": 263.15,
+ "rate": 1.0,
+ "key": "solvent:energy",
+ "film": "solvent-diffusion limited",
+ "cycles": 300,
+ "values": [
+  -20000.0,
+  -10000.0,
+  -5000.0,
+  -2000.0,
+  0.0,
+  2000.0,
+  5000.0,
+  10000.0,
+  20000.0
+ ],
+ "lost": [
+  0.010911162002486208,
+  0.0075824038483816025,
+  0.006264911766022507,
+  0.005570023702381022,
+  0.005143332091034125,
+  0.004744227969473158,
+  0.0041942339431217945,
+  0.0033966772318176908,
+  0.002182131528851272
+ ],
+ "first": [
+  4.960957890381544,
+  4.960965204533473,
+  4.960967630569005,
+  4.960968803209854,
+  4.9609694865545935,
+  4.960970100448074,
+  4.960970906294858,
+  4.9609719922456605,
+  4.960973458081426
+ ],
+ "ended": [
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]",
+  "event: Voltage < 2.5 [V] [experiment]"
+ ],
+ "messages": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "published_loss": 0.005143332091034125,
+ "published_first": 4.9609694865545935,
+ "ranges": {
+  "0.1": {
+   "centre": 0.0,
+   "capacity": 0.005143332091034125,
+   "width": 0.0005143332091034125,
+   "low": -2378.3699951496055,
+   "high": 2628.529122253583,
+   "low_ends": "crossed",
+   "high_ends": "crossed",
+   "sd": 1213.476377071153,
+   "sd_is_a_lower_bound": false
+  },
+  "0.25": {
+   "centre": 0.0,
+   "capacity": 0.005143332091034125,
+   "width": 0.0012858330227585313,
+   "low": -5623.356109571596,
+   "high": 7111.040318973666,
+   "low_ends": "crossed",
+   "high_ends": "crossed",
+   "sd": 2869.1119601828977,
+   "sd_is_a_lower_bound": false
+  },
+  "0.5": {
+   "centre": 0.0,
+   "capacity": 0.005143332091034125,
+   "width": 0.0025716660455170626,
+   "low": -10398.329593293181,
+   "high": 16792.75538405523,
+   "low_ends": "crossed",
+   "high_ends": "crossed",
+   "sd": 5305.367688036046,
+   "sd_is_a_lower_bound": false
+  }
+ },
+ "seconds": 224.7
+}
