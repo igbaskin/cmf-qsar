@@ -1,0 +1,1140 @@
+{
+ "bilayers": 4171,
+ "fold_seeds": [
+  0,
+  100
+ ],
+ "folds": 5,
+ "gate": {
+  "a_pass": 1,
+  "b_pass": 2,
+  "c_pass": 0,
+  "cells": [
+   {
+    "a": [
+     "not decided",
+     "not decided"
+    ],
+    "a_first": false,
+    "b": [
+     "helps",
+     "helps"
+    ],
+    "b_first": true,
+    "c": false,
+    "description": "(ii)",
+    "target": "binding energy"
+   },
+   {
+    "a": [
+     "not decided",
+     "not decided"
+    ],
+    "a_first": false,
+    "b": [
+     "helps",
+     "helps"
+    ],
+    "b_first": true,
+    "c": false,
+    "description": "(iii)",
+    "target": "binding energy"
+   },
+   {
+    "a": [
+     "not decided",
+     "not decided"
+    ],
+    "a_first": false,
+    "b": [
+     "is worse",
+     "is worse"
+    ],
+    "b_first": false,
+    "c": false,
+    "description": "(ii)",
+    "target": "stacking effect"
+   },
+   {
+    "a": [
+     "helps",
+     "helps"
+    ],
+    "a_first": true,
+    "b": [
+     "not decided",
+     "not decided"
+    ],
+    "b_first": false,
+    "c": false,
+    "description": "(iii)",
+    "target": "stacking effect"
+   }
+  ],
+  "met": false,
+  "tries": 4,
+  "verdict": "an interface is a periodic cell and the kernel already sees it"
+ },
+ "kernel_correlation": {
+  "(ii) declared normal": 0.7046637958003422,
+  "(iii) difference field": 0.08591984111689406,
+  "(iv) field on the dividing surface": 0.3358934536062559
+ },
+ "margin": 0.02,
+ "monolayers": 350,
+ "repeats": 3,
+ "seconds": 7989.7,
+ "spread": {
+  "between": 9.357721417879645,
+  "within": 2.3847162791409278
+ },
+ "stackings": [
+  4,
+  84
+ ],
+ "targets": {
+  "binding energy": {
+   "comparisons": {
+    "0": [
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.0574160420962919,
+      "lo": -0.01143677530708313,
+      "mean": 0.02490203031084892,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": -0.0012333897066664542,
+      "lo": -0.04165077187188942,
+      "mean": -0.018103205649081744,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "reference",
+      "answer": "helps",
+      "hi": 0.13430130278901015,
+      "lo": 0.018073597624742855,
+      "mean": 0.07395578536863989,
+      "model": "reference + (iv)"
+     },
+     {
+      "against": "reference",
+      "answer": "is worse",
+      "hi": -0.027405502798644874,
+      "lo": -0.22134749652125757,
+      "mean": -0.1080780522403888,
+      "model": "reference + (i)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "helps",
+      "hi": 0.245540617326045,
+      "lo": 0.039914340390353506,
+      "mean": 0.13298008255123772,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "helps",
+      "hi": 0.19198328645109186,
+      "lo": 0.009352634941402366,
+      "mean": 0.08997484659130706,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "not decided",
+      "hi": 0.2135819248732769,
+      "lo": -0.5138980561035302,
+      "mean": -0.15142592273760724,
+      "model": "(ii) declared normal"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "not decided",
+      "hi": 0.0035172607800255024,
+      "lo": -0.4275101883088222,
+      "mean": -0.2552049710376816,
+      "model": "(iii) difference field"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.012204325885674232,
+      "lo": -0.4971207219595627,
+      "mean": -0.1757597965456894,
+      "model": "(i) plain cell"
+     }
+    ],
+    "100": [
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.04873020293249998,
+      "lo": -0.036211204623507375,
+      "mean": 0.010916209025135681,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.00330924446742539,
+      "lo": -0.03400690525652472,
+      "mean": -0.011608469177604941,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "reference",
+      "answer": "helps",
+      "hi": 0.11065943884684776,
+      "lo": 0.00041828490459835433,
+      "mean": 0.054762935524544254,
+      "model": "reference + (iv)"
+     },
+     {
+      "against": "reference",
+      "answer": "is worse",
+      "hi": -0.029071822420330747,
+      "lo": -0.2666973322141633,
+      "mean": -0.12293667856464197,
+      "model": "reference + (i)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "helps",
+      "hi": 0.25300287704004837,
+      "lo": 0.03520998321031459,
+      "mean": 0.13385288758977765,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "helps",
+      "hi": 0.2470333263012683,
+      "lo": 0.01710550259624368,
+      "mean": 0.11132820938703702,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "not decided",
+      "hi": 0.1598170381083423,
+      "lo": -0.5794183739671289,
+      "mean": -0.21308205445049144,
+      "model": "(ii) declared normal"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "not decided",
+      "hi": 0.05896376504472616,
+      "lo": -0.4003366729732672,
+      "mean": -0.21331436438746454,
+      "model": "(iii) difference field"
+     },
+     {
+      "against": "reference",
+      "answer": "is worse",
+      "hi": -0.08214934391667023,
+      "lo": -0.5827394258508327,
+      "mean": -0.2622389656178922,
+      "model": "(i) plain cell"
+     }
+    ]
+   },
+   "models": {
+    "0": {
+     "(i) plain cell": {
+      "chosen": {
+       "cosine, ridge 0.001": 11,
+       "cosine, ridge 0.01": 4
+      },
+      "q2_mean": 0.25187101094290953,
+      "q2_sd": 0.018833715794863617,
+      "rmse_mean": 6.873126548404024
+     },
+     "(i) plain cell, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.001": 12,
+       "cosine, ridge 0.01": 3
+      },
+      "q2_mean": 0.43438203356320165,
+      "q2_sd": 0.0101385752406368,
+      "rmse_mean": 5.9764663781152025
+     },
+     "(ii) declared normal": {
+      "chosen": {
+       "cosine, ridge 0.001": 15
+      },
+      "q2_mean": 0.028252001907353958,
+      "q2_sd": 0.06025948817471219,
+      "rmse_mean": 7.83003561829934
+     },
+     "(ii) declared normal, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.0001": 3,
+       "cosine, ridge 0.001": 12
+      },
+      "q2_mean": -0.14642383740455212,
+      "q2_sd": 0.09425955346901416,
+      "rmse_mean": 8.501584124491783
+     },
+     "(iii) difference field": {
+      "chosen": {
+       "cosine, ridge 0.01": 2,
+       "cosine, ridge 0.1": 12,
+       "cosine, ridge 10": 1
+      },
+      "q2_mean": 0.016611922378169736,
+      "q2_sd": 0.011570412114730992,
+      "rmse_mean": 7.880527148181941
+     },
+     "(iii) difference field, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.1": 5,
+       "cosine, ridge 1": 8,
+       "cosine, ridge 10": 2
+      },
+      "q2_mean": -0.009547598822193285,
+      "q2_sd": 0.006591915616152373,
+      "rmse_mean": 7.98475098149576
+     },
+     "(iv) field on the dividing surface": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 3,
+       "width 0.5, ridge 0.1": 3,
+       "width 1, ridge 0.1": 9
+      },
+      "q2_mean": 0.6689754263236374,
+      "q2_sd": 0.015188567209877064,
+      "rmse_mean": 4.571050433780308
+     },
+     "reference": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 14,
+       "width 1, ridge 0.001": 1
+      },
+      "q2_mean": 0.41007381423042677,
+      "q2_sd": 0.014588726038595139,
+      "rmse_mean": 6.10331691512841
+     },
+     "reference + (i)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 13,
+       "width 0.5, cosine, ridge 0.01": 1,
+       "width 1, cosine, ridge 0.001": 1
+      },
+      "q2_mean": 0.28211563298790765,
+      "q2_sd": 0.03401799117659836,
+      "rmse_mean": 6.731431118354025
+     },
+     "reference + (ii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 14,
+       "width 1, cosine, ridge 0.0001": 1
+      },
+      "q2_mean": 0.42699702370561415,
+      "q2_sd": 0.006318379075244802,
+      "rmse_mean": 6.015505777581201
+     },
+     "reference + (iii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 13,
+       "width 0.5, cosine, ridge 0.01": 1,
+       "width 1, cosine, ridge 0.001": 1
+      },
+      "q2_mean": 0.3838848715112888,
+      "q2_sd": 0.026892442109644754,
+      "rmse_mean": 6.236296815958162
+     },
+     "reference + (iv)": {
+      "chosen": {
+       "width 0.5, width 0.5, ridge 0.0001": 1,
+       "width 0.5, width 0.5, ridge 0.001": 14
+      },
+      "q2_mean": 0.48371746718337416,
+      "q2_sd": 0.03201484974401767,
+      "rmse_mean": 5.7073112893383495
+     }
+    },
+    "100": {
+     "(i) plain cell": {
+      "chosen": {
+       "cosine, ridge 0.001": 11,
+       "cosine, ridge 0.01": 4
+      },
+      "q2_mean": 0.20604649674006958,
+      "q2_sd": 0.07339924206288022,
+      "rmse_mean": 7.073700267178476
+     },
+     "(i) plain cell, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.001": 12,
+       "cosine, ridge 0.01": 3
+      },
+      "q2_mean": 0.40370440992680034,
+      "q2_sd": 0.051095635801449206,
+      "rmse_mean": 6.131164956528018
+     },
+     "(ii) declared normal": {
+      "chosen": {
+       "cosine, ridge 0.001": 15
+      },
+      "q2_mean": -0.07040493682820807,
+      "q2_sd": 0.12017885971249533,
+      "rmse_mean": 8.20902881618433
+     },
+     "(ii) declared normal, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.0001": 1,
+       "cosine, ridge 0.001": 14
+      },
+      "q2_mean": 0.023657030425878117,
+      "q2_sd": 0.1797649607856215,
+      "rmse_mean": 7.8207200152752305
+     },
+     "(iii) difference field": {
+      "chosen": {
+       "cosine, ridge 0.01": 2,
+       "cosine, ridge 0.1": 12,
+       "cosine, ridge 1": 1
+      },
+      "q2_mean": 0.020449819255252393,
+      "q2_sd": 0.005998861989498691,
+      "rmse_mean": 7.865232965710227
+     },
+     "(iii) difference field, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.01": 1,
+       "cosine, ridge 0.1": 4,
+       "cosine, ridge 1": 10
+      },
+      "q2_mean": 0.002184355253591027,
+      "q2_sd": 0.002216690826437835,
+      "rmse_mean": 7.93825731950023
+     },
+     "(iv) field on the dividing surface": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 3,
+       "width 0.5, ridge 0.1": 3,
+       "width 1, ridge 0.1": 9
+      },
+      "q2_mean": 0.6372303438072043,
+      "q2_sd": 0.054820783601266874,
+      "rmse_mean": 4.772589985253693
+     },
+     "reference": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 15
+      },
+      "q2_mean": 0.47611582678980735,
+      "q2_sd": 0.01747398597689034,
+      "rmse_mean": 5.751180124334883
+     },
+     "reference + (i)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 14,
+       "width 1, cosine, ridge 0.0001": 1
+      },
+      "q2_mean": 0.32284315362549926,
+      "q2_sd": 0.028103330135220338,
+      "rmse_mean": 6.5381107600136765
+     },
+     "reference + (ii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 15
+      },
+      "q2_mean": 0.47901301293167214,
+      "q2_sd": 0.015780466693001184,
+      "rmse_mean": 5.735409000992014
+     },
+     "reference + (iii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 14,
+       "width 0.5, cosine, ridge 0.01": 1
+      },
+      "q2_mean": 0.45831110727227903,
+      "q2_sd": 0.022866739819500836,
+      "rmse_mean": 5.847592982541541
+     },
+     "reference + (iv)": {
+      "chosen": {
+       "width 0.5, width 0.5, ridge 0.0001": 1,
+       "width 0.5, width 0.5, ridge 0.001": 14
+      },
+      "q2_mean": 0.5280050310840021,
+      "q2_sd": 0.024749127864618654,
+      "rmse_mean": 5.457810815742558
+     }
+    }
+   },
+   "ranking": {
+    "0": {
+     "(i) plain cell": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.18285714285714286,
+      "spearman": 0.16294049876715916,
+      "systems": 350
+     },
+     "(i) plain cell, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.19142857142857142,
+      "spearman": 0.124470749355428,
+      "systems": 350
+     },
+     "(ii) declared normal": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.4685714285714286,
+      "spearman": 0.7370778926677287,
+      "systems": 350
+     },
+     "(ii) declared normal, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.5057142857142857,
+      "spearman": 0.771563595936169,
+      "systems": 350
+     },
+     "(iii) difference field": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.24,
+      "spearman": 0.25177776445339134,
+      "systems": 350
+     },
+     "(iii) difference field, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.2742857142857143,
+      "spearman": 0.12649683147398744,
+      "systems": 350
+     },
+     "(iv) field on the dividing surface": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.66,
+      "spearman": 0.882593295103058,
+      "systems": 350
+     },
+     "reference": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6771428571428572,
+      "spearman": 0.8885987340204261,
+      "systems": 350
+     },
+     "reference + (i)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6342857142857142,
+      "spearman": 0.8620277318916305,
+      "systems": 350
+     },
+     "reference + (ii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.7171428571428572,
+      "spearman": 0.9033650056690512,
+      "systems": 350
+     },
+     "reference + (iii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6342857142857142,
+      "spearman": 0.8658756411129327,
+      "systems": 350
+     },
+     "reference + (iv)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6971428571428572,
+      "spearman": 0.9066472442786537,
+      "systems": 350
+     }
+    },
+    "100": {
+     "(i) plain cell": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.19142857142857142,
+      "spearman": 0.1839541836565867,
+      "systems": 350
+     },
+     "(i) plain cell, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.18285714285714286,
+      "spearman": 0.11752958043601276,
+      "systems": 350
+     },
+     "(ii) declared normal": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.46285714285714286,
+      "spearman": 0.7376577091775568,
+      "systems": 350
+     },
+     "(ii) declared normal, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.5142857142857142,
+      "spearman": 0.7818745661872907,
+      "systems": 350
+     },
+     "(iii) difference field": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.2542857142857143,
+      "spearman": 0.2595780665679739,
+      "systems": 350
+     },
+     "(iii) difference field, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.26857142857142857,
+      "spearman": 0.1481157745934958,
+      "systems": 350
+     },
+     "(iv) field on the dividing surface": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6514285714285715,
+      "spearman": 0.8732659050753246,
+      "systems": 350
+     },
+     "reference": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6771428571428572,
+      "spearman": 0.8911652133502904,
+      "systems": 350
+     },
+     "reference + (i)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.64,
+      "spearman": 0.856542205095623,
+      "systems": 350
+     },
+     "reference + (ii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.7228571428571429,
+      "spearman": 0.8982626860915811,
+      "systems": 350
+     },
+     "reference + (iii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6371428571428571,
+      "spearman": 0.8557203565049782,
+      "systems": 350
+     },
+     "reference + (iv)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.7085714285714285,
+      "spearman": 0.9081166054071332,
+      "systems": 350
+     }
+    }
+   },
+   "y_mean": 16.64324183649005,
+   "y_sd": 7.946946436369108
+  },
+  "stacking effect": {
+   "comparisons": {
+    "0": [
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.009127278300592859,
+      "lo": -0.47170777602578173,
+      "mean": -0.24409164911137982,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference",
+      "answer": "helps",
+      "hi": 0.181365080963957,
+      "lo": 0.09467272862949894,
+      "mean": 0.13493392852242425,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "reference",
+      "answer": "helps",
+      "hi": 0.47912480081099224,
+      "lo": 0.02505948529722374,
+      "mean": 0.2427634857110501,
+      "model": "reference + (iv)"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.16255002089907933,
+      "lo": -0.19892047706542723,
+      "mean": -0.025708966789727672,
+      "model": "reference + (i)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "is worse",
+      "hi": -0.027170834130408453,
+      "lo": -0.4129431998893576,
+      "mean": -0.21838268232165214,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "not decided",
+      "hi": 0.336756895174289,
+      "lo": -0.028016890853348724,
+      "mean": 0.16064289531215192,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "helps",
+      "hi": 0.5222858154465292,
+      "lo": 0.06211412705909344,
+      "mean": 0.31046928247737704,
+      "model": "(ii) declared normal"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "helps",
+      "hi": 0.4865572037443256,
+      "lo": 0.28481142719541097,
+      "mean": 0.4000641181879876,
+      "model": "(iii) difference field"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.2069141200580496,
+      "lo": -0.2172936420343011,
+      "mean": -0.02093799888410408,
+      "model": "(i) plain cell"
+     }
+    ],
+    "100": [
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.10284020061190757,
+      "lo": -0.44790601798593455,
+      "mean": -0.20196416491938074,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference",
+      "answer": "helps",
+      "hi": 0.25529411316928596,
+      "lo": 0.10403837128958081,
+      "mean": 0.1691606721404748,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.4897723089106332,
+      "lo": -0.020074436378969846,
+      "mean": 0.21014074550764228,
+      "model": "reference + (iv)"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.22743216916854925,
+      "lo": -0.1811880798942229,
+      "mean": 0.011180749074176544,
+      "model": "reference + (i)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "is worse",
+      "hi": -0.03267636346877288,
+      "lo": -0.3893620113828432,
+      "mean": -0.21314491399355728,
+      "model": "reference + (ii)"
+     },
+     {
+      "against": "reference + (i)",
+      "answer": "not decided",
+      "hi": 0.31892460663061284,
+      "lo": -0.007980256012290689,
+      "mean": 0.15797992306629827,
+      "model": "reference + (iii)"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "helps",
+      "hi": 0.5685076036859434,
+      "lo": 0.17629826139241497,
+      "mean": 0.39080147737426096,
+      "model": "(ii) declared normal"
+     },
+     {
+      "against": "(i) plain cell",
+      "answer": "helps",
+      "hi": 0.4918757235979666,
+      "lo": 0.2806051076251205,
+      "mean": 0.4013067714308761,
+      "model": "(iii) difference field"
+     },
+     {
+      "against": "reference",
+      "answer": "not decided",
+      "hi": 0.23175508857560523,
+      "lo": -0.2595901787921591,
+      "mean": -0.03882425719162663,
+      "model": "(i) plain cell"
+     }
+    ]
+   },
+   "models": {
+    "0": {
+     "(i) plain cell": {
+      "chosen": {
+       "cosine, ridge 1": 5,
+       "cosine, ridge 10": 10
+      },
+      "q2_mean": 0.021628211678942244,
+      "q2_sd": 0.003309486279013839,
+      "rmse_mean": 2.3587833647938368
+     },
+     "(i) plain cell, row length kept": {
+      "chosen": {
+       "cosine, ridge 10": 15
+      },
+      "q2_mean": 0.016575507644014126,
+      "q2_sd": 0.00018263170627874162,
+      "rmse_mean": 2.364869742271833
+     },
+     "(ii) declared normal": {
+      "chosen": {
+       "cosine, ridge 0.001": 7,
+       "cosine, ridge 0.01": 8
+      },
+      "q2_mean": 0.28329927539216787,
+      "q2_sd": 0.04757700581287049,
+      "rmse_mean": 2.0177214212035945
+     },
+     "(ii) declared normal, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.001": 15
+      },
+      "q2_mean": -0.23943562301322285,
+      "q2_sd": 0.09158473450134111,
+      "rmse_mean": 2.6530398401681268
+     },
+     "(iii) difference field": {
+      "chosen": {
+       "cosine, ridge 0.001": 3,
+       "cosine, ridge 0.01": 7,
+       "cosine, ridge 1e-05": 5
+      },
+      "q2_mean": 0.4166230770987207,
+      "q2_sd": 0.012352072678746965,
+      "rmse_mean": 1.8213237220178904
+     },
+     "(iii) difference field, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.001": 15
+      },
+      "q2_mean": 0.42424239493806987,
+      "q2_sd": 0.008620842140991212,
+      "rmse_mean": 1.8094409985881421
+     },
+     "(iv) field on the dividing surface": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 15
+      },
+      "q2_mean": 0.2655025331714468,
+      "q2_sd": 0.055475119338139256,
+      "rmse_mean": 2.042295576414641
+     },
+     "reference": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 14,
+       "width 1, ridge 0.001": 1
+      },
+      "q2_mean": -0.07841976458999851,
+      "q2_sd": 0.04607539890916803,
+      "rmse_mean": 2.47589838512725
+     },
+     "reference + (i)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.01": 15
+      },
+      "q2_mean": -0.0769811759749132,
+      "q2_sd": 0.03263707340170307,
+      "rmse_mean": 2.47452097187401
+     },
+     "reference + (ii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 15
+      },
+      "q2_mean": -0.3642252214028188,
+      "q2_sd": 0.05456658654216702,
+      "rmse_mean": 2.784800312646633
+     },
+     "reference + (iii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.01": 15
+      },
+      "q2_mean": 0.10411926779222684,
+      "q2_sd": 0.01486312081817617,
+      "rmse_mean": 2.257079340637445
+     },
+     "reference + (iv)": {
+      "chosen": {
+       "width 0.5, width 0.5, ridge 0.001": 15
+      },
+      "q2_mean": 0.19218824912683516,
+      "q2_sd": 0.03974872499871398,
+      "rmse_mean": 2.142692967163269
+     }
+    },
+    "100": {
+     "(i) plain cell": {
+      "chosen": {
+       "cosine, ridge 1": 6,
+       "cosine, ridge 10": 9
+      },
+      "q2_mean": 0.01774372878855157,
+      "q2_sd": 0.003872557828157599,
+      "rmse_mean": 2.3634601087939457
+     },
+     "(i) plain cell, row length kept": {
+      "chosen": {
+       "cosine, ridge 10": 15
+      },
+      "q2_mean": 0.016695414243327655,
+      "q2_sd": 0.00047201300688257174,
+      "rmse_mean": 2.364725508510361
+     },
+     "(ii) declared normal": {
+      "chosen": {
+       "cosine, ridge 0.001": 5,
+       "cosine, ridge 0.01": 10
+      },
+      "q2_mean": 0.36338835867360836,
+      "q2_sd": 0.022580279381049912,
+      "rmse_mean": 1.9024148445000382
+     },
+     "(ii) declared normal, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.001": 15
+      },
+      "q2_mean": -0.04071439029858115,
+      "q2_sd": 0.039867128347132526,
+      "rmse_mean": 2.4323334138847295
+     },
+     "(iii) difference field": {
+      "chosen": {
+       "cosine, ridge 0.001": 2,
+       "cosine, ridge 0.01": 5,
+       "cosine, ridge 1e-05": 8
+      },
+      "q2_mean": 0.4087586281319817,
+      "q2_sd": 0.01677547176906664,
+      "rmse_mean": 1.8334785063765613
+     },
+     "(iii) difference field, row length kept": {
+      "chosen": {
+       "cosine, ridge 0.001": 15
+      },
+      "q2_mean": 0.42657457321170994,
+      "q2_sd": 0.005882017670213096,
+      "rmse_mean": 1.805799201154767
+     },
+     "(iv) field on the dividing surface": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 15
+      },
+      "q2_mean": 0.2774912546263492,
+      "q2_sd": 0.020343759421303106,
+      "rmse_mean": 2.026820686096085
+     },
+     "reference": {
+      "chosen": {
+       "width 0.5, ridge 0.01": 12,
+       "width 1, ridge 0.001": 3
+      },
+      "q2_mean": -0.09438995735622473,
+      "q2_sd": 0.0904241691157146,
+      "rmse_mean": 2.492527156186223
+     },
+     "reference + (i)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.01": 15
+      },
+      "q2_mean": -0.008682010130146836,
+      "q2_sd": 0.04578243530256193,
+      "rmse_mean": 2.3944207585424233
+     },
+     "reference + (ii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.001": 14,
+       "width 1, cosine, ridge 0.0001": 1
+      },
+      "q2_mean": -0.3459632953309466,
+      "q2_sd": 0.05514691497904444,
+      "rmse_mean": 2.766061808407358
+     },
+     "reference + (iii)": {
+      "chosen": {
+       "width 0.5, cosine, ridge 0.01": 15
+      },
+      "q2_mean": 0.17203094032521013,
+      "q2_sd": 0.02858935780264522,
+      "rmse_mean": 2.16959525420276
+     },
+     "reference + (iv)": {
+      "chosen": {
+       "width 0.5, width 0.5, ridge 0.001": 15
+      },
+      "q2_mean": 0.1702116348840141,
+      "q2_sd": 0.060150866783296016,
+      "rmse_mean": 2.1708362794575784
+     }
+    }
+   },
+   "ranking": {
+    "0": {
+     "(i) plain cell": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.23142857142857143,
+      "spearman": 0.38986122165594866,
+      "systems": 350
+     },
+     "(i) plain cell, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.3342857142857143,
+      "spearman": 0.3778658066062354,
+      "systems": 350
+     },
+     "(ii) declared normal": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.5685714285714286,
+      "spearman": 0.8362599807216992,
+      "systems": 350
+     },
+     "(ii) declared normal, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.5885714285714285,
+      "spearman": 0.8489195404877793,
+      "systems": 350
+     },
+     "(iii) difference field": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.32285714285714284,
+      "spearman": 0.7016651633617433,
+      "systems": 350
+     },
+     "(iii) difference field, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.4085714285714286,
+      "spearman": 0.727434776154613,
+      "systems": 350
+     },
+     "(iv) field on the dividing surface": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.45714285714285713,
+      "spearman": 0.7240387950474567,
+      "systems": 350
+     },
+     "reference": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6757142857142857,
+      "spearman": 0.8894204730214024,
+      "systems": 350
+     },
+     "reference + (i)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6314285714285715,
+      "spearman": 0.8739835226357034,
+      "systems": 350
+     },
+     "reference + (ii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.7,
+      "spearman": 0.8892115847607478,
+      "systems": 350
+     },
+     "reference + (iii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6114285714285714,
+      "spearman": 0.8666682822339752,
+      "systems": 350
+     },
+     "reference + (iv)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6914285714285714,
+      "spearman": 0.9092772310240933,
+      "systems": 350
+     }
+    },
+    "100": {
+     "(i) plain cell": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.25142857142857145,
+      "spearman": 0.38545886672400487,
+      "systems": 350
+     },
+     "(i) plain cell, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.3314285714285714,
+      "spearman": 0.3835582240967902,
+      "systems": 350
+     },
+     "(ii) declared normal": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.5714285714285714,
+      "spearman": 0.8368680648688892,
+      "systems": 350
+     },
+     "(ii) declared normal, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6114285714285714,
+      "spearman": 0.8498610065147705,
+      "systems": 350
+     },
+     "(iii) difference field": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.32,
+      "spearman": 0.7073726000948014,
+      "systems": 350
+     },
+     "(iii) difference field, row length kept": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.4114285714285714,
+      "spearman": 0.7272491824013585,
+      "systems": 350
+     },
+     "(iv) field on the dividing surface": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.4542857142857143,
+      "spearman": 0.7073055259608996,
+      "systems": 350
+     },
+     "reference": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6785714285714286,
+      "spearman": 0.8842224208858814,
+      "systems": 350
+     },
+     "reference + (i)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6285714285714286,
+      "spearman": 0.8745572787611313,
+      "systems": 350
+     },
+     "reference + (ii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.7085714285714285,
+      "spearman": 0.893607876596291,
+      "systems": 350
+     },
+     "reference + (iii)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6228571428571429,
+      "spearman": 0.8680134794149607,
+      "systems": 350
+     },
+     "reference + (iv)": {
+      "lowest_chance": 0.1340562959088192,
+      "lowest_found": 0.6971428571428572,
+      "spearman": 0.9035051451634643,
+      "systems": 350
+     }
+    }
+   },
+   "y_mean": 8.56024274081636e-17,
+   "y_sd": 2.3847162791409278
+  }
+ }
+}

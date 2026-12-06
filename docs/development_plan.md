@@ -4033,13 +4033,43 @@ kept: MAE 92 cm⁻¹ on Matbench phonons) as the reference every item has to bea
   **Cost.** Data fetching and the benchmark script only; the largest grain-boundary cells are a
   few hundred atoms, which the neighbour-list path of the periodic kernel handles. About a week
   if the first set confirms, and it waits for no other item.
+  **Done 6 December 2026: measured, gate not met.** Only one of the three candidate sets could be
+  confirmed. The first, the grain-boundary energies of Zheng et al., is served by the Materials
+  Project through an interface that needs a key (the web site that carried them is no longer
+  served). The third, a table of the work of separation at a solid-electrolyte contact, was not
+  found and is dropped. The second set, the C2DB bilayers with the band alignment as the target,
+  was replaced by the van der Waals Bilayer Database (BiDB, CC BY-SA 4.0), which holds the
+  interlayer binding energy of many more stackings. The code is
+  `benchmarks/prepare_bilayers.py` and `benchmarks/run_bilayers.py` (nine tests in
+  `tests/test_bilayers.py`), the data `examples/vdw_bilayers/`: 4,171 bilayers of 350 monolayers
+  (4 to 84 stackings each) selected by rules fixed before any score. Two targets: the binding
+  energy and the stacking effect (the binding energy minus the mean of the same monolayer). The
+  four descriptions are as in the entry above; (iii) is the cross term between the two layers,
+  which is exactly the bilayer minus the two layers in the same cell. **Pre-registered gate (in the
+  docstring of `benchmarks/run_bilayers.py`):** (a), (b) and (c) of this entry, for each target and
+  each of (ii) and (iii), on two sets of folds; four tries. **Result: not met.** The kernel
+  correlation with the plain cell is +0.705 for (ii), +0.086 for (iii) and +0.336 for (iv).
+  Binding energy: reference q² +0.410, plain cell +0.252, (ii) +0.028, (iii) +0.017, (iv) +0.669;
+  (a) is not decided for (ii) and (iii) on both sets of folds, and (b) holds, but only because the
+  plain cell makes the reference worse (−0.108 and −0.123). Stacking effect: reference −0.078;
+  (iii) alone +0.417; reference + (iii) beats the reference (+0.135 [+0.095, +0.181] and +0.169
+  [+0.104, +0.255]), but beats reference + plain cell only as +0.161 [−0.028, +0.337] and
+  +0.158 [−0.008, +0.319], not decided; (ii) is worse than the plain cell. Parts passed of four
+  tries: (a) 1, (b) 2, all of (a), (b) and (c) 0. **Finding:** nothing is added to the code; an
+  interface stays a periodic cell with a reference of two layers and the geometry. A lead, not in
+  the gate: the field on the dividing plane (iv) added to the reference improves the binding
+  energy by +0.074 [+0.018, +0.134] and +0.055 [0.000, +0.111], and the stacking effect by +0.243
+  [+0.025, +0.479] and +0.210 [−0.020, +0.490]; it needs a new test. The run took 133 minutes.
+  **Not done:** a second data set (the grain-boundary set needs a Materials Project key); the
+  fourth free test of this entry, the vacancy energy against the distance from the dividing plane
+  in the Li hop cells; a test of (iv) as the named description.
 
 **Order.** M4, M5 and M6 first: together they give the most results per line of code and supply the theory
 section and two of the case studies of the publication plan. M1 and M3 are done as they are needed
 by those three. M9 after M6 has reported; ~~M10~~ and ~~M11~~ **done 2 November 2026**, and what they now need is data and not more code -- a set of chiral crystals with a measured property for M10, and a design space whose candidates are not already computed for M11; ~~M12~~ **done 1 November 2026**, and what it now needs is a measured data set and not more code. M14 is the data M4 turned out to need, and
 nothing else in this part waits for it. M15 came out of item BT7's external check on 6 November
 2026 and needs no new data: it is a measurement on the benchmarks that already exist, and it
-touches every kernel this part builds, so it comes before any further channel is added. M16 was added on 13 November 2026 out of a design question and waits for no other item; its first step is to confirm a public data set, and until one is confirmed nothing of it is built.
+touches every kernel this part builds, so it comes before any further channel is added. M16 was added on 13 November 2026 out of a design question and waits for no other item; its first step was to confirm a public data set; one was confirmed and M16 was measured on 6 December 2026 (see its entry).
 
 ### Nanotechnology: the extensions a particle, a tube, a sheet and a coated surface ask for (26 October 2026)
 
@@ -11463,7 +11493,7 @@ own text has to stop before it, and five entries state their status in a form of
 | E. Learning | 11 | 11 | -- |
 | F. Interpretation | 7 | 7 | -- |
 | G. The application and the tool | 6 | 5 | G5 |
-| H. Materials and periodicity | 16 | 15 | M16 |
+| H. Materials and periodicity | 16 | 16 | -- |
 | H. Nanotechnology | 12 | 11 | NT12 (partly) |
 | H. Electrochemistry | 12 | 11 | EC9 |
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
@@ -11477,7 +11507,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 171 finished, 10 partly, 7 open.**
+**188 items: 172 finished, 10 partly, 6 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

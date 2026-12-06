@@ -117,14 +117,14 @@ reversible: a released version number can be deleted but never reused.
 
 ## 7. One reproduction run on another machine
 
-`benchmarks/run_all.py` registers 197 benchmarks and 301.6 hours of computation, so this is not one
+`benchmarks/run_all.py` registers 198 benchmarks and 303.9 hours of computation, so this is not one
 continuous-integration job: a GitHub runner stops a job after six hours. Which benchmarks a
 reproduction run measures follows from a rule in `benchmarks/run_all.py` rather than from a list
 of names: a benchmark joins the run when it registers 30 minutes or less (`REPRODUCE_MINUTES`) and
 needs no file or program the machine may not have (`needs`). `REPRODUCE_ALSO` names the one
 exception, `hops` at 110 minutes, because the barriers of a lithium hop are the only measurement
 this program has compared with published numbers on the same labels. The rule gives **99 of the
-197 benchmarks, 23.2 hours in all**, and `reproduce_groups()` splits them into **nine groups of
+198 benchmarks, 23.2 hours in all**, and `reproduce_groups()` splits them into **nine groups of
 about 2 hours 30 minutes**, so that a group fits twice over in the 330 minutes its job is allowed.
 There were seven groups until item MS5 (14 November 2026) added 25 minutes and the largest
 group no longer fitted twice, and eight until item NT6 (16 November 2026): the eight groups were
@@ -301,7 +301,7 @@ machines at all.
 
 ### What is covered
 
-**The 98 benchmarks left out** are of eleven kinds. Seventy-three are long, 232.7 hours together: `poses`
+**The 99 benchmarks left out** are of twelve kinds. Seventy-three are long, 232.7 hours together: `poses`
 16 h, `amplitudes` 15.8 h (with a GPU), `compas` 15 h, `learnable` 12 h (with a GPU), `alloy` 11 h, `posenet` 19.8 h, `polymer_tg` 8.2 h, `pairscore` 7.5 h (with a GPU), `buchwald` 7.4 h, `mimetics` 6.2 h, `deviceview` 6.7 h, `fieldflow` 6.5 h, `fielddiffusion` 5.8 h, `device` 5.5 h (with a GPU), `polymer_permeability` and `pretrained` 5.0 h each,
 `fieldae_versions` 3.6 h, `spectra` 3.5 h, `host_pocket` and `polymer_packing` 2.8 h each, `featuriser` 2.7 h,
 `particle_sites` 2.5 h, `copolymers` and `gntk_compas` 2.2 h each, `litraj` 2.1 h, `2dmd`,
@@ -326,7 +326,9 @@ needs the descriptors that `benchmarks/prepare_mofuptake.py --features` writes i
 (`mofuptake`). One needs the descriptors that `benchmarks/prepare_clusters.py --features` writes
 into `benchmarks/cache` (3 seconds) from an archive of 103 MB that no script can download, because
 the site refuses scripts: it is saved by hand into `benchmarks/cache/nt12`. It takes 63 minutes
-itself (`clusters`).
+itself (`clusters`). One needs the descriptors that `benchmarks/prepare_bilayers.py --features` writes into
+`benchmarks/cache` (25 seconds) from a database of 50 MB that it downloads from 2dhub.org, and takes
+133 minutes itself (`bilayers`).
 
 What is covered, by paper: the tables of papers 4, 7, 8, 12 and 18 in full, and most of papers 1,
 3, 9 and 13. Of what is left out, `host_pocket` belongs to paper 13, `pharmfields` and

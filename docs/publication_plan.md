@@ -994,6 +994,17 @@ not follow the measured gain (rank correlation +0.024 [-0.200, +0.158] in 410 pa
 this paper as a negative result with a size reference: the plan expected peptides to stay hard, and
 the one lead, the change of the best masked cosine (+0.290 [+0.062, +0.446]), needs a new test.
 
+A fourth measurement followed on 6 December 2026 (`bilayers/`, plan item M16): is an interface an
+object of its own? Of the three sets that the plan named, only the van der Waals Bilayer Database
+could be confirmed, so the gate was read on one set: 4,171 bilayers of 350 monolayers, with folds that
+hold out whole monolayers and a second set of folds. The gate was not met. The reference of two layers
+and the geometry explains most of the binding energy (q² +0.410), and no interface description adds to
+it. On the effect of the stacking the reference has no skill (−0.078) and the field of the pairs
+between the layers adds +0.135 [+0.095, +0.181] and +0.169 [+0.104, +0.255], but its gain over the plain
+cell added to the reference is not decided (+0.161 [−0.028, +0.337]). It belongs to this paper as
+a negative result on the question whether an interface needs a class of its own, with one lead: the
+field on the dividing plane (+0.074 [+0.018, +0.134] on the binding energy).
+
 ### 15. Review
 
 Year 2, after the first four tiers are in print: the CMF series from the 2009 Doklady paper to

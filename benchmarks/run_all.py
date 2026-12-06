@@ -949,6 +949,22 @@ def registry() -> List[Benchmark]:
                   minutes="373",
                   report=lambda: _mod("run_mimetics").write_table(),
                   tables=["mimetics/table.md"]),
+        Benchmark("bilayers",
+                  "an interface between two phases (plan item M16): 4,171 bilayers of 350 "
+                  "monolayers of the van der Waals Bilayer Database, the binding energy and the "
+                  "effect of the stacking, four descriptions of the interface (the plain cell, "
+                  "a declared normal, the difference field of the cross term between the layers, "
+                  "and the field on the dividing plane) against a reference of the two layers "
+                  "and the geometry, with folds that hold out whole monolayers, repeated on a "
+                  "second set of folds",
+                  "run_bilayers.py", "bilayers", compute=[[]], needs="features",
+                  prepare=["prepare_bilayers.py --fetch --table --features"],
+                  # measured: 133 minutes for the 48 cross-validations (two fold sets, twelve
+                  # models, two targets; 08:53 to 11:06). The descriptors take 25 seconds; the
+                  # database is 50 MB
+                  minutes="136",
+                  report=lambda: _mod("run_bilayers").write_table(),
+                  tables=["bilayers/table.md"]),
         Benchmark("metabolism",
                   "which atom a cytochrome P450 attacks, against a count over bonds, a count "
                   "over distance and the properties a rule-based predictor scores an atom with",

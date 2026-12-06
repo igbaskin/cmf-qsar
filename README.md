@@ -3186,6 +3186,19 @@ exclude 0.5. It is not distinguished from the whole-molecule cosine (+0.034, int
 +0.093). The number of heavy atoms alone reaches 0.720. The change of the mean masked cosine does not
 predict the gain of a ring closure (rank correlation +0.024, interval −0.200 to +0.158).
 
+### An interface between two phases
+
+Plan item M16 (`benchmarks/prepare_bilayers.py`, `benchmarks/run_bilayers.py`,
+`examples/vdw_bilayers/`): is an interface an object of its own, or a periodic cell with a reference
+of two layers and the geometry? The test uses 4,171 bilayers of 350 two-dimensional materials from
+the van der Waals Bilayer Database (CC BY-SA 4.0), with folds that hold out whole materials. It is the
+only one of the three sets of the plan that could be confirmed. **The gate is not met.** The
+reference already explains most of the binding energy (q² +0.410), and adding a description that knows
+the plane does not improve it. On the effect of the stacking the reference has no skill (−0.078), and
+a field of the pairs between the two layers adds +0.135 (+0.095 to +0.181) and +0.169 (+0.104 to
++0.255) on two sets of folds. Its gain over the plain periodic cell is not decided (+0.161, −0.028
+to +0.337). Nothing is added to the code. A field on the dividing plane is a lead for a new test.
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,

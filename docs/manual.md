@@ -23160,6 +23160,125 @@ python benchmarks/run_mimetics.py --stage score --jobs 20      # 6 hours in the 
 python benchmarks/run_mimetics.py --stage analyse              # results/mimetics/table.md
 ```
 
+## An interface between two phases: bilayers of two-dimensional materials
+
+Plan item M16 asks whether an interface needs a class of its own, or whether a periodic cell (the
+kernel of item M1) and two simple numbers already describe it. Every interface met so far was handled
+in one of two ways. A fixed partner stood for one side of it (the slab of item EC6, the protein
+site of item PP1). Or a periodic cell contained the junction, and the kernel never knew where it
+was (the three-phase cells of the hop model).
+
+**The data.** The plan named three candidate sets. Only one could be confirmed. The grain-boundary
+energies of Zheng et al. (2020) are served by the Materials Project through an interface that
+needs a key, and the web site that carried them is no longer served. A table of the work of
+separation at a solid-electrolyte contact was not found. The one set is the van der Waals Bilayer
+Database (BiDB, CC BY-SA 4.0, https://2dhub.org/bidb/bidb.html), so the gate below is read on one
+set. `benchmarks/prepare_bilayers.py` selects bilayers by rules that were fixed before any score
+(an interlayer binding energy above 0 and at most 100 meV per square angstrom, a distance between the
+layers of 2 to 5 angstrom, two layers that split cleanly, at least 4 stackings of one monolayer).
+It writes `examples/vdw_bilayers/` (4,171 bilayers of 350 monolayers, 4 to 84 stackings each).
+The binding energy varies much more between materials (standard deviation of the monolayer
+means 9.36 meV per square angstrom) than between the stackings of one material (2.38).
+
+**Two targets.** The *binding energy* is the value itself. The *stacking effect* is the binding
+energy minus the mean over the bilayers of the same monolayer. The two layers are the same in all
+those bilayers, so a description of the layers alone can predict the stacking effect only through
+the distance between the layers. This is the interface question in its plainest form: how the layers
+are laid on each other. Every fold holds out whole monolayers with all their bilayers.
+
+**The descriptions.** All use the fields of item M1 (electrostatic, steric, electronegativity).
+
+* *Reference (rule 1).* Numbers of the two layers and the geometry: atoms per layer, area per
+  atom, layer thickness, the number and the atomic numbers of the elements, the electronegativity,
+  the covalent radius, the distance between the layers, and the gap and the energy above the hull of
+  the monolayer (13 columns, a Gaussian kernel). It is strong because the distance between the
+  layers is already a result of the calculation.
+* *(i) Plain cell.* The periodic autocorrelation of the whole cell, with no knowledge of the plane.
+* *(ii) Declared normal.* The same, with the height of each atom along the normal as a channel.
+* *(iii) Difference field.* Only the pairs of atoms that lie in different layers. It is the
+  autocorrelation of the bilayer minus that of each layer alone in the same cell, so it is exactly what
+  the interface adds to the two layers.
+* *(iv) Field on the dividing surface.* Seven numbers per field on the plane in the middle of the
+  gap. It is tried last, because item EC3 found that fields read at a few places lose to fields read
+  everywhere.
+
+Each description is also added to the reference (the average of the two kernels). The kernels of (i)
+to (iii) divide out the length of each row (item M15); a second reading keeps the length.
+
+**The gate, fixed before the first score.** The measure is q², the cross-validated share of the
+variance that a model explains. Differences have 95 % intervals from a bootstrap over monolayers. For
+each target and each of (ii) and (iii): **(a)** reference + X beats the reference; **(b)** reference + X
+beats reference + (i), because a gain that the plain cell already has is a gain of the periodic kernel
+and not of an interface object; **(c)** (a) and (b) hold again on a second set of folds. Two
+targets and two descriptions make four tries for one gate.
+
+**Before any fitting,** the kernel of each description was compared with the kernel of the plain cell
+(correlation of the entries): (ii) +0.705, (iii) +0.086, (iv) +0.336. Only (iii) is a different
+description.
+
+**Result: the gate is not met.** 48 cross-validations (two sets of folds, twelve models, two
+targets), 133 minutes. The numbers below are for the first set of folds; the second gives the
+same picture (`benchmarks/results/bilayers/table.md` lists both).
+
+| Model | q² of the binding energy | q² of the stacking effect |
+|---|---:|---:|
+| reference | +0.410 | −0.078 |
+| (i) plain cell | +0.252 | +0.022 |
+| (ii) declared normal | +0.028 | +0.283 |
+| (iii) difference field | +0.017 | +0.417 |
+| (iv) field on the dividing surface | +0.669 | +0.266 |
+| reference + (i) | +0.282 | −0.077 |
+| reference + (ii) | +0.427 | −0.364 |
+| reference + (iii) | +0.384 | +0.104 |
+| reference + (iv) | +0.484 | +0.192 |
+
+| Target and description | (a) against the reference, folds 1 and 2 | (b) against the plain cell, folds 1 and 2 |
+|---|---|---|
+| binding energy, (ii) | +0.025 and +0.011: not decided | +0.133 and +0.134: helps |
+| binding energy, (iii) | −0.018 and −0.012: not decided | +0.090 and +0.111: helps |
+| stacking effect, (ii) | −0.244 and −0.202: not decided | −0.218 and −0.213: worse |
+| stacking effect, (iii) | +0.135 and +0.169: helps | +0.161 and +0.158: not decided |
+
+Of the four tries, (a) holds once and (b) holds twice. They never hold in the same try, so (c) holds
+nowhere. What the numbers say:
+
+* **The reference already knows most of the binding energy** (q² +0.410 and +0.476 on the two sets
+  of folds). Adding (ii) or (iii) does not improve it (intervals contain zero).
+* **(b) holds for the binding energy for a poor reason.** The plain cell makes the reference worse
+  (−0.108 and −0.123, both below −0.02), so everything that is not the plain cell looks better
+  against reference + (i). It is not a gain of (ii) or (iii) over the reference.
+* **The stacking effect is where an interface description gains.** The reference has no skill on
+  it (q² −0.078): the layers are the same. The difference field (iii) adds +0.135 (+0.095 to
+  +0.181) and +0.169 (+0.104 to +0.255). Alone, (iii) reaches +0.417, and the plain cell +0.022.
+  Against reference + (i) the interval still contains zero (+0.161, −0.028 to +0.337), so the
+  step from the plain cell to the interface description is not decided in the combined model.
+* **The declared normal (ii) does not help** on the stacking effect; added to the reference it is
+  worse than the plain cell added to it.
+* **Row length.** Keeping the length of the row raises the plain cell on the binding energy
+  (+0.252 to +0.434, an area effect), and lowers the declared normal. It changes nothing for (iii)
+  on the stacking effect (+0.417 and +0.424).
+* **A lead, not a result: (iv).** The field on the dividing surface was not in the gate. Added to
+  the reference it improves the binding energy by +0.074 (+0.018 to +0.134) and +0.055 (0.000 to
+  +0.111), and the stacking effect by +0.243 (+0.025 to +0.479) and +0.210 (−0.020 to +0.490).
+  It is the description that the plan expected to fail. It needs a pre-registered test.
+
+**The finding,** in the terms of the plan: a difference field gains on the stacking effect, but the
+gate is not met, because the gain over the plain cell is not decided and the binding energy shows
+no gain over the reference. Nothing is added to the code: an interface stays a periodic cell
+(item M1), with a reference of two numbers per layer and the geometry.
+
+**Limits.** (1) One data set, so the gate could not be read on a second one. (2) All bilayers are
+two-dimensional materials from one workflow with one density-functional method, so the labels carry its
+error. (3) Four tries for one gate; the intervals are not corrected for this. (4) The fourth free test of
+the plan, the vacancy energy against the distance from the dividing plane in the Li hop cells, was
+not done.
+
+```bash
+python benchmarks/prepare_bilayers.py --fetch --table --features   # 50 MB, then 25 seconds
+python benchmarks/run_bilayers.py                                   # 133 minutes in the last run
+python benchmarks/run_bilayers.py --report                          # rebuild the table
+```
+
 ## Docking
 
 *Tools → Dock into the pocket…* places the conformations of a molecule in the site by rigid-body

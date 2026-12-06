@@ -1,0 +1,3 @@
+# source: https://2dhub.org/bidb/bidb.html
+# paper: https://doi.org/10.1038/s41467-024-45003-w
+49745920 bytes, md5 65111b0242fc7aafad989574d344e0ce  bidb.db
