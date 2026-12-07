@@ -8829,6 +8829,27 @@ CMF currently fixes.
 * **ND3. Field-to-graph fusion (optional, later).** Sample the field values at the atoms or at
   probe points and use them as node or edge attributes of an equivariant GNN, which removes the
   superposition requirement.
+  **Done 7 December 2026, closed without a run: the question was answered by ND14c and ND4d;
+  no equivariant network was built.** The question of this item is whether field values at the
+  atoms, given to a network that is built for 3D structures, make the superposition step
+  unnecessary and still keep the accuracy of the field models. Two later items measured the two
+  halves of it on COMPAS-1D (mean absolute error on the test rows, five splits). ND14c gave the
+  co-field at each atom to a network as one more atom feature: 0.083 eV, against 0.114 for the
+  ridge regression on the fields; it is 0.0045 eV worse than the same network given the
+  coordinates (0.078), and it needs the aligned frame. ND4d removed the frame completely: a
+  transformer that reads only the elements and the distances between atoms has 0.0321 eV,
+  against 0.0570 for the best field model, and a copy of it that never sees a coordinate and
+  reads the number of bonds on the shortest path has 0.0263. So the superposition requirement
+  can be removed on a large set, and the 3D geometry adds nothing that can be shown on these
+  rigid molecules. Rule 5 applies: the neural network as the model stays outside the program.
+  The user decided on 7 December 2026 not to spend the GPU time on this item. An equivariant
+  network is slower than the invariant transformer of ND4d, whose trainings took 1.2 to 2.6
+  hours each on a GPU shared with other programs, and the two measurements above leave little
+  room for a gain.
+  **Not done:** an equivariant network (a PaiNN, NequIP or MACE type) was not built or
+  trained, and the field values at the atoms were not given to the distance-based transformer
+  of ND4d, which reads only the elements. Nothing in this entry says that they would not help;
+  it says that the question of the item has an answer without them.
 
 **Data set.** COMPAS-1, which is large enough for stages ND2 and ND3 and reuses the specification
 of the CMF pilot above.
@@ -11649,14 +11670,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 7 | SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 18 | ND3 |
+| H. Deep learning | 19 | 19 | -- |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 175 finished, 11 partly, 2 open.**
+**188 items: 176 finished, 11 partly, 1 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.
@@ -11681,7 +11702,7 @@ equally blocked.
   arrows, and the chart of channel weight against distance that the kernels without a co-field
   are read by, in both windows. The window, the viewer and the panels those three added are what
   G5 extends.
-* **Open on their own merits.** SC8, and the deep-learning part ND3 to ND14. ND1, the fields as a vector for the neural device,
+* **Open on their own merits.** SC8. The deep-learning part ND3 to ND14 is finished (ND3 was closed on 7 December 2026 without a run). ND1, the fields as a vector for the neural device,
   was measured on 20 November 2026, and ND2, the learnable layer, on 21 November 2026; the
   other stages have not been started. BT9 to BT11,
   the three electrolyte parameters of a cell model that MS9 found without a prediction, were
