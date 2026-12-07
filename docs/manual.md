@@ -22334,10 +22334,56 @@ and 0.464 for the co-field.
   392 reductions and 157 oxidations. In 177 oxidations the most spin is on oxygen and the model
   names carbon.
 
-What is not done: the check against measured onsets, which are read by hand from papers; the
-species with lithium bound, restated against the free molecule; the sensitivity to the two other
-free-energy columns of the set; the tolerance stage of the plan, which needs an ageing run of the
-cell model. Part (b), the barrier through the film, is the next section.
+**Does the finding depend on the free-energy column?** The set holds three free-energy columns:
+`quasi_rrho_eV` (used above), `shifted_rrho_eV` and `eV` (the energy without the vibrational
+correction). The two other columns were tested on 7 December 2026. The rule was fixed before any
+number was computed. The potentials were formed again from each column, and the reference, the
+reactant-only field model and the gate model were fitted again on the same species. The finding
+is stable if, in all eight readings (two columns, two kinds, two designs), the difference between
+the reference and the gate model changes by less than 0.02 V, its interval excludes zero exactly
+when that of the main column does, and the rank correlation between the potentials of two
+columns is at least 0.99.
+
+* **The finding is stable.** The rank correlations are 0.9999 or 1.0000. The standard deviation of
+  the change of a potential is 0.005 V for `shifted_rrho_eV` and 0.015 to 0.016 V for `eV`; its
+  largest value is 0.15 V. The gate difference moves by at most 0.005 V (0.069 against 0.074 V for
+  reduction with whole formulae held out, with `eV`). No interval changes its verdict. Gate (a) is
+  not met with any of the three columns.
+
+**Species with lithium against their free molecule.** The restatement of the gate of item BT4.
+A reactant with lithium is paired with its free molecule when the same atoms and bonds without
+the lithium atoms (at the charge lowered by the number of lithium atoms) are also a reactant of
+the same kind. This gives 156 reductions (65 different free molecules) and 216 oxidations (80).
+Most of them are small ions and fragments with lithium, not solvation shells. The rule was fixed
+before any number was computed: the field model "fields + Fukui" on the lithium species must have
+a smaller error than the same model on the free molecule, with a 95 % interval from resampling
+whole free molecules that excludes zero, for both kinds. Both models are fitted inside the
+sub-series, with whole free molecules held out, five folds and three repeats.
+
+| Model | Reduction, V | Oxidation, V |
+|---|---:|---:|
+| mean | 0.949 | 0.896 |
+| orbital energy and charge state, lithium species | 0.469 | 0.359 |
+| orbital energy and charge state, free molecule | 0.562 | 0.654 |
+| fields + Fukui, lithium species | 0.445 | 0.718 |
+| fields + Fukui, free molecule | 0.590 | 0.697 |
+| computed potential of the free molecule (needs its calculation) | 0.246 | 0.376 |
+
+* **The gate is not met.** For reduction the fields of the lithium species beat those of the free
+  molecule by 0.145 V (interval 0.089 to 0.213). For oxidation they do not (-0.021 V, interval
+  -0.071 to 0.026). The gate has to hold for both kinds.
+* **For oxidation the orbital energy carries the lithium.** The orbital energy of the lithium
+  species has an error of 0.359 V, against 0.654 V for the orbital energy of the free molecule
+  (difference 0.295 V, interval 0.219 to 0.372). The fields of the lithium species are behind
+  their own orbital energy by 0.359 V (interval 0.266 to 0.472). For reduction the fields and the
+  orbital energy tie (+0.024 V, -0.042 to 0.094).
+* **The potential of the free molecule is the best single number.** It has the smallest error in
+  both kinds, but it needs the calculation of the free molecule and of its radical ion.
+
+What is not done: the check against measured onsets, which are read by hand from papers (no open
+paper with a table of them was found; the values have to come from papers that are read one by
+one). The tolerance stage of the plan, an ageing run of the cell model, is reported in a later
+section. Part (b), the barrier through the film, is the next section.
 
 ```bash
 python benchmarks/run_interphase.py --stage series                       # a few minutes, needs the LIBE file
@@ -22346,6 +22392,10 @@ python benchmarks/run_interphase.py --stage models --kind reduction      # 50 mi
 python benchmarks/run_interphase.py --stage models --kind oxidation      # 100 minutes
 python benchmarks/run_interphase.py --stage cofield --kind reduction     # 2 minutes, the atom that is named
 python benchmarks/run_interphase.py --stage cofield --kind oxidation     # 2 minutes
+python benchmarks/run_interphase.py --stage columns --kind reduction     # 15 minutes, the two other free-energy columns
+python benchmarks/run_interphase.py --stage columns --kind oxidation     # 20 minutes
+python benchmarks/run_interphase.py --stage lithium --kind reduction     # 10 seconds, species with lithium
+python benchmarks/run_interphase.py --stage lithium --kind oxidation     # 10 seconds
 python benchmarks/run_interphase.py --stage report                       # 2 minutes, the table
 ```
 

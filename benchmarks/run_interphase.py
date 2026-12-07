@@ -58,6 +58,38 @@ split over the atoms, out of fold. The named atom is compared with the atom on w
 ion carries most of its spin, and with two other picks: the largest Fukui function and a random
 atom. The result is stored in ``results/interphase/cofield_<kind>.json``.
 
+Stage ``columns`` (7 December 2026, gate fixed before any number was computed)
+-----------------------------------------------------------------------------
+The set holds three free-energy columns for every species: ``quasi_rrho_eV`` (used above),
+``shifted_rrho_eV`` and ``eV`` (the energy without the vibrational correction of the quasi-RRHO
+treatment). The question is whether the finding on gate (a) depends on the column. The models of
+the gate (the reference "orbital energy + charge state", "fields + Fukui" and the gate model
+"fields + Fukui + spin") are fitted again to the potentials of each of the two other columns, on
+the same species, with the same designs, folds and kernels.
+*The finding is stable* if, in every one of the eight readings (two columns, two kinds, two
+designs), (i) the difference between the reference and the gate model is within 0.02 V of its
+value with the main column, and (ii) its interval excludes zero if and only if the interval of
+the main column does. The rank correlation of each column with the main column must also be at
+least 0.99 over all species. The result is stored in ``results/interphase/models_<kind>_<column>.json``.
+
+Stage ``lithium`` (7 December 2026, gate fixed before any number was computed)
+------------------------------------------------------------------------------
+The restatement of the gate of BT4 for this item. Some reactants carry lithium. Take the
+reactants with lithium whose lithium-free molecule (the same atoms and bonds without the lithium
+atoms, with the charge lowered by the number of lithium atoms) is also a reactant of the same
+kind, and call them the sub-series of lithium-coordinated species. Two models of the potential of
+the lithium species are compared: the field model "fields + Fukui" on the lithium species, and the
+same model on its free molecule. Both are fitted inside the sub-series, with whole free molecules
+(by formula) held out, five folds and three repeats, the kernel and the ridge constant chosen on
+inner folds. The free molecule is given the same field columns, with the Fukui function of its
+own xtb run. Three other models are read for context and are not part of the gate: the mean, the
+orbital energy and charge state of the lithium species, and the computed potential of the free
+molecule itself (a linear regression on one number that needs the calculation of the free
+molecule and its radical ion). *The gate holds* for a kind if the model on the lithium species has
+the smaller error than the model on the free molecule, with a 95 % interval from resampling
+whole formulae that excludes zero. It has to hold for both kinds. The result is stored in
+``results/interphase/lithium_<kind>.json``.
+
 Stage ``report``
 ----------------
 Paired differences with a 95 % interval from resampling whole formulae, and the table.
@@ -70,6 +102,10 @@ Usage
     python benchmarks/run_interphase.py --stage models --kind oxidation
     python benchmarks/run_interphase.py --stage cofield --kind reduction
     python benchmarks/run_interphase.py --stage cofield --kind oxidation
+    python benchmarks/run_interphase.py --stage columns --kind reduction
+    python benchmarks/run_interphase.py --stage columns --kind oxidation
+    python benchmarks/run_interphase.py --stage lithium --kind reduction
+    python benchmarks/run_interphase.py --stage lithium --kind oxidation
     python benchmarks/run_interphase.py --stage report
 """
 from __future__ import annotations
@@ -454,8 +490,10 @@ def descriptor_table(kind: str, rows: List[dict]) -> Dict[str, np.ndarray]:
             "element counts": np.hstack([counts, onehot, li])}
 
 
-def build_kernels(kind: str, rows: List[dict]) -> Dict[str, Dict[str, np.ndarray]]:
-    """{model: {kernel name: kernel matrix}} for every model of the study."""
+def build_kernels(kind: str, rows: List[dict], only: Optional[Tuple[str, ...]] = None
+                  ) -> Dict[str, Dict[str, np.ndarray]]:
+    """{model: {kernel name: kernel matrix}} for every model of the study, or for the models of
+    ``only``."""
     import run_cellmodel as RC
     from cmfqsar import invariant as INV
     desc = descriptor_table(kind, rows)
@@ -477,6 +515,8 @@ def build_kernels(kind: str, rows: List[dict]) -> Dict[str, Dict[str, np.ndarray
                                                        + (1.0 - MIX) * line)
         kernels[name] = alone
         kernels[name + " + orbital energy and charge state"] = plus
+    if only is not None:
+        kernels = {m: k for m, k in kernels.items() if m in only}
     return kernels
 
 
@@ -535,15 +575,27 @@ def spearman(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.corrcoef(ra, rb)[0, 1])
 
 
-def models_stage(kind: str, designs: Tuple[str, ...] = ("families", "formulae")) -> dict:
+#: the models that the check on the other free-energy columns refits
+COLUMN_MODELS = ("orbital energy + charge state", "fields + Fukui", "fields + Fukui + spin")
+
+
+def models_stage(kind: str, designs: Tuple[str, ...] = ("families", "formulae"),
+                 column: Optional[str] = None) -> dict:
+    """The models of the study. With ``column`` (one of OTHER_FREE_ENERGIES) the label is the
+    potential made from that free-energy column and only the models of COLUMN_MODELS are fitted."""
     import time
     rows = kind_rows(kind)
-    y = np.array([r["E"] for r in rows])
+    if column is not None:
+        rows = [r for r in rows if r.get("E_" + column) is not None]
+        y = np.array([r["E_" + column] for r in rows])
+    else:
+        y = np.array([r["E"] for r in rows])
     fam = [r["family"] for r in rows]
     form = [r["formula"] for r in rows]
-    print(f"{kind}: {len(rows)} species", flush=True)
-    kernels = build_kernels(kind, rows)
-    out: dict = {"kind": kind, "n": len(rows), "ids": [r["id"] for r in rows],
+    print(f"{kind}{'' if column is None else ', ' + column}: {len(rows)} species", flush=True)
+    kernels = build_kernels(kind, rows, only=None if column is None else COLUMN_MODELS)
+    out: dict = {"kind": kind, "n": len(rows), "column": column or FREE_ENERGY,
+                 "ids": [r["id"] for r in rows],
                  "families": fam, "formulae": form, "y": y.tolist(), "designs": {}}
     for design in designs:
         res: Dict[str, dict] = {}
@@ -569,7 +621,8 @@ def models_stage(kind: str, designs: Tuple[str, ...] = ("families", "formulae"))
             print(f"  {design:<9} {model:<52} MAE {err.mean():.3f} V  rank "
                   f"{res[model]['rank']:.3f}  ({time.time() - t0:.0f} s)", flush=True)
         out["designs"][design] = res
-    with open(os.path.join(RESULTS, f"models_{kind}.json"), "w") as fh:
+    name = f"models_{kind}.json" if column is None else f"models_{kind}_{column}.json"
+    with open(os.path.join(RESULTS, name), "w") as fh:
         json.dump(out, fh)
     return out
 
@@ -730,6 +783,106 @@ def cofield_stage(kind: str) -> dict:
     return out
 
 
+# ------------------------------------------------------------------- the lithium-coordinated species
+def strip_lithium(sp: dict) -> Tuple[List[str], List[List[int]], int]:
+    """(elements, bonds, number of lithium atoms) of a species without its lithium atoms."""
+    keep = [i for i, e in enumerate(sp["species"]) if e != "Li"]
+    new = {old: k for k, old in enumerate(keep)}
+    bonds = [[new[a], new[b]] for a, b in sp["bonds"] if a in new and b in new]
+    return [sp["species"][i] for i in keep], bonds, len(sp["species"]) - len(keep)
+
+
+def lithium_pairs(kind: str) -> List[Tuple[dict, dict]]:
+    """(reactant with lithium, its free molecule) for every reactant with lithium whose molecule
+    without the lithium atoms, at the charge lowered by their number, is also a reactant."""
+    _, species, _ = _load_series()
+    rows = kind_rows(kind)
+    free = {(r["key"], r["charge"]): r for r in rows if not r["has_li"]}
+    out = []
+    for r in rows:
+        if not r["has_li"]:
+            continue
+        el, bonds, n_li = strip_lithium(species[r["id"]])
+        if not el:
+            continue
+        m = free.get((graph_key(el, bonds), r["charge"] - n_li))
+        if m is not None:
+            out.append((r, m))
+    return out
+
+
+LITHIUM_MODELS = (
+    "mean",
+    "orbital energy and charge state, lithium species",
+    "orbital energy and charge state, free molecule",
+    "fields + Fukui, lithium species",
+    "fields + Fukui, free molecule",
+    "computed potential of the free molecule",
+)
+#: (name, reference model, model that is tested); the first is the gate. A positive difference
+#: means that the tested model has the smaller error.
+LITHIUM_COMPARISONS = (
+    ("gate: the fields of the lithium species against the fields of the free molecule",
+     "fields + Fukui, free molecule", "fields + Fukui, lithium species"),
+    ("the fields of the lithium species against their orbital energy",
+     "orbital energy and charge state, lithium species", "fields + Fukui, lithium species"),
+    ("the fields of the lithium species against the computed potential of the free molecule",
+     "computed potential of the free molecule", "fields + Fukui, lithium species"),
+    ("the orbital energy of the lithium species against that of the free molecule",
+     "orbital energy and charge state, free molecule",
+     "orbital energy and charge state, lithium species"),
+    ("the fields of the lithium species against the mean", "mean", "fields + Fukui, lithium species"),
+)
+
+
+def lithium_stage(kind: str) -> dict:
+    """The sub-series of lithium-coordinated species: the model on the species against the same
+    model on its free molecule (see the module text)."""
+    import time
+    import run_cellmodel as RC
+    prs = lithium_pairs(kind)
+    crows = [c for c, _ in prs]
+    frows = [f for _, f in prs]
+    y = np.array([c["E"] for c in crows])
+    y_free = np.array([f["E"] for f in frows])
+    groups = [f["formula"] for f in frows]
+    print(f"{kind}: {len(prs)} lithium species, {len(set(groups))} free molecules (formulae)",
+          flush=True)
+    wanted = ("mean", "orbital energy + charge state", "fields + Fukui")
+    ck = build_kernels(kind, crows, only=wanted)
+    fk = build_kernels(kind, frows, only=wanted)
+    kernels = {
+        LITHIUM_MODELS[0]: ck["mean"],
+        LITHIUM_MODELS[1]: ck["orbital energy + charge state"],
+        LITHIUM_MODELS[2]: fk["orbital energy + charge state"],
+        LITHIUM_MODELS[3]: ck["fields + Fukui"],
+        LITHIUM_MODELS[4]: fk["fields + Fukui"],
+        LITHIUM_MODELS[5]: RC.descriptor_kernels(y_free[:, None]),
+    }
+    res: Dict[str, dict] = {}
+    for model, ks in kernels.items():
+        t0 = time.time()
+        errs, preds = [], []
+        for seed in GROUP_REPEATS:
+            fit = nested_ridge(ks, y, groups, folds=FOLDS, inner=INNER, seed=seed)
+            preds.append(fit["predicted"])
+            errs.append(np.abs(fit["predicted"] - y))
+        err = np.mean(errs, axis=0)
+        pred = np.mean(preds, axis=0)
+        res[model] = {"abs_errors": err.tolist(), "mae": float(err.mean()),
+                      "rank": spearman(pred, y)}
+        print(f"  {model:<52} MAE {err.mean():.3f} V  rank {res[model]['rank']:.3f}  "
+              f"({time.time() - t0:.0f} s)", flush=True)
+    out = {"kind": kind, "n": len(prs), "ids": [c["id"] for c in crows],
+           "free_ids": [f["id"] for f in frows], "formulae": groups,
+           "complex_formulae": [c["formula"] for c in crows],
+           "families": [c["family"] for c in crows], "y": y.tolist(), "y_free": y_free.tolist(),
+           "models": res}
+    with open(os.path.join(RESULTS, f"lithium_{kind}.json"), "w") as fh:
+        json.dump(out, fh)
+    return out
+
+
 # ------------------------------------------------------------------------------------- the report
 #: the comparisons that are read: (name, reference model, model that is tested). The first is the
 #: one of the gate. A positive difference means that the tested model has the smaller error.
@@ -809,6 +962,95 @@ def cofield_comparisons(data: dict, design: str, draws: int = 2000) -> List[dict
     return out
 
 
+def read_lithium(kind: str) -> Optional[dict]:
+    path = os.path.join(RESULTS, f"lithium_{kind}.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def lithium_comparisons(data: dict, draws: int = 2000) -> List[dict]:
+    """The comparisons of the sub-series; whole free molecules (by formula) are resampled."""
+    import run_labelmodel as RL
+    out = []
+    for name, ref, model in LITHIUM_COMPARISONS:
+        iv = RL.paired_group_interval(data["models"][ref]["abs_errors"],
+                                      data["models"][model]["abs_errors"], data["formulae"],
+                                      seed=0, draws=draws)
+        out.append({"name": name, "reference": ref, "model": model, **iv})
+    return out
+
+
+#: the largest change of the gate difference that the finding allows, in volts, and the smallest
+#: rank correlation between the labels of two free-energy columns
+COLUMN_TOLERANCE_V = 0.02
+COLUMN_MIN_RANK = 0.99
+
+
+def read_column_models(kind: str, column: str) -> Optional[dict]:
+    path = os.path.join(RESULTS, f"models_{kind}_{column}.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def columns_report(kind: str, rep_kind: dict) -> dict:
+    """For each other free-energy column: the rank correlation of its potentials with the main
+    ones and the gate difference (reference minus gate model) in both designs, next to that of
+    the main column."""
+    prs, _, xtb = _load_series()
+    rows = [p for p in prs if p["kind"] == kind and p["id"] in xtb]
+    out: Dict[str, dict] = {}
+    for column in OTHER_FREE_ENERGIES:
+        data = read_column_models(kind, column)
+        if data is None:
+            continue
+        ok = [p for p in rows if p.get("E_" + column) is not None]
+        entry = {"n": data["n"],
+                 "rank_with_main": spearman(np.array([p["E"] for p in ok]),
+                                            np.array([p["E_" + column] for p in ok])),
+                 "sd_of_difference_V": float(np.std([p["E_" + column] - p["E"] for p in ok])),
+                 "designs": {}}
+        for design in data["designs"]:
+            import run_labelmodel as RL
+            res = data["designs"][design]
+            iv = RL.paired_group_interval(res[GATE_REFERENCE]["abs_errors"],
+                                          res[GATE_MODEL]["abs_errors"], data["formulae"],
+                                          seed=0, draws=2000)
+            entry["designs"][design] = {
+                "reference_mae": res[GATE_REFERENCE]["mae"], "model_mae": res[GATE_MODEL]["mae"],
+                "fields_fukui_mae": res["fields + Fukui"]["mae"], **iv,
+                "main": {k: rep_kind[design]["comparisons"][0][k]
+                         for k in ("mean", "low", "high", "excludes_zero")}}
+        out[column] = entry
+    return out
+
+
+def columns_stable(rep: dict) -> Optional[bool]:
+    """The verdict on the check of the other free-energy columns; None if a reading is missing."""
+    readings = 0
+    stable = True
+    for kind in ("reduction", "oxidation"):
+        cols = rep.get(kind, {}).get("columns", {})
+        for column in OTHER_FREE_ENERGIES:
+            if column not in cols:
+                return None
+            if cols[column]["rank_with_main"] < COLUMN_MIN_RANK:
+                stable = False
+            for design in ("families", "formulae"):
+                d = cols[column]["designs"].get(design)
+                if d is None:
+                    return None
+                readings += 1
+                if abs(d["mean"] - d["main"]["mean"]) >= COLUMN_TOLERANCE_V:
+                    stable = False
+                if bool(d["excludes_zero"]) != bool(d["main"]["excludes_zero"]):
+                    stable = False
+    return stable if readings == 8 else None
+
+
 def report_stage() -> dict:
     out = {}
     for kind in ("reduction", "oxidation"):
@@ -826,6 +1068,17 @@ def report_stage() -> dict:
                                     for d in co["designs"]}
             for v in out[kind]["cofield"].values():
                 v["gate_holds"] = bool(v["comparisons"][0]["low"] > 0)
+        li = read_lithium(kind)
+        if li is not None:
+            comps = lithium_comparisons(li)
+            out[kind]["lithium"] = {"comparisons": comps,
+                                    "gate_holds": bool(comps[0]["low"] > 0)}
+        cols = columns_report(kind, out[kind])
+        if cols:
+            out[kind]["columns"] = cols
+    stable = columns_stable(out)
+    if stable is not None:
+        out["columns_stable"] = stable
     with open(os.path.join(RESULTS, "report.json"), "w") as fh:
         json.dump(out, fh, indent=1)
     return out
@@ -885,6 +1138,78 @@ def cofield_lines(kind: str, rep: dict) -> List[str]:
     return lines
 
 
+def lithium_lines(kind: str, rep: dict) -> List[str]:
+    """The part of the table on the sub-series of lithium-coordinated species."""
+    li = read_lithium(kind)
+    if li is None or "lithium" not in rep.get(kind, {}):
+        return []
+    n_free = len(set(li["formulae"]))
+    lines = [f"### {kind.capitalize()}: lithium-coordinated species against their free molecule",
+             "",
+             f"The sub-series has {li['n']} reactants with lithium. Each has a free molecule "
+             f"(the same atoms and bonds without the lithium atoms) that is also a reactant. "
+             f"There are {n_free} different free molecules (formulae). Whole free molecules are "
+             "held out together, five folds, three repeats. Error of the potential in volts.", "",
+             "| Model | Error in V | Rank correlation |", "|---|---:|---:|"]
+    for m in LITHIUM_MODELS:
+        lines.append(f"| {m} | {_v(li['models'][m]['mae'])} | {_v(li['models'][m]['rank'])} |")
+    lines += ["", "Differences. A positive difference means that the tested model has the smaller "
+              "error. The interval is 95 %, from resampling whole free molecules.", "",
+              "| Comparison | Reference model | Tested model | Difference, V | Interval, V | "
+              "Interval excludes zero |", "|---|---|---|---:|---|---|"]
+    for c in rep[kind]["lithium"]["comparisons"]:
+        lines.append(f"| {c['name']} | {c['reference']} | {c['model']} | {_v(c['mean'])} | "
+                     f"{_v(c['low'])} to {_v(c['high'])} | "
+                     f"{'yes' if c['excludes_zero'] else 'no'} |")
+    lines.append("")
+    return lines
+
+
+def column_lines(rep: dict) -> List[str]:
+    """The part of the table on the two other free-energy columns."""
+    lines = []
+    for kind in ("reduction", "oxidation"):
+        cols = rep.get(kind, {}).get("columns")
+        if not cols:
+            continue
+        if not lines:
+            lines += ["## Does the finding depend on the free-energy column?", "",
+                      f"The set holds three free-energy columns. The main one is "
+                      f"{FREE_ENERGY}. The potentials were formed again from each of the two "
+                      "others, and the models of the gate were fitted again. The difference is "
+                      "the error of 'orbital energy + charge state' minus the error of 'fields + "
+                      "Fukui + spin'. A positive difference means that the fields are better. "
+                      f"The finding is stable if, in every reading, the difference is within "
+                      f"{COLUMN_TOLERANCE_V:.2f} V of that of the main column, its interval "
+                      "excludes zero exactly when the interval of the main column does, and the "
+                      f"rank correlation between the potentials of two columns is at least "
+                      f"{COLUMN_MIN_RANK:.2f}.", "",
+                      "| Kind | Free-energy column | Design | Rank correlation with the main "
+                      "column | Standard deviation of the change of the potential, V | "
+                      "Difference, V | Interval, V | Interval excludes zero |",
+                      "|---|---|---|---:|---:|---:|---|---|"]
+        for column in OTHER_FREE_ENERGIES:
+            e = cols.get(column)
+            if e is None:
+                continue
+            for design, d in e["designs"].items():
+                m = d["main"]
+                lines.append(
+                    f"| {kind} | {column} | {design} held out | {_v(e['rank_with_main'], 4)} | "
+                    f"{_v(e['sd_of_difference_V'])} | {_v(d['mean'])} | {_v(d['low'])} to "
+                    f"{_v(d['high'])} | {'yes' if d['excludes_zero'] else 'no'} |")
+                lines.append(
+                    f"| {kind} | {FREE_ENERGY} (main) | {design} held out | 1.0000 | 0.000 | "
+                    f"{_v(m['mean'])} | {_v(m['low'])} to {_v(m['high'])} | "
+                    f"{'yes' if m['excludes_zero'] else 'no'} |")
+    if lines:
+        verdict = rep.get("columns_stable")
+        lines += ["", "The finding is stable: " + {True: "yes", False: "no",
+                                                      None: "not decided (a reading is missing)"
+                                                      }[verdict], ""]
+    return lines
+
+
 def write_table() -> str:
     """The table of results in plain words."""
     rep = report_stage()
@@ -925,6 +1250,8 @@ def write_table() -> str:
             lines.append(f"| {f} | {_v(v[GATE_REFERENCE])} | {_v(v[GATE_MODEL])} |")
         lines.append("")
         lines += cofield_lines(kind, rep)
+        lines += lithium_lines(kind, rep)
+    lines += column_lines(rep)
     path = os.path.join(RESULTS, "table.md")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -934,7 +1261,8 @@ def write_table() -> str:
 def main(argv: Optional[List[str]] = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--stage", default="series",
-                    choices=["series", "xtb", "models", "cofield", "report"])
+                    choices=["series", "xtb", "models", "cofield", "columns", "lithium",
+                             "report"])
     ap.add_argument("--kind", default="reduction", choices=["reduction", "oxidation"])
     ap.add_argument("--designs", default="families,formulae")
     ap.add_argument("--workers", type=int, default=12)
@@ -948,6 +1276,11 @@ def main(argv: Optional[List[str]] = None) -> None:
         models_stage(args.kind, tuple(args.designs.split(",")))
     elif args.stage == "cofield":
         cofield_stage(args.kind)
+    elif args.stage == "columns":
+        for column in OTHER_FREE_ENERGIES:
+            models_stage(args.kind, tuple(args.designs.split(",")), column=column)
+    elif args.stage == "lithium":
+        lithium_stage(args.kind)
     elif args.stage == "report":
         print(write_table())
 

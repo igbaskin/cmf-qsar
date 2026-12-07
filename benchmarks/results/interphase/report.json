@@ -327,6 +327,132 @@
     ],
     "gate_holds": true
    }
+  },
+  "lithium": {
+   "comparisons": [
+    {
+     "name": "gate: the fields of the lithium species against the fields of the free molecule",
+     "reference": "fields + Fukui, free molecule",
+     "model": "fields + Fukui, lithium species",
+     "mean": 0.14504354023678348,
+     "low": 0.08935415070637817,
+     "high": 0.21334348688208093,
+     "excludes_zero": true
+    },
+    {
+     "name": "the fields of the lithium species against their orbital energy",
+     "reference": "orbital energy and charge state, lithium species",
+     "model": "fields + Fukui, lithium species",
+     "mean": 0.02417879989455482,
+     "low": -0.04203523726960368,
+     "high": 0.09417117070263147,
+     "excludes_zero": false
+    },
+    {
+     "name": "the fields of the lithium species against the computed potential of the free molecule",
+     "reference": "computed potential of the free molecule",
+     "model": "fields + Fukui, lithium species",
+     "mean": -0.19873632687535944,
+     "low": -0.26583878372162845,
+     "high": -0.12683354365293115,
+     "excludes_zero": true
+    },
+    {
+     "name": "the orbital energy of the lithium species against that of the free molecule",
+     "reference": "orbital energy and charge state, free molecule",
+     "model": "orbital energy and charge state, lithium species",
+     "mean": 0.09295811750000693,
+     "low": -0.06572603918239388,
+     "high": 0.3818832915696753,
+     "excludes_zero": false
+    },
+    {
+     "name": "the fields of the lithium species against the mean",
+     "reference": "mean",
+     "model": "fields + Fukui, lithium species",
+     "mean": 0.504137679063148,
+     "low": 0.3894438721861194,
+     "high": 0.6435888724781771,
+     "excludes_zero": true
+    }
+   ],
+   "gate_holds": true
+  },
+  "columns": {
+   "shifted_rrho_eV": {
+    "n": 2106,
+    "rank_with_main": 0.9999931524777446,
+    "sd_of_difference_V": 0.0046892127363651545,
+    "designs": {
+     "families": {
+      "reference_mae": 0.5378723332699625,
+      "model_mae": 0.5696653680809294,
+      "fields_fukui_mae": 0.79968031950303,
+      "mean": -0.03179303481096685,
+      "low": -0.058175263476548306,
+      "high": -0.003337753620301188,
+      "excludes_zero": true,
+      "main": {
+       "mean": -0.031773274853218604,
+       "low": -0.05814839832244903,
+       "high": -0.0034517596667496225,
+       "excludes_zero": true
+      }
+     },
+     "formulae": {
+      "reference_mae": 0.5118953266899628,
+      "model_mae": 0.4382016968107594,
+      "fields_fukui_mae": 0.504203360014568,
+      "mean": 0.0736936298792035,
+      "low": 0.043845026586536454,
+      "high": 0.10082135426547516,
+      "excludes_zero": true,
+      "main": {
+       "mean": 0.07351551193002845,
+       "low": 0.043639040853865926,
+       "high": 0.10048554528030647,
+       "excludes_zero": true
+      }
+     }
+    }
+   },
+   "eV": {
+    "n": 2106,
+    "rank_with_main": 0.9999446892353356,
+    "sd_of_difference_V": 0.01648432640056032,
+    "designs": {
+     "families": {
+      "reference_mae": 0.5378659769975519,
+      "model_mae": 0.5688345102420806,
+      "fields_fukui_mae": 0.8003104409390097,
+      "mean": -0.03096853324452878,
+      "low": -0.057597208536295456,
+      "high": -0.0024635273800528218,
+      "excludes_zero": true,
+      "main": {
+       "mean": -0.031773274853218604,
+       "low": -0.05814839832244903,
+       "high": -0.0034517596667496225,
+       "excludes_zero": true
+      }
+     },
+     "formulae": {
+      "reference_mae": 0.5116342031145336,
+      "model_mae": 0.44251326143226083,
+      "fields_fukui_mae": 0.4989251767147286,
+      "mean": 0.06912094168227276,
+      "low": 0.039238223944073766,
+      "high": 0.09601188823596853,
+      "excludes_zero": true,
+      "main": {
+       "mean": 0.07351551193002845,
+       "low": 0.043639040853865926,
+       "high": 0.10048554528030647,
+       "excludes_zero": true
+      }
+     }
+    }
+   }
   }
  },
  "oxidation": {
@@ -657,6 +783,133 @@
     ],
     "gate_holds": true
    }
+  },
+  "lithium": {
+   "comparisons": [
+    {
+     "name": "gate: the fields of the lithium species against the fields of the free molecule",
+     "reference": "fields + Fukui, free molecule",
+     "model": "fields + Fukui, lithium species",
+     "mean": -0.020776725682168453,
+     "low": -0.0714177572738559,
+     "high": 0.025944223131461903,
+     "excludes_zero": false
+    },
+    {
+     "name": "the fields of the lithium species against their orbital energy",
+     "reference": "orbital energy and charge state, lithium species",
+     "model": "fields + Fukui, lithium species",
+     "mean": -0.35863914806928654,
+     "low": -0.4721001251713118,
+     "high": -0.265664461490433,
+     "excludes_zero": true
+    },
+    {
+     "name": "the fields of the lithium species against the computed potential of the free molecule",
+     "reference": "computed potential of the free molecule",
+     "model": "fields + Fukui, lithium species",
+     "mean": -0.3424426826426843,
+     "low": -0.44509575846730254,
+     "high": -0.25071108502685263,
+     "excludes_zero": true
+    },
+    {
+     "name": "the orbital energy of the lithium species against that of the free molecule",
+     "reference": "orbital energy and charge state, free molecule",
+     "model": "orbital energy and charge state, lithium species",
+     "mean": 0.29508335478564823,
+     "low": 0.2193592044528031,
+     "high": 0.3724935355337539,
+     "excludes_zero": true
+    },
+    {
+     "name": "the fields of the lithium species against the mean",
+     "reference": "mean",
+     "model": "fields + Fukui, lithium species",
+     "mean": 0.17831379454427576,
+     "low": 0.07720767225114795,
+     "high": 0.27965753645595903,
+     "excludes_zero": true
+    }
+   ],
+   "gate_holds": false
+  },
+  "columns": {
+   "shifted_rrho_eV": {
+    "n": 2486,
+    "rank_with_main": 0.9999940648132585,
+    "sd_of_difference_V": 0.004658753196403407,
+    "designs": {
+     "families": {
+      "reference_mae": 0.524510478571762,
+      "model_mae": 0.591209806601931,
+      "fields_fukui_mae": 0.7925459545508012,
+      "mean": -0.06669932803016901,
+      "low": -0.1031431411183679,
+      "high": -0.035150570407120836,
+      "excludes_zero": true,
+      "main": {
+       "mean": -0.06630175089280016,
+       "low": -0.10279266830735488,
+       "high": -0.03481605537860119,
+       "excludes_zero": true
+      }
+     },
+     "formulae": {
+      "reference_mae": 0.4779800398640694,
+      "model_mae": 0.47396486063354465,
+      "fields_fukui_mae": 0.5468325569221667,
+      "mean": 0.0040151792305247935,
+      "low": -0.022311124196430155,
+      "high": 0.02940421106866985,
+      "excludes_zero": false,
+      "main": {
+       "mean": 0.004078193041014013,
+       "low": -0.022248832212230302,
+       "high": 0.029426010738752086,
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "eV": {
+    "n": 2486,
+    "rank_with_main": 0.9999544320746316,
+    "sd_of_difference_V": 0.014911962035078146,
+    "designs": {
+     "families": {
+      "reference_mae": 0.5246035998749229,
+      "model_mae": 0.5894009783044174,
+      "fields_fukui_mae": 0.7916162645879055,
+      "mean": -0.06479737842949458,
+      "low": -0.10125720062395922,
+      "high": -0.0333942585073146,
+      "excludes_zero": true,
+      "main": {
+       "mean": -0.06630175089280016,
+       "low": -0.10279266830735488,
+       "high": -0.03481605537860119,
+       "excludes_zero": true
+      }
+     },
+     "formulae": {
+      "reference_mae": 0.47799227279920925,
+      "model_mae": 0.47384278296522225,
+      "fields_fukui_mae": 0.5473949882291828,
+      "mean": 0.004149489833987043,
+      "low": -0.022145418183894566,
+      "high": 0.02925129972332373,
+      "excludes_zero": false,
+      "main": {
+       "mean": 0.004078193041014013,
+       "low": -0.022248832212230302,
+       "high": 0.029426010738752086,
+       "excludes_zero": false
+      }
+     }
+    }
+   }
   }
- }
+ },
+ "columns_stable": true
 }

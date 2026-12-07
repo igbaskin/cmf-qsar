@@ -737,7 +737,9 @@ def registry() -> List[Benchmark]:
                   "orbital energy from xtb, on species of whole families and of whole "
                   "formulae that the model has not seen, and the atom that the split of the "
                   "prediction over the atoms names against the atom with the spin of the "
-                  "radical ion (the LIBE file, 285 MB, is read from "
+                  "radical ion, the same models on the potentials of the two other "
+                  "free-energy columns of the set, and the species with lithium against their "
+                  "free molecule (the LIBE file, 285 MB, is read from "
                   "benchmarks/cache/libe/libe.json and is not in the repository; its source is "
                   "figshare 10.6084/m9.figshare.14226464)",
                   "run_interphase.py", "interphase",
@@ -745,8 +747,12 @@ def registry() -> List[Benchmark]:
                            ["--stage", "models", "--kind", "reduction"],
                            ["--stage", "models", "--kind", "oxidation"],
                            ["--stage", "cofield", "--kind", "reduction"],
-                           ["--stage", "cofield", "--kind", "oxidation"]],
-                  needs="xtb", minutes="155",
+                           ["--stage", "cofield", "--kind", "oxidation"],
+                           ["--stage", "columns", "--kind", "reduction"],
+                           ["--stage", "columns", "--kind", "oxidation"],
+                           ["--stage", "lithium", "--kind", "reduction"],
+                           ["--stage", "lithium", "--kind", "oxidation"]],
+                  needs="xtb", minutes="185",
                   report=lambda: _mod("run_interphase").write_table(),
                   tables=["interphase/table.md"]),
         Benchmark("film_phases",

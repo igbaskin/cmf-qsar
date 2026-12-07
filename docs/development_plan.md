@@ -7098,7 +7098,7 @@ concentration was driven, and the stage counts only discharges that ended at the
   interval of plan rule 4, and the co-field names the atom that takes or gives the electron.
   On the measured onsets the computed order and the measured order agree in rank within what
   the repeatability allows.
-  *Part (a) measured (22 November 2026)* (`benchmarks/run_interphase.py`, 11 tests in
+  *Part (a) measured (22 November 2026)* (`benchmarks/run_interphase.py`, 24 tests in
   `tests/test_interphase.py`, the manual under *The molecule that reacts first at an
   electrode*). *Gate (a) is not met.* *Series.* The LIBE file (figshare 14226464, 285,045,473
   bytes, CC BY 4.0, md5 checked) was read as it is. A reactant is a closed-shell species. It is
@@ -7176,9 +7176,32 @@ concentration was driven, and the stage counts only discharges that ended at the
   oxidation (177). *Verdict on the clause.* The model does point at the atom where the electron
   goes or leaves, far above chance, and it does so because the Fukui function is one of its
   fields. The co-field is not a better way to find the atom than the Fukui function itself.
-  *What is not done.* The check against measured onsets (they are read by hand from papers),
-  the sub-series of lithium-coordinated species against the free molecule, the sensitivity to
-  the two other free-energy columns (the tolerance stage and part (b) are measured, below). The run costs about 2.5 hours on this machine, most of it the model selection for oxidation.
+  *The other two free-energy columns (7 December 2026).* The rule was fixed before any number
+  was computed: the finding is stable if, in all eight readings (two columns, two kinds, two
+  designs), the gate difference moves by less than 0.02 V, its interval excludes zero exactly
+  when that of the main column does, and the rank correlation of the labels is at least 0.99.
+  *It is stable.* The rank correlations are 0.9999 to 1.0000; the potentials of `shifted_rrho_eV`
+  differ from the main ones with a standard deviation of 0.005 V and those of `eV` of 0.015 to
+  0.016 V (largest change 0.15 V). The gate difference moves by at most 0.005 V and no verdict
+  changes. *The lithium-coordinated species against the free molecule (7 December 2026).* The
+  rule was fixed before any number was computed. A reactant with lithium is paired with the same
+  graph without its lithium atoms at the charge lowered by their number, if that molecule is a
+  reactant too: 156 reductions (65 free molecules) and 216 oxidations (80). The field model
+  "fields + Fukui" on the lithium species must have the smaller error than the same model on the
+  free molecule, interval excluding zero, for both kinds, with whole free molecules held out
+  (five folds, three repeats, fitted inside the sub-series). *The gate is not met.* Reduction:
+  0.445 V against 0.590 V, difference +0.145 (0.089 to 0.213). Oxidation: 0.718 V against
+  0.697 V, difference -0.021 (-0.071 to 0.026). For oxidation the orbital energy of the lithium
+  species (0.359 V) beats that of the free molecule (0.654 V, difference 0.295, 0.219 to 0.372)
+  and the fields of the lithium species (-0.359, -0.472 to -0.266), so the lithium shows in the
+  orbital energy and the fields do not carry it. The computed potential of the free molecule is
+  the best single number (0.246 and 0.376 V) but needs two calculations. Most members of the
+  sub-series are small ions and fragments, not solvation shells, so this is not BT4's gate on
+  solvent shells. *What is not done.* The check against measured onsets (they are read by hand
+  from papers; Europe PMC searches on 7 December 2026 found no open paper with a table of them,
+  only reviews and application papers with a few values each, so the values have to come from
+  papers that the user supplies). The tolerance stage and part (b) are measured, below. The run
+  costs about 3 hours on this machine, most of it the model selection for oxidation.
   *Part (b), the barrier through the film.* After the film has formed, the SEI matters through
   the Li⁺ barrier of its phases. Li₂CO₃, LiF, Li₂O and lithium ethylene dicarbonate are
   crystals, and BT7's hop model predicts barriers in crystals at 0.21 to 0.29 eV on the public

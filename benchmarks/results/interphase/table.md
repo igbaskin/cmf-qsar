@@ -120,6 +120,29 @@ Differences. A positive difference means that the first pick has the larger valu
 | exploratory: the atom of largest share in the easier direction against the largest Fukui function | spin population on the picked atom | 0.006 | -0.024 to 0.035 | no |
 | exploratory: the atom of largest share in the easier direction against the largest Fukui function | share of species with the picked atom at the most spin | 0.041 | 0.001 to 0.080 | yes |
 
+### Reduction: lithium-coordinated species against their free molecule
+
+The sub-series has 156 reactants with lithium. Each has a free molecule (the same atoms and bonds without the lithium atoms) that is also a reactant. There are 65 different free molecules (formulae). Whole free molecules are held out together, five folds, three repeats. Error of the potential in volts.
+
+| Model | Error in V | Rank correlation |
+|---|---:|---:|
+| mean | 0.949 | -0.352 |
+| orbital energy and charge state, lithium species | 0.469 | 0.850 |
+| orbital energy and charge state, free molecule | 0.562 | 0.842 |
+| fields + Fukui, lithium species | 0.445 | 0.879 |
+| fields + Fukui, free molecule | 0.590 | 0.715 |
+| computed potential of the free molecule | 0.246 | 0.955 |
+
+Differences. A positive difference means that the tested model has the smaller error. The interval is 95 %, from resampling whole free molecules.
+
+| Comparison | Reference model | Tested model | Difference, V | Interval, V | Interval excludes zero |
+|---|---|---|---:|---|---|
+| gate: the fields of the lithium species against the fields of the free molecule | fields + Fukui, free molecule | fields + Fukui, lithium species | 0.145 | 0.089 to 0.213 | yes |
+| the fields of the lithium species against their orbital energy | orbital energy and charge state, lithium species | fields + Fukui, lithium species | 0.024 | -0.042 to 0.094 | no |
+| the fields of the lithium species against the computed potential of the free molecule | computed potential of the free molecule | fields + Fukui, lithium species | -0.199 | -0.266 to -0.127 | yes |
+| the orbital energy of the lithium species against that of the free molecule | orbital energy and charge state, free molecule | orbital energy and charge state, lithium species | 0.093 | -0.066 to 0.382 | no |
+| the fields of the lithium species against the mean | mean | fields + Fukui, lithium species | 0.504 | 0.389 to 0.644 | yes |
+
 ## Oxidation: 2486 species
 
 Mean absolute error of the potential in volts, on species that the model has not seen. In the design 'whole families held out' every chemical family is left out in turn. In the design 'whole formulae held out' the isomers of one formula are left out together, five folds, three repeats.
@@ -239,4 +262,52 @@ Differences. A positive difference means that the first pick has the larger valu
 | the atom of largest share in the easier direction against a random heavy atom | spin population on the picked atom | 0.397 | 0.376 to 0.418 | yes |
 | exploratory: the atom of largest share in the easier direction against the largest Fukui function | spin population on the picked atom | 0.103 | 0.082 to 0.121 | yes |
 | exploratory: the atom of largest share in the easier direction against the largest Fukui function | share of species with the picked atom at the most spin | 0.169 | 0.138 to 0.199 | yes |
+
+### Oxidation: lithium-coordinated species against their free molecule
+
+The sub-series has 216 reactants with lithium. Each has a free molecule (the same atoms and bonds without the lithium atoms) that is also a reactant. There are 80 different free molecules (formulae). Whole free molecules are held out together, five folds, three repeats. Error of the potential in volts.
+
+| Model | Error in V | Rank correlation |
+|---|---:|---:|
+| mean | 0.896 | -0.133 |
+| orbital energy and charge state, lithium species | 0.359 | 0.893 |
+| orbital energy and charge state, free molecule | 0.654 | 0.615 |
+| fields + Fukui, lithium species | 0.718 | 0.629 |
+| fields + Fukui, free molecule | 0.697 | 0.632 |
+| computed potential of the free molecule | 0.376 | 0.917 |
+
+Differences. A positive difference means that the tested model has the smaller error. The interval is 95 %, from resampling whole free molecules.
+
+| Comparison | Reference model | Tested model | Difference, V | Interval, V | Interval excludes zero |
+|---|---|---|---:|---|---|
+| gate: the fields of the lithium species against the fields of the free molecule | fields + Fukui, free molecule | fields + Fukui, lithium species | -0.021 | -0.071 to 0.026 | no |
+| the fields of the lithium species against their orbital energy | orbital energy and charge state, lithium species | fields + Fukui, lithium species | -0.359 | -0.472 to -0.266 | yes |
+| the fields of the lithium species against the computed potential of the free molecule | computed potential of the free molecule | fields + Fukui, lithium species | -0.342 | -0.445 to -0.251 | yes |
+| the orbital energy of the lithium species against that of the free molecule | orbital energy and charge state, free molecule | orbital energy and charge state, lithium species | 0.295 | 0.219 to 0.372 | yes |
+| the fields of the lithium species against the mean | mean | fields + Fukui, lithium species | 0.178 | 0.077 to 0.280 | yes |
+
+## Does the finding depend on the free-energy column?
+
+The set holds three free-energy columns. The main one is quasi_rrho_eV. The potentials were formed again from each of the two others, and the models of the gate were fitted again. The difference is the error of 'orbital energy + charge state' minus the error of 'fields + Fukui + spin'. A positive difference means that the fields are better. The finding is stable if, in every reading, the difference is within 0.02 V of that of the main column, its interval excludes zero exactly when the interval of the main column does, and the rank correlation between the potentials of two columns is at least 0.99.
+
+| Kind | Free-energy column | Design | Rank correlation with the main column | Standard deviation of the change of the potential, V | Difference, V | Interval, V | Interval excludes zero |
+|---|---|---|---:|---:|---:|---|---|
+| reduction | shifted_rrho_eV | families held out | 1.0000 | 0.005 | -0.032 | -0.058 to -0.003 | yes |
+| reduction | quasi_rrho_eV (main) | families held out | 1.0000 | 0.000 | -0.032 | -0.058 to -0.003 | yes |
+| reduction | shifted_rrho_eV | formulae held out | 1.0000 | 0.005 | 0.074 | 0.044 to 0.101 | yes |
+| reduction | quasi_rrho_eV (main) | formulae held out | 1.0000 | 0.000 | 0.074 | 0.044 to 0.100 | yes |
+| reduction | eV | families held out | 0.9999 | 0.016 | -0.031 | -0.058 to -0.002 | yes |
+| reduction | quasi_rrho_eV (main) | families held out | 1.0000 | 0.000 | -0.032 | -0.058 to -0.003 | yes |
+| reduction | eV | formulae held out | 0.9999 | 0.016 | 0.069 | 0.039 to 0.096 | yes |
+| reduction | quasi_rrho_eV (main) | formulae held out | 1.0000 | 0.000 | 0.074 | 0.044 to 0.100 | yes |
+| oxidation | shifted_rrho_eV | families held out | 1.0000 | 0.005 | -0.067 | -0.103 to -0.035 | yes |
+| oxidation | quasi_rrho_eV (main) | families held out | 1.0000 | 0.000 | -0.066 | -0.103 to -0.035 | yes |
+| oxidation | shifted_rrho_eV | formulae held out | 1.0000 | 0.005 | 0.004 | -0.022 to 0.029 | no |
+| oxidation | quasi_rrho_eV (main) | formulae held out | 1.0000 | 0.000 | 0.004 | -0.022 to 0.029 | no |
+| oxidation | eV | families held out | 1.0000 | 0.015 | -0.065 | -0.101 to -0.033 | yes |
+| oxidation | quasi_rrho_eV (main) | families held out | 1.0000 | 0.000 | -0.066 | -0.103 to -0.035 | yes |
+| oxidation | eV | formulae held out | 1.0000 | 0.015 | 0.004 | -0.022 to 0.029 | no |
+| oxidation | quasi_rrho_eV (main) | formulae held out | 1.0000 | 0.000 | 0.004 | -0.022 to 0.029 | no |
+
+The finding is stable: yes
 

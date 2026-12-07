@@ -198,3 +198,80 @@ def test_the_split_over_the_atoms_adds_up_to_the_prediction_of_the_fold(normaliz
         for i, contrib in RI.split_fit(f, meta, mols).items():
             assert contrib.shape == (len(mols[i].coords),)
             assert f["mean"] + contrib.sum() == pytest.approx(fit["predicted"][i], abs=1e-8)
+
+
+# ------------------------------------------------------------- the lithium-coordinated sub-series
+def _li_species():
+    """Ethylene carbonate with one lithium atom bonded to its carbonyl oxygen atom (index 1)."""
+    return {"species": EC[0] + ["Li"], "bonds": EC[1] + [[1, 10]]}
+
+
+def _row(sid, charge, species, bonds, has_li):
+    return {"id": sid, "charge": charge, "has_li": has_li, "key": RI.graph_key(species, bonds),
+            "formula": RI.graph_key(species, bonds).split(":")[0], "E": 1.0, "family": "carbonate"}
+
+
+def test_the_lithium_atoms_are_removed_and_the_bonds_renumbered():
+    li = _li_species()
+    # put the lithium atom first, so that every other index moves
+    sp, bonds = renumber(li["species"], li["bonds"], [1 + i for i in range(10)] + [0])
+    el, bd, n_li = RI.strip_lithium({"species": sp, "bonds": bonds})
+    assert n_li == 1 and len(el) == 10 and "Li" not in el
+    assert all(0 <= a < 10 and 0 <= b < 10 for a, b in bd)
+    assert RI.graph_key(el, bd) == RI.graph_key(*EC)
+
+
+def test_a_lithium_species_is_matched_to_its_free_molecule_at_the_charge_lowered_by_the_lithium(
+        monkeypatch):
+    li = _li_species()
+    rows = [_row("li", 1, li["species"], li["bonds"], True),
+            _row("free", 0, EC[0], EC[1], False),
+            _row("wrong_charge", 1, EC[0], EC[1], False)]       # the same graph at charge +1
+    species = {"li": li, "free": {"species": EC[0], "bonds": EC[1]}}
+    monkeypatch.setattr(RI, "kind_rows", lambda kind: rows)
+    monkeypatch.setattr(RI, "_load_series", lambda: ([], species, {}))
+    got = RI.lithium_pairs("reduction")
+    assert [(a["id"], b["id"]) for a, b in got] == [("li", "free")]
+
+
+def test_a_lithium_species_without_a_free_molecule_in_the_series_is_left_out(monkeypatch):
+    li = _li_species()
+    monkeypatch.setattr(RI, "kind_rows", lambda kind: [_row("li", 1, li["species"], li["bonds"], True)])
+    monkeypatch.setattr(RI, "_load_series", lambda: ([], {"li": li}, {}))
+    assert RI.lithium_pairs("oxidation") == []
+
+
+def test_the_comparisons_of_the_sub_series_name_models_that_are_fitted():
+    for _, ref, model in RI.LITHIUM_COMPARISONS:
+        assert ref in RI.LITHIUM_MODELS and model in RI.LITHIUM_MODELS
+    gate = RI.LITHIUM_COMPARISONS[0]
+    assert gate[1].endswith("free molecule") and gate[2].endswith("lithium species")
+    assert gate[1].split(",")[0] == gate[2].split(",")[0]       # the same model on both sides
+
+
+# ------------------------------------------------------------ the other free-energy columns
+def _columns(delta=0.005, excludes=True, rank=0.9999):
+    one = {"mean": -0.03, "low": -0.06, "high": -0.001, "excludes_zero": True}
+    design = {"mean": -0.03 + delta, "low": -0.06, "high": -0.001, "excludes_zero": excludes,
+              "main": one}
+    return {c: {"rank_with_main": rank, "designs": {"families": design, "formulae": design}}
+            for c in RI.OTHER_FREE_ENERGIES}
+
+
+def test_the_finding_is_stable_when_every_reading_stays_close_to_the_main_column():
+    rep = {k: {"columns": _columns()} for k in ("reduction", "oxidation")}
+    assert RI.columns_stable(rep) is True
+
+
+@pytest.mark.parametrize("change", [{"delta": 0.03}, {"excludes": False}, {"rank": 0.98}])
+def test_the_finding_is_not_stable_when_one_condition_fails(change):
+    rep = {"reduction": {"columns": _columns()}, "oxidation": {"columns": _columns(**change)}}
+    assert RI.columns_stable(rep) is False
+
+
+def test_a_missing_reading_gives_no_verdict():
+    rep = {"reduction": {"columns": _columns()}, "oxidation": {}}
+    assert RI.columns_stable(rep) is None
+    cols = _columns()
+    del cols[RI.OTHER_FREE_ENERGIES[1]]
+    assert RI.columns_stable({"reduction": {"columns": cols}, "oxidation": {"columns": cols}}) is None
