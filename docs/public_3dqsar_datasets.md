@@ -726,3 +726,17 @@ text and was used.
 Download the supplementary table of one of the papers above (a file of unknown size, which needs
 the permission of the user), match its MOF names to the CIF files of the CoRE MOF 2019 set that
 item NT10 reads, and look first for MOFs and drugs that appear in more than one source.
+
+### The 143-MOF table was read (7 December 2026)
+
+The supplement of the simulated screening (Melle et al., Adv. Mater. 2025, CC BY 4.0) was
+downloaded from Europe PMC (a 9 MB archive; the table is the file `ADMA-37-2412757-s002.csv`).
+It lists 143 MOFs by CSD reference code or common name, with three pore sizes from Zeo++ and the
+calculated loading of gemcitabine, paclitaxel and SN-38 in mg/g. The loadings are zero for 36,
+61 and 43 MOFs (gemcitabine, paclitaxel, SN-38), where the drug does not fit.
+
+The structures came from the Cambridge Structural Database, which is not public. Matching the
+reference codes to the CoRE MOF 2019 list of 12,020 structures (Zenodo 3370144, CC BY 4.0) finds
+17 of the 143. The methane set of item NT10 holds 12 of these. This is too few for a test. The
+CoRE MOF 2024 file that was fetched (Zenodo 15055758, `ASR_data_SI_20250204.csv`) is a list of
+1,372 structures from one paper and does not show the full coverage of that release.

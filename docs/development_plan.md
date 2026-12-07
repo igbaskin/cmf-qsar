@@ -8017,6 +8017,22 @@ the numbers above; on a series of hosts, the five-field aligned model.
   downloaded (a file the user must allow) and the names of its MOFs are matched to the CIF files
   of the CoRE MOF set that item NT10 already reads. A simulated loading (a Monte Carlo
   calculation on CoRE MOF) would be a label of another kind, as in NT10.
+  **Second data search, 7 December 2026: the 143-MOF table was read, but too few of its structures
+  are public, so no benchmark was run and the item stays open.** The table is the supplement of
+  Melle et al., Adv. Mater. 2025 (CC BY 4.0, file `ADMA-37-2412757-s002.csv`, 9 MB archive from
+  Europe PMC). For 143 MOFs it gives the CSD reference code, three pore sizes from Zeo++, and the
+  loading of gemcitabine, paclitaxel and SN-38 in mg/g. The loadings are calculated (Monte Carlo
+  with RASPA, rigid framework, EQeq charges, 1 bar), not measured. They are zero for 36 to 61
+  MOFs, depending on the drug, because the drug does not fit. The structures were taken from the
+  Cambridge Structural Database, which is not public. Only 17 of the 143 reference codes are in
+  CoRE MOF 2019 (the 12,020 structures of the "ASR" list, Zenodo 3370144), and the methane set of
+  item NT10 holds 12 of them. A model on 17 rows cannot decide anything, so the gate was not
+  written. The newer CoRE MOF 2024 list that was fetched (Zenodo 15055758, `ASR_data_SI_20250204.csv`)
+  holds only 1,372 rows from one paper and does not show the coverage. What would reopen the item:
+  a structure source for at least about 100 of the 143 codes (the full CoRE MOF 2024 or 2025
+  lists, not yet read), or a measured set that comes with structures. The label would still be
+  computed, so the test would be of the NT10 kind, and the pore sizes of the table are the
+  geometry baseline that any field must exceed.
 
 **What this does not cover.** Carriers without a defined atomic structure: liposomes, micelles,
 polymer nanoparticles and dendrimers have no host geometry. Partition into such a carrier can be
