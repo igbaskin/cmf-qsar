@@ -1,6 +1,6 @@
 {
- "commit": "c53072f85ebb7c84c910a3e2d21c12592946067b",
- "created": "2026-12-07T05:25:37",
+ "commit": "0cdf16ed634ec6873b8c4a246b63625b074741e2",
+ "created": "2026-12-07T14:45:02",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4738,11 +4738,17 @@
   "benchmarks/results/interactions/table.md": "f0883e77543d4fd6b81317956f5bf01989f495ae80cfcd2ca4a63c55f89e8e65",
   "benchmarks/results/interphase/cofield_oxidation.json": "9d3f22913d37ee87b0cf3710d862b29e8893c3b2df162391d7551ecf51744654",
   "benchmarks/results/interphase/cofield_reduction.json": "a1c1a23e02c11f3d2215272d8895c983f15fda2fde5995fac57c9e2da8f56de5",
+  "benchmarks/results/interphase/lithium_oxidation.json": "be1279169e69847a993f47c48ccdb024c6a4ad191f07a6fcba7a006c9bb5af98",
+  "benchmarks/results/interphase/lithium_reduction.json": "16db101fb31f04f88549089942c6480d6841fd30b63022cf9ee6605a3357b335",
   "benchmarks/results/interphase/models_oxidation.json": "e57d7e2724515b0fa209198acae0cd23eafa41de5253b3d11e5532a5f95eff9f",
+  "benchmarks/results/interphase/models_oxidation_eV.json": "8562ca310d801de5e1acba6d1c75ea3d9f95de31334578013d4e099b27167d3d",
+  "benchmarks/results/interphase/models_oxidation_shifted_rrho_eV.json": "46aab2a5b0fa2b4553b189899d9ea49fcf9fc4938047e814894b2a9bf95f2efc",
   "benchmarks/results/interphase/models_reduction.json": "db4764fbb0a4e4a84c86931dcccba0126700da28d10d1eeb8971079e34f7bdc4",
-  "benchmarks/results/interphase/report.json": "41824a86b36ecdd365d44dcdbbaacf89e784d2e3ebd2da617380accf558e27ef",
+  "benchmarks/results/interphase/models_reduction_eV.json": "0a119d4579fa54b023d99c5eeaab373d754f3a50976c1bffdfd9dd67ec064872",
+  "benchmarks/results/interphase/models_reduction_shifted_rrho_eV.json": "745a48e14abc28a318bc49cc0b6ce67d9ef16bed86ea9c3fe992fc17b9f8efaa",
+  "benchmarks/results/interphase/report.json": "5fcaa7361b233015c0c69a4e66772ac395a4f7230673f139d561fbbd5efbe257",
   "benchmarks/results/interphase/series.json": "00ab860d9ec4841d2678b95476e63d1b680f6704d3c8f727db626b8414d2ea7d",
-  "benchmarks/results/interphase/table.md": "0d87bc8458db862c2d441f8040944f7b6b346ac390416b253d92846f41c321c7",
+  "benchmarks/results/interphase/table.md": "f393512471da309550903e5a87e5017d77cb118e56307241f1df2ce37aaff35b",
   "benchmarks/results/jarvis2d/exfoliation_all-crystal-bg-gauss.json": "c3564fefd3e86e7fd648442721c35eddbac57810d1497c114c1824b11bf08712",
   "benchmarks/results/jarvis2d/exfoliation_all-crystal-bg.json": "cf2e8670c689d741ea425b8060d9618f7400343f72de36fd37d5408966d1d7a2",
   "benchmarks/results/jarvis2d/exfoliation_all-layer-bg-gauss.json": "d989c59618e23ceaaf0ebd3455e585faa0acdb53d69e82f243c2eb08e73c1e9c",
