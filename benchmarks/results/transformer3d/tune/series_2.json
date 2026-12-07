@@ -1,0 +1,1 @@
+{"set": "DHFR", "config": {"dim": 64, "dropout": 0.0, "layers": 2}, "valid_mae": 0.6810581037172209, "epochs_run": 184, "best_epoch": 123, "seconds": 19.029359102249146, "weights": 78289}

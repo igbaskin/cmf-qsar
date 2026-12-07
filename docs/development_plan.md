@@ -8902,6 +8902,42 @@ CMF they keep: the closed-form kernel, the co-field and the exact Shapley values
   with no superposition, is ND3. It gives up the co-field and the exact Shapley values, which
   is why "What is not planned" excludes it as the model, and it is data-hungry. It makes sense
   only on large sets such as COMPAS-1.
+  **Done 7 December 2026; the gate is met.** `cmfqsar/transformer3d.py` is a transformer on the
+  atoms: an embedding of the element, pre-norm attention layers (8 heads) whose scores are biased
+  by the distance between two atoms (32 Gaussian bumps from 0 to 12 Å, then a linear layer), and the
+  mean over the atoms of one number per atom as the prediction. It is invariant to a rotation, a
+  shift and the order of the atoms, not equivariant: a scalar target does not need directions, and
+  this is a stated limit. The split over the atoms is additive, not a Shapley value, and there is no
+  co-field. A second network, "bond paths", gets the number of bonds on the shortest path in place of
+  the distance and never sees a coordinate; it tests what the 3D geometry adds. Tests (9): invariance
+  to a rotation and shift, to the order of the atoms and to padding, the prediction equals the mean
+  of the atom numbers, each network reads only what it is built to read, a toy task (a share of
+  carbon weighted by distance) that the elements alone cannot give and the distance network learns,
+  a cut training part, and the packing of RDKit molecules. `benchmarks/run_transformer3d.py` used the
+  splits of ND1 and ND14a: COMPAS-1D (five splits) and the eight Sutherland series (ten splits each).
+  The sizes were chosen on the validation molecules of the first split (COMPAS-1D width 64, 4 layers;
+  series width 32, 2 layers, dropout 0.1). The gate, named before any training: the transformer with
+  3D distances against ND14a "learned, with neighbours, layer", smaller absolute error on COMPAS-1D
+  with an interval of the paired difference that excludes zero and a smaller mean error on all five
+  splits. **Result.** 0.0321 ± 0.0062 eV against 0.0570 ± 0.0033; the difference is -0.0249 eV
+  (95 % interval -0.0263 to -0.0234) and the transformer is lower on every split, so the gate is met.
+  It is not the best model of the set: the CMF vector with a message-passing network of ND1 has
+  0.0294 eV (the transformer is +0.0028 higher, +0.0018 to +0.0039), and it is 0.0031 eV below the
+  device network of ND1 (-0.0042 to -0.0019). The 3D distances add nothing that can be shown: the
+  bond-path network has a lower error (0.0263 eV; +0.0058 for the 3D network, +0.0047 to +0.0069)
+  on all five splits, but a second start of the first split differs by 0.0111 eV (0.0091 to 0.0132),
+  more than that difference. Learning curve on the first split (one training for each size, 3D
+  distances): 0.2045 eV at 250 training molecules, 0.1320 at 500, 0.0804 at 1,000, 0.0550 at 2,000,
+  0.0412 at 4,000, 0.0247 at 6,074; the value of the field model (0.0559) is reached at 2,000
+  molecules, the device network of ND1 (0.0384) only at 6,074. On the eight Sutherland series (66 to
+  361 molecules; not part of the gate) the mean test R2 is 0.056 (bond paths -0.011) against 0.452
+  for ND14a, and the field model has the smaller error in 7 of 8 with an interval that excludes
+  zero (BZR is level); four series have a negative test R2. So the plan's remark is confirmed: the
+  transformer makes sense only on a large set, and the field model keeps the small sets and the
+  co-field. Rule 5 applies: the module stays as a research tool, and "a neural network as the
+  model" stays outside what the program builds on. Not tested: an equivariant network, more than
+  one training for each size and split (the sizes were chosen from single trainings that range from
+  0.025 to 0.078 eV on validation), and sets other than COMPAS-1D.
 
 Options ND4a to ND4c still need superposed molecules; only ND4d removes that requirement.
 
@@ -9212,6 +9248,7 @@ ND4b is done (3 December 2026; its gate is not met).
 ND4c is done (3 December 2026; its gate is not met).
 ND9 is done (3 December 2026; its gate is not met).
 ND10 is done (4 December 2026; its gate is not met).
+ND4d is done (7 December 2026; its gate is met).
 ND8 to ND10 wait for the larger sets and for the ND4a gate.
 
 **ND11 to ND13. Normalizing flows (30 October 2026).** A normalizing flow is an invertible
@@ -11572,14 +11609,14 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 7 | SC8 |
 | H. Physical organic | 10 | 10 | -- |
-| H. Deep learning | 19 | 17 | ND3, ND4d |
+| H. Deep learning | 19 | 18 | ND3 |
 | H. Multiscale modelling | 9 | 9 | -- |
 | H. Spectroscopy | 6 | 2 | SP1 (partly), SP4 (partly), SP5 (partly), SP6 (partly) |
 | H. Protein physics | 6 | 6 | -- |
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 174 finished, 10 partly, 4 open.**
+**188 items: 175 finished, 10 partly, 3 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

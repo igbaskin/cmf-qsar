@@ -3224,6 +3224,22 @@ to be known to about 10 mV (95 mV in one film model), and the best computed erro
 parameter that tolerates a factor of 100 is the rate of the reaction in a film model that loses 55 to
 93 % of the capacity, which is not a plausible cell.
 
+### A transformer on the atoms
+
+Plan item ND4d (`cmfqsar/transformer3d.py`, `benchmarks/run_transformer3d.py`): can a network that
+reads atoms directly, with no superposition and no co-field, beat the best field model? The network
+is a transformer whose attention is biased by the distances between atoms, and its prediction is the
+mean of one number per atom. It is tested on COMPAS-1D (five splits) and the eight Sutherland series
+(ten splits each), with the splits and the test molecules of items ND1 and ND14a. **The gate is
+met.** On COMPAS-1D the transformer has an error of 0.0321 eV, against 0.0570 eV for the best field
+model (difference -0.0249 eV, 95 % interval -0.0263 to -0.0234, and lower on all five splits). The
+CMF vector with a message-passing network of item ND1 is still lower (0.0294 eV). A copy that never
+sees a coordinate has a slightly lower error (0.0263 eV), and one training changes by 0.011 eV by
+chance, so the 3D distances add nothing that can be shown. The network needs about 2,000 training
+molecules to match the field model, and on the eight Sutherland series (66 to 361 molecules) it is
+worse than the field model in seven (mean test R2 0.056 against 0.452). It gives only an additive
+split over the atoms, not Shapley values. It stays a research tool.
+
 ### A target that belongs to an atom
 
 A field is built from a property every atom has; a **target** of that shape is a different object,

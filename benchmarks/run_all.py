@@ -1931,6 +1931,25 @@ def registry() -> List[Benchmark]:
                                        # COMPAS-1D splits, with the reading stage about 100
                   report=lambda: _mod("run_probetokens").write_table(),
                   tables=["probetokens/table.md"]),
+        Benchmark("transformer3d",
+                  "a transformer on the atoms without superposition (plan item ND4d): the "
+                  "elements and the distances between atoms, with the distances as a bias of "
+                  "the attention, and the mean of one number per atom as the prediction; "
+                  "against the best field model of plan item ND14a, the device network of "
+                  "plan item ND1, a copy of the transformer that reads bond paths and no "
+                  "coordinates, and a second training with another start, on COMPAS-1D "
+                  "(five splits) and the eight Sutherland sets (ten splits), with a "
+                  "learning curve from 250 to 4,000 training molecules (needs PyTorch, "
+                  "RDKit and the result files of the featuriser and amplitudes benchmarks; "
+                  "the minutes are with a GPU that was shared with other programs)",
+                  "run_transformer3d.py", "transformer3d",
+                  compute=[["--stage", "pack"], ["--stage", "tune"], ["--stage", "train"],
+                           ["--stage", "curve"]],
+                  minutes="460",       # measured: 110 the choice of the sizes (four trainings
+                                       # at once), 265 the five COMPAS-1D splits (five at
+                                       # once), 40 the Sutherland sets, 47 the learning curve
+                  report=lambda: _mod("run_transformer3d").write_table(),
+                  tables=["transformer3d/table.md"]),
         Benchmark("fielddiffusion",
                   "a pretrained 3D diffusion model (EDM, GEOM-Drugs weights) steered in its late "
                   "steps by the gradient of the activity that a fitted CMF model predicts "

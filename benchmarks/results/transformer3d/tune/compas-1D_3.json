@@ -1,0 +1,1 @@
+{"set": "compas-1D", "config": {"dim": 128, "layers": 4}, "valid_mae": 0.04315592920784347, "epochs_run": 263, "best_epoch": 202, "seconds": 4242.810325860977, "weights": 560801}

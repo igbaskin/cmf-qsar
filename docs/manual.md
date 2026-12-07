@@ -23470,6 +23470,136 @@ python benchmarks/run_ageing.py --workers 6    # 99 minutes with six cells at on
 python benchmarks/run_ageing.py --report       # rebuild the table from the stored runs
 ```
 
+## A transformer on the atoms, without superposition: how much does the co-field add?
+
+Every model of this manual so far reads a molecule through fields on a shared frame, so the
+molecules must be superposed (aligned) first. Plan item ND4d took this requirement away. It
+trained a *transformer* on the atoms of each molecule. A transformer is a neural network in which
+every atom looks at all other atoms and weights them (this step is called *attention*), and this
+is repeated in several layers. The only inputs are the elements and the positions of the atoms.
+The question was: on a large set, does a network that reads atoms directly have a smaller error
+than the best field model, and what does it give up? The module is `cmfqsar.transformer3d`
+(PyTorch; a GPU is needed for the large runs). The benchmark is `benchmarks/run_transformer3d.py`.
+
+**How the network is built.** Each atom starts as a vector chosen by its element. In every layer,
+each atom attends to every other atom of the same molecule. The *distance* between two atoms
+changes the attention score: the distance is expanded in 32 Gaussian bumps between 0 and 12 Å,
+and a linear layer turns this into one number for each attention head (8 heads). The network
+therefore uses only distances, and its output does not change when the molecule is moved or
+turned. A test checks this (the change is below 1e-4 for a random rotation and shift), and
+another test checks that the order of the atoms does not matter. The prediction is the *mean over
+the atoms of one number per atom*. This split is additive, so it tells how much each atom
+contributes to the prediction. It is not a Shapley value (the exact share of each atom in the
+prediction) and it has no co-field.
+
+The network is invariant, not equivariant. An equivariant network also carries directions (for
+example the plan item named an equivariant transformer). For a target that is a single number,
+such as an orbital gap or an activity, the output does not need directions, so the plain
+invariant network was used. It is a limit of this item that no equivariant network was tried.
+
+**Two networks, to find what the 3D coordinates add.** The network named *3D distances* reads
+the distances in Å. A copy named *bond paths* never sees a coordinate; its attention bias is
+learned from the number of bonds on the shortest path between two atoms (0 to 32). The second
+one answers a question that the first cannot: whether the 3D geometry adds anything to the bond
+graph. A third training of the first network with another random start (*second start*, on the
+first split only) measures how much one training changes by chance.
+
+**What was fixed before any run.** The optimiser is AdamW (learning rate 1e-3, weight decay 1e-2)
+with a warm-up over 5 % of the epochs and a cosine decrease, the loss is the absolute error of
+the standardised target, at most 300 epochs, and the state with the best error on the validation
+molecules is kept (training stops after 60 epochs without improvement). The size was chosen on
+the validation molecules of the first split only, from four sizes (width 64 or 128, 2 or 4
+layers) on COMPAS-1D and four sizes (width 32 or 64, dropout 0 or 0.1) on the Sutherland series.
+The test molecules were not read for this choice. COMPAS-1D uses width 64 and 4 layers (145,761
+weights); the Sutherland series use width 32, 2 layers, dropout 0.1 (22,001 weights).
+
+**What was measured.** The sets, the splits and the test molecules are those of plan items ND1
+and ND14a: COMPAS-1D (8,678 polybenzenoid hydrocarbons, the gap between the highest occupied and
+the lowest unoccupied orbital in eV, five random splits) and the eight Sutherland series (ten
+splits each). The errors of the other models are copied from their result files, and the script
+checks that the test molecules are identical. The gate was written in the docstring of the script
+before any training: *the transformer with 3D distances must have a smaller error than the
+best field model of ND14a (learned amplitudes, with neighbours, with the Gaussian layer) on
+COMPAS-1D, with a 95 % bootstrap interval of the paired difference that excludes zero, and a
+smaller mean error on all five splits.* The paired bootstrap uses 2,000 draws and counts a
+molecule that is in the test part of several splits once. The Sutherland series are not part of
+the gate.
+
+| Model, COMPAS-1D | Test $R^2$ | Mean absolute error, eV |
+|---|---:|---:|
+| Transformer, 3D distances | 0.980 | 0.0321 ± 0.0062 |
+| Transformer, bond paths | 0.980 | 0.0263 ± 0.0059 |
+| Transformer, 3D distances, second start (first split only) | 0.983 | 0.0358 |
+| Field model of ND14a, learned amplitudes, with neighbours, with the layer | 0.962 | 0.0570 ± 0.0033 |
+| Field model of ND14a, learned amplitudes, with neighbours | 0.918 | 0.0854 ± 0.0030 |
+| ND1, device network (message passing) | 0.982 | 0.0353 ± 0.0020 |
+| ND1, CMF vector with collectors, message-passing network | 0.987 | 0.0294 ± 0.0015 |
+
+* **The gate is met.** The transformer with 3D distances against the best field model of ND14a:
+  −0.0249 eV (95 % interval −0.0263 to −0.0234), a 44 % lower error. All five splits agree
+  (0.0247, 0.0274, 0.0329, 0.0426 and 0.0327 eV, against a mean of 0.0570 for the field model).
+  Against the field model without the layer the difference is −0.0530 eV (−0.0552 to −0.0508).
+* **It is not the best model on this set.** The CMF vector with collectors and a
+  message-passing network (plan item ND1) has a lower error: the transformer is 0.0028 eV higher
+  (0.0018 to 0.0039). The transformer is 0.0031 eV lower than the device network of ND1 (−0.0042
+  to −0.0019).
+* **The 3D coordinates do not help.** The network that never sees a coordinate has a lower error
+  than the network with 3D distances on all five splits: the mean error of the 3D network is
+  higher by 0.0058 eV (0.0047 to 0.0069). This interval
+  covers the choice of the test molecules only. It does not cover the change of one training by
+  chance, which is larger: the second start of the first split has an error 0.0111 eV higher than
+  the first start (0.0091 to 0.0132). So the sign of the difference between 3D and bond paths
+  cannot be trusted from five splits with one training each. The safe statement is that the
+  distances add nothing that can be shown on these molecules. A likely reason is that the
+  molecules of COMPAS-1D are rigid, so the geometry follows from the bond graph (this was not tested).
+* **The network needs many molecules.** The learning curve is one training for each size on the
+  first split (a random part of its 6,074 training molecules):
+
+| Training molecules | 3D distances, eV | Bond paths, eV |
+|---:|---:|---:|
+| 250 | 0.2045 | 0.3042 |
+| 500 | 0.1320 | 0.3041 |
+| 1,000 | 0.0804 | 0.0865 |
+| 2,000 | 0.0550 | 0.0415 |
+| 4,000 | 0.0412 | 0.0312 |
+| 6,074 | 0.0247 | 0.0215 |
+
+  The field model with the layer, trained on all 6,074 molecules, has 0.0559 eV on this split.
+  The transformer with 3D distances reaches this value with 2,000 training molecules, and the
+  field model without the layer (0.0881 eV) with 1,000. The device network of ND1 (0.0384 eV) is
+  reached only with all 6,074. These are single trainings, so a size can be off by one step.
+* **On small sets the transformer fails.** On the eight Sutherland series (66 to 361
+  molecules) the mean test $R^2$ is 0.056 for the transformer with 3D distances and −0.011 for
+  the bond-path network, against 0.452 for the field model of ND14a. In seven of the eight
+  series the field model has the smaller error with an interval that excludes zero (the
+  difference is +0.13 to +0.67 in the unit of the activity); on BZR the two are level (+0.014,
+  interval −0.057 to +0.081). In four series (AChE, GPB, THER, THR) the transformer has a
+  negative test $R^2$, which is worse than predicting the mean. The 3D network has a lower error
+  than the bond-path network only on DHFR (−0.058, interval −0.114 to −0.004); on the other seven
+  series the interval includes zero.
+
+**What the item decides.** On a large set of rigid molecules a transformer on the atoms is a
+better regressor than the field model of this program, at a cost: it has no co-field, it gives
+only an additive split over the atoms and not Shapley values, it needs about 2,000 or more
+training molecules, and a training of COMPAS-1D took 6,381 seconds on average on a GPU shared
+with other programs. On the sets that are typical for the use of this program (tens to hundreds
+of molecules) the field model is far better. The transformer is therefore not a replacement
+for the field model, and the plan keeps "a neural network as the model" outside the program. The
+module stays as a research tool, and nothing is built on it (rule 5 of the plan).
+
+**What is not shown.** An equivariant network was not tried. The sizes were chosen from single
+trainings on the first split, and the validation errors of the four COMPAS-1D sizes range from
+0.025 to 0.078 eV, so the choice is noisy. Each model was trained once for each split, except
+the second start. The learning curve has one training for each size.
+
+```bash
+python benchmarks/run_transformer3d.py --stage pack     # read the molecules once
+python benchmarks/run_transformer3d.py --stage tune     # the four sizes, on the first split
+python benchmarks/run_transformer3d.py --stage train    # all splits (a GPU: about 5 hours)
+python benchmarks/run_transformer3d.py --stage curve    # the learning curve
+python benchmarks/run_transformer3d.py --report         # rebuild the table from the stored runs
+```
+
 ## Docking
 
 *Tools → Dock into the pocket…* places the conformations of a molecule in the site by rigid-body

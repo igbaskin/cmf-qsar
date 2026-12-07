@@ -1173,7 +1173,14 @@ loss for crystal conformations (one seed, one conformer generator). This holds f
 training. With each protein held out the gain is smaller (70 % to 76 %, below the 86 % of the
 substructure superposition), and a pre-registered test is not met. The confidence head of the network
 ranks failing poses of a new protein poorly (AUROC 0.68); four signals rank them better (0.79 to
-0.87), but a pre-registered routing test is not met. The comparison with the
+0.87), but a pre-registered routing test is not met. ND4d was measured on 7 December 2026 (`results/transformer3d/`): a transformer on the atoms, with no
+superposition, has an error of 0.0321 eV on COMPAS-1D against 0.0570 eV for the best field model of ND14a
+(difference -0.0249 eV, interval -0.0263 to -0.0234, lower on all five splits), and the gate is met. The
+CMF vector with a message-passing network of ND1 is still lower (0.0294 eV), a copy of the transformer that
+never sees a coordinate is not worse (0.0263 eV), and one training changes by 0.011 eV by chance, so the
+3D distances add nothing that can be shown. The network needs about 2,000 training molecules to match the
+field model, and on the eight Sutherland series (66 to 361 molecules) it is worse than the field model in
+seven (mean test R2 0.056 against 0.452). It gives no co-field and no Shapley values. The comparison with the
 published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series
