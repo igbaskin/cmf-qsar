@@ -33,6 +33,9 @@ dependencies = [
     # diagnosis and the topomer cores are wrong there.  2026.9.1 and the builds of
     # 2026.9.2 for Windows pass the tests.
     "rdkit>=2023.3,!=2026.9.2",
+    # 2026.9.3 has the same fault on macOS with arm64 (the CI run of 7 December 2026: nine tests of
+    # the chemotypes failed there, with "(acyclic)" for benzene); on Linux and Windows it passes.
+    "rdkit!=2026.9.3; sys_platform == 'darwin'",
     "joblib>=1.3",
 ]
 

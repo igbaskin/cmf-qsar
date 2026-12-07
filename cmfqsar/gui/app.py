@@ -2,7 +2,32 @@
 from __future__ import annotations
 
 import argparse
+import os
+import platform
 import sys
+
+
+def _use_egl_under_wsl() -> bool:
+    """Make the 3D view draw under WSL (Linux inside Windows), where it is otherwise black.
+
+    The window of WSL is shown by WSLg. There Qt takes its OpenGL context through GLX, while
+    PyOpenGL asks the same library for "the current context" and is told that there is none, so
+    pyqtgraph stops at the first mesh with "Attempt to retrieve context when no valid context".
+    With the EGL interface on both sides the meshes are drawn (checked on Ubuntu 24.04 in WSL2
+    with PySide6 6.12, 7 December 2026). The two settings are made only under WSL, only where
+    the user has not set them, and not for the offscreen platform. On another Linux desktop that
+    shows the same error, set ``QT_XCB_GL_INTEGRATION=xcb_egl`` and ``PYOPENGL_PLATFORM=egl``
+    before starting the application. Returns True when the settings were made.
+    """
+    if not sys.platform.startswith("linux"):
+        return False
+    if os.environ.get("QT_QPA_PLATFORM", "").lower() == "offscreen":
+        return False
+    if "WSL_DISTRO_NAME" not in os.environ and "microsoft" not in platform.release().lower():
+        return False
+    os.environ.setdefault("QT_XCB_GL_INTEGRATION", "xcb_egl")
+    os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
+    return True
 
 
 def main(argv=None):
@@ -15,6 +40,7 @@ def main(argv=None):
     p.add_argument("--autotest", default=None, metavar="PNG",
                    help="(development) build a model, compute co-fields, save a screenshot and quit")
     args = p.parse_args(argv)
+    _use_egl_under_wsl()                 # before Qt and PyOpenGL are loaded
 
     from PySide6.QtGui import QSurfaceFormat
     from PySide6.QtWidgets import QApplication

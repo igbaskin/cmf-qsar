@@ -94,6 +94,9 @@ def test_substitutions_of_one_position_share_a_row_of_the_expanded_kernel(draw):
 
 @pytest.fixture(scope="module")
 def one_domain():
+    # building a mutant needs OpenMM and PDBFixer, which are not in the pip extras of the package
+    pytest.importorskip("openmm")
+    pytest.importorskip("pdbfixer")
     return RM.site_contexts(("1O6X",))
 
 

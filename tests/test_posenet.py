@@ -573,6 +573,7 @@ def test_the_routing_sends_the_largest_signals_to_the_other_method(bench):
     assert r.sum() == 9 and not r[8]                                # only the budget (2 of 3) is sent
 
 
+@needs_torch
 def test_the_threshold_function_is_the_one_the_network_uses(bench, series):
     from cmfqsar import posenet as PN
     fs, _, _ = series

@@ -2522,6 +2522,16 @@ def rebuild_tables(quiet=True, baseline="disk"):
         except SystemExit as exc:          # a report with nothing to report says so and exits
             print(f"  {b.name}: {exc}")
             continue
+        except FileNotFoundError as exc:
+            # The cache folder is not in the repository. A report that reads an input from it
+            # cannot be rebuilt on a fresh checkout (a CI runner, a second machine). Its table
+            # is left as it is, and the line says so. Any other missing file is a fault.
+            parts = os.path.normpath(str(exc.filename or "")).split(os.sep)
+            if "cache" not in parts:
+                raise
+            print(f"  {b.name}: not rebuilt, an input from the cache is missing: "
+                  f"{_shown(str(exc.filename))}")
+            continue
         for t in b.tables:
             written.append(_r(t))
             if os.path.exists(_r(t)) and _norm(_read(_r(t))) != _norm(before[t]):

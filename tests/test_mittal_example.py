@@ -7,6 +7,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 from rdkit import Chem
 from rdkit.Chem import rdMolTransforms
 
@@ -24,20 +25,40 @@ SEED = 1000 + 363
 REFERENCE = "CN(Cc1cnc2nc(N)nc(N)c2n1)c1ccc(cc1)C(=O)O"
 
 
+#: the embedder gives other coordinates for the same seed in other RDKit versions, so the first
+#: embedding of the record is not always the faulty one that these tests repair
+NO_FAULT = ("this RDKit version embeds the molecule without the fault that the test repairs; "
+            "the repair is checked only where the fault occurs")
+
+
+def _first_embedding_is_faulty():
+    """True where the first embedding of the record fails the geometry check."""
+    saved, M.EMBED_TRIES = M.EMBED_TRIES, 1
+    try:
+        return geometry_faults(M.embed(SMILES, SEED)) != []
+    finally:
+        M.EMBED_TRIES = saved
+
+
 def _amine(mol):
     """(carbon, nitrogen, carbon) of the secondary amine between the two ring systems."""
     return mol.GetSubstructMatch(Chem.MolFromSmarts("c[NX3;H1][CH2]"))
 
 
 def test_the_first_embedding_of_the_record_has_a_linear_nitrogen(monkeypatch):
+    if not _first_embedding_is_faulty():
+        pytest.skip(NO_FAULT)
     monkeypatch.setattr(M, "EMBED_TRIES", 1)
     mol = M.embed(SMILES, SEED)
-    assert geometry_faults(mol) == ["bond N9-H31 1.35 A (1.32 of the covalent radii)"]
+    faults = geometry_faults(mol)       # the ratio, 1.32 or 1.33, differs a little between versions
+    assert len(faults) == 1 and faults[0].startswith("bond N9-H31 1.35 A (1.3")
     assert mol.GetProp("geometry_note").startswith("no embedding of 1 passes")
     assert rdMolTransforms.GetAngleDeg(mol.GetConformer(), *_amine(mol)) > 179.0
 
 
 def test_the_builder_embeds_it_again_and_says_so():
+    if not _first_embedding_is_faulty():
+        pytest.skip(NO_FAULT)
     mol = M.embed(SMILES, SEED)
     assert geometry_faults(mol) == []
     assert mol.GetProp("geometry_note").startswith(f"embedding seed + {M.SEED_STEP}")
@@ -48,6 +69,8 @@ def test_the_builder_embeds_it_again_and_says_so():
 
 def test_a_file_is_repaired_without_touching_its_other_records(tmp_path, monkeypatch):
     # a file of two records as the builder wrote it before the check existed
+    if not _first_embedding_is_faulty():
+        pytest.skip(NO_FAULT)
     monkeypatch.setattr(M, "EMBED_TRIES", 1)
     ref = M.embed(REFERENCE, 1000)
     bad = M.embed(SMILES, SEED)

@@ -7477,6 +7477,13 @@ location or the path, and xtb through `--xtb`, `XTB_EXE` or the path. The extra 
 pip install -r requirements-lock.txt && pip install --no-deps -e .
 ```
 
+The program is developed on Windows. It was also tested on Linux (Ubuntu 24.04 in WSL2: the whole
+test suite and the real window), and without a window on macOS, where the test suite runs on every
+push. On Linux the Qt window needs `libxcb-cursor0` and a few related libraries; under WSL the
+application sets the OpenGL variables that the 3D view needs by itself. The section *Windows,
+Linux and macOS* of the manual has the steps, the known faults and what was not checked (the
+macOS window).
+
 `CITATION.cff` carries the citation of the software and of the papers. Every release is
 archived at Zenodo. Cite [doi:10.5281/zenodo.24043660](https://doi.org/10.5281/zenodo.24043660), which always points
 at the newest version; version 1.0.0 alone is

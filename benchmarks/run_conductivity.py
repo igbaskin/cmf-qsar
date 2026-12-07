@@ -334,8 +334,8 @@ def report(results: str = RESULTS) -> str:
     m = c["mean_decades_off"]
     lines += ["",
               f"The interval holds the measured value for {c['inside']} of {c['structures']} "
-              f"structures. Mean distance in decades: forest {m["forest"]:.1f}, bond-valence "
-              f"landscape {m["bond_valence"]:.1f}, the mean of the other measured values "
+              f"structures. Mean distance in decades: forest {m['forest']:.1f}, bond-valence "
+              f"landscape {m['bond_valence']:.1f}, the mean of the other measured values "
               f"{m['mean_of_the_others']:.1f}.", "",
               "## What the deviation of a barrier does to the conductivity", "",
               "| Standard deviation of one barrier, eV | Width of the 95 % interval of log10 "

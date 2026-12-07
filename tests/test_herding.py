@@ -165,7 +165,9 @@ def test_pick_continues_from_molecules_already_made(tmp_path, capsys):
 
     from cmfqsar.cli import main
 
-    mols = [m for m in Chem.SDMolSupplier(GPB, removeHs=False)]
+    from cmfqsar.dataio import read_molecules
+
+    mols = read_molecules(GPB)[0]        # the reader repairs the one record newer RDKit refuses
     made, lib = os.path.join(str(tmp_path), "made.sdf"), os.path.join(str(tmp_path), "lib.sdf")
     with Chem.SDWriter(made) as w:
         for m in mols[:10]:

@@ -692,7 +692,8 @@ installs the library with RDKit (chemistry), scikit-image (marching cubes for th
 scikit-learn (the SVM solvers), NumPy, SciPy and joblib, and with the `gui` extra PySide6 (the
 interface) and pyqtgraph with PyOpenGL (the 3D view); it also puts the commands `cmf-app` and
 `cmf` on the path. The library alone, `pip install -e .`, needs no Qt. The program is pure Python
-and needs no compilation step; it has been used on Windows, Linux and macOS.
+and needs no compilation step. It is developed on Windows, tested on Linux (Ubuntu 24.04 in WSL2) and
+tested without a window on macOS; *Windows, Linux and macOS* below says what was checked on each.
 
 Further extras, only needed for particular work:
 
@@ -728,6 +729,69 @@ The command-line tool is `cmf` once installed and `python cmf_cli.py` from the c
 rest of this manual writes the latter, and the two are the same program.
 
 If the 3D view stays black, the OpenGL driver is the usual cause; see *When something goes wrong*.
+
+## Windows, Linux and macOS
+
+Plan item G5 asked on which systems the program works. The answer was measured on 7 December
+2026, and it is different for the three.
+
+**Windows** is where the program is developed. The test suite, the benchmarks and the window are
+used here every day.
+
+**Linux** was tested on Ubuntu 24.04 in WSL2 (Linux inside Windows), with Python 3.12, PySide6
+6.12 and the newest RDKit (2026.9.3). A new virtual environment was made from a clean `git clone`,
+so it had only what `pip install -e ".[gui,dev,crystals,docs]"` brings. The whole test suite ran
+there, and the real application window opened through WSLg (the display of WSL). Two things are
+needed on Linux:
+
+- *Qt libraries.* The Qt plug-in for the X window system needs `libxcb-cursor0` and a few related
+  libraries. On Ubuntu: `sudo apt install libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1
+  libxcb-shape0 libxcb-xkb1 libxkbcommon-x11-0 libxcb-render-util0 libxcb-image0`. Without them
+  the application stops with the message *Could not load the Qt platform plugin "xcb"*. Without
+  administrator rights, `apt-get download libxcb-cursor0` and `dpkg-deb -x` unpack the library
+  into a folder, and `LD_LIBRARY_PATH` points to it.
+- *The 3D view under WSL.* Before this check, the 3D view stayed black under WSLg: Qt drew
+  through the GLX interface, PyOpenGL asked for the current context, was told there was none, and
+  pyqtgraph stopped at the first mesh with the message *Attempt to retrieve context when no valid
+  context*. With the EGL interface on both sides the meshes are drawn. The application now sets
+  `QT_XCB_GL_INTEGRATION=xcb_egl` and `PYOPENGL_PLATFORM=egl` by itself when it runs under WSL,
+  unless you have set them. On another Linux desktop that shows the same message, set the two
+  variables before you start `cmf-app`.
+
+**macOS** was not available for a window test. The test suite runs on every push to GitHub on a
+macOS runner (Apple silicon, Python 3.10 and 3.13) with Qt's offscreen platform, which creates the
+window and runs the same steps without showing them. The window itself, its scaling on a Retina
+screen and its OpenGL context were not seen by anybody. Someone with a Mac can check them in about
+ten minutes: start `cmf-app examples/benzamides_synthetic.sdf --activity pActivity
+--test-fraction 0.25`, press *Build model* and *Compute co-field*, and see whether the 3D view
+shows the molecule and the lobes. One fault is known on macOS: RDKit 2026.9.2 and 2026.9.3 give an
+empty ring framework for every molecule on Apple silicon, so the chemotype groups come out wrong.
+`pyproject.toml` therefore excludes both on macOS, and the 2026.9.1 build passes.
+
+**What the first runs on other systems found.** The continuous integration had been failing on
+all three systems for several days: in the run of 7 December 2026 from 13 to 26 tests of about
+3,900 failed or stopped on each system. The causes were not the systems themselves. They were
+things that the repository does not hold, or newer versions of libraries:
+
+- Tests that need PyTorch or OpenMM, which are not pip extras of the package, now skip when the
+  package is not installed.
+- A benchmark script used a quotation mark inside an f-string, which Python 3.10 does not accept.
+  It is changed, and no other file has the same pattern.
+- The table check (`cmf benchmark --check`) stopped at a table whose input is in the cache
+  folder, which a fresh checkout does not have. It now says that the table was not rebuilt.
+- RDKit 2026.9 refuses one record of `examples/sutherland/GPB.sdf`, which has an aromatic bond
+  outside a ring, and the reader dropped it without a word, so a set of 66 molecules had 65. The
+  reader now reads such a bond as a single bond and prints a warning. A record that still cannot
+  be read is also reported, as it was not before.
+- Four tests of the repair of a faulty embedding need the embedder to give the faulty structure
+  for a fixed seed. RDKit does this in some versions only, so these tests skip where it does not,
+  and one of them no longer fixes the third digit of a bond ratio that differs between versions.
+- A test of the frame of triphenylene compared two frames that are mirror images of each other
+  to 1e-10 Å. The embedded molecule has its three-fold axis only to about 1e-5 Å, so rounding
+  picks one of the two, and on Windows with NumPy 2.5 it picked the other. The test now compares
+  the set of points to 1e-4 Å. The frame itself is not changed. A molecule with a three-fold axis
+  can therefore be placed as its mirror image on another machine; this is not yet resolved.
+
 
 ## A first model in five minutes
 
@@ -24803,8 +24867,11 @@ that lies apart in a plot, as before.
 **The 3D view is black, or the program will not start.** The viewer needs working OpenGL through
 PyOpenGL and pyqtgraph. On a remote desktop or in a virtual machine, software rendering is usually
 the fix (on Windows, a Mesa `opengl32.dll` beside the program; on Linux,
-`LIBGL_ALWAYS_SOFTWARE=1`). Everything except the 3D view works regardless, and the
-command-line tool needs no graphics at all.
+`LIBGL_ALWAYS_SOFTWARE=1`). Under WSL the application makes the EGL settings itself; on another
+Linux desktop that prints *Attempt to retrieve context when no valid context*, set
+`QT_XCB_GL_INTEGRATION=xcb_egl` and `PYOPENGL_PLATFORM=egl` (see *Windows, Linux and macOS*).
+Everything except the 3D view works regardless, and the command-line tool needs no graphics at
+all.
 
 **q² is high but the test predictions are poor.** Three usual causes, in order of frequency: the
 hyper-parameters were chosen on the same cross-validation you are quoting (run *External CV*); the

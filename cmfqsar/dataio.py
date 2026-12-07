@@ -319,6 +319,42 @@ class Dataset:
 # Reading
 # --------------------------------------------------------------------------- #
 
+def _read_record_again(path: str, k: int) -> Optional[Chem.Mol]:
+    """Read record `k` of an SD file once more, after RDKit refused it.
+
+    Some files mark a bond outside any ring as aromatic (bond type 4). RDKit versions up to 2026.3
+    accept this. From 2026.9 the valence check counts such a bond as 1.5 and rounds up, so a
+    carbon with one of these bonds is reported to have valence 5 and the record is dropped. The
+    bond is read here as a single bond, which is what a chain bond is, and the record is checked
+    again. A record that still fails is skipped, as before. Both cases are reported.
+    """
+    import warnings
+
+    raw = Chem.SDMolSupplier(path, removeHs=False, sanitize=False)[k]
+    if raw is not None:
+        Chem.FastFindRings(raw)
+        fixed = 0
+        for b in raw.GetBonds():
+            if b.GetBondType() == Chem.BondType.AROMATIC and not b.IsInRing():
+                b.SetBondType(Chem.BondType.SINGLE)
+                b.SetIsAromatic(False)
+                b.GetBeginAtom().SetIsAromatic(False)
+                b.GetEndAtom().SetIsAromatic(False)
+                fixed += 1
+        if fixed:
+            try:
+                Chem.SanitizeMol(raw)
+            except Exception:
+                raw = None
+            else:
+                warnings.warn(f"{path}: record {k + 1} has {fixed} aromatic bond(s) outside a ring; "
+                              f"read as single bond(s)", RuntimeWarning, stacklevel=3)
+                return raw
+    warnings.warn(f"{path}: record {k + 1} could not be read and was skipped",
+                  RuntimeWarning, stacklevel=3)
+    return None
+
+
 def _ensure_3d_with_hs(mol: Chem.Mol, add_hs: bool, seed: int = 42) -> Chem.Mol:
     """Add explicit hydrogens (with coordinates) and 3D coordinates when missing."""
     has_conf = mol.GetNumConformers() > 0 and mol.GetConformer().Is3D()
@@ -361,6 +397,8 @@ def read_molecules(path: str, add_hs: bool = True):
     if ext in (".sdf", ".sd", ".mol", ".mdl"):
         suppl = Chem.SDMolSupplier(path, removeHs=False, sanitize=True)
         for k, m in enumerate(suppl):
+            if m is None:
+                m = _read_record_again(path, k)
             if m is None:
                 continue
             m = _ensure_3d_with_hs(m, add_hs, seed=k)
