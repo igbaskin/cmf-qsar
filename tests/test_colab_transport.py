@@ -176,3 +176,30 @@ def test_the_notebook_is_valid_and_its_code_compiles():
     for name in ("DRIVE_FOLDER", "RUNS", "MAX_BOXES", "MAX_HOURS", "UNITS_PER_HOUR",
                  "END_RUNTIME_WHEN_DONE", "CUDA_VERSION"):
         assert name + " =" in first or name + "=" in first
+
+def test_the_long_list_has_the_18_boxes_that_were_not_diffusive_at_4_ns():
+    names = C.names_for("long")
+    assert len(names) == 18 and names == list(R.LONG_FORMULATION_NAMES)
+    assert len(set(names)) == 18
+
+
+def test_a_long_run_is_the_same_box_for_20_ns():
+    for source, name in zip(R.LONG_FORMULATION_SOURCES, R.LONG_FORMULATION_NAMES):
+        short, long = R.RUNS[source], R.RUNS[name]
+        assert name == "long_" + source
+        for key in ("molality", "solvents", "formulation"):
+            assert long[key] == short[key]
+        # only the length of the production and the interval of the stored centres change
+        changed = {k for k in long["settings"] if long["settings"][k] != short["settings"].get(k)}
+        assert changed == {"production_ps", "sample_ps"}
+        assert long["settings"]["production_ps"] == 20000.0 and long["settings"]["sample_ps"] == 2.0
+        assert "20 ns" in long["label"]
+        # a box of its own: the folder differs from that of the short run
+        assert R.run_dir(name, "x") != R.run_dir(source, "x")
+
+
+def test_a_long_box_is_not_taken_for_a_short_one_in_the_report():
+    # the report puts runs that it does not know into a table of its own; the long boxes are
+    # kept out of it until their own table exists
+    assert set(R.LONG_FORMULATION_NAMES).isdisjoint(R.REST_NAMES + R.FORMULATION_NAMES)
+    assert not set(R.LONG_FORMULATION_NAMES) & set(R.TEMPERATURE_RUNS.values())

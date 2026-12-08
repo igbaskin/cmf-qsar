@@ -124,7 +124,7 @@ import json
 import os
 import sys
 import time
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -313,6 +313,26 @@ for _row in alternating_by_conductivity([r for r in calisol_rows()
     RUNS[_name] = {"label": f"{_row['id']}, charges multiplied by 0.7, 1,000 solvent molecules",
                    "molality": _row["molality"], "solvents": dict(_row["solvents"]),
                    "formulation": _row["id"], "settings": dict(SERIES_SETTINGS)}
+#: the formulations whose box at 4 ns was not yet diffusive: the smaller exponent of the mean
+#: squared displacement of the two ions was below 0.8 (21 November 2026). One is at 0.9 mol/kg, the
+#: other 17 at 1.4 mol/kg or more. A 4 ns run overstates the coefficient there, so each of these
+#: boxes is run again for 20 ns, as the two boxes of :data:`LONG_RUNS` were.
+LONG_FORMULATION_SOURCES: Tuple[str, ...] = (
+    "form_DEC20_PC80_m2p373", "form_DEC40_PC60_m1p741", "form_DEC70_PC30",
+    "form_DMC70_EC30_m2p000", "form_DMC80_EC20_m2p000", "form_DMC90_EC10_m2p000",
+    "form_EC10_EMC90", "form_EC10_EMC90_m2p000", "form_EC20_EMC80_m2p000",
+    "form_EC30_EMC50_MA20_m1p992", "form_EC30_EMC60_MA10", "form_EC30_EMC60_MA10_m2p105",
+    "form_EC30_EMC70_m2p009", "form_EC40_EMC60_m1p574", "form_EC50_EMC50_m1p806",
+    "form_EC60_PC40_m2p102", "form_EMC100", "form_EMC100_m2p000")
+#: the 20 ns runs of those boxes: the same composition, concentration, seed and settings, and a
+#: production of 20 ns with the centres stored every 2 ps, as for the runs of :data:`LONG_RUNS`
+LONG_FORMULATION_NAMES: List[str] = []
+for _source in LONG_FORMULATION_SOURCES:
+    _name = "long_" + _source
+    LONG_FORMULATION_NAMES.append(_name)
+    RUNS[_name] = dict(RUNS[_source], label=RUNS[_source]["label"].split(",")[0] + ", 20 ns",
+                       settings=dict(RUNS[_source]["settings"], production_ps=20000.0,
+                                     sample_ps=2.0))
 #: the smaller box that has the charge factor and the concentration of one box of the series,
 #: and the key of that box of the series: two sizes at the factor that the series uses
 PAIR_SMALL = "scaled_07"
@@ -2212,7 +2232,7 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
     series_names = {n for names in CONCENTRATION_RUNS.values() for n in names}
     long_names = set(LONG_RUNS.values())
     form_names = set(FORMULATION_NAMES) | set(REST_NAMES)
-    temperature_names = set(TEMPERATURE_RUNS.values())
+    temperature_names = set(TEMPERATURE_RUNS.values()) | set(LONG_FORMULATION_NAMES)
     pilot = temperature_study(rows)
     series = [r for r in rows if r["run"] in series_names]
     longs = [r for r in rows if r["run"] in long_names]

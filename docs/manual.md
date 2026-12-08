@@ -21895,7 +21895,15 @@ on a Colab T4 on 20 November 2026: 13,218 atoms in 19.1 minutes at 354 ns/day, w
 had to be repaired first. OpenMM 8.3.1 needs CUDA 12.6 or higher, so the install cell pins
 `cuda-version` 12.6. Colab also sets a matplotlib backend that the separate environment does not
 have, so the notebook sets `MPLBACKEND=Agg`. The option `--runs rest` selects the 40
-formulations of the 62 that the transfer test did not take.
+formulations of the 62 that the transfer test did not take. The option `--runs long` selects 18
+runs of 20 ns (`long_` and the name of the formulation). They are the 18 formulations whose box
+was not yet diffusive after 4 ns (the smaller exponent of the mean squared displacement of the two
+ions below 0.8; 17 of them at 1.4 mol/kg or more). Each run has the composition, the
+concentration, the seed and the settings of its 4 ns box, and its centres are stored every 2 ps.
+The notebook uses this option by default. At the speed measured on the T4 a box takes about 1.5
+hours and 1.7 compute units, so the 18 boxes take about 27 hours and 31 units, in three sessions
+of at most 10 hours. The table of `run_diffusion.py` does not yet compare these runs with the 4 ns
+boxes; the box folders can be analysed with `--stage analyse`.
 
 ```bash
 python benchmarks/colab/make_bundle.py                 # the zip file to copy to Google Drive
