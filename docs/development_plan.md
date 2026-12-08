@@ -6437,6 +6437,32 @@ concentration was driven, and the stage counts only discharges that ended at the
   correction for the closed box is read; the 20 ns runs of the 17 boxes of high concentration
   only if a later step needs them (about 25 hours on this desktop, or about 30 compute units on
   Colab).
+  **The temperature pilot, measured 8 December 2026** (`benchmarks/run_diffusion.py`, stages
+  `simulate`, `analyse` and `temperature_cell`; 12 more tests in `tests/test_diffusion_runs.py`;
+  the manual under *A transport coefficient from a simulated electrolyte*). The plan asks for
+  the activation energy from runs at three temperatures. The box of the series (EC:EMC 3:7,
+  1.11 mol/kg, charges of the ions multiplied by 0.7, 1,000 solvent molecules) was run for 20 ns
+  at 253, 273 and 323 K, and the existing 20 ns box at 298 K was used as the fourth point. The
+  gate was written in the docstring before any box was analysed: the simulated activation
+  energy of the salt coefficient (with the measured thermodynamic factor at each temperature)
+  must lie within 2.6 kJ/mol of the measured one, the error that moves the coefficient at 273 K
+  by 10 % relative to 298 K; only temperatures at which both ions are diffusive (exponent of
+  the mean squared displacement 0.8 or more) count. *The gate is not met.* The coldest box is
+  not diffusive after 20 ns (exponent 0.80 rounded, below 0.8), so the activation energy is
+  read over 273, 298 and 323 K: 31.6 +/- 2.1 kJ/mol against 18.0 kJ/mol measured over the same
+  temperatures. The difference is 13.6 kJ/mol (95 % interval 9.5 to 17.6). The ratio of the
+  simulated coefficient to the measured one is 1.41 at 323 K, 1.07 at 298 K and 0.57 at 273 K,
+  so the simulation is too fast in the warm and too slow in the cold. The ions alone also have
+  a higher activation energy than the measured salt coefficient: 24.4 kJ/mol for the cation and
+  24.8 for the anion, so the measured thermodynamic factor is not the only cause. The cell
+  needs less: an error of the activation energy of 13.6 kJ/mol is outside what the cell
+  tolerates in every one of the six cold conditions except possibly 273 K at 1C, where the
+  search stops at 6 kJ/mol; at 273 K and 1.5C it tolerates -6.0 to 2.5, at 263 K and 1C -6.0 to
+  3.2, and in the three conditions where the electrolyte is exhausted only about 0.5 to 1.3.
+  So a label made at 298 K with the activation energy of this simulation cannot serve the cold
+  cells, and the level at 298 K cannot be moved to the cold by a single activation energy of
+  this force field. *Next:* the 20 ns re-runs of the 17 boxes of high concentration remain
+  open, and they matter less now: the cold error is larger than the concentration error.
 
 * **BT10. The cation transference number.** Two different quantities carry this name. The cell
   model reads the one counted against the motion of the solvent, which includes the correlated

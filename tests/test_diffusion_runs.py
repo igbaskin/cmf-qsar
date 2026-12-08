@@ -741,3 +741,131 @@ def test_the_report_adds_the_section_of_all_62_formulations():
     assert "**Bands of molality.**" in text
     # the table of the transfer test keeps its 22 compositions
     assert "Over 22 formulations" in text and "Over 62 formulations" in text
+
+
+# ------------------------------------------------------------------ the temperature pilot
+def _pilot_row(key, temperature, d_salt, measured, exponent=0.95, rel=0.02):
+    """A made-up analysed box of the temperature pilot. The cation and the anion have the same
+    coefficient and the same exponent, so the salt coefficient is that coefficient."""
+    d = d_salt
+    se = rel / R.START_FACTOR * d * np.sqrt(2.0) / 1.0         # gives a salt error near `rel`
+    return {"run": R.TEMPERATURE_RUNS[key], "temperature": temperature, "molarity": 1.0,
+            "whole": {"length_ps": 20000.0,
+                      "cation": {"d": d, "se": se, "exponent": exponent},
+                      "anion": {"d": d, "se": se, "exponent": exponent},
+                      "conductivity": {"sigma": 0.9, "se": 0.1}},
+            "salt_with_factor": d_salt, "ratio_with_factor": d_salt / measured,
+            "measured": {"diffusivity": measured, "conductivity": 0.9}}
+
+
+def _arrhenius_value(ea_kj, temperature, d0=1.0e-9):
+    return d0 * np.exp(-ea_kj * 1000.0 / (R.GAS_CONSTANT * temperature))
+
+
+TEMPS = {"t253": 253.15, "t273": 273.15, "t298": 298.15, "t323": 323.15}
+
+
+def _pilot(sim_ea, meas_ea=20.0, exponents=None, rel=0.02):
+    exponents = exponents or {}
+    return [_pilot_row(k, t, _arrhenius_value(sim_ea, t), _arrhenius_value(meas_ea, t),
+                       exponent=exponents.get(k, 0.95), rel=rel) for k, t in TEMPS.items()]
+
+
+def test_the_tolerance_of_the_activation_energy_moves_the_cold_coefficient_by_the_study_share():
+    tol = R.activation_tolerance_kj()
+    assert tol == pytest.approx(2.58, abs=0.01)
+    ratio = np.exp(tol * 1000.0 / R.GAS_CONSTANT * (1.0 / 273.15 - 1.0 / R.ROOM))
+    assert ratio == pytest.approx(1.0 + R.STUDY_UNCERTAINTY)
+
+
+def test_the_temperature_runs_are_registered_with_their_temperature_and_length():
+    assert R.TEMPERATURE_RUNS["t298"] == "conc_c1p1_long"
+    for key, kelvin in R.TEMPERATURES.items():
+        s = R.RUNS[R.TEMPERATURE_RUNS[key]]["settings"]
+        assert s["temperature"] == kelvin and s["production_ps"] == 20000.0
+        assert s["ion_charge_scale"] == 0.7 and s["n_solvent"] == 1000
+    assert sorted(R.TEMPERATURES.values()) == [253.15, 273.15, 323.15]
+
+
+def test_the_arrhenius_fit_finds_a_known_activation_energy():
+    t = np.array([253.15, 273.15, 298.15, 323.15])
+    v = _arrhenius_value(22.5, t)
+    fit = R.arrhenius(t, v, [0.02] * 4)
+    assert fit["activation_energy_kj"] == pytest.approx(22.5, abs=1e-6)
+    assert fit["se_kj"] > 0 and fit["n"] == 4
+
+
+def test_a_scatter_that_the_errors_do_not_explain_widens_the_standard_error():
+    t = np.array([253.15, 273.15, 298.15, 323.15])
+    v = _arrhenius_value(22.5, t) * np.array([1.0, 1.4, 0.7, 1.1])
+    plain = R.arrhenius(t, v, [0.02] * 4, residual_scale=False)
+    scaled = R.arrhenius(t, v, [0.02] * 4)
+    assert scaled["se_kj"] > 3.0 * plain["se_kj"]
+    assert scaled["activation_energy_kj"] == plain["activation_energy_kj"]
+
+
+def test_the_relative_error_of_the_salt_coefficient_follows_the_two_ions():
+    assert R.salt_relative_error(1.0, 0.0, 2.0, 0.0) == 0.0
+    # one ion much slower than the other: the salt coefficient follows the slower one
+    slow = R.salt_relative_error(1.0, 0.1, 100.0, 0.0, factor=1.0)
+    assert slow == pytest.approx(0.1, rel=0.02)
+    assert R.salt_relative_error(1.0, 0.1, 1.0, 0.1, factor=2.0) == pytest.approx(
+        2.0 * R.salt_relative_error(1.0, 0.1, 1.0, 0.1, factor=1.0))
+
+
+def test_the_gate_is_met_when_the_simulated_activation_energy_is_the_measured_one():
+    study = R.temperature_study(_pilot(sim_ea=20.5))
+    assert study["verdict"] == "met"
+    assert study["used"] == ["t253", "t273", "t298", "t323"]
+    assert study["difference_kj"] == pytest.approx(0.5, abs=1e-6)
+    lines = "\n".join(R.temperature_lines(study))
+    assert "**The gate is met.**" in lines
+
+
+def test_the_gate_is_not_met_when_the_interval_lies_outside_the_tolerance():
+    study = R.temperature_study(_pilot(sim_ea=29.0))
+    assert study["verdict"] == "not met"
+    assert study["interval_kj"][0] > study["tolerance_kj"]
+
+
+def test_the_gate_is_not_decided_when_the_interval_crosses_the_tolerance():
+    # a large error on each coefficient gives a wide interval around a small difference
+    study = R.temperature_study(_pilot(sim_ea=21.5, rel=0.4))
+    assert study["verdict"] == "not decided"
+
+
+def test_a_box_that_is_not_diffusive_is_left_out_of_the_fit():
+    study = R.temperature_study(_pilot(sim_ea=20.0, exponents={"t253": 0.6}))
+    assert study["used"] == ["t273", "t298", "t323"]
+    assert [p["diffusive"] for p in study["points"]] == [False, True, True, True]
+
+
+def test_nothing_is_read_with_fewer_than_three_diffusive_temperatures_or_without_298_k():
+    two = R.temperature_study(_pilot(sim_ea=20.0, exponents={"t253": 0.6, "t273": 0.6}))
+    assert two["verdict"] == "not read" and "simulated" not in two
+    no_room = R.temperature_study(_pilot(sim_ea=20.0, exponents={"t298": 0.5}))
+    assert no_room["verdict"] == "not read"
+    assert "No activation energy was read" in "\n".join(R.temperature_lines(two))
+    assert R.temperature_study([]) is None
+
+
+def test_the_tolerated_range_is_read_from_the_grid_by_interpolation():
+    grid = [-6.0, -4.0, -2.0, -1.0, 0.0, 1.0, 2.0, 4.0, 6.0]
+    change = [0.01 * g for g in grid]                  # 1 % of the capacity per kJ/mol
+    low, high = R.tolerated_range(grid, change, 0.05)
+    assert low == pytest.approx(-5.0) and high == pytest.approx(5.0)
+    # a band that is never left gives the end of the grid
+    assert R.tolerated_range(grid, [0.001 * g for g in grid], 0.05) == [-6.0, 6.0]
+    # a run that failed ends the range at the last point before it
+    change[7] = float("nan")
+    assert R.tolerated_range(grid, change, 0.05)[1] == pytest.approx(2.0)
+
+
+def test_the_table_has_the_temperature_section_with_the_cell_ranges():
+    rows = _pilot(sim_ea=20.5)
+    cell = {"share": 0.05, "conditions": [
+        {"temperature": 263.15, "rate": 1.5, "reference": 3.5, "tolerated_kj": [-1.2, 1.4]}]}
+    text = "\n".join(R.report_lines(rows, [], None, cell))
+    assert "## The temperature pilot" in text
+    assert "-1.2 to 1.4" in text and "**The gate is met.**" in text
+    assert text.count("| 253.15 |") >= 1

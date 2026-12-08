@@ -695,12 +695,15 @@ def registry() -> List[Benchmark]:
                   "what the cell tolerates: three factors on the charges of the ions, four "
                   "sizes of the box and three repeats of one box; then the six concentrations "
                   "of the measured study from two starts each, two runs of 20 ns, and the "
-                  "reference cell discharged with the simulated coefficient (the boxes are "
+                  "reference cell discharged with the simulated coefficient; and the "
+                  "temperature pilot, three boxes of 20 ns at 253, 273 and 323 K for the "
+                  "activation energy, with what an error of it costs the cold cells (the boxes are "
                   "simulated by the prepare step and are not in the repository; the analysis "
                   "reads their stored centres from benchmarks/cache/transport and needs pybamm "
                   "for the measured functions and for the cell)",
                   "run_diffusion.py", "diffusion",
-                  compute=[["--stage", "analyse"], ["--stage", "cell"]], needs="pybamm",
+                  compute=[["--stage", "analyse"], ["--stage", "cell"], ["--stage", "temperature_cell"]],
+                  needs="pybamm",
                   prepare=["run_diffusion.py --stage simulate"],
                   minutes="10",
                   report=lambda: _mod("run_diffusion").report(),

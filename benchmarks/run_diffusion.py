@@ -76,11 +76,40 @@ What is compared
 * The share of the current the cation would carry if every ion moved on its own, against the
   measured transference number, as a first look at item BT10.
 
+The temperature pilot (7 December 2026; the rule was fixed before any box was analysed)
+------------------------------------------------------------------------------------------
+Plan item BT9 asks for the activation energy of the salt diffusion coefficient, from runs at three
+temperatures, and the cold cells depend on it. The box of the series is run for 20 ns at 253.15,
+273.15 and 323.15 K (``temp_t253``, ``temp_t273``, ``temp_t323``). The box at 298.15 K is the
+20 ns run ``conc_c1p1_long``. At each temperature the quantity is the salt coefficient of an ideal
+solution multiplied by the measured thermodynamic factor at that temperature, as in gate (a), and
+the reference is the measured coefficient at the concentration of the box.
+
+* A temperature counts only if the smaller of the exponents of the two ions is 0.8 or more (the
+  limit of the concentration series). The activation energy is read over the temperatures that
+  count, and only if at least three do and 298 K is one of them. Otherwise nothing is read.
+* The activation energy is the slope of the logarithm of the coefficient against 1/T times -R,
+  from a straight line weighted with the relative error of each coefficient. That error is the
+  error over blocks, propagated to the salt coefficient, times 1.4 (the factor that three
+  repeats of one box gave). The standard error of the slope is multiplied by the square root of
+  the reduced chi-squared when that is above one. The measured activation energy is the slope
+  through the measured values of the same boxes, with the same weights.
+* **The gate:** the activation energy of the simulation differs from the measured one by no more
+  than 2.6 kJ/mol. This is the error that moves a coefficient at 273.15 K, relative to its value
+  at 298.15 K, by 10 %, the uncertainty with which gate (a) was read. The gate is met if the
+  95 % interval of the difference (1.96 standard errors) lies inside plus and minus that
+  tolerance, not met if it lies wholly outside, and not decided otherwise.
+* *What the cell needs* is read without a gate: the reference cell is run with the measured
+  coefficient multiplied by exp(-dEa/R (1/T - 1/298.15 K)), and the range of the error dEa that
+  keeps the capacity within 5 % is found for 273, 263 and 253 K at 1C and 1.5C (stage
+  ``temperature_cell``). As for gate (a), the gate is not changed after this is seen.
+
 Usage
 -----
     python benchmarks/run_diffusion.py --stage simulate    # needs the md environment and a GPU
     python benchmarks/run_diffusion.py --stage analyse     # numpy only; PyBaMM for the reference
     python benchmarks/run_diffusion.py --stage cell        # the series in the cell model; PyBaMM
+    python benchmarks/run_diffusion.py --stage temperature_cell   # the cold cells; PyBaMM
     python benchmarks/run_diffusion.py --report
 
 The simulation stage is run inside the environment that has OpenMM with a GPU platform, packmol
@@ -182,6 +211,19 @@ for _key, _name in LONG_RUNS.items():
         "label": f"{CONCENTRATIONS[_key]:g} mol/kg, 20 ns",
         "molality": CONCENTRATIONS[_key],
         "settings": dict(SERIES_SETTINGS, production_ps=20000.0, sample_ps=2.0)}
+#: the temperature pilot (7 December 2026): the box of the series (EC:EMC 3:7, 1.11 mol/kg, the
+#: charges of the ions multiplied by 0.7, 1,000 solvent molecules) run for 20 ns at three other
+#: temperatures. The fourth point is the 20 ns box at 298.15 K, ``conc_c1p1_long``. The coldest is
+#: below the 263 K where one activation energy stops describing the measured conductivity.
+TEMPERATURES: Dict[str, float] = {"t253": 253.15, "t273": 273.15, "t323": 323.15}
+TEMPERATURE_RUNS: Dict[str, str] = {"t298": "conc_c1p1_long"}
+for _key, _kelvin in TEMPERATURES.items():
+    TEMPERATURE_RUNS[_key] = f"temp_{_key}"
+    RUNS[f"temp_{_key}"] = {
+        "label": f"{MOLALITY:g} mol/kg at {_kelvin:g} K, 20 ns",
+        "molality": MOLALITY,
+        "settings": dict(SERIES_SETTINGS, temperature=_kelvin, production_ps=20000.0,
+                         sample_ps=2.0)}
 #: rule 2 on other solvents. CALiSol-23 holds the measured conductivity of 62 formulations of
 #: LiPF6 in 22 solvent compositions. One formulation of each composition is simulated with the
 #: settings of the series: the one whose molality is nearest to that of the reference cell, so
@@ -283,7 +325,7 @@ SIZE_RUNS = ("scaled_small", "scaled", "scaled_large", "scaled_huge")
 REPEATS = ("scaled", "scaled_seed2", "scaled_seed3")
 #: the lengths, in picoseconds, at which one run is read to see how its error falls
 LENGTHS = (500.0, 1000.0, 2000.0, 4000.0, 10000.0, 20000.0)
-STAGES = ("simulate", "analyse", "cell")
+STAGES = ("simulate", "analyse", "cell", "temperature_cell")
 #: the share of the capacity that the cell may move by, as in the tolerance stage
 CELL_SHARE = 0.05
 
@@ -988,6 +1030,274 @@ def cell_lines(cell: dict) -> List[str]:
         else f"{n}, at no rate" for n in names) + ".")
     w("")
     return out
+
+
+# --------------------------------------------------------------------------- #
+# The temperature pilot: the activation energy of the salt diffusion coefficient
+# --------------------------------------------------------------------------- #
+GAS_CONSTANT = 8.314462618                    # J / (mol K)
+#: a run counts as diffusive when the exponent of the mean squared displacement of both ions is at
+#: least this, the limit that the concentration series used
+TEMPERATURE_EXPONENT_MIN = 0.8
+#: the block error of one run is too small by this factor (three repeats of one box, BT9)
+START_FACTOR = 1.4
+#: the fewest diffusive temperatures with which an activation energy is read
+TEMPERATURE_MIN_POINTS = 3
+#: the temperature at which the tolerance of the activation energy is set
+COLD_REFERENCE = 273.15
+#: the error of the activation energy (simulated minus measured) that the cell is tested with, in
+#: kJ/mol, and the conditions: the cold conditions of the stress stage and 273 K at two rates
+ACTIVATION_GRID_KJ = (-6.0, -4.0, -2.0, -1.0, 0.0, 1.0, 2.0, 4.0, 6.0)
+CELL_TEMPERATURES = ((273.15, 1.0), (273.15, 1.5), (263.15, 1.0), (263.15, 1.5), (253.15, 1.0),
+                     (253.15, 1.5))
+
+
+def activation_tolerance_kj(share: float = STUDY_UNCERTAINTY,
+                            cold: float = COLD_REFERENCE) -> float:
+    """The error of an activation energy, in kJ/mol, that moves a coefficient at `cold` (relative
+    to its value at 298.15 K) by `share`: R ln(1 + share) / (1/cold - 1/298.15)."""
+    return float(GAS_CONSTANT * np.log1p(share) / (1.0 / cold - 1.0 / ROOM) / 1000.0)
+
+
+def arrhenius(temperatures: Sequence[float], values: Sequence[float],
+              relative_errors: Sequence[float], residual_scale: bool = True) -> dict:
+    """The apparent activation energy of values that follow D = A exp(-Ea / (R T)): a weighted
+    straight line through ln(value) against 1/T, with the weights of the relative errors.
+
+    The standard error is the one of the weights. For three or more points it is multiplied by
+    the square root of the reduced chi-squared when that is above one (``residual_scale``), so a
+    scatter around the line that the errors do not explain is not hidden. Returns Ea and its
+    standard error in kJ/mol."""
+    t = np.asarray(temperatures, float)
+    x = 1.0 / t
+    y = np.log(np.asarray(values, float))
+    sigma = np.maximum(np.asarray(relative_errors, float), 1.0e-6)
+    w = 1.0 / sigma ** 2
+    xm = float(np.sum(w * x) / np.sum(w))
+    sxx = float(np.sum(w * (x - xm) ** 2))
+    slope = float(np.sum(w * (x - xm) * y) / sxx)
+    se = float(np.sqrt(1.0 / sxx))
+    if residual_scale and len(t) > 2:
+        resid = y - (float(np.sum(w * y) / np.sum(w)) + slope * (x - xm))
+        chi2 = float(np.sum(w * resid ** 2) / (len(t) - 2))
+        se *= float(np.sqrt(max(1.0, chi2)))
+    return {"activation_energy_kj": float(-slope * GAS_CONSTANT / 1000.0),
+            "se_kj": float(se * GAS_CONSTANT / 1000.0), "n": int(len(t))}
+
+
+def salt_relative_error(d_cation: float, se_cation: float, d_anion: float, se_anion: float,
+                        factor: float = START_FACTOR) -> float:
+    """The relative error of 2 a b / (a + b) from the errors of a and b (taken as independent),
+    multiplied by `factor` for the start-to-start scatter that the blocks do not show."""
+    a, b = float(d_cation), float(d_anion)
+    wa, wb = b / (a + b), a / (a + b)
+    return float(factor * np.sqrt((wa * se_cation / a) ** 2 + (wb * se_anion / b) ** 2))
+
+
+def temperature_study(rows: Sequence[dict]) -> Optional[dict]:
+    """The temperature pilot: the salt coefficient with the measured thermodynamic factor at each
+    temperature, its ratio to the measured coefficient, and the apparent activation energy over
+    the temperatures at which the box was diffusive, against that of the measured function over
+    the same boxes. None when no box of the pilot has been analysed.
+
+    The gate (see the module text) holds when the difference of the two activation energies is
+    inside the tolerance and its 95 % interval too; it fails when the whole interval is outside;
+    otherwise it is not decided. With fewer than three diffusive temperatures nothing is read."""
+    by_run = {r["run"]: r for r in rows}
+    points = []
+    for key, name in TEMPERATURE_RUNS.items():
+        r = by_run.get(name)
+        if r is None:
+            continue
+        w = r["whole"]
+        exponent = float(min(w["cation"]["exponent"], w["anion"]["exponent"]))
+        points.append({
+            "key": key, "run": name, "temperature": float(r["temperature"]),
+            "length_ns": float(w["length_ps"]) / 1000.0, "molarity": float(r["molarity"]),
+            "exponent": exponent, "diffusive": bool(exponent >= TEMPERATURE_EXPONENT_MIN),
+            "cation": float(w["cation"]["d"]), "anion": float(w["anion"]["d"]),
+            "salt_with_factor": float(r["salt_with_factor"]),
+            "measured": float(r["measured"]["diffusivity"]),
+            "ratio": float(r["ratio_with_factor"]),
+            "relative_error": salt_relative_error(w["cation"]["d"], w["cation"]["se"],
+                                                  w["anion"]["d"], w["anion"]["se"]),
+            "sigma": float(w["conductivity"]["sigma"]),
+            "measured_conductivity": float(r["measured"]["conductivity"])})
+    if not points:
+        return None
+    points.sort(key=lambda p: p["temperature"])
+    tol = activation_tolerance_kj()
+    out = {"points": points, "tolerance_kj": tol, "exponent_min": TEMPERATURE_EXPONENT_MIN,
+           "start_factor": START_FACTOR}
+    use = [p for p in points if p["diffusive"]]
+    out["used"] = [p["key"] for p in use]
+    if len(use) < TEMPERATURE_MIN_POINTS or not any(p["key"] == "t298" for p in use):
+        out["verdict"] = "not read"
+        out["reason"] = (f"fewer than {TEMPERATURE_MIN_POINTS} temperatures, including 298 K, "
+                         "reached the diffusive regime")
+        return out
+    t = [p["temperature"] for p in use]
+    rel = [p["relative_error"] for p in use]
+    sim = arrhenius(t, [p["salt_with_factor"] for p in use], rel)
+    meas = arrhenius(t, [p["measured"] for p in use], rel, residual_scale=False)
+    for name in ("cation", "anion"):
+        out[name] = arrhenius(t, [p[name] for p in use], rel)
+    diff = sim["activation_energy_kj"] - meas["activation_energy_kj"]
+    half = 1.96 * sim["se_kj"]
+    low, high = diff - half, diff + half
+    out.update({"simulated": sim, "measured": meas, "difference_kj": float(diff),
+                "interval_kj": [float(low), float(high)]})
+    if low >= -tol and high <= tol:
+        out["verdict"] = "met"
+    elif low > tol or high < -tol:
+        out["verdict"] = "not met"
+    else:
+        out["verdict"] = "not decided"
+    return out
+
+
+def temperature_lines(study: dict, cell: Optional[dict] = None) -> List[str]:
+    """The section of the table on the temperature pilot."""
+    out: List[str] = []
+    w = out.append
+    w("## The temperature pilot: the activation energy of the salt diffusion coefficient")
+    w("")
+    w("The box of the series (EC:EMC 3:7, "
+      f"{MOLALITY:g} mol/kg, the charges of the ions multiplied by 0.7, 1,000 solvent molecules) "
+      "was run for 20 ns at 253, 273 and 323 K. The box at 298 K is the 20 ns run of the "
+      "concentration series. The apparent activation energy Ea is the slope of the logarithm of "
+      "the coefficient against 1/T, multiplied by -R. It is read over the temperatures at which "
+      f"both ions were diffusive (exponent of {study['exponent_min']:g} or more). The coefficient "
+      "is the salt coefficient of an ideal solution multiplied by the measured thermodynamic "
+      "factor at the same temperature, as in gate (a). The error of a coefficient is the error "
+      f"over blocks multiplied by {study['start_factor']:g}, the factor that three repeats of one "
+      "box gave.")
+    w("")
+    w("| Temperature, K | Length, ns | Concentration, mol/L | Smaller exponent of the two ions "
+      "| Diffusive | Salt coefficient with the factor, m2/s | Measured coefficient, m2/s | Ratio "
+      "to the measured | Conductivity, ratio to the measured |")
+    w("|---:|---:|---:|---:|---|---:|---:|---:|---:|")
+    for p in study["points"]:
+        w(f"| {_f(p['temperature'], 2)} | {_f(p['length_ns'], 1)} | {_f(p['molarity'], 3)} | "
+          f"{_f(p['exponent'])} | {'yes' if p['diffusive'] else 'no'} | "
+          f"{_e(p['salt_with_factor'])} | {_e(p['measured'])} | {_f(p['ratio'])} | "
+          f"{_f(p['sigma'] / p['measured_conductivity'])} |")
+    w("")
+    if "simulated" not in study:
+        w(f"No activation energy was read: {study['reason']}.")
+        w("")
+    else:
+        s, m = study["simulated"], study["measured"]
+        lo, hi = study["interval_kj"]
+        w("| Quantity | Activation energy, kJ/mol | Standard error, kJ/mol |")
+        w("|---|---:|---:|")
+        w(f"| Salt coefficient with the factor, simulated | {_f(s['activation_energy_kj'], 1)} | "
+          f"{_f(s['se_kj'], 1)} |")
+        w(f"| Measured coefficient over the same temperatures | "
+          f"{_f(m['activation_energy_kj'], 1)} | |")
+        w(f"| Cation, simulated | {_f(study['cation']['activation_energy_kj'], 1)} | "
+          f"{_f(study['cation']['se_kj'], 1)} |")
+        w(f"| Anion, simulated | {_f(study['anion']['activation_energy_kj'], 1)} | "
+          f"{_f(study['anion']['se_kj'], 1)} |")
+        w("")
+        w(f"Temperatures used: {', '.join(study['used'])}. Difference of the two activation "
+          f"energies (simulated minus measured): {_f(study['difference_kj'], 1)} kJ/mol, 95 % "
+          f"interval {_f(lo, 1)} to {_f(hi, 1)}. The tolerance is {_f(study['tolerance_kj'], 1)} "
+          f"kJ/mol: an error of that size moves a coefficient at 273 K, relative to its value at "
+          f"298 K, by {100 * STUDY_UNCERTAINTY:.0f} %, the uncertainty that gate (a) was read "
+          f"with. **The gate is {study['verdict']}.**")
+        w("")
+    if cell:
+        w("**What an error of the activation energy costs in the cell.** The reference cell was "
+          "discharged with the measured salt diffusion coefficient multiplied by "
+          "exp(-dEa/R (1/T - 1/298.15 K)), so that the coefficient is right at 298 K and wrong "
+          "in the cold by the error dEa of the activation energy. The numbers are the largest "
+          "errors that keep the capacity within "
+          f"{100 * cell['share']:.0f} % of the capacity with the measured coefficient.")
+        w("")
+        w("| Temperature, K | Rate | Capacity with the measured coefficient, A h | Error of "
+          "the activation energy that the cell tolerates, kJ/mol (low and high) |")
+        w("|---:|---:|---:|---|")
+        for e in cell["conditions"]:
+            lo, hi = e["tolerated_kj"]
+            w(f"| {_f(e['temperature'], 2)} | {e['rate']:g}C | {_f(e['reference'], 3)} | "
+              f"{_f(lo, 1)} to {_f(hi, 1)} |")
+        w("")
+    return out
+
+
+def stage_temperature_cell(results: str = RESULTS) -> dict:
+    """The reference cell with the measured salt diffusion coefficient changed in the cold by an
+    error dEa of its activation energy, for the errors of :data:`ACTIVATION_GRID_KJ`. For every
+    condition the range of errors that keeps the capacity within :data:`CELL_SHARE` of the
+    capacity with the measured coefficient is read from the grid by linear interpolation of the
+    change; a side that the grid does not leave is reported as the end of the grid."""
+    import run_cellmodel as RC
+    from cmfqsar import cellmodel as CM
+
+    pybamm = CM._pybamm()
+    four = CM.measured_electrolyte()
+    p = CM.published_parameters(RC.BASE)
+    out = {"share": CELL_SHARE, "grid_kj": list(ACTIVATION_GRID_KJ), "conditions": []}
+    for temperature, rate in CELL_TEMPERATURES:
+        common = dict(cycles=1, base=RC.BASE, kind=RC.STRESS_MODEL, cycle=CM.discharge(rate),
+                      temperature=temperature, parameters=p)
+        ref = CM.run_cell(four, **common)
+        entry = {"temperature": float(temperature), "rate": float(rate),
+                 "reference": float(ref.final), "changes": []}
+        for d_ea in ACTIVATION_GRID_KJ:
+            def scaled(c_e, T, _d=d_ea):
+                return four[RC.DIFFUSIVITY](c_e, T) * pybamm.exp(
+                    -_d * 1000.0 / GAS_CONSTANT * (1.0 / T - 1.0 / ROOM))
+            run = CM.run_cell(dict(four, **{RC.DIFFUSIVITY: scaled}), **common)
+            usable = bool(run.ok and np.isfinite(run.final))
+            entry["changes"].append(float(run.final / ref.final - 1.0) if usable
+                                    else float("nan"))
+        entry["tolerated_kj"] = tolerated_range(ACTIVATION_GRID_KJ, entry["changes"],
+                                                CELL_SHARE)
+        log(f"{temperature:.0f} K, {rate:g}C: tolerated error of Ea "
+            f"{entry['tolerated_kj'][0]:+.1f} to {entry['tolerated_kj'][1]:+.1f} kJ/mol")
+        out["conditions"].append(entry)
+    os.makedirs(results, exist_ok=True)
+    with open(os.path.join(results, "temperature_cell.json"), "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+    return out
+
+
+def tolerated_range(grid: Sequence[float], changes: Sequence[float], share: float) -> List[float]:
+    """The range of the grid variable, around zero, within which the change stays within
+    +/- `share`. The change is interpolated linearly between grid points; where it never leaves
+    the band the end of the grid is returned. A change that is not a number ends the range."""
+    g = np.asarray(grid, float)
+    c = np.asarray(changes, float)
+    i0 = int(np.argmin(np.abs(g)))
+
+    def walk(step: int) -> float:
+        last = float(g[i0])
+        i = i0
+        while 0 <= i + step < len(g):
+            j = i + step
+            if not np.isfinite(c[j]):
+                return last
+            if abs(c[j]) > share:
+                # the crossing of the band between the grid points i and j
+                edge = share if c[j] > 0 else -share
+                if not np.isfinite(c[i]) or c[j] == c[i]:
+                    return last
+                return float(g[i] + (edge - c[i]) / (c[j] - c[i]) * (g[j] - g[i]))
+            last = float(g[j])
+            i = j
+        return last
+
+    return [walk(-1), walk(+1)]
+
+
+def read_temperature_cell(results: str = RESULTS) -> Optional[dict]:
+    path = os.path.join(results, "temperature_cell.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def length_factors(study: dict, lengths: Sequence[dict]) -> Optional[dict]:
@@ -1894,18 +2204,22 @@ def read_results(names: Sequence[str], results: str = RESULTS) -> List[dict]:
 
 
 def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
-                 cell: Optional[dict] = None) -> List[str]:
+                 cell: Optional[dict] = None, temperature_cell: Optional[dict] = None
+                 ) -> List[str]:
     """The table of this benchmark as lines of Markdown."""
     out: List[str] = []
     w = out.append
     series_names = {n for names in CONCENTRATION_RUNS.values() for n in names}
     long_names = set(LONG_RUNS.values())
     form_names = set(FORMULATION_NAMES) | set(REST_NAMES)
+    temperature_names = set(TEMPERATURE_RUNS.values())
+    pilot = temperature_study(rows)
     series = [r for r in rows if r["run"] in series_names]
     longs = [r for r in rows if r["run"] in long_names]
     forms = [r for r in rows if r["run"] in set(FORMULATION_NAMES)]
     other_forms = [r for r in rows if r["run"] in set(REST_NAMES)]
-    rows = [r for r in rows if r["run"] not in series_names | long_names | form_names]
+    rows = [r for r in rows if r["run"] not in series_names | long_names | form_names
+            | temperature_names]
     if not rows:
         w("# Item BT9: the salt diffusion coefficient of an electrolyte from simulation")
         w("")
@@ -1922,6 +2236,8 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
         lengths = long_study(series + longs)
         if lengths is not None:
             out.extend(long_lines(lengths))
+        if pilot is not None:
+            out.extend(temperature_lines(pilot, temperature_cell))
         return out
     first = rows[0]
     m = first["measured"]
@@ -2087,6 +2403,8 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
         every = all_formulations_study(forms + other_forms, series)
         if every is not None:
             out.extend(all_formulation_lines(every))
+    if pilot is not None:
+        out.extend(temperature_lines(pilot, temperature_cell))
     return out
 
 
@@ -2097,7 +2415,8 @@ def report(results: str = RESULTS, names: Optional[Sequence[str]] = None) -> str
         raise SystemExit(f"{results} holds no result: run this benchmark with --stage analyse")
     path = os.path.join(results, "table.md")
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(report_lines(rows, tolerance_limits(), read_cell(results))) + "\n")
+        fh.write("\n".join(report_lines(rows, tolerance_limits(), read_cell(results),
+                                        read_temperature_cell(results))) + "\n")
     return path
 
 
@@ -2130,7 +2449,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             stage_analyse(names, args.results, args.cache)
         if "cell" in stages:
             stage_cell(args.results)
-        if "analyse" not in stages and "cell" not in stages:
+        if "temperature_cell" in stages:
+            stage_temperature_cell(args.results)
+        if "analyse" not in stages and "cell" not in stages \
+                and "temperature_cell" not in stages:
             return 0
     log(f"the table: {report(args.results)}")
     return 0

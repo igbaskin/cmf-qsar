@@ -4140,8 +4140,9 @@ for it:
   the concentration.
 - The reference cell tolerates the simulated coefficient at room temperature: with it in
   place of the measured one, the discharge capacity changes by 0.6 % or less up to twice the
-  one-hour rate, and by -2.3 % to +1.4 % at 2.5 times that rate with both corrections. No box
-  was simulated in the cold, where the cell needs the coefficient within 4 to 10 %.
+  one-hour rate, and by -2.3 % to +1.4 % at 2.5 times that rate with both corrections. The cold
+  is tested by the temperature pilot below; there the cell needs the coefficient within 4 to
+  10 %.
 - The factor of 0.7 on the charges, chosen on one electrolyte, transfers to other solvents. One
   formulation of each of 22 solvent compositions of CALiSol-23, near 1.1 mol/kg, gives a rank
   correlation of 0.83 between the simulated and the measured conductivity (95 % interval 0.54
@@ -4162,6 +4163,12 @@ for it:
   the measured electrolyte under 6 of the 8 conditions of the stress stage. It misses at 263 K
   and 253 K at 1.5C. At room temperature it is useful up to 2C
   ([run_cellgate.py](benchmarks/run_cellgate.py)).
+- The temperature pilot (boxes of 20 ns at 253, 273 and 323 K, with the 298 K box) does not meet
+  its gate. The simulated activation energy of the salt coefficient is 31.6 +/- 2.1 kJ/mol and
+  the measured one is 18.0 kJ/mol, a difference of 13.6 kJ/mol against a tolerance of 2.6. The
+  simulation is 1.41 times the measured coefficient at 323 K and 0.57 times at 273 K. The box at
+  253 K is not diffusive after 20 ns. The cold cells tolerate an error of this activation energy
+  of about 0.5 to 3 kJ/mol, so it is too large.
 - A free pilot for item BT10 reads the cation transference number from the Onsager coefficients
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns

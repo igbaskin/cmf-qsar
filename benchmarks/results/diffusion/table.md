@@ -466,3 +466,34 @@ The transfer test above takes one formulation of each solvent composition. This 
 
 The exponent of the cation is below 0.8 for 18 of the 62 formulations. The concentration series showed that a run of 4 ns then overstates the coefficients, so these boxes need runs of 20 ns before their values are final. If all their conductivities changed by a factor of 0.6 or 1.5, the geometric mean of the ratios would be 0.67 or 0.88.
 
+## The temperature pilot: the activation energy of the salt diffusion coefficient
+
+The box of the series (EC:EMC 3:7, 1.11 mol/kg, the charges of the ions multiplied by 0.7, 1,000 solvent molecules) was run for 20 ns at 253, 273 and 323 K. The box at 298 K is the 20 ns run of the concentration series. The apparent activation energy Ea is the slope of the logarithm of the coefficient against 1/T, multiplied by -R. It is read over the temperatures at which both ions were diffusive (exponent of 0.8 or more). The coefficient is the salt coefficient of an ideal solution multiplied by the measured thermodynamic factor at the same temperature, as in gate (a). The error of a coefficient is the error over blocks multiplied by 1.4, the factor that three repeats of one box gave.
+
+| Temperature, K | Length, ns | Concentration, mol/L | Smaller exponent of the two ions | Diffusive | Salt coefficient with the factor, m2/s | Measured coefficient, m2/s | Ratio to the measured | Conductivity, ratio to the measured |
+|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 253.15 | 20.0 | 1.174 | 0.80 | no | 1.55e-11 | 7.28e-11 | 0.21 | 0.35 |
+| 273.15 | 20.0 | 1.152 | 0.88 | yes | 7.82e-11 | 1.37e-10 | 0.57 | 0.45 |
+| 298.15 | 20.0 | 1.128 | 0.94 | yes | 2.87e-10 | 2.67e-10 | 1.07 | 0.80 |
+| 323.15 | 20.0 | 1.100 | 0.95 | yes | 6.61e-10 | 4.68e-10 | 1.41 | 1.33 |
+
+| Quantity | Activation energy, kJ/mol | Standard error, kJ/mol |
+|---|---:|---:|
+| Salt coefficient with the factor, simulated | 31.6 | 2.1 |
+| Measured coefficient over the same temperatures | 18.0 | |
+| Cation, simulated | 24.4 | 1.1 |
+| Anion, simulated | 24.8 | 1.1 |
+
+Temperatures used: t273, t298, t323. Difference of the two activation energies (simulated minus measured): 13.6 kJ/mol, 95 % interval 9.5 to 17.6. The tolerance is 2.6 kJ/mol: an error of that size moves a coefficient at 273 K, relative to its value at 298 K, by 10 %, the uncertainty that gate (a) was read with. **The gate is not met.**
+
+**What an error of the activation energy costs in the cell.** The reference cell was discharged with the measured salt diffusion coefficient multiplied by exp(-dEa/R (1/T - 1/298.15 K)), so that the coefficient is right at 298 K and wrong in the cold by the error dEa of the activation energy. The numbers are the largest errors that keep the capacity within 5 % of the capacity with the measured coefficient.
+
+| Temperature, K | Rate | Capacity with the measured coefficient, A h | Error of the activation energy that the cell tolerates, kJ/mol (low and high) |
+|---:|---:|---:|---|
+| 273.15 | 1C | 4.926 | -6.0 to 6.0 |
+| 273.15 | 1.5C | 4.544 | -6.0 to 2.5 |
+| 263.15 | 1C | 4.755 | -6.0 to 3.2 |
+| 263.15 | 1.5C | 3.512 | -1.0 to 0.9 |
+| 253.15 | 1C | 3.788 | -1.3 to 1.1 |
+| 253.15 | 1.5C | 2.409 | -0.5 to 0.5 |
+

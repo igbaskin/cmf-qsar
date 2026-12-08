@@ -22206,13 +22206,34 @@ python benchmarks/run_onsager.py --stage report    # the table
   not the relation of a concentrated solution, and this program has no prediction of that
   factor (plan item BT11). The correction for the size of the box is a range and not a
   number. The factor on the charges of the ions was tested on 22 solvent compositions at one
-  concentration each, and not at other concentrations than that of EC:EMC 3:7. And no box was
-  simulated in the cold, where the cell is strict.
+  concentration each, and not at other concentrations than that of EC:EMC 3:7. The cold is
+  tested only by the temperature pilot below, which is not met.
+* **The temperature pilot.** The activation energy (Ea) is the slope of the logarithm of the
+  coefficient against 1/T, multiplied by -R. Boxes of 20 ns at 253, 273 and 323 K were run
+  with the settings of the series (charges of the ions multiplied by 0.7, 1,000 solvent
+  molecules), and the 20 ns box at 298 K was the fourth point. The gate was written before
+  any box was analysed: the simulated Ea of the salt coefficient, with the measured
+  thermodynamic factor at each temperature, must lie within 2.6 kJ/mol of the measured one.
+  That error moves the coefficient at 273 K, relative to 298 K, by 10 %, the uncertainty of
+  gate (a). Only temperatures at which both ions are diffusive count (exponent of the mean
+  squared displacement 0.8 or more). The box at 253 K is not diffusive after 20 ns, so Ea is
+  read over 273, 298 and 323 K. **The gate is not met.** The simulated Ea is 31.6 +/- 2.1
+  kJ/mol and the measured one is 18.0 kJ/mol. The difference is 13.6 kJ/mol (95 % interval
+  9.5 to 17.6). The simulated coefficient is 1.41 times the measured one at 323 K, 1.07 at
+  298 K and 0.57 at 273 K: too fast in the warm and too slow in the cold. The ions alone
+  have 24.4 kJ/mol (cation) and 24.8 kJ/mol (anion), so the measured thermodynamic factor is
+  not the only cause. An error of 13.6 kJ/mol is larger than the cell tolerates in the cold
+  (`--stage temperature_cell`): 273 K at 1.5C tolerates -6.0 to 2.5 kJ/mol, 263 K at 1C -6.0
+  to 3.2, and the three conditions where the electrolyte is exhausted only about 0.5 to
+  1.3. The search of that stage stops at 6 kJ/mol, so 273 K at 1C is not decided. A label
+  made at 298 K therefore cannot be carried to the cold cells with the activation energy of
+  this simulation.
 
 ```bash
 python benchmarks/run_diffusion.py --stage simulate   # in the simulation environment; hours
 python benchmarks/run_diffusion.py --stage analyse    # 10 minutes; then the table
 python benchmarks/run_diffusion.py --stage cell       # 1 minute; the series in the cell model
+python benchmarks/run_diffusion.py --stage temperature_cell   # the cold cells; needs pybamm
 python benchmarks/run_diffusion.py --report
 ```
 
