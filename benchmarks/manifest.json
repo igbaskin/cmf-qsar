@@ -1,6 +1,6 @@
 {
- "commit": "d60c78c1e9ed3ab947e3908ceef6938d5534dd7c",
- "created": "2026-12-08T04:09:49",
+ "commit": "ba04fcc17d89a34f31fa40226681392eca45aadf",
+ "created": "2026-12-08T09:21:33",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -1469,6 +1469,18 @@
   "examples/hostguest/wp6.csv": {
    "bytes": 3367,
    "sha256": "ee6363a1fc2922a263c90ed8a62b6302aada50138a01e0540fe3f8c88d3fb627"
+  },
+  "examples/interphase_onsets/README.md": {
+   "bytes": 2649,
+   "sha256": "cdf4346c06bad19b2e8b631cba974ac261628568fc37c0336d9227a054dc9049"
+  },
+  "examples/interphase_onsets/onsets.csv": {
+   "bytes": 3468,
+   "sha256": "722dad62e9f216d97ef5b3d1bf0486d8e8b2f681bff45ee99b13c5fd1b6b6981"
+  },
+  "examples/interphase_onsets/sources.csv": {
+   "bytes": 1256,
+   "sha256": "6da6d6c9c41d38b40f56e3c902f5c4c5c4c305991f384cd3c218b01dac81e213"
   },
   "examples/litpcba/ESR1_ant.sdf": {
    "bytes": 323259,
@@ -4750,9 +4762,10 @@
   "benchmarks/results/interphase/models_reduction.json": "db4764fbb0a4e4a84c86931dcccba0126700da28d10d1eeb8971079e34f7bdc4",
   "benchmarks/results/interphase/models_reduction_eV.json": "0a119d4579fa54b023d99c5eeaab373d754f3a50976c1bffdfd9dd67ec064872",
   "benchmarks/results/interphase/models_reduction_shifted_rrho_eV.json": "745a48e14abc28a318bc49cc0b6ce67d9ef16bed86ea9c3fe992fc17b9f8efaa",
+  "benchmarks/results/interphase/onsets.json": "157f77f6e9c9297b2f9961a1dbf9c1939ced71cd1bd6236201a89984ef6cc1bc",
   "benchmarks/results/interphase/report.json": "5fcaa7361b233015c0c69a4e66772ac395a4f7230673f139d561fbbd5efbe257",
   "benchmarks/results/interphase/series.json": "00ab860d9ec4841d2678b95476e63d1b680f6704d3c8f727db626b8414d2ea7d",
-  "benchmarks/results/interphase/table.md": "f393512471da309550903e5a87e5017d77cb118e56307241f1df2ce37aaff35b",
+  "benchmarks/results/interphase/table.md": "486e199e44bf201ed5997c4ff54da9cf7ced0c5c8d757eb093736fbcb17f8d91",
   "benchmarks/results/jarvis2d/exfoliation_all-crystal-bg-gauss.json": "c3564fefd3e86e7fd648442721c35eddbac57810d1497c114c1824b11bf08712",
   "benchmarks/results/jarvis2d/exfoliation_all-crystal-bg.json": "cf2e8670c689d741ea425b8060d9618f7400343f72de36fd37d5408966d1d7a2",
   "benchmarks/results/jarvis2d/exfoliation_all-layer-bg-gauss.json": "d989c59618e23ceaaf0ebd3455e585faa0acdb53d69e82f243c2eb08e73c1e9c",
