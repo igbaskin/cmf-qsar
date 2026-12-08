@@ -1,0 +1,124 @@
+{
+ "repeatability_V": 0.9000000000000004,
+ "min_species": 6,
+ "agreement": 0.8,
+ "kinds": {
+  "reduction": {
+   "n_matched": 2,
+   "n_single": 1,
+   "decided": false,
+   "holds": null,
+   "species": [
+    {
+     "species": "EC",
+     "measured": null,
+     "mixture_values": [
+      0.6
+     ],
+     "computed": -0.5040261813486726
+    },
+    {
+     "species": "VC",
+     "measured": 1.4,
+     "mixture_values": [],
+     "computed": -0.17624155526064023
+    }
+   ],
+   "unmatched": [
+    {
+     "species": "ES",
+     "measured": 2.0,
+     "values_mixture": []
+    },
+    {
+     "species": "ClEC",
+     "measured": 1.7,
+     "values_mixture": []
+    },
+    {
+     "species": "PC",
+     "measured": 0.8,
+     "values_mixture": []
+    }
+   ]
+  },
+  "oxidation": {
+   "n_matched": 4,
+   "n_single": 2,
+   "decided": false,
+   "holds": null,
+   "species": [
+    {
+     "species": "PF6-",
+     "measured": 6.3,
+     "mixture_values": [],
+     "computed": 8.257894621486775
+    },
+    {
+     "species": "EC",
+     "measured": 6.7,
+     "mixture_values": [],
+     "computed": 6.963720554516476
+    },
+    {
+     "species": "DMC",
+     "measured": null,
+     "mixture_values": [
+      6.25
+     ],
+     "computed": 6.823897499696249
+    },
+    {
+     "species": "EMC",
+     "measured": null,
+     "mixture_values": [
+      6.45
+     ],
+     "computed": 6.735511790220334
+    }
+   ],
+   "unmatched": [
+    {
+     "species": "TFSI-",
+     "measured": 5.699999999999999,
+     "values_mixture": []
+    },
+    {
+     "species": "BF4-",
+     "measured": 6.2,
+     "values_mixture": []
+    },
+    {
+     "species": "ClO4-",
+     "measured": 6.0,
+     "values_mixture": []
+    },
+    {
+     "species": "AsF6-",
+     "measured": 6.5,
+     "values_mixture": []
+    },
+    {
+     "species": "CF3SO3-",
+     "measured": 5.45,
+     "values_mixture": []
+    },
+    {
+     "species": "PC",
+     "measured": 5.7,
+     "values_mixture": []
+    },
+    {
+     "species": "THF",
+     "measured": 4.0,
+     "values_mixture": []
+    },
+    {
+     "species": "DME",
+     "measured": 4.6,
+     "values_mixture": []
+    }
+   ]
+  }
+ }
+}

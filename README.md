@@ -4190,7 +4190,10 @@ for it:
   finding does not depend on the free-energy column of the set (the other two columns change no
   verdict). For 156 reductions and 216 oxidations of species with lithium, the fields of the
   lithium species beat the fields of the free molecule for reduction (by 0.145 V) and not for
-  oxidation, so that gate is not met. The check against measured onsets is still open.
+  oxidation, so that gate is not met. The check against measured onsets, read from ten papers,
+  is not decided: only 2 matched species for reduction and 4 for oxidation (2 of each kind with a
+  value for a single species) were found, against the 6 that the rules ask for, and the
+  repeatability between laboratories is 0.9 V.
 - Part (b) of item BT13 asks whether the lithium hop model is inside its domain for the crystals of
   the film ([run_film_phases.py](benchmarks/run_film_phases.py), `examples/sei_phases/`). Five
   vacancy hops of LiF, Li₂O and Li₂CO₃ were calculated with VASP (nudged elastic band, PBE) and

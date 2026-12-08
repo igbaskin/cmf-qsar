@@ -22401,10 +22401,36 @@ sub-series, with whole free molecules held out, five folds and three repeats.
 * **The potential of the free molecule is the best single number.** It has the smallest error in
   both kinds, but it needs the calculation of the free molecule and of its radical ion.
 
-What is not done: the check against measured onsets, which are read by hand from papers (no open
-paper with a table of them was found; the values have to come from papers that are read one by
-one). The tolerance stage of the plan, an ageing run of the cell model, is reported in a later
-section. Part (b), the barrier through the film, is the next section.
+**The check against measured onsets (8 December 2026).** The values were read by hand from ten
+papers that the user supplied (`examples/interphase_onsets/`: the values with their pages, the
+DOIs, and the rules of the reading). The rules were written before any computed potential of
+these species was looked at. A value counts if the paper prints a number for the onset (reduction)
+or the limit (oxidation) of one named species, in volts against Li/Li+. A value that a paper
+quotes from another work is *secondary*; almost all of them are. A value measured in a mixture of
+solvents is not a value for a single species. A species is matched to the series by the graph of
+its molecule, its charge and the kind. The check is read only with at least 6 matched species
+that have a value for a single species. With fewer it is *not decided*. With 6 or more it holds
+if the computed order agrees with the measured order for at least 80 % of the pairs whose
+measured values differ by more than the repeatability. The repeatability is the largest
+difference between two values of one species. Here it is 0.9 V: the limit of the triflate anion
+is 5.9 V on glassy carbon (Ue) and 5.0 V on platinum (Kita), and that of the bis(triflyl)imide
+anion is 6.1 V and 5.3 V. **The check is not decided.** Reduction has 2 matched species and 1
+single-species value (vinylene carbonate, 1.4 V on gold or glassy carbon); the value of ethylene
+carbonate, 0.60 V on graphite, was measured in a mixture. Oxidation has 4 matched species and
+2 single-species values (PF6-, 6.3 V; ethylene carbonate, 6.7 V); dimethyl carbonate and ethyl
+methyl carbonate were measured in mixtures. The bis(triflyl)imide anion, the other anions and
+propylene carbonate have no member in the series. Most of the papers hold no number for a
+species of the series: the two reviews of Xu, von Cresce and Xu, Aurbach and Zhang give oxidation
+limits on cathodes, which belong to the electrode, or narrative statements. Two things are worth
+noting, and neither is a reading. The measured oxidation limits of the carbonates are printed as
+ranges between mixtures (5.8 to 6.7 V for dimethyl carbonate), as wide as the 0.9 V
+repeatability, so they cannot order the carbonates. And the computed values are for the free species: that of PF6- is 8.26 V against
+6.3 V measured, and that of ethylene carbonate for reduction is -0.50 V against 0.60 V, because a
+measured limit is set by the electrode and by passivation, and the computed value is not. To
+decide the check, one paper (or a few) is needed that measured the limits of at least 6 of
+EC, FEC, DMC, DEC, EMC, PF6-, TFSI- and FSI- one by one on one electrode with one current
+criterion. The tolerance stage of the plan, an ageing run of the cell model, is reported in a
+later section. Part (b), the barrier through the film, is the next section.
 
 ```bash
 python benchmarks/run_interphase.py --stage series                       # a few minutes, needs the LIBE file
@@ -22417,6 +22443,7 @@ python benchmarks/run_interphase.py --stage columns --kind reduction     # 15 mi
 python benchmarks/run_interphase.py --stage columns --kind oxidation     # 20 minutes
 python benchmarks/run_interphase.py --stage lithium --kind reduction     # 10 seconds, species with lithium
 python benchmarks/run_interphase.py --stage lithium --kind oxidation     # 10 seconds
+python benchmarks/run_interphase.py --stage onsets                       # 10 seconds, the measured values
 python benchmarks/run_interphase.py --stage report                       # 2 minutes, the table
 ```
 

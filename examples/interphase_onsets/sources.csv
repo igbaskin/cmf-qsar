@@ -1,0 +1,10 @@
+source,doi,reference,use
+Ue1994,10.1149/1.2059270,"Ue, Ida, Mori, J. Electrochem. Soc. 141 (1994) 2989","read; limits of solvents not in LIBE (PC, GBL and others); method: 1 mA/cm2, 5 mV/s, glassy carbon, versus SCE"
+Ue2002,10.1149/1.1517579,"Ue, Murakami, Nakamura, J. Electrochem. Soc. 149 (2002) A1572","read; Table I: limits of anions"
+Zhang2001,10.1149/1.1362546,"Zhang, Pugh, Ross, J. Electrochem. Soc. 148 (2001) E183","read; Table V: measured limits of solvents quoted from the literature"
+Zhang2006,10.1016/j.jpowsour.2006.07.074,"Zhang, J. Power Sources 162 (2006) 1379","read; review without a table of onsets of LIBE species"
+Xu2004,10.1021/cr030203g,"Xu, Chem. Rev. 104 (2004) 4303","read; reduction values for EC, VC, ES, ClEC in the text"
+Xu2014,10.1021/cr500003w,"Xu, Chem. Rev. 114 (2014) 11503","read; oxidation limits on cathodes, no single-species onset"
+vonCresce2011,10.1149/1.3532047,"von Cresce, Xu, J. Electrochem. Soc. 158 (2011) A337","read; no single-species onset"
+Aurbach2000,10.1016/S0378-7753(00)00431-6,"Aurbach, J. Power Sources 89 (2000) 206","read; no onset of a LIBE species as a number"
+Borodin2017,10.1021/acs.accounts.7b00486,"Borodin et al., Acc. Chem. Res. 50 (2017) 2886","read; calculated values only; not used"

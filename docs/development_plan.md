@@ -7223,10 +7223,20 @@ concentration was driven, and the stage counts only discharges that ended at the
   orbital energy and the fields do not carry it. The computed potential of the free molecule is
   the best single number (0.246 and 0.376 V) but needs two calculations. Most members of the
   sub-series are small ions and fragments, not solvation shells, so this is not BT4's gate on
-  solvent shells. *What is not done.* The check against measured onsets (they are read by hand
-  from papers; Europe PMC searches on 7 December 2026 found no open paper with a table of them,
-  only reviews and application papers with a few values each, so the values have to come from
-  papers that the user supplies). The tolerance stage and part (b) are measured, below. The run
+  solvent shells. *The check against measured onsets, 8 December 2026* (`--stage onsets`, `examples/interphase_onsets/`,
+  7 tests). The user supplied ten papers. The rules of the reading were written before any computed
+  potential of the species was looked at: only a number for one named species counts, a value from
+  a mixture of solvents does not, a species is matched to the series by the graph of its molecule,
+  and the check is read only with at least 6 matched species that have a value for a single
+  species (then it holds at 80 % agreement over the pairs separated by more than the
+  repeatability). The repeatability is 0.9 V (two laboratories on the triflate and
+  bis(triflyl)imide anions). *The check is not decided*: reduction has 2 matched species (1
+  single-species value), oxidation 4 (2). The papers hold few numbers for species of the series;
+  most values are quoted from other work, and the oxidation limits of the carbonates are given as
+  ranges between mixtures. A source is needed that measured at least 6 of EC, FEC, DMC, DEC, EMC,
+  PF6-, TFSI- and FSI- on one electrode with one current criterion. A species with the graph of
+  vinylene carbonate is in the series, which the plan thought absent.
+  *What is not done.* The tolerance stage and part (b) are measured, below. The run
   costs about 3 hours on this machine, most of it the model selection for oxidation.
   *Part (b), the barrier through the film.* After the film has formed, the SEI matters through
   the Li⁺ barrier of its phases. Li₂CO₃, LiF, Li₂O and lithium ethylene dicarbonate are

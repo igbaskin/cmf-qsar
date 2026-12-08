@@ -275,3 +275,64 @@ def test_a_missing_reading_gives_no_verdict():
     cols = _columns()
     del cols[RI.OTHER_FREE_ENERGIES[1]]
     assert RI.columns_stable({"reduction": {"columns": cols}, "oxidation": {"columns": cols}}) is None
+
+# ---------------------------------------------------------------------------- measured onsets
+def _onset_row(kind, species, mid, note="", charge=0):
+    return {"kind": kind, "species": species, "charge": charge, "low_V": mid, "high_V": mid,
+            "mid_V": mid, "mixture": note.startswith("mixture"), "note": note}
+
+
+def test_the_smiles_key_equals_the_key_of_the_series_for_the_same_molecule():
+    assert RI.smiles_key("O=C1OCCO1") == RI.graph_key(*EC)
+    assert RI.smiles_key("O=C1OCCO1") != RI.smiles_key("COC(=O)OC")
+
+
+def test_a_mixture_value_is_not_a_value_for_a_single_species():
+    rows = [_onset_row("oxidation", "DMC", 6.2, "mixture; range"), _onset_row("oxidation", "EC", 6.7)]
+    sp = RI.onset_species(rows)
+    assert sp[("oxidation", "DMC")]["measured"] is None
+    assert sp[("oxidation", "DMC")]["mixture"] == [6.2]
+    assert sp[("oxidation", "EC")]["measured"] == 6.7
+
+
+def test_the_repeatability_is_the_largest_difference_between_two_values_of_one_species():
+    rows = [_onset_row("oxidation", "A", 6.1), _onset_row("oxidation", "A", 5.3), _onset_row("oxidation", "B", 5.9),
+            _onset_row("oxidation", "B", 5.0), _onset_row("oxidation", "C", 6.0), _onset_row("oxidation", "D", 6.0, "mixture"),
+            _onset_row("oxidation", "D", 1.0)]
+    assert RI.onset_repeatability(rows) == pytest.approx(0.9)
+    assert RI.onset_repeatability([_onset_row("oxidation", "A", 6.1)]) is None
+
+
+def test_only_separated_pairs_count_in_the_agreement():
+    measured = np.array([5.0, 5.5, 7.0])
+    computed = np.array([1.0, 2.0, 0.0])
+    n, share = RI.onset_agreement(measured, computed, 0.9)
+    # the pair of the first two is closer than the repeatability; the other two pairs disagree
+    assert n == 2 and share == 0.0
+    n, share = RI.onset_agreement(measured, np.array([1.0, 2.0, 3.0]), 0.9)
+    assert n == 2 and share == 1.0
+
+
+def _matched(n):
+    return [{"species": f"s{i}", "measured": 5.0 + i, "computed": 1.0 * i, "mixture": []}
+            for i in range(n)]
+
+
+def test_the_check_is_not_decided_with_fewer_than_six_species():
+    out = RI.onset_read(_matched(RI.ONSET_MIN_SPECIES - 1), 0.5)
+    assert out["decided"] is False and out["holds"] is None
+
+
+def test_the_check_holds_when_the_orders_agree_and_fails_when_they_do_not():
+    good = RI.onset_read(_matched(RI.ONSET_MIN_SPECIES), 0.5)
+    assert good["decided"] and good["holds"] is True
+    bad_species = _matched(RI.ONSET_MIN_SPECIES)
+    for m in bad_species:
+        m["computed"] = -m["computed"]
+    assert RI.onset_read(bad_species, 0.5)["holds"] is False
+
+
+def test_the_values_in_the_data_folder_can_be_read():
+    rows = RI.read_onsets()
+    assert rows and all(r["low_V"] <= r["high_V"] for r in rows)
+    assert all(r["smiles"] for r in rows)

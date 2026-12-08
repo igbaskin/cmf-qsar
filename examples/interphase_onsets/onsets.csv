@@ -1,0 +1,21 @@
+kind,species,formula,charge,smiles,low_V,high_V,electrode,electrolyte,criterion,source,page,type,note
+oxidation,PF6-,F6P,-1,F[P-](F)(F)(F)(F)F,6.3,6.3,glassy carbon,propylene carbonate,1 mA/cm2,Ue2002,A1573 (Table I),secondary,value of Ue quoted from the author's earlier work
+oxidation,TFSI-,C2F6NO4S2,-1,FC(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F,6.1,6.1,glassy carbon,propylene carbonate,1 mA/cm2,Ue2002,A1573 (Table I),secondary,value of Ue quoted from the author's earlier work
+oxidation,TFSI-,C2F6NO4S2,-1,FC(F)(F)S(=O)(=O)[N-]S(=O)(=O)C(F)(F)F,5.3,5.3,platinum,propylene carbonate,1 mA/cm2 at 50 mV/s,Ue2002,A1573 (Table I),secondary,value of Kita; second laboratory
+oxidation,BF4-,BF4,-1,F[B-](F)(F)F,6.2,6.2,glassy carbon,propylene carbonate,1 mA/cm2,Ue2002,A1573 (Table I),secondary,not in LIBE
+oxidation,ClO4-,ClO4,-1,[O-][Cl](=O)(=O)=O,6.0,6.0,glassy carbon,propylene carbonate,1 mA/cm2,Ue2002,A1573 (Table I),secondary,not in LIBE
+oxidation,AsF6-,AsF6,-1,F[As-](F)(F)(F)(F)F,6.5,6.5,glassy carbon,propylene carbonate,1 mA/cm2,Ue2002,A1573 (Table I),secondary,not in LIBE
+oxidation,CF3SO3-,CF3O3S,-1,[O-]S(=O)(=O)C(F)(F)F,5.9,5.9,glassy carbon,propylene carbonate,1 mA/cm2,Ue2002,A1573 (Table I),secondary,not in LIBE
+oxidation,CF3SO3-,CF3O3S,-1,[O-]S(=O)(=O)C(F)(F)F,5.0,5.0,platinum,propylene carbonate,1 mA/cm2 at 50 mV/s,Ue2002,A1573 (Table I),secondary,value of Kita; second laboratory; not in LIBE
+oxidation,EC,C3H4O3,0,O=C1OCCO1,6.7,6.7,glassy carbon,1.0 M Et3MeNPF6 in the solvent,not stated in the table,Zhang2001,E185 (Table V),secondary,quoted from the literature (footnote a)
+oxidation,DMC,C3H6O3,0,COC(=O)OC,5.8,6.7,glassy carbon,1.0 M Et3MeNPF6 in PC/DMC (low) and EC/DMC (high),not stated in the table,Zhang2001,E185 (Table V),secondary,mixture; range between two mixtures
+oxidation,EMC,C4H8O3,0,CCOC(=O)OC,6.2,6.7,glassy carbon,1.0 M Et3MeNPF6 in PC/EMC (low) and EC/EMC (high),not stated in the table,Zhang2001,E185 (Table V),secondary,mixture; range between two mixtures
+oxidation,PC,C4H6O3,0,CC1COC(=O)O1,5.2,5.6,glassy carbon or platinum,LiClO4,not stated in the table,Zhang2001,E185 (Table V),secondary,not in LIBE (footnote b)
+oxidation,PC,C4H6O3,0,CC1COC(=O)O1,6.0,6.0,glassy carbon,1.0 M Et3MeNPF6 in the solvent,not stated in the table,Zhang2001,E185 (Table V),secondary,not in LIBE (footnote a)
+oxidation,THF,C4H8O,0,C1CCOC1,4.0,4.0,platinum microelectrode,neat solvent,not stated in the table,Zhang2001,E185 (Table V),secondary,upper bound printed as at most 4 V; not in LIBE
+oxidation,DME,C4H10O2,0,COCCOC,4.6,4.6,glassy carbon or platinum,LiClO4,not stated in the table,Zhang2001,E185 (Table V),secondary,not in LIBE (footnote b)
+reduction,EC,C3H4O3,0,O=C1OCCO1,0.60,0.60,graphite,LiPF6 in TFPC/EC,first-cycle voltammetry or discharge curve,Xu2004,4380 (PDF page 78),secondary,mixture; reduction process of EC printed as 0.60 V in a solvent with fluorinated propylene carbonate
+reduction,VC,C3H2O3,0,O=C1OC=CO1,1.4,1.4,gold or glassy carbon,not stated,voltammetry,Xu2004,4370 (PDF page 68),secondary,not in LIBE
+reduction,ES,C2H4O3S,0,O=S1OCCO1,2.0,2.0,graphite,LiClO4 in PC,half-cell voltammetry,Xu2004,4370 (PDF page 68),secondary,not in LIBE
+reduction,ClEC,C3H3ClO3,0,O=C1OCC(Cl)O1,1.70,1.70,graphite,PC-based,first-cycle discharge curve,Xu2004,4379 (PDF page 77),secondary,not in LIBE
+reduction,PC,C4H6O3,0,CC1COC(=O)O1,0.80,0.80,graphite,PC-based,plateau of the first discharge,Xu2004,4379 (PDF page 77),secondary,not in LIBE

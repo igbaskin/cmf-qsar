@@ -90,6 +90,19 @@ the smaller error than the model on the free molecule, with a 95 % interval from
 whole formulae that excludes zero. It has to hold for both kinds. The result is stored in
 ``results/interphase/lithium_<kind>.json``.
 
+Stage ``onsets``
+----------------
+The check against measured onsets. The values are in ``examples/interphase_onsets/onsets.csv``,
+read by hand from ten papers; the rules of the reading are in the README of that folder and were
+written before any computed potential of these species was looked at. A species is matched to the
+series by the graph of its SMILES (elements and connectivity, as for the families), its charge and
+the kind. Per kind, the check is read only with at least 6 matched species with a value for a
+single species (a row marked "mixture" is not one). With fewer, it is *not decided*. With 6 or
+more it holds if the computed order agrees with the measured order for at least 80 % of the
+separated pairs: two species whose measured values differ by more than the repeatability, which
+is the largest difference between two values of one species. The Spearman rank correlation is
+also stored. The result is stored in ``results/interphase/onsets.json``.
+
 Stage ``report``
 ----------------
 Paired differences with a 95 % interval from resampling whole formulae, and the table.
@@ -106,6 +119,7 @@ Usage
     python benchmarks/run_interphase.py --stage columns --kind oxidation
     python benchmarks/run_interphase.py --stage lithium --kind reduction
     python benchmarks/run_interphase.py --stage lithium --kind oxidation
+    python benchmarks/run_interphase.py --stage onsets
     python benchmarks/run_interphase.py --stage report
 """
 from __future__ import annotations
@@ -1051,6 +1065,125 @@ def columns_stable(rep: dict) -> Optional[bool]:
     return stable if readings == 8 else None
 
 
+# ---------------------------------------------------------------------------- measured onsets
+ONSETS_FILE = os.path.join(ROOT, "examples", "interphase_onsets", "onsets.csv")
+ONSET_MIN_SPECIES = 6
+ONSET_AGREEMENT = 0.80
+
+
+def read_onsets(path: str = ONSETS_FILE) -> List[dict]:
+    """The rows of the file of measured values, with the numbers read as numbers."""
+    import csv
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        r["low_V"], r["high_V"] = float(r["low_V"]), float(r["high_V"])
+        r["charge"] = int(r["charge"])
+        r["mid_V"] = 0.5 * (r["low_V"] + r["high_V"])
+        r["mixture"] = r["note"].strip().lower().startswith("mixture")
+    return rows
+
+
+def smiles_key(smiles: str) -> str:
+    """The graph key of a molecule given as SMILES: the same key that the series uses."""
+    from rdkit import Chem
+    mol = Chem.AddHs(Chem.MolFromSmiles(smiles))
+    return graph_key([a.GetSymbol() for a in mol.GetAtoms()],
+                     [[b.GetBeginAtomIdx(), b.GetEndAtomIdx()] for b in mol.GetBonds()])
+
+
+def onset_species(rows: List[dict]) -> Dict[Tuple[str, str], dict]:
+    """One entry per kind and species: the values of the rows that are for a single species."""
+    out: Dict[Tuple[str, str], dict] = {}
+    for r in rows:
+        e = out.setdefault((r["kind"], r["species"]), {
+            "kind": r["kind"], "species": r["species"], "charge": r["charge"],
+            "smiles": r.get("smiles", ""), "single": [], "mixture": []})
+        e["mixture" if r["mixture"] else "single"].append(r["mid_V"])
+    for e in out.values():
+        e["measured"] = float(np.median(e["single"])) if e["single"] else None
+    return out
+
+
+def onset_repeatability(rows: List[dict]) -> Optional[float]:
+    """The largest difference between two single-species values of one species, in volts."""
+    by: Dict[Tuple[str, str], List[float]] = defaultdict(list)
+    for r in rows:
+        if not r["mixture"]:
+            by[(r["kind"], r["species"])].append(r["mid_V"])
+    diffs = [max(v) - min(v) for v in by.values() if len(v) >= 2]
+    return max(diffs) if diffs else None
+
+
+def onset_agreement(measured: np.ndarray, computed: np.ndarray, repeat: float) -> Tuple[int, float]:
+    """The number of separated pairs and the share of them whose computed order is the same."""
+    n = k = 0
+    for i in range(len(measured)):
+        for j in range(i + 1, len(measured)):
+            d = measured[i] - measured[j]
+            if abs(d) <= repeat:
+                continue
+            n += 1
+            k += int(d * (computed[i] - computed[j]) > 0)
+    return n, (k / n if n else float("nan"))
+
+
+def onset_read(matched: List[dict], repeat: Optional[float]) -> dict:
+    """The reading of one kind from its matched species. See the stage text."""
+    out = {"n_matched": len(matched), "n_single": sum(1 for m in matched if m["measured"] is not None)}
+    single = [m for m in matched if m["measured"] is not None]
+    out["decided"] = bool(len(single) >= ONSET_MIN_SPECIES and repeat is not None)
+    if len(single) >= 3:
+        meas = np.array([m["measured"] for m in single])
+        comp = np.array([m["computed"] for m in single])
+        out["rank"] = spearman(meas, comp)
+        if repeat is not None:
+            n, share = onset_agreement(meas, comp, repeat)
+            out["separated_pairs"], out["agreement"] = n, share
+    out["holds"] = (bool(out.get("agreement", 0.0) >= ONSET_AGREEMENT) if out["decided"] else None)
+    return out
+
+
+def onsets_stage() -> dict:
+    rows = read_onsets()
+    keyed = {}
+    import csv
+    with open(ONSETS_FILE, encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            keyed[(r["kind"], r["species"])] = r.get("smiles", "")
+    species = onset_species(rows)
+    with open(os.path.join(CACHE, "pairs.json")) as fh:
+        prs = json.load(fh)["pairs"]
+    repeat = onset_repeatability(rows)
+    out: dict = {"repeatability_V": repeat, "min_species": ONSET_MIN_SPECIES,
+                 "agreement": ONSET_AGREEMENT, "kinds": {}}
+    for kind in ("reduction", "oxidation"):
+        matched, unmatched = [], []
+        for (k, name), e in species.items():
+            if k != kind:
+                continue
+            smi = keyed[(k, name)]
+            key = smiles_key(smi) if smi else None
+            cand = [p for p in prs if p["kind"] == kind and p["key"] == key
+                    and p["charge"] == e["charge"] and not p["has_li"]] if key else []
+            if cand:
+                e = dict(e, computed=float(cand[0]["E"]), formula=cand[0]["formula"])
+                matched.append(e)
+            else:
+                unmatched.append({"species": name, "measured": e["measured"],
+                                  "values_mixture": e["mixture"]})
+        res = onset_read(matched, repeat)
+        res["species"] = [{"species": m["species"], "measured": m["measured"],
+                           "mixture_values": m["mixture"], "computed": m["computed"]}
+                          for m in matched]
+        res["unmatched"] = unmatched
+        out["kinds"][kind] = res
+    os.makedirs(RESULTS, exist_ok=True)
+    with open(os.path.join(RESULTS, "onsets.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
+    return out
+
+
 def report_stage() -> dict:
     out = {}
     for kind in ("reduction", "oxidation"):
@@ -1210,6 +1343,43 @@ def column_lines(rep: dict) -> List[str]:
     return lines
 
 
+def onset_lines() -> List[str]:
+    """The section of the table on the check against measured onsets."""
+    path = os.path.join(RESULTS, "onsets.json")
+    if not os.path.isfile(path):
+        return []
+    with open(path) as fh:
+        rep = json.load(fh)
+    rp = rep["repeatability_V"]
+    out = ["## The check against measured onsets", "",
+           "The values were read by hand from ten papers, with rules that were written before "
+           "any computed potential of these species was looked at (the README of "
+           "`examples/interphase_onsets`). A species is matched to the series by the graph of "
+           "its molecule, its charge and the kind. The check is read only with at least "
+           f"{rep['min_species']} matched species that have a value for a single species. The "
+           "repeatability is the largest difference between two values of one species: "
+           + (f"{_v(rp, 1)} V." if rp is not None else "not available."), ""]
+    for kind in ("reduction", "oxidation"):
+        k = rep["kinds"][kind]
+        out += [f"**{kind.capitalize()}.** {k['n_matched']} species are matched, {k['n_single']} "
+                "with a value for a single species. "
+                + ("The check is not decided." if not k["decided"] else
+                   f"The computed order agrees with the measured order for {_v(k['agreement'], 2)} "
+                   f"of {k['separated_pairs']} separated pairs, and the check "
+                   + ("holds." if k["holds"] else "does not hold.")), "",
+                "| Species | Measured, V against Li/Li+ | Computed with this program, V | "
+                "Value for a single species |", "|---|---:|---:|---|"]
+        for m in k["species"]:
+            if m["measured"] is not None:
+                meas, single = _v(m["measured"], 2), "yes"
+            else:
+                meas, single = f"{_v(m['mixture_values'][0], 2)} (mixture)", "no"
+            out.append(f"| {m['species']} | {meas} | {_v(m['computed'], 2)} | {single} |")
+        out += ["", "Measured species without a member in the series: "
+                + (", ".join(u["species"] for u in k["unmatched"]) or "none") + ".", ""]
+    return out
+
+
 def write_table() -> str:
     """The table of results in plain words."""
     rep = report_stage()
@@ -1252,6 +1422,7 @@ def write_table() -> str:
         lines += cofield_lines(kind, rep)
         lines += lithium_lines(kind, rep)
     lines += column_lines(rep)
+    lines += onset_lines()
     path = os.path.join(RESULTS, "table.md")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -1262,7 +1433,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--stage", default="series",
                     choices=["series", "xtb", "models", "cofield", "columns", "lithium",
-                             "report"])
+                             "onsets", "report"])
     ap.add_argument("--kind", default="reduction", choices=["reduction", "oxidation"])
     ap.add_argument("--designs", default="families,formulae")
     ap.add_argument("--workers", type=int, default=12)
@@ -1281,6 +1452,8 @@ def main(argv: Optional[List[str]] = None) -> None:
             models_stage(args.kind, tuple(args.designs.split(",")), column=column)
     elif args.stage == "lithium":
         lithium_stage(args.kind)
+    elif args.stage == "onsets":
+        print(json.dumps(onsets_stage(), indent=1))
     elif args.stage == "report":
         print(write_table())
 

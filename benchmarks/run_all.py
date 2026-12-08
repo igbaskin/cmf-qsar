@@ -742,7 +742,8 @@ def registry() -> List[Benchmark]:
                   "prediction over the atoms names against the atom with the spin of the "
                   "radical ion, the same models on the potentials of the two other "
                   "free-energy columns of the set, and the species with lithium against their "
-                  "free molecule (the LIBE file, 285 MB, is read from "
+                  "free molecule, and the check against the measured onsets read from ten papers "
+                  "(examples/interphase_onsets) (the LIBE file, 285 MB, is read from "
                   "benchmarks/cache/libe/libe.json and is not in the repository; its source is "
                   "figshare 10.6084/m9.figshare.14226464)",
                   "run_interphase.py", "interphase",
@@ -754,7 +755,8 @@ def registry() -> List[Benchmark]:
                            ["--stage", "columns", "--kind", "reduction"],
                            ["--stage", "columns", "--kind", "oxidation"],
                            ["--stage", "lithium", "--kind", "reduction"],
-                           ["--stage", "lithium", "--kind", "oxidation"]],
+                           ["--stage", "lithium", "--kind", "oxidation"],
+                           ["--stage", "onsets"]],
                   needs="xtb", minutes="185",
                   report=lambda: _mod("run_interphase").write_table(),
                   tables=["interphase/table.md"]),

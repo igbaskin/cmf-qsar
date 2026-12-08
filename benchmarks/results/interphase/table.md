@@ -311,3 +311,27 @@ The set holds three free-energy columns. The main one is quasi_rrho_eV. The pote
 
 The finding is stable: yes
 
+## The check against measured onsets
+
+The values were read by hand from ten papers, with rules that were written before any computed potential of these species was looked at (the README of `examples/interphase_onsets`). A species is matched to the series by the graph of its molecule, its charge and the kind. The check is read only with at least 6 matched species that have a value for a single species. The repeatability is the largest difference between two values of one species: 0.9 V.
+
+**Reduction.** 2 species are matched, 1 with a value for a single species. The check is not decided.
+
+| Species | Measured, V against Li/Li+ | Computed with this program, V | Value for a single species |
+|---|---:|---:|---|
+| EC | 0.60 (mixture) | -0.50 | no |
+| VC | 1.40 | -0.18 | yes |
+
+Measured species without a member in the series: ES, ClEC, PC.
+
+**Oxidation.** 4 species are matched, 2 with a value for a single species. The check is not decided.
+
+| Species | Measured, V against Li/Li+ | Computed with this program, V | Value for a single species |
+|---|---:|---:|---|
+| PF6- | 6.30 | 8.26 | yes |
+| EC | 6.70 | 6.96 | yes |
+| DMC | 6.25 (mixture) | 6.82 | no |
+| EMC | 6.45 (mixture) | 6.74 | no |
+
+Measured species without a member in the series: TFSI-, BF4-, ClO4-, AsF6-, CF3SO3-, PC, THF, DME.
+
