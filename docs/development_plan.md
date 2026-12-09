@@ -7224,7 +7224,7 @@ concentration was driven, and the stage counts only discharges that ended at the
   the best single number (0.246 and 0.376 V) but needs two calculations. Most members of the
   sub-series are small ions and fragments, not solvation shells, so this is not BT4's gate on
   solvent shells. *The check against measured onsets, 8 December 2026* (`--stage onsets`, `examples/interphase_onsets/`,
-  7 tests). The user supplied ten papers. The rules of the reading were written before any computed
+  8 tests). The user supplied ten papers. The rules of the reading were written before any computed
   potential of the species was looked at: only a number for one named species counts, a value from
   a mixture of solvents does not, a species is matched to the series by the graph of its molecule,
   and the check is read only with at least 6 matched species that have a value for a single
@@ -7234,7 +7234,16 @@ concentration was driven, and the stage counts only discharges that ended at the
   single-species value), oxidation 4 (2). The papers hold few numbers for species of the series;
   most values are quoted from other work, and the oxidation limits of the carbonates are given as
   ranges between mixtures. A source is needed that measured at least 6 of EC, FEC, DMC, DEC, EMC,
-  PF6-, TFSI- and FSI- on one electrode with one current criterion. A species with the graph of
+  PF6-, TFSI- and FSI- on one electrode with one current criterion. *Second reading, 9 December
+  2026.* A search found no paper with 6 such values. Three more papers (Ue et al. 1997; Zhang,
+  Kostecki et al. 2001; Delp et al. 2016) and two tables of Xu 2004 that the first reading had
+  missed were entered, after the computed potentials had been seen and with the same rules.
+  Reduction now has 5 matched species (4 single-species values) and oxidation 7 (5): *still not
+  decided*. The single-species values differ by less than the scatter: the four carbonates on
+  gold span 0.08 V, and the limits of PF6- go from 3.5 to 8.4 V with the solvent, so the
+  repeatability is 4.9 V. A sixth value of the same kind would give no separated pair. What is
+  needed is a single-species value of FEC (reduction) and of VC, FEC or FSI- (oxidation). TFSI-
+  is not in the series. A species with the graph of
   vinylene carbonate is in the series, which the plan thought absent.
   *What is not done.* The tolerance stage and part (b) are measured, below. The run
   costs about 3 hours on this machine, most of it the model selection for oxidation.

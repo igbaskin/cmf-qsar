@@ -313,25 +313,31 @@ The finding is stable: yes
 
 ## The check against measured onsets
 
-The values were read by hand from ten papers, with rules that were written before any computed potential of these species was looked at (the README of `examples/interphase_onsets`). A species is matched to the series by the graph of its molecule, its charge and the kind. The check is read only with at least 6 matched species that have a value for a single species. The repeatability is the largest difference between two values of one species: 0.9 V.
+The values were read by hand from 12 papers, with rules that were written before any computed potential of these species was looked at (the README of `examples/interphase_onsets`). The values of three of the papers and of two tables of a fourth were added on 9 December 2026, after the computed potentials had been seen; the rules were not changed. A species is matched to the series by the graph of its molecule, its charge and the kind. The check is read only with at least 6 matched species that have a value for a single species. The repeatability is the largest difference between two values of one species: 4.9 V.
 
-**Reduction.** 2 species are matched, 1 with a value for a single species. The check is not decided.
+**Reduction.** 5 species are matched, 4 with a value for a single species. The check is not decided.
 
 | Species | Measured, V against Li/Li+ | Computed with this program, V | Value for a single species |
 |---|---:|---:|---|
-| EC | 0.60 (mixture) | -0.50 | no |
+| EC | 1.13 | -0.50 | yes |
 | VC | 1.40 | -0.18 | yes |
+| DEC | 1.32 | -0.68 | yes |
+| DMC | 1.32 | -0.63 | yes |
+| FEC | 1.40 (mixture) | -0.14 | no |
 
-Measured species without a member in the series: ES, ClEC, PC.
+Measured species without a member in the series: ES, ClEC, PC, PF6-.
 
-**Oxidation.** 4 species are matched, 2 with a value for a single species. The check is not decided.
+**Oxidation.** 7 species are matched, 5 with a value for a single species. The check is not decided.
 
 | Species | Measured, V against Li/Li+ | Computed with this program, V | Value for a single species |
 |---|---:|---:|---|
-| PF6- | 6.30 | 8.26 | yes |
-| EC | 6.70 | 6.96 | yes |
-| DMC | 6.25 (mixture) | 6.82 | no |
-| EMC | 6.45 (mixture) | 6.74 | no |
+| PF6- | 5.00 | 8.26 | yes |
+| EC | 6.45 | 6.96 | yes |
+| DMC | 6.30 | 6.82 | yes |
+| EMC | 6.70 | 6.74 | yes |
+| DEC | 6.70 | 6.68 | yes |
+| FEC | 6.20 (mixture) | 7.34 | no |
+| VC | 4.90 (mixture) | 5.54 | no |
 
 Measured species without a member in the series: TFSI-, BF4-, ClO4-, AsF6-, CF3SO3-, PC, THF, DME.
 

@@ -22409,7 +22409,7 @@ sub-series, with whole free molecules held out, five folds and three repeats.
 * **The potential of the free molecule is the best single number.** It has the smallest error in
   both kinds, but it needs the calculation of the free molecule and of its radical ion.
 
-**The check against measured onsets (8 December 2026).** The values were read by hand from ten
+**The check against measured onsets (8 and 9 December 2026).** The values were read by hand from
 papers that the user supplied (`examples/interphase_onsets/`: the values with their pages, the
 DOIs, and the rules of the reading). The rules were written before any computed potential of
 these species was looked at. A value counts if the paper prints a number for the onset (reduction)
@@ -22420,24 +22420,48 @@ its molecule, its charge and the kind. The check is read only with at least 6 ma
 that have a value for a single species. With fewer it is *not decided*. With 6 or more it holds
 if the computed order agrees with the measured order for at least 80 % of the pairs whose
 measured values differ by more than the repeatability. The repeatability is the largest
-difference between two values of one species. Here it is 0.9 V: the limit of the triflate anion
-is 5.9 V on glassy carbon (Ue) and 5.0 V on platinum (Kita), and that of the bis(triflyl)imide
-anion is 6.1 V and 5.3 V. **The check is not decided.** Reduction has 2 matched species and 1
-single-species value (vinylene carbonate, 1.4 V on gold or glassy carbon); the value of ethylene
-carbonate, 0.60 V on graphite, was measured in a mixture. Oxidation has 4 matched species and
-2 single-species values (PF6-, 6.3 V; ethylene carbonate, 6.7 V); dimethyl carbonate and ethyl
-methyl carbonate were measured in mixtures. The bis(triflyl)imide anion, the other anions and
-propylene carbonate have no member in the series. Most of the papers hold no number for a
-species of the series: the two reviews of Xu, von Cresce and Xu, Aurbach and Zhang give oxidation
-limits on cathodes, which belong to the electrode, or narrative statements. Two things are worth
-noting, and neither is a reading. The measured oxidation limits of the carbonates are printed as
-ranges between mixtures (5.8 to 6.7 V for dimethyl carbonate), as wide as the 0.9 V
-repeatability, so they cannot order the carbonates. And the computed values are for the free species: that of PF6- is 8.26 V against
-6.3 V measured, and that of ethylene carbonate for reduction is -0.50 V against 0.60 V, because a
-measured limit is set by the electrode and by passivation, and the computed value is not. To
-decide the check, one paper (or a few) is needed that measured the limits of at least 6 of
-EC, FEC, DMC, DEC, EMC, PF6-, TFSI- and FSI- one by one on one electrode with one current
-criterion. The tolerance stage of the plan, an ageing run of the cell model, is reported in a
+difference between two values of one species.
+
+*The first reading (8 December, ten papers)* was not decided. Reduction had 2 matched species and
+1 single-species value, oxidation 4 and 2. The repeatability was 0.9 V: the limit of the triflate
+anion is 5.9 V on glassy carbon (Ue) and 5.0 V on platinum (Kita). Most of the papers hold no
+number for a species of the series: the two reviews of Xu, von Cresce and Xu, Aurbach and Zhang
+give oxidation limits on cathodes, which belong to the electrode, or narrative statements.
+
+*The second reading (9 December)* followed a search for one paper with at least 6 single-species
+values on one electrode. No such paper was found. Three more papers were read: Ue and co-workers
+(1997), Zhang, Kostecki and co-workers (2001) and Delp and co-workers (2016). Tables 4 and 5 of
+the review of Xu (2004), which the first reading had missed, were entered too. These rows were
+added after the computed potentials had been seen. The rules were not changed, and every row of
+these tables for the seven species that the series can match (EC, FEC, VC, DMC, DEC, EMC and
+PF6-) was entered. **The check is still not decided.**
+
+- *Reduction: 5 matched species, 4 with a single-species value.* Zhang, Kostecki and co-workers
+  measured each carbonate alone, at about 1 vol % in tetrahydrofuran with LiClO4, on gold:
+  ethylene carbonate 1.36 V, diethyl carbonate 1.32 V, dimethyl carbonate 1.32 V and vinylene
+  carbonate 1.40 V. Fluoroethylene carbonate has only a value from a mixture (1.4 V on glassy
+  carbon, Delp and co-workers).
+- *Oxidation: 7 matched species, 5 with a single-species value.* On glassy carbon at 1 mA/cm2,
+  Ue and co-workers give 6.2 V for ethylene carbonate and 6.7 V for each of dimethyl, ethyl
+  methyl and diethyl carbonate. PF6- has nine values. Fluoroethylene carbonate (6.2 V) and
+  vinylene carbonate (4.9 V) have only values from mixtures (Delp and co-workers).
+- The table gives the median of the single-species values of a species, for example 5.0 V for
+  PF6- and 1.13 V for the reduction of ethylene carbonate (1.36 V on gold, 0.9 V on nickel).
+
+Three things are worth noting, and none is a reading. First, a sixth value of the same kind would
+decide little. The four reduction values on gold span 0.08 V and the medians of the four
+carbonate limits span 0.4 V. No pair of species is separated. Second, the repeatability is now
+4.9 V. The printed limits of PF6- go from 3.5 V in 1,3-dioxolane to 8.4 V in glutaronitrile, and
+Ue and co-workers say that most such limits are set by the solvent and not by the anion. The
+limit in the solvent that resists oxidation most, 8.4 V, is close to the computed 8.26 V of the
+free anion. Third, the computed values are for the free species. The computed reduction
+potential of ethylene carbonate is -0.50 V against 1.36 V measured on gold, because a measured
+value is set by the lithium ion, by the electrode and by the reactions that follow the electron
+transfer, and the computed value is not. To decide the check, values are needed for species that
+differ by more than the scatter: a single-species value of fluoroethylene carbonate for
+reduction, and of vinylene carbonate, fluoroethylene carbonate or FSI- for oxidation, measured in
+the same way as the others. The tolerance stage of the plan, an ageing run of the cell model,
+is reported in a
 later section. Part (b), the barrier through the film, is the next section.
 
 ```bash

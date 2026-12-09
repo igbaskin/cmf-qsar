@@ -1351,10 +1351,14 @@ def onset_lines() -> List[str]:
     with open(path) as fh:
         rep = json.load(fh)
     rp = rep["repeatability_V"]
+    with open(os.path.join(os.path.dirname(ONSETS_FILE), "sources.csv"), encoding="utf-8") as fh:
+        n_papers = sum(1 for line in fh if line.strip()) - 1
     out = ["## The check against measured onsets", "",
-           "The values were read by hand from ten papers, with rules that were written before "
-           "any computed potential of these species was looked at (the README of "
-           "`examples/interphase_onsets`). A species is matched to the series by the graph of "
+           f"The values were read by hand from {n_papers} papers, with rules that were written "
+           "before any computed potential of these species was looked at (the README of "
+           "`examples/interphase_onsets`). The values of three of the papers and of two tables "
+           "of a fourth were added on 9 December 2026, after the computed potentials had been "
+           "seen; the rules were not changed. A species is matched to the series by the graph of "
            "its molecule, its charge and the kind. The check is read only with at least "
            f"{rep['min_species']} matched species that have a value for a single species. The "
            "repeatability is the largest difference between two values of one species: "

@@ -1,17 +1,20 @@
 {
- "repeatability_V": 0.9000000000000004,
+ "repeatability_V": 4.9,
  "min_species": 6,
  "agreement": 0.8,
  "kinds": {
   "reduction": {
-   "n_matched": 2,
-   "n_single": 1,
+   "n_matched": 5,
+   "n_single": 4,
    "decided": false,
+   "rank": 0.39999999999999997,
+   "separated_pairs": 0,
+   "agreement": NaN,
    "holds": null,
    "species": [
     {
      "species": "EC",
-     "measured": null,
+     "measured": 1.1300000000000001,
      "mixture_values": [
       0.6
      ],
@@ -22,6 +25,26 @@
      "measured": 1.4,
      "mixture_values": [],
      "computed": -0.17624155526064023
+    },
+    {
+     "species": "DEC",
+     "measured": 1.32,
+     "mixture_values": [],
+     "computed": -0.6825514386931903
+    },
+    {
+     "species": "DMC",
+     "measured": 1.32,
+     "mixture_values": [],
+     "computed": -0.6251913378368048
+    },
+    {
+     "species": "FEC",
+     "measured": null,
+     "mixture_values": [
+      1.4
+     ],
+     "computed": -0.1407967901508531
     }
    ],
    "unmatched": [
@@ -37,32 +60,44 @@
     },
     {
      "species": "PC",
-     "measured": 0.8,
+     "measured": 1.05,
      "values_mixture": []
+    },
+    {
+     "species": "PF6-",
+     "measured": null,
+     "values_mixture": [
+      1.7
+     ]
     }
    ]
   },
   "oxidation": {
-   "n_matched": 4,
-   "n_single": 2,
+   "n_matched": 7,
+   "n_single": 5,
    "decided": false,
+   "rank": -0.8999999999999998,
+   "separated_pairs": 0,
+   "agreement": NaN,
    "holds": null,
    "species": [
     {
      "species": "PF6-",
-     "measured": 6.3,
-     "mixture_values": [],
+     "measured": 5.0,
+     "mixture_values": [
+      4.55
+     ],
      "computed": 8.257894621486775
     },
     {
      "species": "EC",
-     "measured": 6.7,
+     "measured": 6.45,
      "mixture_values": [],
      "computed": 6.963720554516476
     },
     {
      "species": "DMC",
-     "measured": null,
+     "measured": 6.3,
      "mixture_values": [
       6.25
      ],
@@ -70,11 +105,33 @@
     },
     {
      "species": "EMC",
-     "measured": null,
+     "measured": 6.7,
      "mixture_values": [
       6.45
      ],
      "computed": 6.735511790220334
+    },
+    {
+     "species": "DEC",
+     "measured": 6.7,
+     "mixture_values": [],
+     "computed": 6.678037169329036
+    },
+    {
+     "species": "FEC",
+     "measured": null,
+     "mixture_values": [
+      6.2
+     ],
+     "computed": 7.339975711519946
+    },
+    {
+     "species": "VC",
+     "measured": null,
+     "mixture_values": [
+      4.9
+     ],
+     "computed": 5.540853472868184
     }
    ],
    "unmatched": [

@@ -2,8 +2,8 @@
 
 Plan item BT13, part (a), asks whether the order of the computed reduction and oxidation
 potentials of electrolyte species agrees with the order of measured onsets. This folder holds the
-measured values. They were read by hand from the ten PDFs in `papers/` (supplied by the user on
-8 December 2026; the PDFs are not committed).
+measured values. They were read by hand from the PDFs in `papers/` (ten supplied by the user on
+8 December 2026 and three on 9 December 2026; the PDFs are not committed).
 
 ## Reading rules (written before any computed potential of these species was looked at)
 
@@ -30,6 +30,33 @@ measured values. They were read by hand from the ten PDFs in `papers/` (supplied
    matched single species. With fewer, the check is *not decided*. With 6 or more, it holds if
    the computed order agrees with the measured order for at least 80 % of the separated pairs.
    The Spearman rank correlation is also reported.
+
+## Values added on 9 December 2026
+
+The first reading (8 December) did not reach 6 matched single species for either kind. A search
+for more measured values followed. These rows were added **after the computed potentials of the
+species had been seen**. The rules above were not changed.
+
+* **A correction.** Tables 4 and 5 of Xu 2004 (limits of solutes and of solvents on inert
+  electrodes) were missed in the first reading. Their rows are now in the file.
+* **Three more papers:** Ue et al. 1997 (limits of anions in two solvents and limits of solvents on
+  glassy carbon), Zhang, Kostecki et al. 2001 (reduction potentials of five carbonates, each alone
+  in an inert solvent, on gold) and Delp et al. 2016 (limits of whole electrolytes on glassy
+  carbon).
+* **Which rows were entered.** Every row of these tables for the seven species that the LIBE
+  series can match: EC, FEC, VC, DMC, DEC, EMC and PF6-. Table I of Zhang, Kostecki et al. was
+  entered whole. The rows of these tables for other species (other anions, PC, the ethers) were
+  not entered. They cannot change the number of matched species. They could only raise the
+  repeatability, so the repeatability in the result is a lower bound.
+* **A value that two papers print is entered once**, from the paper that is closer to the
+  measurement. The limits of EC, DMC, EMC and DEC on glassy carbon are entered from Ue et al.
+  1997 and not again from Table 5 of Xu 2004. The reduction potentials of EC, DMC and DEC on gold
+  are entered from Zhang, Kostecki et al. 2001 and not again from Table 5 of Xu 2004.
+* **Every value of Delp et al. 2016 is for a mixture** (a salt in two solvents, with or without
+  5 % of an additive). By rule 3 these rows do not count as values of a single species.
+* **What the limit of an anion measures.** The values for PF6- go from 3.5 V (in 1,3-dioxolane) to
+  8.4 V (in glutaronitrile). Ue et al. 1997 say that most of these limits are set by the solvent
+  and not by the anion. The rules do not remove such values, so the repeatability becomes 4.9 V.
 
 ## Files
 

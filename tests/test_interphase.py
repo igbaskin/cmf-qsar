@@ -336,3 +336,19 @@ def test_the_values_in_the_data_folder_can_be_read():
     rows = RI.read_onsets()
     assert rows and all(r["low_V"] <= r["high_V"] for r in rows)
     assert all(r["smiles"] for r in rows)
+
+
+def test_the_data_folder_names_a_source_for_every_value():
+    import csv
+    folder = os.path.dirname(RI.ONSETS_FILE)
+    with open(os.path.join(folder, "sources.csv"), encoding="utf-8", newline="") as fh:
+        sources = {r["source"] for r in csv.DictReader(fh)}
+    rows = RI.read_onsets()
+    assert {r["source"] for r in rows} <= sources
+    assert all(r["type"] in ("primary", "secondary") for r in rows)
+    assert all(r["kind"] in ("reduction", "oxidation") for r in rows)
+    # a value from a mixture is marked at the start of the note, which is what the reading uses
+    assert all(r["mixture"] for r in rows if r["source"] == "Delp2016")
+    single = RI.onset_species(rows)
+    assert single[("reduction", "DEC")]["measured"] == pytest.approx(1.32)
+    assert single[("oxidation", "FEC")]["measured"] is None
