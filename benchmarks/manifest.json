@@ -1,6 +1,6 @@
 {
- "commit": "9e2f30dfbea7dc4a4a08133a706d5a21fe09e3d4",
- "created": "2026-12-09T21:54:04",
+ "commit": "2b6a4c6a7b6a07d0b37437dd85091206d9ccccda",
+ "created": "2026-12-10T05:43:33",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4249,6 +4249,9 @@
   "benchmarks/results/ether/probe.json": "b7050cb3308b321527d11c997e4e0e3ba533854a305b072d341bbd61cf38b9df",
   "benchmarks/results/ether/select.json": "616b0f80494f86e12101d97e99b9a0d3462d06360856786dd6d0b32d83b94683",
   "benchmarks/results/ether/table.md": "a1d83b65a85f5ef4b549ecca717942e9be8144b14e2358716fafb697d2746406",
+  "benchmarks/results/eudismic/eudismic.json": "de3662f0a869d20a101ffc9815b726378a0a888dbfaa7e9d2fb3db35528371dd",
+  "benchmarks/results/eudismic/eudismic_pairs.json": "598d504282d0b4bb04ba452f36e094d444c6bbba32cf5ca401bbc30032f90b2d",
+  "benchmarks/results/eudismic/table.md": "5e7f489bd1edede729db5218ef7d8fec082598230cfa573fa242508babb967ad",
   "benchmarks/results/evidence/ACE.json": "d46d4a03457475ec9ca0be37a918670f42cb89e085762b0610886fca21e57794",
   "benchmarks/results/evidence/AChE.json": "e7511a8e66b64682d92bd89d40c89225d9f9803245debf5c39be9c0d114a68bd",
   "benchmarks/results/evidence/BZR.json": "ec9bf36dd9dd154b8f20235b790c1c2445e9e0643ec615db6479b2dab249fb6d",
