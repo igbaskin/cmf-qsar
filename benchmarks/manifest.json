@@ -1,6 +1,6 @@
 {
- "commit": "2b6a4c6a7b6a07d0b37437dd85091206d9ccccda",
- "created": "2026-12-10T05:43:33",
+ "commit": "9bec50f0d372feb4bee35d60f83094cdf5d47be0",
+ "created": "2026-12-10T13:38:23",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -2181,6 +2181,18 @@
   "examples/mutants/README.md": {
    "bytes": 5484,
    "sha256": "8b9a4ddf8bf9b237cdb919b889bacd2d121a322e001e7a0378a596ff4b1a14e3"
+  },
+  "examples/nanotube_gaps/README.md": {
+   "bytes": 3827,
+   "sha256": "2fa3f1aa12355a7ddb5766750d7ca9a04d191fce848bfe33204b72641c8028df"
+  },
+  "examples/nanotube_gaps/checksums.txt": {
+   "bytes": 450,
+   "sha256": "0d6ffadd9a138856002567805033a5b258a98a2a4f975f7f30b55b3b28b1d832"
+  },
+  "examples/nanotube_gaps/transitions.csv": {
+   "bytes": 102889,
+   "sha256": "04356c7fe7c3897a659819f64092270f8864f3315977df908e08489aba1e1975"
   },
   "examples/ocx24_curves/README.md": {
    "bytes": 1962,
@@ -5198,6 +5210,8 @@
   "benchmarks/results/mutants/mutants_seed1.json": "8b627276fe260bbaba4fcf65d5f2ccd8698d25e3702edd649c4dfa3a63833688",
   "benchmarks/results/mutants/sites.json": "6a42befb0f0a70352d4056ba65a168beeb9f1f59069fdd6e8966c54e7c7a0459",
   "benchmarks/results/mutants/table.md": "91f0cd521720c303e62ac1253bfbaec99307584092faae3afab5e8165e5f291b",
+  "benchmarks/results/nanotube_gaps/model.json": "c1c2cf2bf54872e25a8c3b7dc85f1943fc38ba64e3170138d20a84b949aa6d43",
+  "benchmarks/results/nanotube_gaps/table.md": "3367d8abd19397f3f69729e986fa7d49790e687594387d640974ed103a42942b",
   "benchmarks/results/nanotubes/checks.json": "09274ccaa99e6b5a4d85dac05bc040b30ddfe52bf2432afeabc77df93710887e",
   "benchmarks/results/nanotubes/model.json": "8ee195fb3ce40054d94488a60af0bb50a08b9b5d82164c55c8f07401ce5416de",
   "benchmarks/results/nanotubes/table.md": "1b45d17ee59bdb440ff27e433f11849e0e838bb34de17fd90359fceeb5d495e3",
