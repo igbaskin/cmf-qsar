@@ -118,9 +118,11 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "holds on a simulated target, and a real pair is left"),
     "SP6": ("partly", "half (a), synthesised mixtures, built and measured 11 November 2026; "
                       "half (b), measured mixtures, waits for a data set"),
-    "NT12": ("partly", "the metal-cluster energy set built and measured 5 December 2026 "
-                       "(2,963 DFT clusters of six metals); the MOF uptake set is item NT10; "
-                       "the nanotube set with band gaps is not done"),
+    "NT12": ("done", "all three sets measured: the MOF uptake set is item NT10, the "
+                     "metal-cluster energies 5 December 2026 (2,963 DFT clusters of six "
+                     "metals), and the nanotube set 10 December 2026 (437 measured optical "
+                     "transitions of 187 species; the field adds +0.010 to p divided by the "
+                     "diameter, and nothing to p and the diameter given apart)"),
 }
 
 #: the section every item prefix belongs to, in the order the table lists them

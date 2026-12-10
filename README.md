@@ -3209,6 +3209,20 @@ meets the pre-registered gate by a small amount. With random folds the gain is +
 +0.012). The fields alone reach 0.227, worse than the counts. For the energy per atom the error
 falls from 36.0 to 31.5 meV per atom.
 
+### Measured optical transitions of carbon nanotubes
+
+Plan item NT12 (`benchmarks/prepare_nanotube_gaps.py`, `benchmarks/run_nanotube_gaps.py`,
+`examples/nanotube_gaps/`): 437 measured transition energies of 187 nanotube species from the
+atlas of carbon nanotube optical transitions (Nature Nanotechnology 7, 325, 2012; CC BY 4.0), read
+out of the poster-sized supplementary table and checked against three rules that do not depend on
+the reading. A transition energy is not a band gap: the gap is smaller by the binding energy of
+the exciton. One sample is a tube and the transition index p of the atlas. Folds hold out whole
+tubes. The periodic field of the tube added to p divided by the diameter gives q² = 0.961 against
+0.950, that is +0.010 (interval +0.005 to +0.017), which meets the pre-registered gate. The gain
+is small, and the same gain comes from giving the diameter as a second plain number: p and the
+diameter reach 0.960, and the field adds +0.000 (-0.005 to +0.006) to them. The field alone
+reaches 0.222, because it does not know which transition is asked for.
+
 ### Peptide mimetics scored against a bound peptide
 
 Plan item MC10 (`cmfqsar/mimetic.py`, `benchmarks/prepare_mimetics.py`,

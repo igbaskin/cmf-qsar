@@ -23359,21 +23359,146 @@ test_metal_clusters.py`) fixes this.
 the clusters of this item a rotation, a shift and a new order of the atoms change no count and no
 row of the field (`tests/test_metal_clusters.py`, on six clusters of 7 to 55 atoms). A cluster in a
 box of 60 A with periodic images gives the same rows as the open cluster. The supercell of a
-nanotube per atom belongs to the nanotube set, which is not done.
+nanotube per atom belongs to the nanotube set, which is the next section.
 
 **Limits.** (1) One method of calculation (VASP, PBE) and one version of the database; the lowest
 cluster is the lowest that the database lists, which is not a proof of the global minimum.
 (2) A subset of 2,963 of the 7,892 clusters of six metals; 49 other elements are not used.
 (3) The counts use the lattice constant of the bulk metal to define a neighbour; another cut would
 change the counts a little. (4) The question of the lowest cluster is asked among at most ten
-clusters of a system, so a higher number of candidates is not tested. (5) Nanotube band gaps, the
-third set that item NT12 names, are not tested.
+clusters of a system, so a higher number of candidates is not tested. (5) This section is one of
+the three sets of item NT12; the other two are methane uptake of frameworks, above, and the
+optical transitions of nanotubes, in the next section.
 
 ```bash
 # save data_csv.tar.gz by hand into benchmarks/cache/nt12 first (103 MB)
 python benchmarks/prepare_clusters.py --fetch --table --features   # about 3 seconds
 python benchmarks/run_clusters.py                                  # 63 minutes in the last run
 python benchmarks/run_clusters.py --report                         # results/clusters/table.md
+```
+
+## Measured optical transitions of carbon nanotubes
+
+Item NT4 measured the chain kernel on 147 nanotubes that a program builds, with band gaps from a
+tight-binding model written for that item. Plan item NT12 asks for three sets with public atomic
+structures and labels that someone else produced. This is its third set, and its label is measured.
+
+**What the label is.** An optical transition is a photon energy at which the tube absorbs or emits
+light. It is not the band gap: the gap is smaller than the first transition by the binding energy
+of the exciton (the bound pair of an electron and a hole that the light creates), which is a few
+tenths of an eV for these diameters. The plan item says "band gaps"; what is tested here is the
+measured transition energy, because measured gaps of single nanotube species are not published as
+a set.
+
+**The set.** The atlas of carbon nanotube optical transitions (Liu, Deslippe, Xiao, Capaz, Hong,
+Aloni, Zettl, Wang, Bai, Louie, Wang and Wang, Nature Nanotechnology 7, 325-329, 2012, open access
+under CC BY 4.0) lists the transitions of 647 species as one poster-sized table in a supplementary
+file. Each cell of that table holds an integer transition index p, which counts the transitions of
+a tube in order of energy, and the energy itself. The authors measured part of the table and
+interpolated the rest with their own formula. `benchmarks/prepare_nanotube_gaps.py` downloads the
+two supplementary files, checks their MD5 sums, reads the table out of the page (the text with its
+position and colour, and the printed grid rules as the cell boundaries) and writes
+`examples/nanotube_gaps/transitions.csv`: 1,537 transitions of 647 species. Only the measured
+rows are used, because an interpolated row is a value of the formula and not a measurement:
+**437 transitions of 187 species**, 367 measured by Rayleigh scattering on single suspended
+tubes and 70 by fluorescence.
+
+**The reading is checked before it is used.** Three rules that do not depend on the reading must
+hold, and all three do. The colour that marks a metallic tube agrees with the rule "metallic when
+n - m is a multiple of three" in all 1,537 rows. The index p agrees with the same rule (3, 6 and
+9 belong to a metallic tube, the others to a semiconducting one) in all 1,537 rows. The energy
+rises with p divided by the diameter, with a correlation of 0.944. A fourth agreement was not
+asked for and appeared by itself: the two sub-bands that only a metallic tube has were read for
+198 metallic transitions and for no semiconducting one.
+
+**The structure.** A tube follows exactly from its chiral indices, so no structure file is needed.
+`ase.build.nanotube` refuses a cell of more than 6,000 atoms, and a tube close to the armchair
+direction has many more, so `prepare_nanotube_gaps.build_tube` rolls the sheet itself. It agrees
+with ASE for every tube ASE can build. The cells of this set hold 40 to 10,156 atoms, 437,428 in
+all.
+
+**One sample** is one measured transition: a tube and its index p. The target is the energy in eV
+(mean 1.95, spread 0.41).
+
+**The folds.** Whole tubes are held out, because the transitions of one tube differ only in p:
+five folds repeated five times. The width of a Gaussian kernel and the ridge are chosen
+inside the training part by the evidence (the choice of item NT10). A second arrangement holds out
+whole diameter bands (10 bands of equal count), which asks for a tube of a diameter never
+seen.
+
+**What was compared.** `benchmarks/run_nanotube_gaps.py` was written down before its first run.
+
+* *The index alone:* a Gaussian kernel on p. It knows nothing about the tube.
+* *p divided by the diameter:* a Gaussian kernel on that one number, and the straight line in it.
+  The textbook law says the transition energy is close to that line.
+* *The index and the diameter:* a Gaussian kernel on the two numbers apart.
+* *The inputs of the atlas formula:* a Gaussian kernel on p divided by the diameter and on the
+  cosine of three times the chiral angle, the two numbers the authors' own formula uses.
+* *The field:* the periodic autocorrelation of item M1 with the background of a chain, at cutoffs
+  of 8 and 12 A. It describes the tube and knows nothing about p.
+* *The field with the index*, and *the field with p divided by the diameter:* averages of kernels.
+
+**The gate, fixed before the first run.** The field added to p divided by the diameter, as a
+difference of cross-validated q² with a 95 % interval from resampling whole tubes: it *helps* if
+the interval lies above zero, *does not help* if it lies inside plus or minus 0.02, and the
+item is met if it helps.
+
+| Description | q² | Root mean squared error (eV) |
+|---|---:|---:|
+| The field with p divided by the diameter | +0.961 | 0.081 |
+| The index and the diameter | +0.960 | 0.082 |
+| p divided by the diameter | +0.950 | 0.091 |
+| The inputs of the atlas formula | +0.949 | 0.092 |
+| A straight line in p divided by the diameter | +0.941 | 0.099 |
+| The field with the index | +0.916 | 0.119 |
+| The index alone | +0.571 | 0.269 |
+| The field alone | +0.222 | 0.361 |
+| The mean of the training part | -0.008 | 0.412 |
+
+| Question | Difference in q² (95 % interval) | Answer |
+|---|---|---|
+| The field added to p divided by the diameter | +0.010 [+0.005, +0.017] | **helps** |
+| The field added to the index and the diameter | +0.000 [-0.005, +0.006] | **does not help** |
+| The field added to the index alone | +0.349 [+0.278, +0.432] | **helps** |
+| The chiral angle added to p divided by the diameter | -0.001 [-0.002, +0.000] | **does not help** |
+
+* **The gate is met, by a small amount.** The field lowers the root mean squared error of p
+  divided by the diameter from 0.091 to 0.081 eV, which is 11 %.
+* **The same gain comes from one more plain number.** The diameter given to the model as a
+  second input, apart from p, reaches q² = 0.960, against 0.961 for the field. Added to that
+  two-number reference the field gives +0.000 [-0.005, +0.006]: **does not help**. So the field
+  finds what the diameter already carries, and it does not find more. This is the comparison to
+  read; the reference of the gate, the single number p divided by the diameter, is the weaker one.
+* **The field alone cannot answer the question.** It reaches q² = 0.222, because it does not know
+  which transition of the tube is asked for. The index alone reaches 0.571, and the two together
+  0.916.
+* **The chiral angle adds nothing here.** The atlas formula uses it, and a kernel given it scores
+  -0.001 [-0.002, +0.000] against p divided by the diameter alone: **does not help**.
+* **A tube of a new diameter.** With whole diameter bands held out, p divided by the diameter
+  reaches q² = 0.948 and the field with it 0.958; the difference is +0.010 [+0.004, +0.018], which
+  helps. The field keeps its small gain when the diameter is new.
+
+**Invariances.** Item NT12 asks that a supercell of a tube gives the same channels per atom. One
+cell of (8,4) and three cells of it agree to 3e-14 of the largest channel, and a tube turned and
+shifted agrees to 7e-15 (`tests/test_nanotube_gaps.py`). A tube given as a chain
+and the same tube in a 20 A box do not agree, and are not meant to: the box is a crystal of tubes,
+whose neighbours are counted.
+
+**Limits.** (1) The label is an optical transition energy, not a band gap. (2) The measured rows
+cover 187 of the 647 species in the table, which is 29 %; the supplementary notes
+say the measured data are about two fifths of the table, so that share may count transitions
+rather than species. (3) Diameters run from 0.61 to 4.28 nm; a thinner or thicker tube
+is not tested. (4) The index p is the atlas's own, and it already says which transition is asked
+for and whether the tube is metallic; a model that must find the transitions of a tube by itself
+is a harder test and is not run here. (5) The energy of a tube in a measurement depends on what
+surrounds it (suspended in air, in water with a surfactant), and the two methods of this set
+differ in that respect; the model is given no such input. (6) The field is the one of item M1 at
+two cutoffs with one width; no other field set was tried.
+
+```bash
+python benchmarks/prepare_nanotube_gaps.py --fetch --table   # about 1 minute, downloads 1.3 MB
+python benchmarks/run_nanotube_gaps.py                       # 7 minutes from an empty cache
+python benchmarks/run_nanotube_gaps.py --report              # results/nanotube_gaps/table.md
 ```
 
 ## Peptide mimetics scored against a bound peptide

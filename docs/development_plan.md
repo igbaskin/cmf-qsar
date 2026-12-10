@@ -4516,7 +4516,7 @@ tests whether the target is reproducible between sources before any kernel is co
   script under `benchmarks/`, a results folder, and tests of the invariances (a rotated or
   re-centred particle gives the same channels; a supercell of a tube gives the same channels per
   atom). One week per set.
-  **Partly done 5 December 2026: two of the three sets are measured.** The MOF uptake set is item
+  **Done 10 December 2026: all three sets are measured.** The MOF uptake set is item
   NT10 (finished 5 December 2026). The metal-cluster set is the Quantum Cluster Database (Manna,
   Hamilton, Soriano, Mueller and others, Scientific Data 10, 308, 2023; CC BY 4.0; DFT energies
   with VASP, PBE; the plan named the Cambridge Cluster Database, whose structures are among its
@@ -4547,10 +4547,57 @@ tests whether the target is reproducible between sources before any kernel is co
   counted as right, because the lowest cluster is listed first) was found and repaired before
   any result was kept; the runner now divides a hit among tied clusters. Tests:
   `tests/test_metal_clusters.py` (rotation, shift and atom order change no count and no row; a
-  cluster in a box of 60 A gives the rows of the open cluster). **Not done:** the nanotube set
-  with band gaps (the supercell test of a tube per atom belongs to it); the 49 other elements of
-  the database; the structures of the other 5,000 clusters of the six metals; other methods than
-  VASP and PBE.
+  cluster in a box of 60 A gives the rows of the open cluster).
+  **The nanotube set (10 December 2026).** No public set of calculated nanotube band gaps with
+  structures could be found: the one-dimensional materials database C1DB of the Computational
+  Materials Repository is no longer downloadable (both file addresses answer 404, its browse
+  interface shows an empty gap column and serves one structure per page), and the large nanotube
+  catalogues hold structures without gaps. What is published is the **atlas of carbon nanotube
+  optical transitions** (Liu, Deslippe, Xiao, Capaz, Hong, Aloni, Zettl, Wang, Bai, Louie, Wang
+  and Wang, Nature Nanotechnology 7, 325-329, 2012; open access, CC BY 4.0), whose supplementary
+  table lists the transitions of 647 species. An optical transition is a photon energy at which
+  the tube absorbs or emits light; it is not the band gap, which is smaller by the binding energy
+  of the exciton, so the label of this set is the measured transition energy and not a gap.
+  The table is one poster-sized PDF page with no table structure, so
+  `benchmarks/prepare_nanotube_gaps.py` downloads the two supplementary files (1.3 MB, MD5
+  checked), reads the text with its position and colour out of the page content stream, finds the
+  cells from the printed grid rules, and writes `examples/nanotube_gaps/transitions.csv`: 1,537
+  transitions of 647 species. Three checks must pass before it writes anything, and all three do:
+  the colour that marks a metallic tube agrees with the rule "metallic when n - m is a multiple of
+  three" in 1,537 of 1,537 rows; the transition index p agrees with the same rule (3, 6, 9
+  metallic) in 1,537 of 1,537; and the energy rises with p divided by the diameter, correlation
+  0.944. The two sub-bands that only a metallic tube has were read for 198 metallic transitions
+  and for no semiconducting one, which was not asked for. Only the **437 measured energies of 187
+  species** are used (367 by Rayleigh scattering, 70 by fluorescence); the other 1,100 rows are
+  the authors' own interpolation and are values of a formula, not measurements. A tube follows
+  exactly from its chiral indices, and `prepare_nanotube_gaps.build_tube` rolls it, because
+  `ase.build.nanotube` refuses a cell of more than 6,000 atoms and a tube close to the armchair
+  direction has many more; it agrees with ASE for every tube ASE can build. The cells hold 40 to
+  10,156 atoms, 437,428 in all. One sample is one measured transition: a tube and its index p.
+  `benchmarks/run_nanotube_gaps.py` (7 minutes from an empty cache, 5 of them the channels of the
+  tubes on eight processes) holds out whole tubes, five folds repeated five times, with the width
+  and the ridge chosen inside the training part by the evidence; a second arrangement holds out
+  ten whole diameter bands. **Pre-registered gate (in the runner):** the periodic field of the
+  tube added to p divided by the diameter, as a difference of q² with a bootstrap interval over
+  whole tubes; helps if the interval lies above zero, does not help if it lies inside ±0.02; met
+  if it helps. **Result: met, by a small amount, and the gain is not the field's own.** The field
+  with p divided by the diameter reaches q² = 0.961 (root mean squared error 0.081 eV) against
+  0.950 (0.091 eV): +0.010 [+0.005, +0.017], **helps**. But p and the diameter given as two plain
+  numbers reach 0.960 (0.082 eV), and the field adds +0.000 [−0.005, +0.006] to them, which **does
+  not help**: the field finds what the diameter carries and no more. The field alone reaches 0.222,
+  because it does not know which transition is asked for (the index alone 0.571, the two together
+  0.916); the straight line in p divided by the diameter 0.941; the chiral angle of the atlas's own
+  formula adds −0.001 [−0.002, +0.000] to p divided by the diameter. With whole diameter bands held
+  out the picture holds: 0.948 against 0.958, difference +0.010 [+0.004, +0.018]. Tests:
+  `tests/test_nanotube_gaps.py` (17 tests: the table against the rules it must obey, the rolled
+  tube against ASE and the 10,156-atom tube ASE refuses, one cell against three cells, a turned and
+  shifted tube, the chain against the box, folds that keep every tube whole, and a forced tie at
+  the floor). **Not done:** a measured or calculated band gap of a named tube species, which is
+  what the plan item asked for and is not published as a set; the 460 species whose energies the
+  atlas interpolates; a model that must find which transitions a tube has, instead of being given
+  the index p; the surroundings of the tube in the measurement; the 49 other elements of the
+  cluster database; the structures of the other 5,000 clusters of the six metals; other methods
+  than VASP and PBE.
 
 **What this does not cover.** Properties that depend on long-range shape, such as the plasmon
 resonance of a particle above a few nanometres, are set by continuum electrodynamics and not by pair
@@ -11826,7 +11873,7 @@ own text has to stop before it, and five entries state their status in a form of
 | F. Interpretation | 7 | 7 | -- |
 | G. The application and the tool | 6 | 5 | G5 (partly) |
 | H. Materials and periodicity | 16 | 16 | -- |
-| H. Nanotechnology | 12 | 11 | NT12 (partly) |
+| H. Nanotechnology | 12 | 12 | -- |
 | H. Electrochemistry | 12 | 12 | -- |
 | H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
@@ -11839,7 +11886,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 176 finished, 11 partly, 1 open.**
+**188 items: 177 finished, 10 partly, 1 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

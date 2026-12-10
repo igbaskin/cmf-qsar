@@ -1,0 +1,5 @@
+# source: https://doi.org/10.1038/nnano.2012.52
+# file: https://static-content.springer.com/esm/art%3A10.1038%2Fnnano.2012.52/MediaObjects/41565_2012_BFnnano201252_MOESM593_ESM.pdf
+436805 bytes, md5 148a8e6ae2d0b431e2b0423ce6ca7700  atlas_notes.pdf
+# file: https://static-content.springer.com/esm/art%3A10.1038%2Fnnano.2012.52/MediaObjects/41565_2012_BFnnano201252_MOESM594_ESM.pdf
+895500 bytes, md5 9f748d1a3d778578f787f631e2270eae  atlas_table.pdf

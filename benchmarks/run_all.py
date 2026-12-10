@@ -314,6 +314,21 @@ def registry() -> List[Benchmark]:
                   minutes="63",
                   report=lambda: _mod("run_clusters").report(),
                   tables=["clusters/table.md"]),
+        Benchmark("nanotube_gaps",
+                  "measured optical transitions of carbon nanotubes (plan item NT12): 437 "
+                  "energies of 187 species from the atlas of carbon nanotube optical "
+                  "transitions, the transition index and the diameter against the periodic "
+                  "fields of the tube, folds that hold out whole tubes",
+                  "run_nanotube_gaps.py", "nanotube_gaps", compute=[[]],
+                  prepare=["prepare_nanotube_gaps.py --fetch --table"],
+                  # measured: 7 minutes from an empty cache, 5 of them the channels of the
+                  # 187 tubes (437,428 atoms) on eight processes; the folds take 85 seconds.
+                  # --prepare downloads two supplementary PDF files of 1.3 MB in all and reads
+                  # the table out of them; examples/nanotube_gaps/transitions.csv is in the
+                  # repository, so a plain run needs no download.
+                  minutes="7",
+                  report=lambda: _mod("run_nanotube_gaps").report(),
+                  tables=["nanotube_gaps/table.md"]),
         Benchmark("topomer", "aligned CMF against topomer CMF on the Sutherland sets",
                   "run_topomer.py", "topomer", compute=[[]], minutes="20",
                   report=lambda: _mod("run_topomer").report(

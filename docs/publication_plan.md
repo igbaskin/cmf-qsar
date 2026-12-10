@@ -983,6 +983,17 @@ folds. Alone, the fields reach 0.227. It belongs to this paper as the second sta
 same kind: on a label that simple counts nearly fix, the fields give a small gain that depends on
 the split.
 
+The third set of item NT12 was measured on 10 December 2026 (`nanotube_gaps/`): 437 measured
+optical transition energies of 187 carbon nanotube species, read out of the supplementary table of
+the atlas of carbon nanotube optical transitions. One sample is a tube and the transition index of
+the atlas, and folds hold out whole tubes. The transition index divided by the diameter, the law of
+the textbook, explains 0.950 of the variance; the periodic field of the tube adds
++0.010 [+0.005, +0.017], which met the gate that was fixed before the run. The same gain comes from
+giving the diameter as a second plain number (0.960), and the field adds +0.000 [-0.005, +0.006] to
+that two-number reference. It belongs to this paper as the third statement of the same kind, and as
+the clearest one: where a field only recovers a number that one line of code gives, the gate has to
+be written against that number. The label is an optical transition energy and not a band gap.
+
 A third measurement of a different kind followed on 6 December 2026 (`mimetics/`, plan item MC10): a
 route for peptide mimetics that never aligns whole molecules. The template is the bound conformation
 of Ala-Val-Pro-Ile from the crystal structure 1G73, a mask on its side-chain atoms selects the
