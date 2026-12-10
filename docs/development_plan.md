@@ -11330,6 +11330,100 @@ below is measured on those two and reports that limit, as E3's benchmark does.
   conformations, and a receptor may select different conformations of the two enantiomers, which a
   reflection cannot represent; and 130 pairs with equal potencies are a reminder that a reported
   difference can be below the error of its assay.
+  **The eudismic ratio as a number: the rules, written on 9 December 2026 before any run.** The
+  eudismic ratio of a pair is the ratio of the two potencies, the larger over the smaller. Its
+  logarithm is the eudismic index, which is the absolute value of the difference of the two
+  pAffinity values. Two quantities are predicted for a held-out pair: the signed difference
+  (first member minus second, in log units), which holds the index and the name of the better
+  member together, and the index alone. Script: `benchmarks/run_eudismic.py`, on the 51 targets
+  with at least 15 pairs, each fitted on its own.
+  *The model of the signed difference* takes a pair as one sample. Its kernel between two pairs
+  is the product of the two-point kernel of the two pairs (the two members of a pair have the
+  same two-point row) and the scalar product of their handedness blocks, read at the
+  stereocentres alone. The handedness block changes sign under reflection, so the prediction for
+  a pair changes sign when its two members are exchanged, exactly, and the model is fitted
+  without a constant term. The distance grid (three), the regularisation (six values) and whether
+  the handedness block is divided by its length are chosen inside the training part of each fold.
+  Reported beside it: the scalar product of the handedness blocks alone; the model of
+  13 November, which takes a molecule as a sample; the rule of 14 November turned into a number
+  (the mean difference between the R member and the S member over the training pairs, read at
+  the stereocentre of lowest canonical rank, and at the one of highest rank).
+  *The model of the index* is kernel ridge regression on the two-point kernel of the pair, with a
+  constant term, and a predicted index below zero is set to zero. Reported beside it: the same
+  kernel with the absolute values of the handedness block beside it; the absolute value of the
+  predicted signed difference. *Its references:* the median index of the training pairs of the
+  target; linear regression on three counts (heavy atoms, stereocentres, rotatable bonds); and
+  kernel ridge regression with a Gaussian kernel on the same three counts.
+  *The folds:* whole scaffolds held out, ten folds, ten repeats with different fold seeds; the
+  inner folds hold out whole scaffolds too. The same with whole pairs held out is reported and is
+  not part of the gate. The 130 pairs with equal potencies are kept, with a difference of zero.
+  *The error* is the mean absolute error in log units over the held-out pairs of all targets,
+  each pair with its error averaged over the ten repeats. An interval is a bootstrap over the
+  scaffolds, 4,000 draws, of the difference between two errors on the same pairs.
+  *The gate, two parts.* (1) The error of the signed difference from the pair model is below the
+  error of predicting zero, which is the value that every model without handedness must give,
+  and below the error of the rule at the centre of lowest rank; both intervals exclude zero.
+  (2) The error of the index is below the error of the median, below the error of the linear
+  regression on the three counts and below the error of the Gaussian kernel on the three counts;
+  the three intervals exclude zero. A part whose model is ahead of the first reference only is
+  reported as that and is not met. No variant other than the two named models can meet a part.
+  *Checks that must hold before a number is read:* exchanging the two members of every held-out
+  pair changes the sign of each predicted difference and nothing else; exchanging the members of
+  a training pair changes no prediction; with the signs of the training differences drawn at
+  random the pair model is not ahead of zero.
+  **Measured 10 December 2026** (`benchmarks/run_eudismic.py`,
+  `benchmarks/results/eudismic/`, `tests/test_eudismic.py`; 51 targets, 3,797 pairs, ten repeats,
+  2 hours 5 minutes). **Neither part of the gate is met.**
+  *The signed difference.* The pair model reaches 0.754 log units against 0.765 for predicting
+  zero, a margin of -0.011 (-0.030 to +0.008), and against 0.771 for the rule at the centre of
+  lowest rank, -0.016 (-0.038 to +0.004). The pair model is ahead of both references and both
+  intervals hold zero, so neither lead is established. The handedness product without the
+  two-point kernel gives 0.764 and the molecule model of 13 November 0.760.
+  *The index.* The two-point kernel of the pair reaches 0.505 against 0.509 for the median index
+  of the training pairs, -0.004 (-0.017 to +0.009), so the reference that matters is not beaten.
+  It is ahead of the linear regression on the three counts, 0.520, by -0.015 (-0.029 to -0.003),
+  and of the Gaussian kernel on the same counts, 0.516, by -0.011 (-0.022 to -0.000), which says
+  only that these counts are worse than the median. The absolute value of the predicted signed
+  difference is a poor index, 0.658. The same kernel with the absolute handedness lengths beside
+  it reaches 0.499, 0.006 better than the named model (-0.001 to +0.012); by the rules written
+  before the run a variant cannot meet a part.
+  *The ordering is there, the quantity is not.* On the same held-out pairs the pair model names
+  the better member in 55.1 % of the 3,667 pairs that are not tied (53.5 to 56.7), the rule at
+  the centre of lowest rank in 55.3 %, the handedness product alone in 53.9 %, the molecule model
+  in 53.7 %, and predicting zero in exactly 50.0 %, as the exact null requires. The predicted
+  difference correlates with the measured one at +0.277, the highest of the five models and above
+  the 0.199 of 13 November. So the handedness channels read a direction and not a size.
+  *Why the size is harder.* A share counts the sign of a difference and is paid nothing for its
+  size, while an error in log units is paid in full for every pair. The mean index is 0.765 and
+  belongs to the target more than to the pair: 0.300 on the hERG potassium channel, 0.504 on
+  PI3-kinase alpha, 1.650 on beta-secretase 1. The median of the training pairs of one target
+  therefore carries most of the quantity already.
+  *The checks held.* The largest change when the two members of a held-out pair are exchanged is
+  0.0e+00 on both targets checked, which is the antisymmetry the kernel was built for; with the
+  sign of every measured difference drawn at random the pair model is level with zero (0.615
+  against 0.616, and 0.763 against 0.759), so the lead of the real run is not read off the folds.
+  *The regularisation* sat at an edge of its six-value grid in 45 % of the 5,100 folds, 37 % at
+  the largest value and 8 % at the smallest, with a median of 10, and the handedness product
+  without the two-point kernel was chosen in 22 % of them. A larger regularisation shrinks the
+  fitted weights, and a model without a constant term then predicts numbers closer to zero, which
+  is the reference it is measured against, so a higher grid can only move the pair model towards
+  that reference. Measured with a grid that reaches 10,000: the two largest targets give 0.6994
+  instead of 0.6984 against 0.6825 for zero, and the twelve smallest targets, where the top of the
+  grid is chosen in 53 % of the folds, give 0.8814 instead of 0.8813 against 0.7927, with the share
+  at the top falling to 35 %. The edge of the grid hides nothing.
+  *Whole pairs held out instead of whole scaffolds,* the second run the rules asked for, which is
+  not part of the gate (`--hold-out pairs`, `benchmarks/results/eudismic/eudismic_pairs.json`,
+  3 hours 5 minutes). The number of training pairs is the same, so what this easier rule adds is
+  a relative of the held-out pair. The pair model then gives 0.720 against 0.765 for zero, 0.044
+  below it with an interval from 0.030 to 0.058, and 0.040 below the rule (0.026 to 0.053); the
+  index gives 0.479 against 0.499 for the median, 0.020 below it (0.010 to 0.030), but stays
+  level with the Gaussian kernel on the three counts (0.006, -0.002 to 0.015). The better member
+  is named in 57.8 % and the correlation is +0.345. So the size of the difference is predicted
+  inside a series and not across series.
+  *Open after this:* a eudismic ratio is still not a number this program predicts for a new
+  series. What is measured is that the direction of the difference is read above chance in both
+  fold rules, that its size is read only when a relative of the pair is in the training part, and
+  that both statements rest on an exact reference.
 * **MC4. An anti-target panel and the selectivity co-field.** The two-task model gives the
   selectivity of two endpoints as a difference of co-fields, measured on the Am/Eu extractants, and
   E1 extends it to several tasks. Medicinal chemistry asks the same question of hERG, of a

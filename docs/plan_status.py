@@ -105,7 +105,11 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
     "MC3": ("partly", "the series built from ChEMBL and measured 13 November 2026: the "
                       "handedness channels name the better enantiomer more often than chance "
                       "and read it at the stereocentre, but they do not improve the potency "
-                      "itself"),
+                      "itself; the size of the difference, measured 10 December 2026, is not "
+                      "predicted for a new series: a pair as one sample gives 0.754 log units "
+                      "against 0.765 for predicting zero and the interval of that margin holds "
+                      "zero, while with whole pairs held out instead of whole scaffolds it gives "
+                      "0.720 and the interval is clear, so the size is read inside a series"),
     "SP4": ("partly", "built 12 November 2026 and measured on fluorescence maps and on "
                       "simulated peak lists; a measured set of peak lists and the markers "
                       "of the paper against the co-map are left"),

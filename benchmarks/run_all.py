@@ -2164,6 +2164,18 @@ def registry() -> List[Benchmark]:
                   prepare=["../examples/make_enantiomer_examples.py"],
                   report=lambda: _mod("run_enantiomers").report(_r("enantiomers")),
                   tables=["enantiomers/table.md"]),
+        Benchmark("eudismic",
+                  "how large is the difference between two enantiomers: on the same pairs, the "
+                  "error in log units of the predicted difference between the two potencies and "
+                  "of its size alone (the eudismic index, the logarithm of the eudismic ratio), "
+                  "with a pair as one sample and a kernel that changes sign when the two members "
+                  "are exchanged, against predicting zero, a rule that reads one configuration "
+                  "code, the median, and counts of atoms, stereocentres and rotatable bonds",
+                  "run_eudismic.py", "eudismic", compute=[[]],
+                  minutes="125",
+                  prepare=["../examples/make_enantiomer_examples.py"],
+                  report=lambda: _mod("run_eudismic").report(_r("eudismic")),
+                  tables=["eudismic/table.md"]),
         Benchmark("structure", "is this set that set, and what are its real groups",
                   "run_structure.py", "structure", compute=[[]],
                   minutes="20",

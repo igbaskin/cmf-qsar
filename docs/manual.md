@@ -12526,10 +12526,138 @@ measured in one assay can still hold an error larger than the difference being p
 of the measurement. The structures are single conformations, and the conformation a receptor
 selects may differ between two enantiomers in a way a reflection cannot represent. The share
 reported is a count of correct orderings, not a model of the difference: a correlation of 0.199
-is not a quantity to design with. And the chosen regularisation runs to the top of its grid on the
+is not a quantity to design with. The next section asks for the quantity itself. And the chosen
+regularisation runs to the top of its grid on the
 targets where there is nothing to fit, which is the inner criterion asking for a constant
 predictor; extending the grid to 100,000 leaves the shares unchanged on the four targets tested,
 because shrinkage scales the predictions without changing their order.
+
+### How large is the difference between two enantiomers?
+
+Naming the better enantiomer is an ordering. A chemist needs a quantity: the **eudismic ratio**,
+the potency of the better enantiomer divided by that of the weaker one. Its logarithm is the
+**eudismic index**, which is the absolute value of the difference between the two pAffinity
+values. The measurement above names the better member and stops there. `benchmarks/run_eudismic.py`
+asks for the size (`benchmarks/results/eudismic/table.md`).
+
+**A pair is one sample.** The earlier model took a molecule as the sample and subtracted the
+prediction of one member from that of the other. Here the sample is the pair, which lets the
+antisymmetry be built into the kernel instead of hoped for. The kernel between two pairs is the
+ordinary two-point kernel of the pair -- the two members have identical two-point rows, so a pair
+has one row -- multiplied by the scalar product of the two pairs' handedness vectors. A pair's
+handedness vector is half the difference between the handedness blocks of its two members, read at
+the stereocentres alone. A product of two positive semi-definite kernels is positive
+semi-definite, so this is a kernel. Exchanging the two members of a pair turns its handedness
+vector into the negative of itself, and the model is fitted without a constant term, so the
+prediction for that pair changes sign and nothing else changes. The benchmark asserts this: the
+largest change over the held-out pairs of a target is zero to the precision of the arithmetic.
+
+**Two exact references.** For the signed difference the reference is zero for every pair. It is
+exact in two senses at once. A model that cannot see handedness must give the two members of a
+pair the same number, so its signed difference is exactly zero; and zero is also the most accurate
+constant there is, because the sign of a difference in this set is decided by which member's
+SMILES string sorts first and carries no chemistry. Over the 3,797 pairs the best constant is
+0.0000 with a mean absolute error of 0.765 log units, the median difference is zero, and a sign
+test on the 3,667 pairs that are not tied gives z = -1.01. So the reference is the best that any
+handedness-blind description can do, and beating it requires reading handedness.
+
+For the index the references are the median index of the training pairs, linear regression on
+three counts (heavy atoms, stereocentres and rotatable bonds), and kernel ridge regression with a
+Gaussian kernel on the same three counts. A count deserves a nonlinear model before a field is
+credited with beating it.
+
+**The rule asked for a size.** The rule of the previous section learns one bit for each target:
+whether the R or the S member was the better one more often. Asked for a quantity it learns one
+number instead, the mean difference between the R member and the S member over the training pairs,
+read at one stereocentre. It is the reference the pair model has to beat, because item MC3 already
+found that this rule names the better member about as often as the channels do.
+
+**The folds.** Whole scaffolds are held out, ten folds, and the whole measurement is repeated with
+ten fold seeds; the inner folds that choose the distance grid and the regularisation hold out whole
+scaffolds too. The configuration is removed before a scaffold is read, so the two members of a
+pair are never split between the training part and the test part. An interval is a bootstrap over
+the scaffolds, because the scaffold is the unit that is held out.
+
+**The result: a direction, not a size.** On the 51 targets, 3,797 pairs in all, the pair model
+predicts the signed difference with a mean absolute error of 0.754 log units. Predicting zero gives
+0.765 and the rule at the centre of lowest rank 0.771. The two margins are -0.011 (-0.030 to
++0.008) and -0.016 (-0.038 to +0.004). The pair model is ahead of both references, and both
+intervals hold zero, so neither lead is established and **the first part of the gate is not met**.
+The handedness product without the two-point kernel gives 0.764, and the model of the previous
+section, which takes a molecule as the sample, 0.760.
+
+The index is no easier. The two-point kernel of the pair reaches 0.505 against 0.509 for the median
+index of the training pairs, a margin of -0.004 (-0.017 to +0.009). It is ahead of the linear
+regression on the three counts, 0.520, by -0.015 (-0.029 to -0.003), and of the Gaussian kernel on
+the same counts, 0.516, by -0.011 (-0.022 to -0.000). That says only that these counts are worse
+than the median, which is the reference that matters, so **the second part is not met** as well.
+Two variants are worth recording. The absolute value of the predicted signed difference is a poor
+index, 0.658: a model whose sign is right in 55 % of the pairs puts the size of the other 45 % on
+the wrong side of zero. The same kernel with the absolute handedness lengths beside it reaches
+0.499, which is 0.006 better than the named model (-0.001 to +0.012); the rules written before the
+run do not let a variant meet a part, and this one is inside its own interval in any case.
+
+**The ordering is there, measured on the same folds.** The pair model names the better member in
+55.1 % of the 3,667 pairs that are not tied (interval 53.5 to 56.7), the rule at the centre of
+lowest rank in 55.3 %, the handedness product alone in 53.9 %, the molecule model in 53.7 %, and
+predicting zero in exactly 50.0 %, which is the exact null again. The predicted difference
+correlates with the measured one at +0.277, the highest of the five models and above the 0.199 of
+the molecule model. So handedness is read, and what is read is a direction.
+
+**Why the size is harder than the direction.** A share counts the sign of a difference and is paid
+nothing for its size; an error in log units is paid in full for every pair. The mean index is
+0.765, and it belongs to the target more than to the pair: 0.300 on the hERG potassium channel,
+0.504 on PI3-kinase alpha, 0.616 on the dopamine D2 receptor, 1.650 on beta-secretase 1. A median
+taken inside the training part of one target therefore carries most of the quantity already, and
+what is left for handedness to add is small enough to sit inside the noise of 3,797 pairs.
+
+**The checks held.** Exchanging the two members of every held-out pair changes each predicted
+difference by its sign alone: the largest change is 0.0e+00 on both targets checked, which is the
+antisymmetry the kernel was built for. With the sign of every measured difference drawn at random
+the pair model is level with predicting zero (0.615 against 0.616 on the dopamine D2 receptor,
+0.763 against 0.759 on the serotonin transporter), so the small lead of the real run is not read
+off the folds.
+
+**The regularisation sat at the top of its grid.** Over the 5,100 folds the inner selection chose
+an edge of the six-value grid in 45 % of them, 37 % at the largest value and 8 % at the smallest,
+with a median of 10; and it chose the handedness product without the two-point kernel in 22 %. A
+larger regularisation shrinks the fitted weights, and a model without a constant term then
+predicts numbers closer to zero, which is the reference it is measured against. So a grid that
+reaches higher can only move the pair model towards that reference, not past it.
+
+That was measured and not only argued, with a grid that reaches 10,000 instead of 100. On the two
+largest targets the pair model gives 0.6994 instead of 0.6984, against 0.6825 for zero. On the
+twelve smallest targets, where the top of the grid is chosen in 53 % of the folds, it gives 0.8814
+instead of 0.8813, against 0.7927 for zero, and the higher grid lowers the share at the top to
+35 %. The error does not move, so the edge of the grid is not hiding an advantage. It is the
+inner criterion asking for a constant predictor on the targets where there is nothing to fit, and
+the constant it asks for is zero.
+
+**Whole pairs held out instead of whole scaffolds.** The rules written before the run asked for
+this second run beside the main one, and it is not part of the gate. Holding out whole pairs is
+the easier task: the training part may then hold another pair of the same scaffold, while the
+number of training pairs is the same, so what the easier rule adds is the near neighbour and
+nothing else. On that rule the pair model predicts the signed difference with 0.720 log units
+against 0.765 for predicting zero, which is 0.044 below it with an interval from 0.030 to 0.058,
+clear of zero, and 0.040 below the rule at the centre of lowest rank (0.026 to 0.053). The index
+falls to 0.479 against 0.499 for the median, 0.020 below it (0.010 to 0.030), although it stays
+level with the Gaussian kernel on the three counts (0.006, -0.002 to 0.015). The better member is
+named in 57.8 % of the pairs and the predicted difference correlates with the measured one at
++0.345.
+
+This is the sharpest statement the measurement makes. The size of the difference inside a pair is
+predicted when a relative of that pair is in the training part, and it is not predicted when the
+whole scaffold is held out. The handedness part of the kernel therefore interpolates inside a
+series of one scaffold and does not yet carry to a series the model has not seen, which is the
+case the gate reads and the case a 3D-QSAR model is built for.
+
+**What this does not show.** The potencies are taken as ChEMBL standardises them, so a measured
+difference can be smaller than the error of its assay, and the 130 pairs with equal potencies are
+kept with a difference of zero and counted in the error like any other pair. The structures are
+single conformations and their exact reflections, so a receptor that selects different
+conformations of the two enantiomers is outside what this description can represent. And the
+measurement is of one description against exact references, not of the best that any method could
+do with these pairs.
 
 ### What the row length is worth, and when the division helps
 

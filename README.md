@@ -668,6 +668,42 @@ python examples/make_enantiomer_examples.py     # once: about 314,000 records fr
 python benchmarks/run_enantiomers.py            # 9 minutes
 ```
 
+**And by how much? Not yet a number**
+([run_eudismic.py](benchmarks/run_eudismic.py)), the part of item MC3 left open. Naming the better
+enantiomer is an ordering; a chemist needs the quantity. The **eudismic ratio** of a pair is the
+potency of the better enantiomer divided by that of the weaker one, and its logarithm, the
+**eudismic index**, is the absolute value of the difference between the two pAffinity values. Here
+a pair is one sample: the kernel between two pairs is the two-point kernel of the pair multiplied
+by the scalar product of their handedness vectors, and the model is fitted without a constant term,
+so exchanging the two members of a pair changes the sign of its predicted difference and nothing
+else. The benchmark asserts that, and the largest change measured is zero.
+
+- **The signed difference is not predicted.** 0.754 log units against 0.765 for predicting zero,
+  which is both what every handedness-blind model must give and the most accurate constant
+  available: a margin of -0.011 whose interval runs from -0.030 to +0.008. Against the rule that
+  reads one configuration code, 0.771, the margin is -0.016 (-0.038 to +0.004). Neither lead is
+  established.
+- **The index is not predicted either.** The two-point kernel of the pair reaches 0.505 against
+  0.509 for the median index of the training pairs, -0.004 (-0.017 to +0.009). It is ahead of a
+  linear regression on three counts (0.520) and of a Gaussian kernel on the same counts (0.516),
+  which only says that the counts are worse than the median.
+- **The ordering survives the same folds.** The pair model names the better member in 55.1 %
+  (53.5 to 56.7) and its predicted difference correlates with the measured one at +0.277, while
+  predicting zero names the better member in exactly 50.0 %.
+- **Inside a series it is a quantity.** Holding out whole pairs instead of whole scaffolds leaves
+  the number of training pairs the same and adds a relative of the held-out pair. On that easier
+  rule the pair model gives 0.720 against 0.765 for zero, 0.044 below it with an interval from
+  0.030 to 0.058, and names the better member in 57.8 %. The gate reads the harder rule, because
+  a compound of a series the model has not seen is the case it is for.
+
+So the difference inside a pair is predictable as a direction and not as a size, and the gate is
+not met in either part. The size still comes from the target: the mean index runs from 0.300 on the
+hERG potassium channel to 1.650 on beta-secretase 1.
+
+```bash
+python benchmarks/run_eudismic.py               # 2 hours
+```
+
 **It is also a kernel to model with, not only to compare against.** `CMFModel` takes a
 `kernel_source`, so every learner, the grid search, the cross-validation, the external CV, the
 posterior variance, the screening scores and model save/load work on it unchanged:
