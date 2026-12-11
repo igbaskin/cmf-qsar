@@ -104,6 +104,43 @@ the reference is the measured coefficient at the concentration of the box.
   keeps the capacity within 5 % is found for 273, 263 and 253 K at 1C and 1.5C (stage
   ``temperature_cell``). As for gate (a), the gate is not changed after this is seen.
 
+The 20 ns re-runs of the 18 short boxes (11 December 2026; the rule was fixed before any of the
+18 boxes was analysed)
+--------------------------------------------------------------------------------------------
+Of the 62 formulations, 18 were not yet diffusive after 4 ns: the smaller exponent of the mean
+squared displacement of the two ions was below 0.8 (:data:`LONG_FORMULATION_SOURCES`). The
+reading of 21 November 2026 kept their 4 ns values and showed only that a factor of 0.6 or 1.5
+on their conductivities would leave the level verdict standing. Each of the 18 boxes was run
+again for 20 ns with the same composition, molality, seed and settings
+(:data:`LONG_FORMULATION_NAMES`), and this section reads the transfer test again with them.
+
+* **What is replaced.** Each of the 18 formulations contributes its 20 ns box in place of its
+  4 ns box; the other 44 keep their 4 ns boxes. Everything else stays as in
+  :func:`all_formulations_study`: the same measured conductivities of CALiSol-23, the same rule
+  for the window of a fit (a fortieth to a tenth of the run), the same number of resampling
+  draws and the same seed.
+* **The two verdicts are read with the rule of 20 and 21 November, unchanged.** The rank part
+  holds if the lower end of the 95 % interval of Spearman's correlation between the simulated
+  and the measured conductivity over the 62 formulations is above zero. The level part holds if
+  the geometric mean of the ratios of the 61 formulations other than the reference lies inside
+  the range of ratios that the concentration series found.
+* **What is described and not judged:** the correlation that a simulation without any bias would
+  reach with the scatter of one start; the geometric mean of the ratio over the 18 replaced
+  boxes alone and over the 44 others alone; the three bands of molality; and the two verdicts
+  read again with the boxes that are still not diffusive after 20 ns left out.
+* **How much 4 ns overstated.** For each of the 18 boxes the ratio of the 4 ns value to the
+  20 ns value is given for the cation, the anion and the conductivity, with the geometric mean
+  and the range over the 18. The sensitivity test of 21 November assumed a factor of 0.6 or 1.5
+  on the conductivity of these boxes; whether the measured factors lie inside that range is
+  reported.
+* **A box still counts as not diffusive** if the smaller exponent of the two ions is below 0.8
+  in the window of its own 20 ns fit. The count is reported, and the verdicts are read over all
+  62 boxes whatever that count is.
+* **What this reading does not change.** Gates (a), (b) and (c) keep their verdicts: (a) is read
+  on the concentration series and not on these boxes, and the models of (b) and (c) are not
+  fitted again here. If a verdict of rule 2 changes, that is recorded as a change of the reading
+  of 21 November 2026.
+
 Usage
 -----
     python benchmarks/run_diffusion.py --stage simulate    # needs the md environment and a GPU
@@ -1636,6 +1673,24 @@ MOLALITY_BANDS = (0.7, 1.4)
 SHORT_FACTORS = (0.6, 1.5)
 
 
+def _molality_bands(points: Sequence[dict]) -> List[dict]:
+    """The three bands of molality of :data:`MOLALITY_BANDS`, each read apart: the rank
+    correlation, the geometric mean of the ratio and the number of boxes whose exponent of the
+    cation is below 0.8. Bands with no formulation are left out."""
+    edges = (0.0,) + tuple(MOLALITY_BANDS) + (float("inf"),)
+    bands = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        part = [p for p in points if lo <= p["molality"] < hi]
+        if not part:
+            continue
+        bands.append({
+            "low": lo, "high": hi, "n": len(part),
+            "spearman": spearman([p["measured"] for p in part], [p["simulated"] for p in part]),
+            "ratio": float(np.exp(np.mean([np.log(p["ratio"]) for p in part]))),
+            "short": sum(p["exponent"] < 0.8 for p in part)})
+    return bands
+
+
 def all_formulations_study(rows: Sequence[dict], series: Sequence[dict], draws: int = 2000,
                            seed: int = 0) -> Optional[dict]:
     """The transfer test over all 62 formulations of CALiSol-23, each at its own molality.
@@ -1658,18 +1713,7 @@ def all_formulations_study(rows: Sequence[dict], series: Sequence[dict], draws: 
     pts = study["points"]
     log_ratio = np.log([p["ratio"] for p in pts])
     mol = np.array([p["molality"] for p in pts])
-    edges = (0.0,) + tuple(MOLALITY_BANDS) + (float("inf"),)
-    bands = []
-    for lo, hi in zip(edges[:-1], edges[1:]):
-        part = [p for p in pts if lo <= p["molality"] < hi]
-        if not part:
-            continue
-        bands.append({
-            "low": lo, "high": hi, "n": len(part),
-            "spearman": spearman([p["measured"] for p in part], [p["simulated"] for p in part]),
-            "ratio": float(np.exp(np.mean([np.log(p["ratio"]) for p in part]))),
-            "short": sum(p["exponent"] < 0.8 for p in part)})
-    study["bands"] = bands
+    study["bands"] = _molality_bands(pts)
     study["ratio_with_molality"] = spearman(mol, np.exp(log_ratio))
     groups: Dict[tuple, list] = {}
     for p in pts:
@@ -1857,6 +1901,216 @@ def all_formulation_lines(study: dict) -> List[str]:
         w(f"Not every formulation was run yet: {n} of {len(ALL_FORMULATION_RUNS)}. The "
           "reading is therefore not final.")
         w("")
+    return out
+
+
+#: the runs of all 62 formulations with each of the 18 boxes of
+#: :data:`LONG_FORMULATION_SOURCES` replaced by its 20 ns run. The reading of
+#: :func:`repaired_study` uses this map in place of :data:`ALL_FORMULATION_RUNS`.
+REPAIRED_FORMULATION_RUNS: Dict[str, tuple] = {
+    fid: tuple(("long_" + n if n in LONG_FORMULATION_SOURCES else n) for n in names)
+    for fid, names in ALL_FORMULATION_RUNS.items()}
+#: a box counts as diffusive when the smaller exponent of the two ions reaches this value
+DIFFUSIVE_EXPONENT = 0.8
+
+
+def _min_exponent(row: dict) -> float:
+    """The smaller of the exponents of the two ions of one result."""
+    return float(min(row["whole"]["cation"]["exponent"], row["whole"]["anion"]["exponent"]))
+
+
+def repaired_study(rows: Sequence[dict], series: Sequence[dict], draws: int = 2000,
+                   seed: int = 0) -> Optional[dict]:
+    """The transfer test over the 62 formulations with the 18 short boxes replaced by their
+    20 ns runs.
+
+    The rule was fixed before the 20 ns boxes were read and stands in the docstring of this
+    benchmark. Each of the 18 formulations of :data:`LONG_FORMULATION_SOURCES` contributes its
+    20 ns box in place of its 4 ns box and the other 44 keep their 4 ns boxes; everything else
+    is that of :func:`all_formulations_study`. The two verdicts are read with the rule of
+    :func:`formulation_study`, unchanged. ``before`` holds the same two numbers from the 4 ns
+    boxes, ``pairs`` the two runs of each replaced box beside each other, ``still_short`` the
+    formulations whose smaller ion exponent is below :data:`DIFFUSIVE_EXPONENT` after 20 ns, and
+    ``without_short`` the same two verdicts read again without those. None when no 20 ns box of
+    these formulations is there.
+    """
+    by_run = {r["run"]: r for r in list(rows) + list(series)}
+    measured = {r["id"]: r for r in calisol_rows()}
+    pairs = []
+    for source in LONG_FORMULATION_SOURCES:
+        long_name = "long_" + source
+        if source not in by_run or long_name not in by_run:
+            continue
+        short, long = by_run[source], by_run[long_name]
+        fid = RUNS[source]["formulation"]
+        if fid not in measured:
+            continue
+        sigma_measured = float(measured[fid]["conductivity"])
+        rec = {"formulation": fid, "molality": molality_of(source),
+               "short_run": source, "run": long_name,
+               "length_ps": float(long["whole"]["length_ps"]),
+               "short_length_ps": float(short["whole"]["length_ps"]),
+               "exponent": _min_exponent(long), "short_exponent": _min_exponent(short),
+               "measured": sigma_measured,
+               "sigma": float(long["whole"]["conductivity"]["sigma"]),
+               "short_sigma": float(short["whole"]["conductivity"]["sigma"]),
+               "ratio": float(long["whole"]["conductivity"]["sigma"]) / sigma_measured,
+               "short_ratio": float(short["whole"]["conductivity"]["sigma"]) / sigma_measured}
+        for sp in ("cation", "anion"):
+            rec[sp] = {"d": float(long["whole"][sp]["d"]),
+                       "short_d": float(short["whole"][sp]["d"])}
+            rec[sp]["short_over_long"] = rec[sp]["short_d"] / rec[sp]["d"]
+        rec["sigma_short_over_long"] = rec["short_sigma"] / rec["sigma"]
+        rec["sigma_factor"] = rec["sigma"] / rec["short_sigma"]
+        pairs.append(rec)
+    if not pairs:
+        return None
+    study = formulation_study(rows, series, draws=draws, seed=seed,
+                              runs=REPAIRED_FORMULATION_RUNS)
+    if study is None:
+        return None
+    study["pairs"] = pairs
+    study["replaced"] = len(pairs)
+    study["bands"] = _molality_bands(study["points"])
+    before = all_formulations_study(rows, series, draws=draws, seed=seed)
+    study["before"] = None if before is None else {
+        "spearman": before["spearman"], "interval": before["interval"],
+        "geometric_mean": before["geometric_mean"], "rank_holds": before["rank_holds"],
+        "level_holds": before["level_holds"], "short_sensitivity": before["short_sensitivity"]}
+    changed = {p["formulation"] for p in pairs}
+    for key, part in (("replaced_ratio", [p for p in study["points"] if p["id"] in changed]),
+                      ("other_ratio", [p for p in study["points"]
+                                       if p["id"] not in changed and not p["reference"]])):
+        study[key] = (float(np.exp(np.mean([np.log(p["ratio"]) for p in part])))
+                      if part else float("nan"))
+    for key, field in (("cation_over_long", "cation"), ("anion_over_long", "anion")):
+        vals = [p[field]["short_over_long"] for p in pairs]
+        study[key] = [float(np.exp(np.mean(np.log(vals)))), float(min(vals)), float(max(vals))]
+    sig = [p["sigma_short_over_long"] for p in pairs]
+    study["sigma_over_long"] = [float(np.exp(np.mean(np.log(sig)))), float(min(sig)),
+                                float(max(sig))]
+    low_f, high_f = SHORT_FACTORS
+    study["inside_assumed"] = sum(low_f <= p["sigma_factor"] <= high_f for p in pairs)
+    still = sorted(p["formulation"] for p in pairs if p["exponent"] < DIFFUSIVE_EXPONENT)
+    study["still_short"] = still
+    keep = {fid: names for fid, names in REPAIRED_FORMULATION_RUNS.items() if fid not in still}
+    without = (formulation_study(rows, series, draws=draws, seed=seed, runs=keep)
+               if still else None)
+    study["without_short"] = None if without is None else {
+        "n": len(without["points"]), "spearman": without["spearman"],
+        "interval": without["interval"], "geometric_mean": without["geometric_mean"],
+        "rank_holds": without["rank_holds"], "level_holds": without["level_holds"]}
+    return study
+
+
+def repaired_lines(study: dict) -> List[str]:
+    """The section of the table on the 18 boxes that were run again for 20 ns."""
+    out: List[str] = []
+    w = out.append
+    pairs = sorted(study["pairs"], key=lambda p: p["formulation"])
+    n = len(study["points"])
+    first = pairs[0]
+    w("## The 18 short boxes run again for 20 ns")
+    w("")
+    w(f"{len(pairs)} of the {n} boxes were not yet diffusive after "
+      f"{first['short_length_ps'] / 1000.0:.0f} ns: the smaller exponent of the two ions was "
+      f"below {DIFFUSIVE_EXPONENT:g}. Each was run again for "
+      f"{first['length_ps'] / 1000.0:.0f} ns with the same composition, molality, seed and "
+      "settings, and the test above is read again with the long box in place of the short one. "
+      "The other boxes keep their 4 ns values. The rule of this reading was written before any "
+      "of the 18 was read; it stands in the docstring of this benchmark.")
+    w("")
+    w("| Formulation | Molality, mol/kg | Exponent, 4 ns | Exponent, 20 ns | "
+      "Conductivity, 4 ns, S/m | Conductivity, 20 ns, S/m | 20 ns over 4 ns | "
+      "Ratio to the measured, 4 ns | Ratio to the measured, 20 ns |")
+    w("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for p in pairs:
+        w(f"| {p['formulation']} | {_f(p['molality'], 3)} | {_f(p['short_exponent'])} | "
+          f"{_f(p['exponent'])} | {_f(p['short_sigma'], 3)} | {_f(p['sigma'], 3)} | "
+          f"{_f(p['sigma_factor'])} | {_f(p['short_ratio'])} | {_f(p['ratio'])} |")
+    w("")
+    lo, hi = study["interval"]
+    before = study["before"]
+    text = (f"**Rank.** Over the {n} formulations with the long boxes the rank correlation of "
+            f"Spearman between the simulated and the measured conductivity is "
+            f"{_f(study['spearman'])} (95 % interval {_f(lo)} to {_f(hi)}).")
+    if before is not None:
+        text += f" With the short boxes it was {_f(before['spearman'])}."
+    if study["ceiling"] is not None:
+        text += (f" With the scatter of one start ({100 * study['scatter']:.0f} % in the "
+                 "logarithm of the conductivity) alone, a simulation without any bias would "
+                 f"reach about {_f(study['ceiling'])}.")
+    text += " The rank part " + ("holds." if study["rank_holds"] else "does not hold.")
+    w(text)
+    w("")
+    band = study["series_band"]
+    others = [p for p in study["points"] if not p["reference"]]
+    text = (f"**Level.** The geometric mean of the ratios of the {len(others)} formulations "
+            f"other than the reference electrolyte is {_f(study['geometric_mean'])}")
+    if before is not None:
+        text += f", against {_f(before['geometric_mean'])} with the short boxes"
+    text += "."
+    if band is not None:
+        text += (f" The series gave ratios from {_f(band[0])} to {_f(band[1])}. The level part "
+                 + ("holds." if study["level_holds"] else "does not hold."))
+    w(text)
+    w("")
+    cat, ani, sig = study["cation_over_long"], study["anion_over_long"], study["sigma_over_long"]
+    w("**How much 4 ns overstated.** The ratio of the 4 ns value to the 20 ns value of the same "
+      f"box, as the geometric mean over the {len(pairs)} boxes and its range: "
+      f"{_f(cat[0])} ({_f(cat[1])} to {_f(cat[2])}) for the cation, "
+      f"{_f(ani[0])} ({_f(ani[1])} to {_f(ani[2])}) for the anion and "
+      f"{_f(sig[0])} ({_f(sig[1])} to {_f(sig[2])}) for the conductivity. A value above one "
+      "means that the short run gave too large a value.")
+    w("")
+    low_f, high_f = SHORT_FACTORS
+    text = ("**What the earlier reading assumed.** The reading of the short boxes asked what "
+            f"would happen if the conductivity of each of these boxes changed by a factor of "
+            f"{low_f:g} or {high_f:g}")
+    if before is not None:
+        sens = before["short_sensitivity"]
+        text += (f", which would have given a geometric mean of {_f(sens[low_f])} or "
+                 f"{_f(sens[high_f])}")
+    text += (f". The measured factors lie inside {low_f:g} to {high_f:g} for "
+             f"{study['inside_assumed']} of the {len(pairs)} boxes.")
+    w(text)
+    w("")
+    w("**The two parts of the set.** The geometric mean of the ratio to the measured "
+      f"conductivity is {_f(study['replaced_ratio'])} over the {len(pairs)} boxes that were "
+      f"replaced and {_f(study['other_ratio'])} over the others. This is a description and not "
+      "a test.")
+    w("")
+    still = study["still_short"]
+    if still:
+        text = (f"**Still not diffusive.** After 20 ns the smaller ion exponent is below "
+                f"{DIFFUSIVE_EXPONENT:g} for {len(still)} of the {len(pairs)} boxes "
+                f"({', '.join(still)}).")
+        without = study["without_short"]
+        if without is not None:
+            wlo, whi = without["interval"]
+            text += (f" Read again without them, over {without['n']} formulations, the rank "
+                     f"correlation is {_f(without['spearman'])} ({_f(wlo)} to {_f(whi)}) and "
+                     f"the geometric mean of the ratio {_f(without['geometric_mean'])}. The "
+                     "verdicts are read over all boxes, so this is a description.")
+        w(text)
+    else:
+        w(f"**Still not diffusive.** After 20 ns every one of the {len(pairs)} boxes reaches an "
+          f"exponent of {DIFFUSIVE_EXPONENT:g} or more.")
+    w("")
+    w("**Bands of molality, with the long boxes.**")
+    w("")
+    w("| Molality, mol/kg | Formulations | Rank correlation of Spearman | Geometric mean of "
+      "the ratio |")
+    w("|---|---:|---:|---:|")
+    for b in study["bands"]:
+        limit = (f"below {b['high']:g}" if b["low"] == 0.0 else
+                 f"{b['low']:g} or more" if b["high"] == float("inf") else
+                 f"{b['low']:g} to below {b['high']:g}")
+        w(f"| {limit} | {b['n']} | {_f(b['spearman'])} | {_f(b['ratio'])} |")
+    w("")
+    w("Gates (a), (b) and (c) are not read again here: gate (a) is read on the concentration "
+      "series, and the models of gates (b) and (c) are not fitted again.")
+    w("")
     return out
 
 
@@ -2232,14 +2486,16 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
     series_names = {n for names in CONCENTRATION_RUNS.values() for n in names}
     long_names = set(LONG_RUNS.values())
     form_names = set(FORMULATION_NAMES) | set(REST_NAMES)
-    temperature_names = set(TEMPERATURE_RUNS.values()) | set(LONG_FORMULATION_NAMES)
+    temperature_names = set(TEMPERATURE_RUNS.values())
+    repaired_names = set(LONG_FORMULATION_NAMES)
     pilot = temperature_study(rows)
     series = [r for r in rows if r["run"] in series_names]
     longs = [r for r in rows if r["run"] in long_names]
     forms = [r for r in rows if r["run"] in set(FORMULATION_NAMES)]
     other_forms = [r for r in rows if r["run"] in set(REST_NAMES)]
+    long_forms = [r for r in rows if r["run"] in repaired_names]
     rows = [r for r in rows if r["run"] not in series_names | long_names | form_names
-            | temperature_names]
+            | temperature_names | repaired_names]
     if not rows:
         w("# Item BT9: the salt diffusion coefficient of an electrolyte from simulation")
         w("")
@@ -2251,6 +2507,10 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
             every = all_formulations_study(forms + other_forms, series)
             if every is not None:
                 out.extend(all_formulation_lines(every))
+            if long_forms:
+                repaired = repaired_study(forms + other_forms + long_forms, series)
+                if repaired is not None:
+                    out.extend(repaired_lines(repaired))
         if series:
             out.extend(concentration_lines(concentration_study(series), limits))
         lengths = long_study(series + longs)
@@ -2423,6 +2683,10 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
         every = all_formulations_study(forms + other_forms, series)
         if every is not None:
             out.extend(all_formulation_lines(every))
+        if long_forms:
+            repaired = repaired_study(forms + other_forms + long_forms, series)
+            if repaired is not None:
+                out.extend(repaired_lines(repaired))
     if pilot is not None:
         out.extend(temperature_lines(pilot, temperature_cell))
     return out

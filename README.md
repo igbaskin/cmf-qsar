@@ -4202,7 +4202,9 @@ for it:
   mol/kg): the rank correlation is 0.83 (95 % interval 0.72 to 0.90) and the geometric mean of
   the ratio is 0.78. One start of 4 ns is noisy: the same box on two graphics cards gave
   conductivities that differ by a factor of 2.6, so the label of one formulation is uncertain
-  by a factor of about 1.4.
+  by a factor of about 1.4. The 18 boxes that were not yet diffusive at 4 ns were run again for
+  20 ns. With them both parts still hold: the rank correlation is 0.82 and the geometric mean
+  of the ratio is 0.76.
 - Gate (b) of item BT9 holds for the diffusion coefficient as it was read and does not hold for
   the conductivity. The gate is a low bar. The composition alone predicts the simulated salt
   diffusion coefficient of a new solvent mixture to about 5 %, better than the solvation shells,

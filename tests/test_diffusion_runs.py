@@ -3,6 +3,7 @@
 A run is replaced by stored centres of random walkers, and the measured reference by fixed
 numbers, so that the path from a stored run to the table is tested on any machine.
 """
+import copy
 import json
 import os
 import sys
@@ -869,3 +870,88 @@ def test_the_table_has_the_temperature_section_with_the_cell_ranges():
     assert "## The temperature pilot" in text
     assert "-1.2 to 1.4" in text and "**The gate is met.**" in text
     assert text.count("| 253.15 |") >= 1
+
+
+def _long_rows(forms, factor=0.5, exponent=0.9):
+    """The 20 ns boxes of the 18 short formulations, each the short box of the same formulation
+    with its coefficients and its conductivity multiplied by `factor`."""
+    by_run = {r["run"]: r for r in forms}
+    out = []
+    for source in R.LONG_FORMULATION_SOURCES:
+        row = copy.deepcopy(by_run[source])
+        row["run"] = "long_" + source
+        row["whole"]["length_ps"] = 20000.0
+        row["whole"]["conductivity"]["sigma"] *= factor
+        for species in ("cation", "anion"):
+            row["whole"][species]["d"] *= factor
+            row["whole"][species]["exponent"] = exponent
+        out.append(row)
+    return out
+
+
+def test_the_repaired_map_replaces_only_the_18_short_boxes():
+    assert len(R.LONG_FORMULATION_SOURCES) == len(R.LONG_FORMULATION_NAMES) == 18
+    assert len(R.REPAIRED_FORMULATION_RUNS) == len(R.ALL_FORMULATION_RUNS) == 62
+    changed = {fid for fid, names in R.REPAIRED_FORMULATION_RUNS.items()
+               if names != R.ALL_FORMULATION_RUNS[fid]}
+    assert changed == {R.RUNS[n]["formulation"] for n in R.LONG_FORMULATION_SOURCES}
+    assert len(changed) == 18
+    # every replaced name is the long run of the box it replaces, and the series is untouched
+    for fid in changed:
+        short = R.ALL_FORMULATION_RUNS[fid]
+        assert R.REPAIRED_FORMULATION_RUNS[fid] == tuple("long_" + n for n in short)
+    assert R.REPAIRED_FORMULATION_RUNS[R.ELECTROLYTE_ID] == R.CONCENTRATION_RUNS["c1p1"]
+
+
+def test_the_repaired_reading_takes_the_long_box_of_each_short_formulation():
+    forms, series = _all_62_rows()
+    longs = _long_rows(forms, factor=0.5)
+    assert R.repaired_study(forms, series) is None       # no long box: nothing to read
+    study = R.repaired_study(forms + longs, series)
+    assert study["replaced"] == 18 and len(study["points"]) == 62
+    changed = {R.RUNS[n]["formulation"] for n in R.LONG_FORMULATION_SOURCES}
+    for point in study["points"]:
+        assert point["ratio"] == pytest.approx(0.4 if point["id"] in changed else 0.8)
+    # the level moves by the factor on the 18 boxes; the 4 ns reading is kept beside it
+    assert study["before"]["geometric_mean"] == pytest.approx(0.8)
+    assert study["geometric_mean"] == pytest.approx(0.8 * 0.5 ** (18 / 61), rel=1e-6)
+    assert study["replaced_ratio"] == pytest.approx(0.4)
+    assert study["other_ratio"] == pytest.approx(0.8)
+    # 4 ns over 20 ns is two for every box and every species
+    for key in ("cation_over_long", "anion_over_long", "sigma_over_long"):
+        assert study[key] == pytest.approx([2.0, 2.0, 2.0])
+    # a factor of 0.5 lies outside the 0.6 to 1.5 that the reading of the short boxes assumed
+    assert study["inside_assumed"] == 0
+    assert study["still_short"] == [] and study["without_short"] is None
+    # halving 18 of the 62 breaks the perfect order, and the rank part still holds
+    assert study["rank_holds"] and study["spearman"] > 0.7
+
+
+def test_a_box_that_is_still_short_after_20_ns_is_named_and_read_apart():
+    forms, series = _all_62_rows()
+    longs = _long_rows(forms, factor=1.0)
+    longs[0]["whole"]["anion"]["exponent"] = 0.5      # the smaller of the two ions counts
+    study = R.repaired_study(forms + longs, series)
+    assert study["still_short"] == [longs[0]["formulation"]]
+    assert study["without_short"]["n"] == 61
+    assert study["without_short"]["geometric_mean"] == pytest.approx(0.8)
+    # the verdicts themselves are read over all 62 boxes
+    assert study["geometric_mean"] == pytest.approx(0.8)
+    assert study["level_holds"] and study["without_short"]["level_holds"]
+    assert study["inside_assumed"] == 18
+    text = "\n".join(R.repaired_lines(study))
+    assert "**Still not diffusive.**" in text and longs[0]["formulation"] in text
+    assert "this is a description" in text
+
+
+def test_the_report_adds_the_section_of_the_long_boxes():
+    forms, series = _all_62_rows()
+    longs = _long_rows(forms, factor=0.5)
+    text = "\n".join(R.report_lines(forms + longs + series, []))
+    assert "## The 18 short boxes run again for 20 ns" in text
+    assert "## All 62 formulations of CALiSol-23" in text
+    assert "**How much 4 ns overstated.**" in text
+    assert "The rank part holds." in text
+    assert "Gates (a), (b) and (c) are not read again here" in text
+    # without the long boxes the section is left out
+    assert "## The 18 short boxes" not in "\n".join(R.report_lines(forms + series, []))

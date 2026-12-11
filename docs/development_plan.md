@@ -6412,8 +6412,17 @@ concentration was driven, and the stage counts only discharges that ended at the
   *What this does not say.* The exponent of the cation is below 0.8 for 18 of the 62 boxes, 17
   of them at 1.4 mol/kg or more, so the boxes of high concentration are too short at 4 ns.
   If all 18 conductivities changed by a factor of 0.6 or 1.5, the geometric mean would be 0.67
-  or 0.88, still inside the range. Their runs of 20 ns, about 1.5 hours each on this desktop,
-  were not made. *A noisy start.* The first Colab box repeats a desktop box (EC:EMC 5:5 at 1.21
+  or 0.88, still inside the range. *The 20 ns re-runs (11 December 2026).* Each of the 18 boxes
+  was run again for 20 ns on Google Colab (the rule was written before any was analysed;
+  `repaired_study` in `run_diffusion.py`, 4 more tests). *Both parts still hold:* the rank
+  correlation is 0.82 (95 % interval 0.70 to 0.89), against 0.83, and the geometric mean of the
+  ratio is 0.76, against 0.78. The 4 ns runs overstated the coefficients a little (4 ns over 20
+  ns: 1.16 for the cation, 1.09 for the anion, 1.09 for the conductivity, with a range of 0.64
+  to 2.20 in both directions). For 14 of the 18 boxes the change is inside the factor of 0.6 to
+  1.5 that was assumed. After 20 ns 17 of the 18 boxes are diffusive (exponent of 0.8 or more);
+  the exception is DEC:PC 2:8 at 2.37 mol/kg (0.76), and without it the verdicts stay (0.81 and
+  0.75). In the three bands of molality the geometric mean of the ratio is 0.76 in each. *A noisy
+  start.* The first Colab box repeats a desktop box (EC:EMC 5:5 at 1.21
   mol/kg). The two cards give different trajectories from the same input. D+ differs by 4 % and
   D- by 7 %, but the conductivity is 0.445 +/- 0.083 S/m on the desktop and 1.136 +/- 0.293 S/m on
   Colab: a factor of 2.6, with the largest difference of any pair so far. With that pair among
@@ -6481,9 +6490,8 @@ concentration was driven, and the stage counts only discharges that ended at the
   at the faster rate no label of this kind can serve, as the tolerance stage said.
   *Next, in this order:* BT11, the thermodynamic factor, because the label is needed in the form
   that the cell reads, and the pilot says that the large boxes are not worth starting before the
-  correction for the closed box is read; the 20 ns runs of the 17 boxes of high concentration
-  only if a later step needs them (about 25 hours on this desktop, or about 30 compute units on
-  Colab).
+  correction for the closed box is read. (The 20 ns runs of the 18 short boxes were made on
+  11 December 2026 and change neither verdict.)
   **The temperature pilot, measured 8 December 2026** (`benchmarks/run_diffusion.py`, stages
   `simulate`, `analyse` and `temperature_cell`; 12 more tests in `tests/test_diffusion_runs.py`;
   the manual under *A transport coefficient from a simulated electrolyte*). The plan asks for
@@ -6508,8 +6516,8 @@ concentration was driven, and the stage counts only discharges that ended at the
   3.2, and in the three conditions where the electrolyte is exhausted only about 0.5 to 1.3.
   So a label made at 298 K with the activation energy of this simulation cannot serve the cold
   cells, and the level at 298 K cannot be moved to the cold by a single activation energy of
-  this force field. *Next:* the 20 ns re-runs of the 17 boxes of high concentration remain
-  open, and they matter less now: the cold error is larger than the concentration error.
+  this force field. (The 20 ns re-runs of the 18 short boxes were made on 11 December 2026;
+  the cold error is larger than the concentration error, and they did not change it.)
 
 * **BT10. The cation transference number.** Two different quantities carry this name. The cell
   model reads the one counted against the motion of the solvent, which includes the correlated

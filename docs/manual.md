@@ -22069,10 +22069,22 @@ the result and do not test it.
 * **By solvent.** The geometric mean of the ratio is lowest for DEC (0.61, 15 formulations) and
   PC (0.68, 19) and highest for DMC (0.89, 19) and EC (0.86, 34). EMC is 0.78 (24) and MA 0.84
   (6). The formulations share solvents, so this is a lead and not a result.
-* **Boxes that are too short.** The exponent of the cation is below 0.8 for 18 of the 62 boxes,
-  17 of them at 1.4 mol/kg or more. If all 18 conductivities changed by a factor of 0.6 or 1.5,
-  the geometric mean would be 0.67 or 0.88, still inside the range. Their runs of 20 ns, about 1.5
-  hours each on this desktop, were not made.
+* **Boxes that were too short, run again for 20 ns (11 December 2026).** The exponent of the
+  cation was below 0.8 for 18 of the 62 boxes, 17 of them at 1.4 mol/kg or more. Each of the 18
+  was run again for 20 ns on Google Colab with the same composition, molality, seed and
+  settings. The rule of this reading was written before any of the 18 boxes was analysed. With
+  the 20 ns boxes in place of the 4 ns boxes, **both parts still hold**. The rank correlation is
+  0.82 (95 % interval 0.70 to 0.89), against 0.83. The geometric mean of the ratio is 0.76,
+  against 0.78, inside the range of the series. The ratios of single formulations run from 0.34
+  to 1.88. The 4 ns runs overstated the coefficients a little: the ratio of the 4 ns value to
+  the 20 ns value is 1.16 for the cation and 1.09 for the anion (geometric means over the 18).
+  For the conductivity it is 1.09, but it differs much between boxes (0.64 to 2.20) and in both
+  directions, which is the scatter of one start and not a bias. For 14 of the 18 boxes the
+  change lies inside the factor of 0.6 to 1.5 that the earlier test assumed. After 20 ns the
+  exponent is 0.8 or more for 17 of the 18 boxes. The exception is DEC:PC 2:8 at 2.37 mol/kg
+  (exponent 0.76). Read without it, the rank correlation is 0.81 and the geometric mean 0.75, so
+  both verdicts stay. In the three bands of molality the rank correlation is 0.76, 0.68 and
+  0.85, and the geometric mean of the ratio is 0.76 in each band.
 * **One start is noisy.** The first box that ran on Colab repeats a box of the desktop (EC:EMC
   5:5 at 1.21 mol/kg). The two cards give different trajectories from the same input. D+ differs
   by 4 % and D- by 7 %, but the conductivity is 0.445 +/- 0.083 S/m on the desktop and 1.136 +/-

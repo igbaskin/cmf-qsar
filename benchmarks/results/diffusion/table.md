@@ -466,6 +466,53 @@ The transfer test above takes one formulation of each solvent composition. This 
 
 The exponent of the cation is below 0.8 for 18 of the 62 formulations. The concentration series showed that a run of 4 ns then overstates the coefficients, so these boxes need runs of 20 ns before their values are final. If all their conductivities changed by a factor of 0.6 or 1.5, the geometric mean of the ratios would be 0.67 or 0.88.
 
+## The 18 short boxes run again for 20 ns
+
+18 of the 62 boxes were not yet diffusive after 4 ns: the smaller exponent of the two ions was below 0.8. Each was run again for 20 ns with the same composition, molality, seed and settings, and the test above is read again with the long box in place of the short one. The other boxes keep their 4 ns values. The rule of this reading was written before any of the 18 was read; it stands in the docstring of this benchmark.
+
+| Formulation | Molality, mol/kg | Exponent, 4 ns | Exponent, 20 ns | Conductivity, 4 ns, S/m | Conductivity, 20 ns, S/m | 20 ns over 4 ns | Ratio to the measured, 4 ns | Ratio to the measured, 20 ns |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LiPF6_DEC20_PC80_m2p373 | 2.373 | 0.59 | 0.76 | 0.189 | 0.238 | 1.26 | 1.00 | 1.25 |
+| LiPF6_DEC40_PC60_m1p741 | 1.741 | 0.71 | 0.82 | 0.280 | 0.221 | 0.79 | 0.64 | 0.50 |
+| LiPF6_DEC70_PC30_m0p898 | 0.898 | 0.78 | 0.91 | 0.352 | 0.309 | 0.88 | 0.52 | 0.46 |
+| LiPF6_DMC70_EC30_m2p000 | 2.000 | 0.80 | 0.92 | 1.124 | 1.181 | 1.05 | 1.07 | 1.12 |
+| LiPF6_DMC80_EC20_m2p000 | 2.000 | 0.78 | 0.92 | 1.087 | 0.803 | 0.74 | 1.09 | 0.81 |
+| LiPF6_DMC90_EC10_m2p000 | 2.000 | 0.79 | 0.90 | 0.707 | 0.758 | 1.07 | 0.69 | 0.74 |
+| LiPF6_EC10_EMC90_m1p500 | 1.500 | 0.78 | 0.89 | 0.730 | 0.361 | 0.49 | 1.02 | 0.51 |
+| LiPF6_EC10_EMC90_m2p000 | 2.000 | 0.73 | 0.85 | 0.395 | 0.311 | 0.79 | 0.59 | 0.47 |
+| LiPF6_EC20_EMC80_m2p000 | 2.000 | 0.73 | 0.86 | 0.405 | 0.296 | 0.73 | 0.61 | 0.45 |
+| LiPF6_EC30_EMC50_MA20_m1p992 | 1.992 | 0.78 | 0.91 | 0.659 | 1.024 | 1.55 | 0.64 | 1.00 |
+| LiPF6_EC30_EMC60_MA10_m1p596 | 1.596 | 0.78 | 0.91 | 0.809 | 0.980 | 1.21 | 0.83 | 1.01 |
+| LiPF6_EC30_EMC60_MA10_m2p105 | 2.105 | 0.76 | 0.89 | 0.813 | 0.592 | 0.73 | 0.88 | 0.64 |
+| LiPF6_EC30_EMC70_m2p009 | 2.009 | 0.71 | 0.85 | 0.518 | 0.236 | 0.45 | 0.74 | 0.34 |
+| LiPF6_EC40_EMC60_m1p574 | 1.574 | 0.78 | 0.89 | 0.767 | 0.695 | 0.91 | 0.95 | 0.86 |
+| LiPF6_EC50_EMC50_m1p806 | 1.806 | 0.76 | 0.87 | 0.650 | 0.563 | 0.87 | 1.01 | 0.87 |
+| LiPF6_EC60_PC40_m2p102 | 2.102 | 0.70 | 0.86 | 0.361 | 0.379 | 1.05 | 1.67 | 1.75 |
+| LiPF6_EMC100_m1p500 | 1.500 | 0.77 | 0.89 | 0.293 | 0.450 | 1.53 | 0.56 | 0.86 |
+| LiPF6_EMC100_m2p000 | 2.000 | 0.70 | 0.87 | 0.208 | 0.277 | 1.33 | 0.39 | 0.52 |
+
+**Rank.** Over the 62 formulations with the long boxes the rank correlation of Spearman between the simulated and the measured conductivity is 0.82 (95 % interval 0.70 to 0.89). With the short boxes it was 0.83. With the scatter of one start (24 % in the logarithm of the conductivity) alone, a simulation without any bias would reach about 0.83. The rank part holds.
+
+**Level.** The geometric mean of the ratios of the 61 formulations other than the reference electrolyte is 0.76, against 0.78 with the short boxes. The series gave ratios from 0.59 to 1.02. The level part holds.
+
+**How much 4 ns overstated.** The ratio of the 4 ns value to the 20 ns value of the same box, as the geometric mean over the 18 boxes and its range: 1.16 (1.00 to 1.44) for the cation, 1.09 (0.94 to 1.30) for the anion and 1.09 (0.64 to 2.20) for the conductivity. A value above one means that the short run gave too large a value.
+
+**What the earlier reading assumed.** The reading of the short boxes asked what would happen if the conductivity of each of these boxes changed by a factor of 0.6 or 1.5, which would have given a geometric mean of 0.67 or 0.88. The measured factors lie inside 0.6 to 1.5 for 14 of the 18 boxes.
+
+**The two parts of the set.** The geometric mean of the ratio to the measured conductivity is 0.72 over the 18 boxes that were replaced and 0.78 over the others. This is a description and not a test.
+
+**Still not diffusive.** After 20 ns the smaller ion exponent is below 0.8 for 1 of the 18 boxes (LiPF6_DEC20_PC80_m2p373). Read again without them, over 61 formulations, the rank correlation is 0.81 (0.69 to 0.89) and the geometric mean of the ratio 0.75. The verdicts are read over all boxes, so this is a description.
+
+**Bands of molality, with the long boxes.**
+
+| Molality, mol/kg | Formulations | Rank correlation of Spearman | Geometric mean of the ratio |
+|---|---:|---:|---:|
+| below 0.7 | 25 | 0.76 | 0.76 |
+| 0.7 to below 1.4 | 11 | 0.68 | 0.76 |
+| 1.4 or more | 26 | 0.85 | 0.76 |
+
+Gates (a), (b) and (c) are not read again here: gate (a) is read on the concentration series, and the models of gates (b) and (c) are not fitted again.
+
 ## The temperature pilot: the activation energy of the salt diffusion coefficient
 
 The box of the series (EC:EMC 3:7, 1.11 mol/kg, the charges of the ions multiplied by 0.7, 1,000 solvent molecules) was run for 20 ns at 253, 273 and 323 K. The box at 298 K is the 20 ns run of the concentration series. The apparent activation energy Ea is the slope of the logarithm of the coefficient against 1/T, multiplied by -R. It is read over the temperatures at which both ions were diffusive (exponent of 0.8 or more). The coefficient is the salt coefficient of an ideal solution multiplied by the measured thermodynamic factor at the same temperature, as in gate (a). The error of a coefficient is the error over blocks multiplied by 1.4, the factor that three repeats of one box gave.
