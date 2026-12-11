@@ -1,0 +1,777 @@
+{
+ "comparisons": [
+  {
+   "against": "field totals",
+   "hi": 0.05423997752044834,
+   "lo": 0.030037413884775405,
+   "mean": 0.0415812575723703,
+   "model": "invariant + field totals",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.05941708433320112,
+   "lo": 0.009276296232188464,
+   "mean": 0.03408975040673423,
+   "model": "invariant + field totals",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.03717636037041579,
+   "lo": -0.009132072851766714,
+   "mean": 0.01378863250930773,
+   "model": "invariant + field totals",
+   "test": "external"
+  },
+  {
+   "against": "invariant, cosine",
+   "hi": 0.13906701891802095,
+   "lo": 0.08210934462760212,
+   "mean": 0.1103421544047456,
+   "model": "invariant + field totals",
+   "test": "random"
+  },
+  {
+   "against": "invariant, cosine",
+   "hi": 0.14191168836384913,
+   "lo": 0.06921208079208586,
+   "mean": 0.10629536052231758,
+   "model": "invariant + field totals",
+   "test": "series"
+  },
+  {
+   "against": "invariant, cosine",
+   "hi": 0.2635989758229829,
+   "lo": 0.09456744572025595,
+   "mean": 0.1757017784254502,
+   "model": "invariant + field totals",
+   "test": "external"
+  },
+  {
+   "against": "field totals + Klevens descriptors",
+   "hi": 0.020749667645870863,
+   "lo": -0.012336852979999318,
+   "mean": 0.004131673620505927,
+   "model": "invariant + field totals",
+   "test": "random"
+  },
+  {
+   "against": "field totals + Klevens descriptors",
+   "hi": 0.024033432486608164,
+   "lo": -0.051436128768349354,
+   "mean": -0.012467087215691564,
+   "model": "invariant + field totals",
+   "test": "series"
+  },
+  {
+   "against": "field totals + Klevens descriptors",
+   "hi": 0.06390446165298116,
+   "lo": -0.017437741870742367,
+   "mean": 0.019499479511320916,
+   "model": "invariant + field totals",
+   "test": "external"
+  },
+  {
+   "against": "field totals + Klevens descriptors",
+   "hi": 0.038785732123830845,
+   "lo": 0.01745107244131774,
+   "mean": 0.02763154751584107,
+   "model": "invariant + field totals + Klevens descriptors",
+   "test": "random"
+  },
+  {
+   "against": "field totals + Klevens descriptors",
+   "hi": 0.047706722634607124,
+   "lo": 0.003144901533622721,
+   "mean": 0.025341406818018886,
+   "model": "invariant + field totals + Klevens descriptors",
+   "test": "series"
+  },
+  {
+   "against": "field totals + Klevens descriptors",
+   "hi": 0.04344939475606924,
+   "lo": -0.009210222602505123,
+   "mean": 0.014808667654659269,
+   "model": "invariant + field totals + Klevens descriptors",
+   "test": "external"
+  },
+  {
+   "against": "invariant + eight counts",
+   "hi": -0.03584569264301746,
+   "lo": -0.09050083546338966,
+   "mean": -0.062237679960406744,
+   "model": "field totals",
+   "test": "random"
+  },
+  {
+   "against": "invariant + eight counts",
+   "hi": 0.11409175187568235,
+   "lo": -0.025176561648971158,
+   "mean": 0.04155361030422522,
+   "model": "field totals",
+   "test": "series"
+  },
+  {
+   "against": "invariant + eight counts",
+   "hi": 0.009717656312310845,
+   "lo": -0.11563361560784029,
+   "mean": -0.04519650060131597,
+   "model": "field totals",
+   "test": "external"
+  },
+  {
+   "against": "eight counts",
+   "hi": 0.030138375990173556,
+   "lo": -0.032167195687740915,
+   "mean": -0.0006700797627636756,
+   "model": "field totals",
+   "test": "random"
+  },
+  {
+   "against": "eight counts",
+   "hi": 0.2715333353880948,
+   "lo": 0.1028029991124001,
+   "mean": 0.1841928930237844,
+   "model": "field totals",
+   "test": "series"
+  },
+  {
+   "against": "eight counts",
+   "hi": 0.031590341156677665,
+   "lo": -0.12072904027689295,
+   "mean": -0.03191118243031821,
+   "model": "field totals",
+   "test": "external"
+  },
+  {
+   "against": "Klevens refitted",
+   "hi": 0.2522181427011147,
+   "lo": 0.16221380643187838,
+   "mean": 0.2080317220897684,
+   "model": "field totals",
+   "test": "random"
+  },
+  {
+   "against": "Klevens refitted",
+   "hi": 0.2458948577635239,
+   "lo": 0.1074117706934863,
+   "mean": 0.1768860887297482,
+   "model": "field totals",
+   "test": "series"
+  },
+  {
+   "against": "Klevens refitted",
+   "hi": 0.3934258818688114,
+   "lo": 0.1598544823742153,
+   "mean": 0.2687148529070582,
+   "model": "field totals",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.48659977588968,
+   "lo": -0.5842889000265918,
+   "mean": -0.5346916083983178,
+   "model": "hydrophobic total alone",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.42349464502000733,
+   "lo": -0.5606213005318097,
+   "mean": -0.49283721044927375,
+   "model": "hydrophobic total alone",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.5262116983323603,
+   "lo": -0.840686607189389,
+   "mean": -0.6861465331480578,
+   "model": "hydrophobic total alone",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.05435261431584631,
+   "lo": 0.02177024155764156,
+   "mean": 0.037449583951864374,
+   "model": "field totals + Klevens descriptors",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.0785726851859582,
+   "lo": 0.015902734711092915,
+   "mean": 0.046556837622425795,
+   "model": "field totals + Klevens descriptors",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.025262945503239393,
+   "lo": -0.044098756339442574,
+   "mean": -0.005710847002013186,
+   "model": "field totals + Klevens descriptors",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.06576229482099284,
+   "lo": -0.11741688913123129,
+   "mean": -0.09079608640113657,
+   "model": "field totals without electrostatic",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.068366690120082,
+   "lo": -0.17549554641449944,
+   "mean": -0.11850027598712287,
+   "model": "field totals without electrostatic",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.013705124127629599,
+   "lo": -0.10043429516378981,
+   "mean": -0.05181657631722225,
+   "model": "field totals without electrostatic",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.02112895269422956,
+   "lo": -0.04999413461574021,
+   "mean": -0.03486593428759044,
+   "model": "field totals without steric",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.016057599009032288,
+   "lo": -0.06460309336890303,
+   "mean": -0.03943902157188994,
+   "model": "field totals without steric",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.0010913873183724047,
+   "lo": -0.051704007213998454,
+   "mean": -0.024172114217986818,
+   "model": "field totals without steric",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.043422863536156146,
+   "lo": -0.07415732179498792,
+   "mean": -0.058281989828759095,
+   "model": "field totals without hydrophobic",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.04577008864652018,
+   "lo": -0.10506898952735766,
+   "mean": -0.07484950969658921,
+   "model": "field totals without hydrophobic",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.044151714894920056,
+   "lo": -0.07747043535807617,
+   "mean": -0.018682903635281467,
+   "model": "field totals without hydrophobic",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.024312657064104265,
+   "lo": -0.060401361626492144,
+   "mean": -0.04181301113257041,
+   "model": "field totals without hba",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": 0.004584289409251464,
+   "lo": -0.050706442916572045,
+   "mean": -0.023454577056230774,
+   "model": "field totals without hba",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.0056233246231727095,
+   "lo": -0.08102644456007584,
+   "mean": -0.038295246929333615,
+   "model": "field totals without hba",
+   "test": "external"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.022182404175787176,
+   "lo": -0.06442714239429549,
+   "mean": -0.04289820108699416,
+   "model": "field totals without hbd",
+   "test": "random"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.03842343151298154,
+   "lo": -0.1429777637784056,
+   "mean": -0.08618004225801834,
+   "model": "field totals without hbd",
+   "test": "series"
+  },
+  {
+   "against": "field totals",
+   "hi": -0.010353036384711476,
+   "lo": -0.1641941798179751,
+   "mean": -0.07526117757625284,
+   "model": "field totals without hbd",
+   "test": "external"
+  }
+ ],
+ "correlations": {
+  "electrostatic": {
+   "clogP": 0.6196610031231149,
+   "formal charge": 0.9999999999999998,
+   "heavy atoms": 0.3813371819721969,
+   "molar refractivity": 0.4892955055762021
+  },
+  "hba": {
+   "clogP": -0.3138221255360349,
+   "formal charge": -0.3255548858227908,
+   "heavy atoms": 0.5885057323035698,
+   "molar refractivity": 0.45739988552334937
+  },
+  "hbd": {
+   "clogP": -0.47717854261274795,
+   "formal charge": -0.05220068897522987,
+   "heavy atoms": 0.08926546201195733,
+   "molar refractivity": 0.026671159538286988
+  },
+  "hydrophobic": {
+   "clogP": 1.0,
+   "formal charge": 0.6196610031231149,
+   "heavy atoms": 0.539189545472668,
+   "molar refractivity": 0.6492654070347837
+  },
+  "steric": {
+   "clogP": 0.5835552586023979,
+   "formal charge": 0.41940270646062455,
+   "heavy atoms": 0.9842150221047381,
+   "molar refractivity": 0.9912176034696393
+  }
+ },
+ "count_widths": [
+  0.0625,
+  0.125,
+  0.25,
+  0.5,
+  1.0,
+  2.0,
+  4.0,
+  8.0
+ ],
+ "fields": [
+  "electrostatic",
+  "steric",
+  "hydrophobic",
+  "hba",
+  "hbd"
+ ],
+ "hs": [
+  0.001,
+  0.003,
+  0.01,
+  0.03,
+  0.1,
+  0.3,
+  1.0,
+  3.0,
+  10.0,
+  30.0
+ ],
+ "models": {
+  "field totals": {
+   "external": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 1
+    },
+    "mae": 0.38340197911858925,
+    "r2": 0.7910618171139614,
+    "rmse": 0.5079645344432991
+   },
+   "random": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 15
+    },
+    "q2_mean": 0.6838217545804591,
+    "q2_sd": 0.0017012773727334456,
+    "rmse_mean": 0.6094492093777532
+   },
+   "series": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 1,
+     "width 0.5, ridge 0.1": 14
+    },
+    "q2_mean": 0.6130338369745175,
+    "q2_sd": 0.009305157851011839,
+    "rmse_mean": 0.674184024430036
+   }
+  },
+  "field totals + Klevens descriptors": {
+   "external": {
+    "chosen": {
+     "width 0.5, h 0.1, ridge 0.1": 1
+    },
+    "mae": 0.37450681060268687,
+    "r2": 0.7853509701119482,
+    "rmse": 0.5148597597193535
+   },
+   "random": {
+    "chosen": {
+     "width 0.5, h 0.1, ridge 0.1": 15
+    },
+    "q2_mean": 0.721212933730996,
+    "q2_sd": 0.002525540681055794,
+    "rmse_mean": 0.5722752260156265
+   },
+   "series": {
+    "chosen": {
+     "width 0.25, h 0.3, ridge 0.1": 1,
+     "width 0.5, h 0.1, ridge 0.1": 12,
+     "width 0.5, h 0.3, ridge 0.1": 2
+    },
+    "q2_mean": 0.6590118341796171,
+    "q2_sd": 0.013542443815275446,
+    "rmse_mean": 0.6327873359754105
+   }
+  },
+  "field totals without electrostatic": {
+   "external": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 1
+    },
+    "mae": 0.43292116231287564,
+    "r2": 0.7392452407967391,
+    "rmse": 0.5674669941775778
+   },
+   "random": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 2,
+     "width 0.5, ridge 0.1": 13
+    },
+    "q2_mean": 0.5858518421916415,
+    "q2_sd": 0.004247546188724209,
+    "rmse_mean": 0.6975016970559372
+   },
+   "series": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 7,
+     "width 0.5, ridge 0.1": 8
+    },
+    "q2_mean": 0.4760342535920004,
+    "q2_sd": 0.020679900700076078,
+    "rmse_mean": 0.7844061439417634
+   }
+  },
+  "field totals without hba": {
+   "external": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 1
+    },
+    "mae": 0.41993035148264873,
+    "r2": 0.7527665701846278,
+    "rmse": 0.5525582678146533
+   },
+   "random": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 15
+    },
+    "q2_mean": 0.6422076723336277,
+    "q2_sd": 0.0013695243218890259,
+    "rmse_mean": 0.6483176018748794
+   },
+   "series": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 15
+    },
+    "q2_mean": 0.5972244568623862,
+    "q2_sd": 0.005794173325257401,
+    "rmse_mean": 0.6878493922796398
+   }
+  },
+  "field totals without hbd": {
+   "external": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 1
+    },
+    "mae": 0.43461133566112564,
+    "r2": 0.7158006395377086,
+    "rmse": 0.5924286225334716
+   },
+   "random": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 11,
+     "width 0.5, ridge 0.1": 4
+    },
+    "q2_mean": 0.6286961644139262,
+    "q2_sd": 0.006779433575940197,
+    "rmse_mean": 0.6604191515841483
+   },
+   "series": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 14,
+     "width 0.5, ridge 0.1": 1
+    },
+    "q2_mean": 0.5153337280629297,
+    "q2_sd": 0.01794987006555216,
+    "rmse_mean": 0.7544333807040094
+   }
+  },
+  "field totals without hydrophobic": {
+   "external": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 1
+    },
+    "mae": 0.40897364418162346,
+    "r2": 0.7723789134786799,
+    "rmse": 0.5301890215511211
+   },
+   "random": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 15
+    },
+    "q2_mean": 0.6253601892664543,
+    "q2_sd": 0.0019942144535882787,
+    "rmse_mean": 0.6634046598165507
+   },
+   "series": {
+    "chosen": {
+     "width 0.25, ridge 0.1": 5,
+     "width 0.5, ridge 0.1": 10
+    },
+    "q2_mean": 0.5226840437388526,
+    "q2_sd": 0.008494640795583963,
+    "rmse_mean": 0.7487881800743996
+   }
+  },
+  "field totals without steric": {
+   "external": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 1
+    },
+    "mae": 0.4187460439417945,
+    "r2": 0.7668897028959746,
+    "rmse": 0.536543840574762
+   },
+   "random": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 15
+    },
+    "q2_mean": 0.6488190492684202,
+    "q2_sd": 0.002473374020060894,
+    "rmse_mean": 0.6422969824943147
+   },
+   "series": {
+    "chosen": {
+     "width 0.5, ridge 0.1": 15
+    },
+    "q2_mean": 0.5740838540112457,
+    "q2_sd": 0.009261929036891721,
+    "rmse_mean": 0.7073097786823678
+   }
+  },
+  "hydrophobic total alone": {
+   "external": {
+    "chosen": {
+     "width 1, ridge 1": 1
+    },
+    "mae": 0.7906564956903557,
+    "r2": 0.10491528396590355,
+    "rmse": 1.0513723597767146
+   },
+   "random": {
+    "chosen": {
+     "width 1, ridge 1": 15
+    },
+    "q2_mean": 0.1531170802387273,
+    "q2_sd": 0.003658485078017916,
+    "rmse_mean": 0.9974330851888779
+   },
+   "series": {
+    "chosen": {
+     "width 1, ridge 1": 15
+    },
+    "q2_mean": 0.13313617813459647,
+    "q2_sd": 0.0018759032186877387,
+    "rmse_mean": 1.0091327028979122
+   }
+  },
+  "invariant + field totals": {
+   "external": {
+    "chosen": {
+     "sigma 3, width 0.5, h 1, ridge 0.1": 1
+    },
+    "mae": 0.36091940422918284,
+    "r2": 0.8048504496232691,
+    "rmse": 0.4909172154444545
+   },
+   "random": {
+    "chosen": {
+     "sigma 0.01, width 0.5, h 3, ridge 0.1": 3,
+     "sigma 1.5, width 0.5, h 1, ridge 0.1": 2,
+     "sigma 1.5, width 0.5, h 10, ridge 1": 1,
+     "sigma 2, width 0.5, h 1, ridge 0.1": 1,
+     "sigma 3, width 0.5, h 1, ridge 0.1": 5,
+     "sigma 4, width 0.5, h 1, ridge 0.1": 1,
+     "sigma 6, width 0.5, h 1, ridge 0.1": 2
+    },
+    "q2_mean": 0.7179887649642266,
+    "q2_sd": 0.002008483374821202,
+    "rmse_mean": 0.5755771600131547
+   },
+   "series": {
+    "chosen": {
+     "sigma 0.01, width 0.5, h 3, ridge 0.1": 4,
+     "sigma 1, width 0.5, h 1, ridge 0.1": 1,
+     "sigma 1.5, width 0.5, h 1, ridge 0.1": 2,
+     "sigma 2, width 0.25, h 0.3, ridge 0.1": 1,
+     "sigma 3, width 0.5, h 1, ridge 0.1": 5,
+     "sigma 6, width 0.5, h 1, ridge 0.1": 2
+    },
+    "q2_mean": 0.6383889376168057,
+    "q2_sd": 0.007134133708494701,
+    "rmse_mean": 0.6517375663324371
+   }
+  },
+  "invariant + field totals + Klevens descriptors": {
+   "external": {
+    "chosen": {
+     "sigma 3, width 0.5, h 1, h2 0.1, ridge 0.1": 1
+    },
+    "mae": 0.3610732822413621,
+    "r2": 0.8001596377666075,
+    "rmse": 0.49678227134044195
+   },
+   "random": {
+    "chosen": {
+     "sigma 0.01, width 0.5, h 3, h2 1, ridge 0.1": 3,
+     "sigma 1.5, width 0.5, h 1, h2 0.1, ridge 0.1": 2,
+     "sigma 1.5, width 0.5, h 10, h2 1, ridge 1": 1,
+     "sigma 2, width 0.5, h 1, h2 0.1, ridge 0.1": 1,
+     "sigma 3, width 0.5, h 1, h2 0.1, ridge 0.1": 5,
+     "sigma 4, width 0.5, h 1, h2 0.1, ridge 0.1": 1,
+     "sigma 6, width 0.5, h 1, h2 0.1, ridge 0.1": 2
+    },
+    "q2_mean": 0.7413307056595254,
+    "q2_sd": 0.0005951720382784606,
+    "rmse_mean": 0.5512457410260242
+   },
+   "series": {
+    "chosen": {
+     "sigma 0.01, width 0.5, h 3, h2 1, ridge 0.1": 4,
+     "sigma 1, width 0.5, h 1, h2 0.1, ridge 0.1": 1,
+     "sigma 1.5, width 0.5, h 1, h2 0.1, ridge 0.1": 2,
+     "sigma 2, width 0.25, h 0.3, h2 0.1, ridge 0.1": 1,
+     "sigma 3, width 0.5, h 1, h2 0.1, ridge 0.1": 5,
+     "sigma 6, width 0.5, h 1, h2 0.1, ridge 0.1": 2
+    },
+    "q2_mean": 0.6765875691158519,
+    "q2_sd": 0.005177020141662299,
+    "rmse_mean": 0.6163643395248267
+   }
+  },
+  "invariant, cosine": {
+   "external": {
+    "chosen": {
+     "sigma 3, ridge 0.01": 1
+    },
+    "mae": 0.5435484708147923,
+    "r2": 0.6291486711978189,
+    "rmse": 0.6767439850287875
+   },
+   "random": {
+    "chosen": {
+     "sigma 0.01, ridge 0.01": 3,
+     "sigma 1.5, ridge 0.1": 3,
+     "sigma 2, ridge 0.01": 1,
+     "sigma 3, ridge 0.01": 5,
+     "sigma 4, ridge 0.01": 1,
+     "sigma 6, ridge 0.01": 2
+    },
+    "q2_mean": 0.5845061746028076,
+    "q2_sd": 0.0023090199292128692,
+    "rmse_mean": 0.6986404176291988
+   },
+   "series": {
+    "chosen": {
+     "sigma 0.01, ridge 0.01": 3,
+     "sigma 0.01, ridge 0.1": 1,
+     "sigma 1, ridge 0.1": 1,
+     "sigma 1.5, ridge 0.1": 2,
+     "sigma 2, ridge 0.01": 1,
+     "sigma 3, ridge 0.01": 5,
+     "sigma 6, ridge 0.01": 2
+    },
+    "q2_mean": 0.5162057537983485,
+    "q2_sd": 0.0240791337132584,
+    "rmse_mean": 0.7536513154548201
+   }
+  }
+ },
+ "seconds": 1423.2,
+ "sigmas": [
+  0.01,
+  0.02,
+  0.03,
+  0.05,
+  0.1,
+  0.2,
+  0.35,
+  0.5,
+  0.75,
+  1.0,
+  1.5,
+  2.0,
+  3.0,
+  4.0,
+  6.0,
+  8.0,
+  12.0
+ ],
+ "stored_agreement": 0.0,
+ "surfactants": {
+  "test": 140,
+  "train": 1203
+ },
+ "totals": {
+  "electrostatic": {
+   "mean": 0.7833209233060313,
+   "sd": 1.1375753724407276
+  },
+  "hba": {
+   "mean": 1.8929635145197319,
+   "sd": 2.097383507248896
+  },
+  "hbd": {
+   "mean": 0.4827922561429636,
+   "sd": 0.7989617373882633
+  },
+  "hydrophobic": {
+   "mean": 5.961092062546539,
+   "sd": 3.8300124989313447
+  },
+  "steric": {
+   "mean": 5.974059568131044,
+   "sd": 2.6777214888279333
+  }
+ }
+}

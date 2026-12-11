@@ -1,6 +1,6 @@
 # cmfqsar API reference
 
-This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 154 modules, 296 classes with 927 public methods, and 1592 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
+This file is generated from the docstrings of the source by `python docs/make_api.py`; do not edit it by hand. `python docs/make_api.py --check` fails when it is out of date. It covers 156 modules, 300 classes with 933 public methods, and 1610 public functions. A name is public when it does not start with an underscore. The user manual (`docs/manual.md`, chapter *Using it as a library*) explains what the modules are for and shows worked scripts; this file says what every function takes and returns.
 
 cmfqsar - Continuous Molecular Fields (CMF) 3D-QSAR.
 
@@ -113,6 +113,7 @@ for.
 | [cmfqsar.maskedmatch](#cmfqsarmaskedmatch) | Scoring a candidate only where the co-field has weight (plan item MC5). |
 | [cmfqsar.md](#cmfqsarmd) | Short ligand-in-pocket simulations, for plan item D8. |
 | [cmfqsar.mil](#cmfqsarmil) | Multi-instance learning over conformations: let the model choose the pose. |
+| [cmfqsar.mimetic](#cmfqsarmimetic) | Scoring a candidate against a template where the template has its side chains (plan item MC10). |
 | [cmfqsar.mixing](#cmfqsarmixing) | A posterior over the field weights (plan item E6). |
 | [cmfqsar.mlip](#cmfqsarmlip) | A machine-learned interatomic potential as a source of geometries and charges (plan item ND5). |
 | [cmfqsar.mmd](#cmfqsarmmd) | Is this set of molecules like that one? |
@@ -172,6 +173,7 @@ for.
 | [cmfqsar.topomer](#cmfqsartopomer) | Topomer fields: a frame that comes from the topology, not from a superposition. |
 | [cmfqsar.trajectory](#cmfqsartrajectory) | A molecular-dynamics trajectory as a conformational ensemble (plan item D7). |
 | [cmfqsar.transfer](#cmfqsartransfer) | Comparing two models by their co-fields (plan item F3). |
+| [cmfqsar.transformer3d](#cmfqsartransformer3d) | A transformer on the atoms of a molecule, without superposition: plan item ND4d. |
 | [cmfqsar.transformfield](#cmfqsartransformfield) | A matched pair as a field placed in space (plan item MC6). |
 | [cmfqsar.transport](#cmfqsartransport) | Transport coefficients of a simulated electrolyte, for plan item BT9. |
 | [cmfqsar.triangles](#cmfqsartriangles) | The three-distance autocorrelation of an environment: the angle at the centre (plan item C5). |
@@ -13000,6 +13002,190 @@ Choose beta and lambda by cross-validation, the weights relearned in every fold.
 beta = 0 is the plain ensemble and is always in the grid by default, so the search can always
 fall back to it; hard selection is reached with a large beta or with `selection="hard"`.
 
+## cmfqsar.mimetic
+
+Source: `cmfqsar/mimetic.py`
+
+Scoring a candidate against a template where the template has its side chains (plan item MC10).
+
+A peptide is a poor object for a field model.  Its backbone is flexible, a series of peptides has
+no common alignment, and the superposition error over a whole chain is larger than the effect
+the model is asked to explain (items C2, C3 and C4 measured this).  A peptidomimetic replaces the
+backbone and keeps the side chains.  So the question is not "does the candidate look like the
+peptide?" but "does the candidate put the same field where the peptide's side chains are?".
+
+This module answers that with a **template** and **no fitted model**.
+
+* The template is the bound conformation of the peptide, taken from a crystal structure.
+* The **mask** is a sum of Gaussians on the template atoms that carry the interaction: the
+  heavy atoms of the side chains and the N-terminal nitrogen.  The backbone atoms get no mask.
+* A candidate is placed by a rigid-body search, over its conformations, so that its field
+  overlaps the template's field **inside the mask** as much as possible.  What the candidate does
+  elsewhere does not matter for the placement.  This is the construction of item MC5, with the
+  mask taken from the template and not from a fitted co-field.
+
+Three numbers come out for one candidate, all for the best conformation and pose:
+
+* **cosine** -- the field overlap inside the mask, divided by the square roots of the two
+  self-overlaps inside the mask.  It is one for identical fields and does not grow with size.
+* **coverage** -- the overlap divided by the template's own self-overlap inside the mask: the
+  part of the template's masked field that the candidate reproduces.
+* **plain cosine** -- the same comparison over the whole of both molecules, for reference.
+
+Every integral is closed form (rule 3).  The product of two Gaussians is a Gaussian, so the
+template field times the mask is again a sum of Gaussians, and the overlap of two sums of
+Gaussians is a sum over pairs.  The self-overlap of a candidate inside the mask is
+`INT X(r)^2 m(r) dr`; the square `X^2` is a sum over pairs of atoms, and the centre of each
+pair moves with the molecule, so its terms are made once for each conformation and moved with
+the pose.
+
+Restrictions
+------------
+`preorganisation` gives the second number the item needs.  A restricted analogue of a
+peptide (N-methylated, alpha-methylated, cyclised) is better when it spends more of its time in
+the bound geometry.  The score is the share of the conformations of a molecule whose masked
+cosine to the template is at least a stated level, weighted by the Boltzmann factor of the
+conformational energy.  Both members of a pair must come from the same generator with the same
+settings.
+
+### `class Template  (dataclass)`
+
+A bound conformation, its fields and the mask, with what a pose search needs of them.
+
+Attributes:
+
+- `name: str`
+- `fields: MoleculeFields`
+- `fieldset: FieldSet`
+- `mask_atoms: List[int]`
+- `mask_centres: np.ndarray`
+- `mask_width: float`
+- `mask_weights: np.ndarray`
+- `product: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]`
+- `norm: np.ndarray`
+- `plain_norm: np.ndarray`
+- `expansions: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]` = `field(default_factory=list)`
+
+#### `Template.n_fields` -> int  (property)
+
+#### `Template.describe() -> str`
+
+### `class Frame  (dataclass)`
+
+The terms of one conformation of a candidate that move with it.
+
+For each field the atoms (centres, weights, widths) and the pair terms of the square
+`X^2` (centres, weights, widths).  Pair terms below `tol` of the largest are dropped.
+
+Attributes:
+
+- `centres: np.ndarray`
+- `atoms: List[Tuple[np.ndarray, np.ndarray]]`
+- `pairs: List[Tuple[np.ndarray, np.ndarray, np.ndarray]]`
+- `plain: np.ndarray`
+
+#### `Frame.centre() -> np.ndarray`
+
+### `class Placement  (dataclass)`
+
+The best pose of one conformation.
+
+Attributes:
+
+- `cosine: float`
+- `coverage: float`
+- `plain_cosine: float`
+- `per_field: np.ndarray`
+- `rot: np.ndarray`
+- `shift: np.ndarray`
+- `n_eval: int` = `0`
+
+### `class MoleculeScore  (dataclass)`
+
+Attributes:
+
+- `name: str`
+- `best: Placement`
+- `cosines: np.ndarray`
+- `coverages: np.ndarray`
+- `plain: np.ndarray`
+- `energies: np.ndarray`
+- `n_conformers: int`
+
+#### `MoleculeScore.weights(kT: float=KT) -> np.ndarray`
+
+Boltzmann weights of the conformations (equal weights without energies).
+
+#### `MoleculeScore.mean_cosine(kT: float=KT) -> float`
+
+The masked cosine averaged over the conformations with their Boltzmann weights.
+
+This is how close the molecule is to the template during the time it spends in each
+conformation.  It is the number a restriction is meant to raise.
+
+#### `MoleculeScore.share_near(level: float, kT: float=KT) -> float`
+
+Boltzmann-weighted share of the conformations whose masked cosine is at least `level`.
+
+### `mask_atoms_of_peptide(atom_names: Sequence[str], residues: Sequence[int], first: int, symbols: Sequence[str]) -> List[int]`
+
+Indices of the side-chain heavy atoms and of the N-terminal nitrogen.
+
+`atom_names` and `residues` come from the PDB records of the template, one entry per atom.
+The backbone atoms (N, CA, C, O) of every residue are left out, except the N-terminal
+nitrogen, which carries the charge that anchors a peptide of this kind.  A proline nitrogen
+is part of the ring and is taken as a side-chain atom.  Hydrogens are never mask atoms.
+
+### `build_template(mol, fieldset: FieldSet, mask_atoms: Sequence[int], width: Optional[float]=None, name: str='template', tol: float=0.0001) -> Template`
+
+Make the template of an RDKit molecule with one conformation (hydrogens included).
+
+### `make_frame(mf: MoleculeFields, fieldset: FieldSet, tol: float=0.0001) -> Frame`
+
+### `score_pose(template: Template, frame: Frame, rot: np.ndarray, shift: np.ndarray) -> Dict[str, np.ndarray]`
+
+Overlap and masked self-overlap of one pose, per field.
+
+The pose turns the conformation by `rot` about its own centre and then moves it by `shift`.
+
+### `cosine_of(template: Template, scores: Dict[str, np.ndarray]) -> np.ndarray`
+
+The cosine of each field inside the mask: cross / sqrt(template norm * candidate norm).
+
+### `objective_value(template: Template, scores: Dict[str, np.ndarray]) -> float`
+
+The mean of the field cosines: the quantity the pose search maximises.
+
+### `seed_rotations(n: int) -> np.ndarray`
+
+`n` fixed rotation vectors, spread over all orientations (a seeded random set).
+
+### `place(template: Template, frame: Frame, n_seeds: int=48, refine: int=2, maxiter: int=30) -> Placement`
+
+The pose of one conformation that maximises the masked cosine.
+
+Two stages.  The conformation is put with its centre on the centre of the mask and turned
+into each of `n_seeds` fixed orientations; the objective is read at each, which is cheap.
+The `refine` best are then improved by a gradient search over the six rigid-body parameters.
+
+### `score_molecule(templates, mol, name: str='', n_conformers: int=30, n_seeds: int=48, refine: int=2, seed: int=0)`
+
+Score one RDKit molecule over its generated conformations.
+
+`templates` is one `Template` or a dict of them (for example the masked template and a
+template with a mask on every atom).  The conformations and their fields are made once and
+every template places each of them.  A dict gives a dict back.  Hydrogens are added inside.
+
+### `templates_from_pdb(path: str, smiles: str, fieldset: FieldSet, first: int=1, width: Optional[float]=None) -> Dict[str, Template]`
+
+The masked template and the whole-molecule template of a peptide in a PDB file.
+
+`smiles` is the chemical structure of the residues in the file, with the bond orders the
+file does not give, and with the same heavy atoms (an open carboxyl end is written as an
+aldehyde, `C=O`, when the file has no OXT).  The `"masked"` template has its mask on the
+side-chain atoms and the N-terminal nitrogen; the `"whole"` template has the mask on every
+heavy atom, so the two differ in the mask and in nothing else.
+
 ## cmfqsar.mixing
 
 Source: `cmfqsar/mixing.py`
@@ -24255,6 +24441,90 @@ is computed. A pair that cannot be compared leaves nan and a note.
 ### `describe_matrix(M: np.ndarray, names: Sequence[str], width: int=7) -> str`
 
 The matrix as a text table, for the command line.
+
+## cmfqsar.transformer3d
+
+Source: `cmfqsar/transformer3d.py`
+
+A transformer on the atoms of a molecule, without superposition: plan item ND4d.
+
+A CMF model puts the molecules into one frame and compares fields in that frame.  This module
+does the opposite.  It reads one molecule at a time, as a set of atoms, and uses nothing but the
+element of every atom and the distances between atoms.  The distances do not change when the
+molecule is moved or turned, so no frame and no alignment are needed.  (The model is invariant,
+not equivariant: the target of the item is a number, and a number does not turn with the
+molecule.  An equivariant network also carries vectors from layer to layer.  That is not built
+here.)
+
+The model
+---------
+Every atom starts as a vector that depends on its element.  Each layer lets every atom look at
+all other atoms of the molecule (*attention*).  How much atom `i` looks at atom `j` is a
+learned score of the two vectors plus a bias that depends on the pair only through a distance:
+
+`bias="euclid"`   the straight distance between the two atoms, written as 32 Gaussian bumps
+                    on the axis from 0 to 12 angstrom and read by a linear layer, one number
+                    for every attention head;
+`bias="graph"`    the number of bonds on the shortest path between the two atoms (a table
+                    with one learned number per head and per path length).  This model never
+                    sees the coordinates.  It is the control that says what the 3D geometry
+                    adds;
+`bias="none"`     no distance at all: the molecule is a bag of elements.
+
+At the end every atom gets a number from a small network, and the prediction is the mean of
+these numbers over the atoms.  The prediction is therefore a sum of one term per atom
+(`atom_contributions`).  This split is not a Shapley decomposition of a field model, and
+it is not exact in the sense of the co-field of CMF: the term of an atom depends on all other
+atoms through the attention.
+
+Everything that is needed to build and train the model is in this file.  PyTorch is imported
+when the first model is made, so the rest of `cmfqsar` does not need it.
+
+### `pack_molecules(mols: Sequence[object], graph: bool=True) -> Dict[str, np.ndarray]`
+
+The atoms of RDKit molecules with one conformer, padded to the largest molecule.
+
+The result has `z` (molecules, atoms) with the atomic number and 0 for padding,
+`xyz` (molecules, atoms, 3) in angstrom, `path` (molecules, atoms, atoms) with the number
+of bonds on the shortest path (0 on the padding and on the diagonal) when `graph` is true,
+and `n_atoms`.  The molecules keep all their atoms, hydrogens included.
+
+### `save_packed(path: str, packed: Dict[str, np.ndarray], **extra) -> None`
+
+### `load_packed(path: str)`
+
+### `make_model(dim: int=128, layers: int=4, heads: int=8, bias: str='euclid', dropout: float=0.0, feed: int=2)`
+
+A transformer.  `dim` must be a multiple of `heads`.
+
+### `to_device(data, device, kind)`
+
+The padded arrays that the model of this kind reads, as tensors on `device`.
+
+A molecule is cut to its own atoms when a batch is made, so the arrays are copied once.
+
+### `predict(model, data, idx, batch_size: int=256, device=None, dtype=None) -> np.ndarray`
+
+Predictions of the network for the molecules `idx`, in the units the network learned.
+
+### `atom_contributions(model, data, idx, device=None) -> List[np.ndarray]`
+
+The number every atom adds to the prediction, one array for every molecule.
+
+The prediction is the mean of these numbers over the atoms of the molecule.
+
+### `train(data, y, split, *, dim=128, layers=4, heads=8, bias='euclid', dropout=0.0, feed=2, epochs=300, batch_size=64, lr=0.001, weight_decay=0.01, patience=60, seed=0, device=None, train_rows=None, verbose=False) -> Dict[str, object]`
+
+Train on `split["train"]` and keep the state with the lowest error on `split["valid"]`.
+
+The target is shifted and scaled with the mean and the spread of the training rows.  The loss
+is the mean absolute error.  The learning rate rises for the first 5 % of the steps and then
+falls along a cosine.  `train_rows` is a number: the training part is cut to this many rows
+(the first ones of a random order that depends on `seed`), for a learning curve.  The test rows
+are not read.
+
+Returns the model (with the kept state), the predictions for every molecule of `data` in the
+units of `y`, the validation and the training error of every epoch, and the time.
 
 ## cmfqsar.transformfield
 

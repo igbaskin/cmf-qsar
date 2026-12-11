@@ -1291,6 +1291,16 @@ def registry() -> List[Benchmark]:
                   minutes="99",
                   report=lambda: _mod("run_cmc").report(),
                   tables=["cmc/table.md"]),
+        Benchmark("cmc_totals",
+                  "the five field totals of the CMC benchmark (net charge, size, clogP, acceptors, "
+                  "donors): each left out in turn, and whether the field kernel adds anything to "
+                  "them and to the Klevens descriptors, with whole homologous series held out "
+                  "(tutorial 33); it reads the field features and the predictions that cmc leaves "
+                  "in the cache, so it runs after it",
+                  "run_cmc_totals.py", "cmc_totals", compute=[[]], needs="features",
+                  minutes="24",
+                  report=lambda: _mod("run_cmc_totals").report(),
+                  tables=["cmc_totals/table.md"]),
         Benchmark("polymer_tg",
                   "glass transition temperatures of 7,316 homopolymers (PolyMetriX) from "
                   "trimers built by cmf polymers: the field kernel of the trimer and of its middle "

@@ -15364,13 +15364,32 @@ plus the eight counts is again the best model on random folds and on the test se
 0.331 is half that of the fingerprint models of the paper, but its RMSE of 0.45 is about 0.1
 higher than that of the graph networks, which also see the counterion. The series held out
 change the order. There the eight counts lose 0.26 against random folds, the topological kernel
-0.24 and the field kernel only 0.07. The field totals are the best model on new head groups
-(0.613), and adding the counts to the field kernel gains nothing there (+0.031, with zero inside
-the interval). A model that reads the size of a surfactant from its counts learns the
-homologous series. A new head group asks for what the fields hold.
+0.24 and the field kernel only 0.07. The field totals are the best model of this table on new head
+groups (0.613), and adding the counts to the field kernel gains nothing there (+0.031, with zero
+inside the interval). A model that reads the size of a surfactant from its counts learns the
+homologous series.
+
+**What the field totals are, added 11 December 2026** with the thirty-third tutorial
+(`benchmarks/run_cmc_totals.py`). The five totals are numbers a chemist already knows. The
+electrostatic total is the net formal charge, and the hydrophobic total is exactly clogP. The
+steric, acceptor and donor totals follow the molar refractivity and the numbers of acceptors and
+donors (correlations 0.991, 0.988 and 0.982). With series held out, every total is needed:
+leaving out the charge costs 0.137, the donors 0.098 and clogP 0.090, and clogP alone reaches
+only 0.133. The Klevens descriptors (class, counterion, tail length) add +0.047 [+0.016, +0.079]
+to the totals, which then reach 0.659. The cosine field kernel adds +0.034 [+0.009, +0.059] to the
+totals alone, and +0.025 [+0.003, +0.048] to the totals and the Klevens descriptors together
+(0.677, the best model on new head groups). On the test set this last gain is +0.015 [-0.009,
++0.043]. So a new head group needs mostly the charge, size, lipophilicity and hydrogen bonding of
+the whole surfactant, with its class. The arrangement of the fields adds a small but real part.
+The field kernel alone is weak on new head groups (0.516) because its cosine normalisation divides
+out the size: with the totals added back it gains +0.106 [+0.069, +0.142].
+
+The thirty-third tutorial, `docs/tutorials/33_micelle_concentrations.ipynb`, draws Klevens's rule
+in four series, runs the totals live with series held out, and reads the results of both scripts.
 
 ```bash
 python benchmarks/run_cmc.py            # about 99 minutes; the 3D structures are in the repository
+python benchmarks/run_cmc_totals.py     # about 24 minutes, after run_cmc.py (tutorial 33)
 python benchmarks/prepare_cmc.py        # only to rebuild examples/cmc from SurfPro
 ```
 
