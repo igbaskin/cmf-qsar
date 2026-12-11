@@ -7,11 +7,106 @@ comparison with SOAP, the COMPAS-1 pilot and the lithium-hop model, and rewritte
 2026 so that the periodic capability leads the plan instead of sitting inside one long section.
 It was revised on 14 November 2026 after the spectra, the chain from a model to a battery cell
 model, the electrolyte items and the hop barriers on DFT labels: two new papers (23 and 24) and
-new results for papers 1, 3, 4, 8, 10 and 17. The plan names what each
+new results for papers 1, 3, 4, 8, 10 and 17. It was revised again on 11 December 2026, after
+the question whether a study built on this method could be published in a journal of the first
+rank (Science, Nature): a section on venues now opens the plan, the four weeks of items since
+14 November are assigned to papers, paper 19 is counted, and three papers were added (25, when a
+field carries more than a count; 26, four physical properties; 27, polymers). The plan names what each
 paper takes from the repository, what it still needs, which journal it is aimed at, and in which
 order the papers are written. File references point at the material a paper is written from. The
 companion document, `docs/development_plan.md`, says what gets built; this one says what gets
 written.*
+
+## Where the papers can go, and what a journal of the first rank would need (11 December 2026)
+
+The question was asked on 11 December 2026 whether a study built on this method could be
+published in Science or Nature. The answer decides the venue column of the table below, so it is
+written here in three parts: what the record supports, what a reviewer at such a journal asks
+first, and the three routes by which a paper of that rank could come out of this repository.
+
+**What the record supports.** Science and Nature publish discoveries, not methods. A method paper
+reaches them only when the method is the step that makes a result possible which chemists outside
+the subfield care about, and that result is confirmed by experiment. The record of this repository
+is a method measured on about 200 benchmarks. Where it stands against the strongest published or
+measured method on the same task:
+
+| Task and set | Field kernel | Strongest other method | Where |
+|---|---|---|---|
+| HOMO-LUMO gap of 8,678 benzenoids (COMPAS-1D) | 0.11 eV with ring fields; 0.029 eV with a network trained on the field vector (ND1) | 0.011 to 0.015 eV, equivariant networks (Weiss et al.) | `results/compas/`, `featuriser/` |
+| Highest phonon frequency of 1,265 crystals (Matbench) | 92 to 97 cm⁻¹ | 29 cm⁻¹, the best graph network | `matbench_phonons/` |
+| Formation energy of perovskites (1,500 of 18,928 cells) | 0.38 eV per cell | about 0.03 eV, the leaderboard | `periodic_overlap/` |
+| Defect energies on one lattice, 5,933 cells per material (2DMD) | 1.9 and 4.4 meV per site | 2.6 and 4.8 meV, a sparse graph network, on another split | `2dmd/` |
+| Lithium hop barriers from DFT, 1,652 hops (nebDFT2k) | 0.212 eV, a forest on the field rows | 0.25 to 0.29 eV, published structure-to-barrier models; 0.07 to 0.11 eV for potentials that run the elastic band | `nebdft/` |
+| Hydrogen on the sites of 1,928 alloy slabs (EC12) | 0.216 eV | 0.098 eV, a SchNet-type network trained here; 0.174 eV, properties of the neighbour shells | `alloy/` |
+| Micrographs of ultra-high-carbon steel | 0.61 | 0.87, a pretrained convolutional network | `microstructure/` |
+| Glass transition of 7,316 polymers (PL1) | q² 0.782 | 0.903, a kernel on ECFP4 fingerprints; 0.844 published | `polymer_tg/` |
+| Eight Sutherland series, 66 to 361 molecules each | mean test R² 0.452 (the field model of ND14a) | 0.056, a 3D transformer; 0.356, the neural device | `transformer3d/`, `featuriser/` |
+
+The pattern is the same in every row. On sets of thousands of samples a trained network is three
+to ten times more accurate than the kernel. On series of a few hundred molecules the kernel is
+ahead and the networks fail. And in seventeen items since October (paper 25 lists them) a single
+number or a short count of the surroundings matched the field. That record supports claims of the
+kind J. Chem. Inf. Model., J. Comput.-Aided Mol. Des., JACS, Chem. Sci. or Nature Communications
+publish, and the table below places each paper there. It does not support a flagship claim,
+because "level with the specialised methods inside one framework, and readable" does not answer
+the question a reader of Science or Nature asks, which is what can now be done that could not be
+done before.
+
+**What a reviewer at a journal of the first rank asks first, and where the answer stands.**
+
+1. *How does it compare with equivariant networks and pretrained models?* Measured in four places
+   (COMPAS-1D, the alloy slabs, Matbench, the hop barriers) and lost in three of them on the large
+   sets. A paper that leaves this comparison out is returned by the editor.
+2. *Is the target measured?* In the materials and electrochemistry papers (14, 17, 21, 22, 24)
+   most targets are computed, and two carry a stated offset. The measured targets are the molecular
+   series, the physical properties of paper 26, the Hammett constants, the enantioselectivities,
+   the glass transitions and the critical micelle concentrations.
+3. *Does it hold outside the author's own benchmarks?* Yes where a public split exists: LiTraj,
+   nebDFT2k, the OPERA test sets, the SurfPro test set, the Denmark and Buchwald-Hartwig splits.
+4. *What is now possible that was not?* The co-field of a crystal, a surface and a spectrum; a
+   design loop whose number is where the best candidate lands; a kernel that makes a hop, a site,
+   a spectrum or a mixture of solvation shells one sample. Each is a capability, not yet a result.
+
+**Three routes to a paper of the first rank, in decreasing order of realism.**
+
+1. *A closed loop with experiment.* The method proposes compounds or materials, a laboratory makes
+   and measures them, and the prediction holds where the standard models fail. This is the standard
+   form of a Science or Nature paper in this field, and it is the only route that does not depend
+   on winning a benchmark. Three candidates are in the repository, and each needs a partner
+   laboratory and about a year:
+   * The A2BB'O6 prototype space of item M11: 140,608 candidate cells, none computed, a generator
+     and a loop that reached the best cell of a perovskite pool in a median of 8 calls with a cheap
+     oracle (`results/prototypes/`). The loop would run on a DFT oracle and the best cells would be
+     made. Partner: a solid-state chemistry group.
+   * A chiral phosphoric acid designed in the frame of its own reaction centre (paper 20): the
+     co-field says where bulk helps and where it hurts, and no published descriptor of that series
+     can draw it. The designed acid would be made and its enantioselectivity measured. Partner: an
+     organocatalysis group. ACS Catalysis asks for this; Science would ask for the designed catalyst
+     to outperform the known ones.
+   * An electrolyte solvent chosen for its desolvation energy (items BT4 and EC7) and measured in a
+     cell, with the tolerance stage of items BT9 to BT12 saying in advance which prediction the
+     cell can use. Partner: a battery laboratory.
+   This route is where the features that only this method has (a frame given by rule, a readable
+   co-field, a design loop, calibrated intervals) are the enabling step and not one more descriptor.
+2. *A law found without supervision.* Kernel canonical correlation of structure and spectrum found
+   the Hammett constant without being given it (item SP3, `results/spectra_bridge/`). Extended to
+   several reaction families and several laws (Taft's inductive and resonance constants, solvent
+   parameters, the Tolman electronic parameter from the carbonyl stretch of a complex), on measured
+   spectra (the Chemotion set, 1,912 compounds with structures) and not only computed ones, and with
+   the recovered quantity checked against the measured constants, this becomes a statement about
+   what a spectrum encodes. Venue: Nature Chemistry, Nature Communications or JACS, not the flagship.
+3. *When does a field carry information beyond a count?* The repeated finding that a count, a
+   composition, an accessible area or one textbook number matches the field is itself a result of
+   broad interest, and the conditional dependence test (`results/hsic/`) makes it a method. This is
+   paper 25. Its ceiling is Nature Machine Intelligence or Nature Computational Science, because it
+   is a methods paper with a mostly negative verdict.
+
+**What this does to the plan.** No venue in the table is raised on the record as it stands. The
+methodological account goes where the table says. Route 1 is a track beside the tiers and not a
+tier, because it waits on a partner; the first step is to name the partner, and the three
+candidate loops are listed so that the conversation can start from a number. Paper 25 moves into
+the second tier, because it is the one paper of broad interest whose material is in hand. Route 2
+is the open half of paper 23 and is written there.
 
 ## What leads this plan (6 November 2026)
 
@@ -37,6 +132,102 @@ electrochemistry items move to paper 3, the paper about what decides a model: th
 correlation that says in advance whether a new field can help, the anchored-column result that
 looks like the same test and is a selection effect, and the pose-dependent score that must be
 reported at a pose the method can produce.
+
+## What changed since 14 November
+
+Four weeks of work, about 410 commits, and most of the items of part H measured: the development
+plan stands at 188 items, 177 finished, 10 partly and 1 open. Three papers were added, paper 19
+is counted, and the rest of the month goes into the papers that exist.
+
+* **Four physical properties and a surfactant property (16 to 18 November, paper 26).** logP
+  (SangsterLogP and Huuskonen), water solubility (Delaney and AqSolDB), the normal boiling point
+  and the vapour pressure (OPERA, with their published test sets) and the critical micelle
+  concentration (SurfPro, 1,203 train and 140 test). The rotation-invariant field kernel beats the
+  refitted increment scheme it generalises on every one (logP against clogP +0.042 to +0.060 in q²,
+  solubility against ESOL +0.055 to +0.12, boiling point against Joback), and with eight plain
+  descriptors it equals the published OPERA models on their test sets (boiling 0.957 and 17.4 °C
+  against 0.93 and 22.1 °C; vapour pressure 0.921 and 1.00 against 0.92 and 1.00) while keeping the
+  extrapolation to the eChemPortal sets that the increment combinations lose (`results/logp/`,
+  `solubility/`, `boiling/`, `vapour/`, `cmc/`). On the vapour pressure the eight descriptors alone
+  are ahead of the field; on the micelle concentration with series held out the five field totals
+  win (0.613 against 0.413 for the descriptors).
+* **The count as the reference, measured across the program (paper 25).** Protein stability (items
+  PP2 to PP6): the accessible area of the residue beats the field of its surroundings by +0.061 to
+  +0.072 in q² under every hold-out, the field equals a count of the atoms around the site, and the
+  steric co-field, which is real (split-half r +0.84 against +0.04 for a shuffled null), says why the
+  area beats a sphere count; on the SKEMPI binding set no field beats the buried area
+  (`results/site_fields/`, `new_proteins/`, `site_cofield/`, `binding/`). Metal particles (NT2 to
+  NT7): a linear regression on neighbour counts in four lattice shells reaches q² 0.994 on the
+  energy of 150 particles against 0.91 for the kernel, while coordination and exposure fields win on
+  the energy per atom with geometries held out (8.3 against 14.8 meV) and on 2,090 adsorption sites
+  of 48 particles (0.929 against 0.902) (`results/particles/`, `shape/`, `core_fields/`,
+  `particle_sites/`). Carbon nanotubes: the textbook law in the inverse diameter reaches 0.953 on
+  the gap, the fields 0.885 to 0.924 (`nanotubes/`). Alloy slabs (EC12): properties summed over the
+  neighbour shells beat every field on hydrogen and hydroxyl sites, and a SchNet-type network beats
+  both (`alloy/`). Porphyrins (EC11): no field kernel beats the Hammett regression (`porphyrin/`).
+  Melting points of 665 molecular crystals (M8): eight descriptors 0.704, the molecule's field
+  0.654, the periodic field 0.28 (`molcrystals/`). Carbon 1s binding energies (LP6): the local field
+  with two tight-binding numbers reaches 0.30 eV on the published evaluation set, level with the
+  published network (0.33), and a count of bonded neighbours with the same two numbers reaches the
+  same (`xps/`). Peptide mimetics (MC10): the heavy-atom count 0.720 against 0.596 for the masked
+  score (`mimetics/`). Crown ethers and cryptands (SC5): ring counts beat the fields on the potassium
+  constant, and the fields win on the sodium-potassium selectivity with families held out (+0.320
+  against -0.111) (`crowns/`). The conditional dependence test (`hsic/`) is the tool that asks the
+  question in one step: given the count, does the activity still depend on the field? It has 5.2 %
+  false positives with exact strata and 84 % power at a field signal of 5 % of the variance, where
+  the comparison of two models has 2.5 %.
+* **Polymers (items PL1 to PL6, paper 27).** A repeat unit built as an oligomer makes a polymer a
+  sample. On 7,316 glass transitions the field with counts equals the published model (+0.001 to
+  +0.009) and a fingerprint kernel is best (`polymer_tg/`); on gas permeability with polymer groups
+  held out the field adds +0.059 to +0.084 over the bond-count model, and the gain is the typing of
+  neighbours within 3 Å, not the packing (`polymer_packing/`, `polymer_permeability/`); the periodic
+  chain is worse than the trimer everywhere (`polymer_chain/`), copolymers as an ensemble of local
+  environments gain on the electron affinity only (`copolymers/`), and ladder polymers did not meet
+  their gate.
+* **The neural items (ND1 to ND14, E11; paper 19, now counted).** Sixteen items, nine of which did
+  not meet their gate. The ones that did: a network trained on the field vector joined with the
+  device's collectors reaches 0.029 eV on COMPAS-1D (ND1); a network on the atoms that learns the
+  field amplitudes lowers the kernel model from 0.114 to 0.085 eV (ND14a); a plain transformer on
+  the atoms reaches 0.032 eV, and a copy that never sees a coordinate 0.026 eV, so the three
+  dimensions are not what it learns (ND4d); a pose network places 95 % of generated conformations
+  within 0.5 Å of the best rigid placement for proteins seen in training, and fails for a new
+  protein (ND6); a Gaussian kernel as one more view, weighted by the evidence, equals the searched
+  Gaussian layer on eight property sets (`gauss_view/`). On the eight Sutherland series every
+  trained model is behind the field model (mean test R² 0.056 for the transformer against 0.452).
+* **Kernel mean embeddings as the theory section (15 and 16 November).** The manual states that a
+  field is the kernel mean embedding of its atoms, with the literature read for it; the four tools
+  that follow are measured and assigned: kernel herding, a few molecules that stand for many, gains
+  no accuracy as a training-set design and is kept for landmarks (`herding/`; paper 12); the
+  conditional dependence test (`hsic/`; papers 4 and 25); the expected field at an activity and the
+  pattern map, whose split-half correlation is +0.73 against +0.52 for the co-field (`cme/`;
+  paper 7); weighted conformal intervals under covariate shift, 91 % coverage where the plain rule
+  gives 86 % and 19 to 26 % narrower intervals (`shift/`; paper 8); random Fourier features of the
+  field kernel, grid-free and unbiased, as a build option (`rff/`; paper 1).
+* **The electrolyte simulations (items BT8 to BT13, paper 24).** BT8 is a slab generator whose
+  machine-learned potential carries an offset of -0.1 to -0.33 eV against a reference far above the
+  slab (paper 14). BT9 ran the 18 boxes that were not diffusive at 4 ns for 20 ns and both verdicts
+  stay (rank correlation 0.82, level 0.76); its temperature pilot gives an activation energy of
+  31.6 kJ/mol against 18.0 measured, so the gate is not met (`diffusion/`). BT10, the transference
+  number, scatters by 0.136 at 4 ns and six boxes of 30 ns are prepared. BT11, the thermodynamic
+  factor, reaches 0.49 of the measured value from 1.1 mol/L and weaker charges keep raising it; the
+  gate is not met. BT13 part (a) tested the hop model's domain on the LIBE potentials with families
+  held out, gate not met, and the check against measured onsets is not decided (`interphase/`).
+* **Two more frames that did not pay (paper 2 and paper 20).** The continuous reaction field
+  (PO3), a reactant and its product as one set of fields: with the counts and difference
+  fingerprints it beats the counts and fingerprints by 0.019 to 0.035 in q² on both public sets,
+  the unit-length variant that led on the first set was behind on the second (a selection after the
+  fact, caught by declaring it), and the published level on Cyclo-23-TS (2.70 kcal/mol) is below
+  ours (3.00) (`reactions/`). A slab generator and a DFT grid field (M9): the overlap of two
+  electron densities on a grid beats the same grid fitted on the atoms (+0.216 in R²), and a ridge
+  regression on the total energy of the same DFT run beats the grid (+0.940 against +0.825), so a
+  grid field costs one DFT run and is never the cheap predictor (`gridfields/`; paper 14).
+* **Items already written into their sections before this revision:** NT10, NT12, MC10, M16, EC9
+  and the BT13 tolerance stage (paper 14), SC4 (paper 13), the second enantiomer reading of MC3
+  (paper 4), and the repaired BT11 and BT9 numbers (paper 24).
+* **Software (paper 1):** 146 modules, 36 subcommands, about 3,800 tests, 32 tutorials with figures,
+  203 registered benchmarks; the program runs on Linux and in a window under WSL (G5, partly done).
+  The formulation quantities a predicted binding constant gives (SC2) and the polymer builder are
+  new commands.
 
 ## What changed since 6 November
 
@@ -315,7 +506,7 @@ What is left of the step is the reading of the 30 tables under rule 4.
 
 | # | Paper, with its one-sentence claim | Source material | Venue | Status |
 |---|---|---|---|---|
-| 1 | **Software paper.** A library, a tool and an application that give every CMF kernel in closed form, with co-fields, their uncertainty, and the checks around a q² | implementation, manual, tutorials, the three reproductions (`docs/benchmark.md` parts 1 and 2), speed and scale (`results/speed/`, `nystrom/`, `lowrank/`, screening in blocks), the supported interface | J. Chem. Inf. Model. (application note) or J. Cheminformatics | Ready to write once item 0 is done |
+| 1 | **Software paper.** A library, a tool and an application that give every CMF kernel in closed form, with co-fields, their uncertainty, and the checks around a q² | implementation, manual, tutorials, the three reproductions (`docs/benchmark.md` parts 1 and 2), speed and scale (`results/speed/`, `nystrom/`, `lowrank/`, screening in blocks), the supported interface | J. Chem. Inf. Model. (application note) or J. Cheminformatics | Ready to write; item 0 is done (v1.0.0, Zenodo DOI); 146 modules, 36 subcommands, about 3,800 tests, 32 tutorials, 203 registered benchmarks |
 | 2 | **Hammett equation as a CMF model.** Substituent constants are a co-field around the ring, and resonance needs whole-molecule charges | `results/hammett/`, README "A field-based Hammett equation" | J. Phys. Org. Chem., J. Org. Chem. or J. Chem. Inf. Model. | Results done; three additions below |
 | 3 | **Alignment, not the kernel, and not the learner or the hyper-parameters either.** On 86 series the superposition decides fifteen times as much as the kernel; the evidence chooses as well as cross-validation; kernel PLS does not beat the ridge; and the part of the field a fingerprint does not contain carries little of the activity | `docs/benchmark.md` part 3, `results/alignment/`, `evidence/`, `perfield/`, `mixing/`, `pharmfields*/`, `kpls/`, `kcca/`, `wavelet/` | J. Chem. Inf. Model. or J. Comput.-Aided Mol. Des. | Results done; a plain 2D baseline still needed |
 | 4 | **Working without a frame.** The rotation-invariant autocorrelation kernel, the topomer rule and the diagnosis that says which route a series needs | README "Alignment-free, but geometry-aware", "Topomer fields", `results/topomer*/`, `diagnose/`, `chirality/`, `enantiomers/`, `structure/`, `corrosion/` (the frame columns only) | J. Comput.-Aided Mol. Des. or J. Chem. Inf. Model. | Results done |
@@ -324,30 +515,29 @@ What is left of the step is the reading of the 30 tables under rule 4.
 | 7 | **How much of a co-field is real, and what it can be read for.** The co-field has a closed-form error bar; masked by it, it is a usable pharmacophore, a map of SAR transfer, a bioisostere table and a scaffold-hopping score; a transformation read from it does not transfer between series | `results/cofield_error/`, `query/`, `transfer/`, `cases/`, `bioisostere/`, `maskedmatch/`, `transformfield/`, `kfda/` (the co-field rows), README "Three series, worked through", Shapley and field-difference sections | J. Chem. Inf. Model. | Results done; needs a chemist's judgement of the cases |
 | 8 | **How certain is one prediction.** A standard deviation in activity units is calibrated on eight sets, conformal intervals keep their coverage, the GP variance does not, no estimate orders the errors well, no classifier beats the base rate on calibration, and molecules without an activity do not help | `results/conformal/`, `errorpred/`, `bound/`, `ranking/`, `klr/`, `lapkrr/`, `surrogate/` (the Sutherland rows), `cmfqsar/surrogate.py`, README "Chance, domain and uncertainty" | J. Chem. Inf. Model. or J. Cheminformatics | Results done |
 | 9 | **Several endpoints on one kernel: the selectivity co-field.** Selectivity is a difference of co-fields; sharing helps only when the endpoints share molecules unevenly; an anti-target beside the potency costs the potency nothing and the difference co-field says where the two part; an endpoint nobody measured can be predicted from its neighbours | `results/selectivity/`, `multitask/` (method rows), `two_endpoints/`, `tasks/`, `antitarget/`, `designloop/`, `cmfqsar/multitask.py`; the 2003 J. Med. Chem. set and the H3/hERG set | J. Med. Chem. (perspective) or J. Chem. Inf. Model. | Results done |
-| 10 | **A target that belongs to an atom.** The field around a carbon predicts its shift better than its atom-centred count and, with three distances, as well as SOAP; a frame around one atom gives a co-field that reads as a substituent table; the same construction finds a metabolic site beside the count and not instead of it, and on a vibrational band and on a protein site a bond length or a count matches the field | `results/local/`, `local_cofield/`, `soap_gate/`, `triangles/`, `metabolism/`, `band/`, `mutants/`, `examples/local/`, `cmfqsar/atomtargets.py`, `localenv.py`, `localalign.py`, `triangles.py` | J. Chem. Inf. Model., Magn. Reson. Chem. or J. Org. Chem. | Results done; needs a published shift predictor as the reference point |
+| 10 | **A target that belongs to an atom.** The field around a carbon predicts its shift better than its atom-centred count and, with three distances, as well as SOAP; a frame around one atom gives a co-field that reads as a substituent table; the same construction finds a metabolic site beside the count and not instead of it, and on a vibrational band and on a protein site a bond length or a count matches the field | `results/local/`, `local_cofield/`, `soap_gate/`, `triangles/`, `metabolism/`, `band/`, `mutants/`, `examples/local/`, `cmfqsar/atomtargets.py`, `localenv.py`, `localalign.py`, `triangles.py` | J. Chem. Inf. Model., Magn. Reson. Chem. or J. Org. Chem. | Results done; a HOSE-code lookup is the reference in tutorial 29, a graph-network predictor is still wanted; the C 1s binding energies (LP6, `results/xps/`) are a third atom target |
 | 11 | **Virtual screening with measured inactives.** One-class field descriptions lose to a fingerprint on LIT-PCBA; the same kernel with the inactives as unlabelled data draws level; four classifiers tie; the posing rule is half of any such figure | `results/screening/`, `fusion/`, `kfda/` and `klr/` (the accuracy rows), `examples/litpcba/`, `cmfqsar/pu.py`, the one-class and GP-classifier sections of the README | J. Chem. Inf. Model. or J. Cheminformatics | Results done; two targets only |
 | 12 | **Which molecule to make next.** A confidence bound finds hits and a variance rule improves the model, and the two are different tasks; the substituent loop ranks held-out groups at ρ +0.4; a plate of ten needs only the cheap filter; and three questions the posterior cannot answer: what to grow a fragment into, whether a ring closure will pay, and which transformation to copy | `results/active/`, `design/`, `guest_design/`, `batch/`, `fraggrow/`, `restriction/`, `cmfqsar/design.py` | J. Chem. Inf. Model. or Mol. Inform. | Results done |
-| 13 | **Host-guest binding without a frame.** Seven cyclodextrin tables, where the invariant kernel beats the alignment, names the group that enters the cavity, and a one-body complementarity score points the wrong way | `results/cyclodextrin/`, `guest_atoms/`, `host_pocket/`, `examples/cyclodextrin/`; the seven-host sharing cited from paper 9 | Phys. Chem. Chem. Phys., J. Phys. Chem. B or J. Incl. Phenom. | Results done |
-| 14 | **Continuous molecular fields of periodic structures.** The field of an infinite solid is the scattering description of it; two kernels follow, one invariant to the choice of cell and one that keeps the co-field inside it, and between them they make a cell, a site, a surface, a migration path and a measured curve into samples | `results/matbench_phonons/`, `periodic_overlap/`, `reciprocal/`, `scattering/`, `sites/`, `threebody/`, `fe110/`, `microstructure/` (supplementary), `cmfqsar/periodic.py`, `reciprocal.py`, `scattering.py`, `sites.py`, `threebody.py`, `planealign.py` | Digital Discovery, J. Chem. Theory Comput. or npj Comput. Mater. | Results done; needs two more Matbench tasks and a materials co-author |
+| 13 | **Host-guest binding without a frame.** Seven cyclodextrin tables, where the invariant kernel beats the alignment, names the group that enters the cavity, and a one-body complementarity score points the wrong way | `results/cyclodextrin/`, `guest_atoms/`, `host_pocket/`, `examples/cyclodextrin/`; the seven-host sharing cited from paper 9 | Phys. Chem. Chem. Phys., J. Phys. Chem. B or J. Incl. Phenom. | Results done; the crown ethers and cryptands in the frame of their cavity (SC5, `results/crowns/`) and the SAMPL hosts (SC4) are the second and third host families; the formulation quantities of SC2 are a display tool |
+| 14 | **Continuous molecular fields of periodic structures.** The field of an infinite solid is the scattering description of it; two kernels follow, one invariant to the choice of cell and one that keeps the co-field inside it, and between them they make a cell, a site, a surface, a migration path and a measured curve into samples | `results/matbench_phonons/`, `periodic_overlap/`, `reciprocal/`, `scattering/`, `sites/`, `threebody/`, `fe110/`, `microstructure/` (supplementary), `cmfqsar/periodic.py`, `reciprocal.py`, `scattering.py`, `sites.py`, `threebody.py`, `planealign.py` | Digital Discovery, J. Chem. Theory Comput. or npj Comput. Mater. | Results done on four Matbench tasks (the perovskite one on 8 % of its cells); the particles, tubes and clusters of NT1 to NT7 and NT12, the frameworks of M7, the grid fields of M9 and the slab generator of BT8 are its supplementary cases; needs a materials co-author |
 | 15 | **Review.** The CMF series from 2009 to the present, the successor of the 2014 Springer chapter | papers 1 to 24 | WIREs Comput. Mol. Sci. or J. Comput.-Aided Mol. Des. (perspective) | Year 2 |
 | 16 | **The gap of a benzenoid in a frame given by rule.** On 8,678 polybenzenoid hydrocarbons the HOMO-LUMO gap is topology: ring-centred fields carry it, and they are the one representation that extrapolates to larger molecules | `results/compas/` (`table.md`, `REPORT.md`, `NOTES.md`), `cmfqsar/pbh.py`, `benchmarks/run_compas.py`, manual "A frame by rule" | J. Chem. Inf. Model., J. Phys. Chem. A or Phys. Chem. Chem. Phys. | Results done; the gap to the equivariant networks must be stated |
 | 17 | **The barrier of a lithium hop from the field around the path.** The hop is the sample and the rotation about it is averaged in closed form; on DFT barriers a forest on these fields is more accurate than the published structure-to-barrier models, and on bond-valence labels the distance that remains is the fitting method, not the description | `results/hops/`, `litraj/`, `nebdft/`, `rowlength/`, `colweights/`, `cmfqsar/hops.py`, `vasp.py`, `examples/hops/` | Chem. Mater., J. Mater. Chem. A or npj Comput. Mater. | Results done on DFT labels; needs a co-author in solid-state ionics |
 | 18 | **The fourth dimension, measured.** Conformer ensembles, protonation ensembles, a trajectory in the crystal site and the water as a field: none beats one well-posed conformation, and where the pose is unknown the ensemble is worse | README "The verdict on the fourth dimension", `results/protonation/`, `md/`, `solvent/`, `trajectory/`, `examples/md/`, the Hammett ensemble rows | J. Comput.-Aided Mol. Des. or J. Chem. Inf. Model. | Results done |
-| 20 | **A kinetic selectivity as the activity.** On 1,075 catalysed N,S-acetal formations the chiral phosphoric acid in the frame of its own reaction centre predicts the enantioselectivity at the published accuracy, and the frame adds +0.13 [+0.05, +0.26] in q² to the same fields compared without it | `results/denmark/`, `examples/make_denmark_examples.py`, `benchmarks/run_denmark.py`, manual "A kinetic selectivity as the activity" | J. Chem. Inf. Model. or J. Org. Chem. | Results on two tables: the frame gains on the catalysts and loses on the Buchwald-Hartwig additives (PO2, 15 November 2026), so the claim is now a condition; a section of paper 2 |
+| 20 | **A kinetic selectivity as the activity.** On 1,075 catalysed N,S-acetal formations the chiral phosphoric acid in the frame of its own reaction centre predicts the enantioselectivity at the published accuracy, and the frame adds +0.13 [+0.05, +0.26] in q² to the same fields compared without it | `results/denmark/`, `examples/make_denmark_examples.py`, `benchmarks/run_denmark.py`, manual "A kinetic selectivity as the activity" | J. Chem. Inf. Model. or J. Org. Chem. | Results on three tables: the frame gains on the catalysts, loses on the Buchwald-Hartwig additives (PO2) and the reaction field of PO3 adds 0.02 to 0.04 in q² over fingerprints and does not reach the published level, so the claim is a condition; a section of paper 2 |
 | 21 | **A congeneric series in the crystal sense.** Symmetry averaging turns the overlap kernel into an arrangement kernel: on 5,933 DFT-labelled defect cells per material it reaches 1.9 and 4.4 meV per defect site, extrapolates from two defects to three where the autocorrelation cannot, and its per-defect contributions are the single-defect energies of the set | `results/2dmd/`, `prototypes/`, `threebody/` (the extrapolation rows), `cmfqsar/periodic.py`, `prototypes.py`, `threebody.py` | npj Comput. Mater., Digital Discovery or Chem. Mater. | Results done; needs one split shared with the published networks |
-| 22 | **Fields of electrochemical objects.** An average over a cell or over a liquid belongs to the composition and the energy of one object belongs to its field: the cell voltage and the electrolyte conductivity go to the composition, the reduction potential of a complex and the binding energy of a cation to the fields | `results/battery/`, `ether/`, `solvation/`, `shells/`, `metal/`, `phenazine/`, `cmfqsar/battery.py`, `celldiff.py`, `solvation.py`, `shells.py`, `complexes.py` | J. Chem. Inf. Model., J. Phys. Chem. C or Chem. Mater. | Results done; the targets are computed, which the paper states |
+| 22 | **Fields of electrochemical objects.** An average over a cell or over a liquid belongs to the composition and the energy of one object belongs to its field: the cell voltage and the electrolyte conductivity go to the composition, the reduction potential of a complex and the binding energy of a cation to the fields | `results/battery/`, `ether/`, `solvation/`, `shells/`, `metal/`, `phenazine/`, `cmfqsar/battery.py`, `celldiff.py`, `solvation.py`, `shells.py`, `complexes.py` | J. Chem. Inf. Model., J. Phys. Chem. C or Chem. Mater. | Results done; the targets are computed, which the paper states; the catalytic side (EC8, EC11, EC12, EC9) adds that a property of the neighbour shell or a Hammett constant is the reference on a surface site |
 | 23 | **A spectrum as the sample.** A spectrum is a field on one axis with a closed-form kernel; it predicts a property where the spectrum holds the cause and not otherwise, which a correlation computed before any fit says in advance; it links a structure to its spectrum across two levels of theory; on the standard chemometric tasks it equals PLS, and the gain there comes from the treatment of the data | `results/spectra/`, `spectra_ir/`, `spectra_bridge/`, `spectra_measured/`, `spectra_computed/`, `mixtures/`, `fluorescence/`, `calibration_transfer/`, `cmfqsar/spectrum.py`, `spectrum2d.py`, `kcca.py` | Anal. Chem., J. Chem. Inf. Model. or J. Chemometrics | Results done on computed and measured spectra; no measured spectrum with a measured property yet |
-| 24 | **From a field model to a battery cell model.** A CMF model hands a cell model a parameter set with a calibrated interval on every parameter, and a tolerance stage run first says which parameters matter; the intervals are calibrated and still too wide where the error is a bias, and only the electrolyte side at room temperature gives a usable cell prediction | `results/surrogate/` (the hop rows), `nebdft/` (the tolerance rule), `conductors/`, `cellmodel/`, `cellmodel_fields/`, `diffusion/`, `charge_transfer/`, `cmfqsar/surrogate.py`, `cellmodel.py`, `transport.py` | J. Electrochem. Soc., Batteries & Supercaps or Digital Discovery | Built and measured; item BT9 is partly done; the exchange-current channel has no field model |
+| 24 | **From a field model to a battery cell model.** A CMF model hands a cell model a parameter set with a calibrated interval on every parameter, and a tolerance stage run first says which parameters matter; the intervals are calibrated and still too wide where the error is a bias, and only the electrolyte side at room temperature gives a usable cell prediction | `results/surrogate/` (the hop rows), `nebdft/` (the tolerance rule), `conductors/`, `cellmodel/`, `cellmodel_fields/`, `diffusion/`, `charge_transfer/`, `cmfqsar/surrogate.py`, `cellmodel.py`, `transport.py` | J. Electrochem. Soc., Batteries & Supercaps or Digital Discovery | Built and measured; BT9 to BT11 and BT13 are partly done (the diffusion coefficient keeps its rank, the activation energy, the transference number and the thermodynamic factor miss their gates); the exchange-current channel has no field model |
+| 19 | **CMF as a layer of a neural model.** A trained layer on the field helps where there are thousands of molecules and not where there are hundreds; a transformer that never sees a coordinate is as good as one that does; nine of sixteen items did not meet their gate; a pose network places a molecule in the frame of its series | `results/featuriser/`, `learnable/`, `amplitudes/`, `transformer3d/`, `posenet/`, `pretrained/`, `gauss_view/`, `fieldae_versions/`, the other ND tables, `cmfqsar/posenet.py`, `transformer3d.py` | J. Chem. Inf. Model. or Digital Discovery | Counted since 11 December 2026; the comparison with the published networks on COMPAS-1D is in its own numbers |
+| 25 | **When does a field carry information beyond a count?** Across the program a single number or a short count of the surroundings matches the field more often than not; where the field wins, the varying atoms sit at comparable places in a frame or the label is set by the arrangement around one site; a conditional dependence test asks the question in one step | the paired tables listed in its section, `results/hsic/`, the rules of the plan (a count in the references, a reference at the edge of its grid, an exact null) | Nat. Mach. Intell. or Nat. Comput. Sci.; J. Chem. Inf. Model. otherwise | Material in hand; one script that assembles the table from the result files |
+| 26 | **Four physical properties with the invariant kernel.** On public sets of 1,000 to 5,400 molecules with published splits the field kernel beats the refitted increment schemes it generalises, and with eight plain descriptors equals the published OPERA models while keeping the extrapolation they lose | `results/logp/`, `solubility/`, `boiling/`, `vapour/`, `cmc/`, `examples/logp/` and the four other example folders, manual "Four physical properties of molecules" | J. Chem. Inf. Model., J. Cheminformatics or Mol. Inform. | Results done; nothing needed |
+| 27 | **Polymers as oligomers.** A repeat unit built as an oligomer makes a polymer a sample; with counts the field equals the published glass-transition model; on gas permeability with polymer groups held out it adds to the graph, and the gain is the typing of neighbours within 3 Å | `results/polymer_tg/`, `polymer_packing/`, `polymer_permeability/`, `polymer_chain/`, `copolymers/`, `cmfqsar/polymer.py` | Macromolecules, J. Polym. Sci. or J. Chem. Inf. Model. | Results done; needs a measured copolymer set and a polymer co-author |
 
 Short communication, written only if a journal asks for a separate note: increments fitted to
 the data, which improve the number they are fitted on and nothing else (`results/increments/`);
-otherwise supplementary material of paper 1. Not yet a paper: the CMF-neural integration of the
-development plan (stages ND1 to ND3). ND1 was measured on 20 November 2026
-(`results/featuriser/`), ND2 on 21 November 2026 (`results/learnable/`), ND14c on
-22 November 2026 (`results/device/`, `results/device_hops/`) and ND14a on 23 November 2026
-(`results/amplitudes/`) ND14b on 23 November 2026 (`results/deviceview/`), ND8 on 1 December 2026
-(`results/pretrained/`) and ND12 on 1 December 2026 (`results/fieldflow/`) and ND5 on 1 December 2026 (`results/mlip/`) and ND6 on 2 December 2026 (`results/posenet/`) and ND4b on 3 December 2026 (`results/pairscore/`) and ND4c on 3 December 2026 (`results/probetokens/`) and ND9 on 3 December 2026 (`results/fielddiffusion/`) and ND10 on 4 December 2026 (`results/densityfield/`) and ND13 on 4 December 2026 (`results/flowgen/`); it becomes paper 19 when they are compared with the published networks
-on COMPAS-1.
+otherwise supplementary material of paper 1. Paper 19, the CMF-neural integration, was counted on
+11 December 2026; the dates of its sixteen items are in its section.
 
 ### 1. Software paper
 
@@ -1122,7 +1312,7 @@ The methodological contribution is the design: a reading fixed before the measur
 control that destroys the frame, and a definition sweep that reports the range rather than one
 point. The positive control is the crystal pose itself, which every ensemble is measured against.
 
-### 19. Not yet: CMF as a layer of a neural model
+### 19. CMF as a layer of a neural model
 
 The development plan's ND1 to ND3 (the kernel rows as a featuriser, trainable widths and mixing
 weights with the co-field kept exportable, field values as node attributes of an equivariant
@@ -1191,8 +1381,22 @@ CMF vector with a message-passing network of ND1 is still lower (0.0294 eV), a c
 never sees a coordinate is not worse (0.0263 eV), and one training changes by 0.011 eV by chance, so the
 3D distances add nothing that can be shown. The network needs about 2,000 training molecules to match the
 field model, and on the eight Sutherland series (66 to 361 molecules) it is worse than the field model in
-seven (mean test R2 0.056 against 0.452). It gives no co-field and no Shapley values. The comparison with the
-published networks is not made, and the results of ND2 and ND14c are mostly negative; until that comparison exists the paper is not counted.
+seven (mean test R2 0.056 against 0.452). It gives no co-field and no Shapley values.
+
+**The paper is counted since 11 December 2026.** The comparison with the published networks is
+in its own numbers: the best trained model on the field (ND1) reaches 0.029 eV on COMPAS-1D, the
+plain transformer 0.032 eV, and the published equivariant networks 0.011 to 0.015 eV. The claim
+in one sentence: a trained layer on the field helps where there are thousands of molecules and
+not where there are hundreds, a network needs about 2,000 molecules to match the field model,
+and a copy of the transformer that never sees a coordinate is as good as the one that does, so
+on this set the three-dimensional arrangement is not what the networks learn. Nine of the
+sixteen items did not meet their gate, and the paper reports each with its gate. The one piece
+of software that comes out of the series is the pose network (ND6): it places 95 % of generated
+conformations within 0.5 Å of the best rigid placement for proteins seen in training, the
+refinement step harms a generated conformation, and for a protein not seen in training the
+substructure superposition is still better. Venue: J. Chem. Inf. Model. or Digital Discovery.
+Before submission: a second seed and a second conformer generator for the pose network; the
+published networks' own split on COMPAS-1D, which Weiss et al. publish, run once.
 
 ### 20. A kinetic selectivity as the activity: the frame measured on a catalyst series
 
@@ -1684,31 +1888,158 @@ a co-author from battery modelling. The paper states in its abstract that the ce
 published cell and which predicted channels are trained on computed rather than measured
 targets.
 
+### 25. When does a field carry information beyond a count?
+
+**The claim in one sentence: across the program a single number or a short count of the
+surroundings matches the field description more often than not, the cases where the field wins
+share one property, and a conditional dependence test asks the question in one step.**
+
+This is route 3 of the venue section, and the one paper of broad interest whose material is in
+hand. Every other paper of this plan measures a field against the reference that its own field
+asks for; this paper collects those pairs and reads them together. The rule it rests on was learned
+item by item and is written in the development plan: a reference must include the one-number
+version of what the field could be measuring (a neighbour count, a size, a burial, a composition,
+a textbook law), and a reference must not be read at the edge of its search grid.
+
+**Where the count matches the field** (the difference is field minus reference, with its interval
+where one was computed):
+
+| Set and item | The reference | Field against it |
+|---|---|---|
+| 657 point mutants of a protein, segments held out (PP3) | accessible area of the residue, q² +0.522 | typed fields +0.416; the area beats every candidate, 30 of 30 |
+| 24 protein domains held out whole (PP2) | count of the atoms around the site, +0.421 | field +0.427; area +0.490 |
+| 3,992 substitutions on 308 complexes, SKEMPI (PP6) | buried area, +0.198 | field of the whole complex +0.095 |
+| 150 metal particles, geometries held out (NT3) | neighbour pairs in four lattice shells, q² 0.994 | kernel 0.910 |
+| 147 carbon nanotubes (NT4) | linear regression on the inverse diameter, 0.953 | fields 0.885 to 0.924 |
+| 437 measured optical transitions of nanotubes (NT12) | index over diameter and the diameter, 0.960 | +0.000 [-0.005, +0.006] |
+| 2,963 metal clusters, sizes held out (NT12) | neighbour counts and shape numbers, 0.687 | +0.019 [+0.010, +0.035] |
+| 2,500 frameworks, families held out (NT10) | six geometry numbers, 0.937 | +0.010 [+0.007, +0.012] |
+| hydrogen on 1,928 alloy slabs, sites (EC12) | properties summed over neighbour shells, 0.174 eV | overlap kernel 0.209 eV, +0.035 [+0.024, +0.046] |
+| 21 porphyrins with hydrogen and oxygen descriptors (EC11) | Hammett regression | no field kernel beats it |
+| 139 single-atom catalysts (EC8) | properties of the metal, +0.75 | whole cell +0.80, cluster +0.59 |
+| 665 molecular crystals, melting point (M8) | eight descriptors, +0.704 | molecular field +0.654, periodic field +0.28 |
+| 4,074 carbon 1s binding energies (LP6) | bonded neighbours with two tight-binding numbers, 0.30 eV | field with the same two numbers, -0.019 [-0.058, +0.023] |
+| 634 peptide mimetics (MC10) | heavy-atom count, AUC 0.720 | masked score 0.596 |
+| 72 adsorbates on Fe(110) (tutorial 06) | atoms within 3 Å of the metal, 0.657 | surface kernel 0.655 |
+| 303 insertion pairs, average voltage (BT1 to BT3) | element fractions and crystal descriptors, 0.569 V | fields 0.650 V |
+| 1,265 crystals, highest phonon frequency from the powder pattern (SP1) | composition, 98 cm⁻¹ | pattern 294 cm⁻¹ |
+| 7,316 polymers, glass transition (PL1) | eight descriptors, 0.827 | field 0.782; with counts +0.001 |
+
+**Where the field wins**, and what the cases share: logP against the refitted Crippen increments
+(+0.042 to +0.060) and against a topological autocorrelation (+0.019 to +0.022), solubility
+against refitted ESOL (+0.055 to +0.12), the boiling point against a topological kernel (+0.15),
+the micelle concentration with series held out (field totals 0.613 against 0.413), gas
+permeability with polymer groups held out (+0.059 to +0.084, carried by the typing within 3 Å),
+the binding energy of a cation to an ether (0.117 against 0.296 eV for the oxygen count), the
+reduction potential of 2,216 iron complexes (0.253 against 0.313 V) and 25 nickel complexes (0.150
+against 0.345 V), the carbon shift (8.8 against 20.5 ppm), the lithium hop (+0.65 against +0.49),
+the defect arrangements of 2DMD (1.9 against 41 meV for the count kernel), the Hammett constant
+from an infrared spectrum, and the enantioselectivity of a catalyst in its own frame (0.82 against
+0.70 without it). In each the label is set by the arrangement of a few atoms around one site or one
+reaction centre, or the varying atoms sit at comparable places in a frame; where the label is an
+average over a whole object (a cell, a liquid, a chain, a protein's stability) a count carries it.
+
+**The tool.** The conditional dependence test (`cmfqsar/hsic.py`, `cmf dependence --given`) asks,
+given the count, whether the activity still depends on the field, with stratified permutations:
+5.2 % false positives with exact strata of the heavy-atom count against 91 % for the plain test;
+84 % power at a field signal of 5 % of the variance, where the comparison of two models detects
+2.5 %; agreement with the model comparison on 23 of 24 real cases. Two further rules of the paper
+are measured elsewhere in the plan: a reference read at the edge of its grid overstated a gap by
+40 % (item SP5), and an exact null exposed 260 split pairs (item MC3).
+
+Venue: Nature Machine Intelligence or Nature Computational Science, since the finding concerns
+every three-dimensional description and not this one; J. Chem. Inf. Model. otherwise. Before
+submission: one script that assembles the table above from the result files, so every row is
+reproduced by `benchmarks/run_all.py`; the rows that were measured on one set of folds repeated
+(rule of item SP2); and the paper must apply its own rule to the other 26 papers of this plan,
+which is the reason it is written early.
+
+### 26. Four physical properties with the invariant kernel
+
+**The claim in one sentence: on public sets of 1,000 to 5,400 molecules with published splits the
+rotation-invariant field kernel beats the refitted increment scheme it generalises, and with eight
+plain descriptors it equals the published models while keeping the extrapolation they lose.**
+
+The hydrophobic field's sum over a molecule equals the Crippen logP exactly, so a linear
+regression on the increments is the reference the field has to beat, and it does: on logP +0.071
+and +0.076 in q² against the clogP regression, +0.042 to +0.060 against the refitted increments
+and +0.019 to +0.022 against a topological autocorrelation of the same atom types, all intervals
+above zero (`results/logp/`; SangsterLogP class P, 2,999 values, and Huuskonen, 1,847). On water
+solubility the gain over the refitted ESOL equation is +0.055 to +0.12, and over the five field
+totals only +0.010 to +0.017: most of the gain is in the sums of the field weights, not in the
+distances (`solubility/`; Delaney, 1,114, and AqSolDB reliable, 1,002). On the normal boiling point
+the field kernel is far ahead of the topological one (+0.15 to +0.16) and, with the Joback groups,
+reaches 0.947 and 19.3 °C on OPERA's own test set against the published 0.93 and 22.1 °C
+(`boiling/`; PHYSPROP 4,059 train, 1,353 test). On the vapour pressure the eight descriptors alone
+are ahead of the field (0.893 against 0.874), and the two together reach 0.921 and 1.00 log unit
+on the test set, the published numbers (`vapour/`). The default reference this paper leaves for
+any new molecular property is the field kernel plus eight descriptors: it equals the classical
+descriptor combination on clean data and, unlike it, extrapolates to the heavier eChemPortal sets
+(the Joback combinations reach -0.165 and -0.162 there). The fifth set is the critical micelle
+concentration of 1,203 surfactants (`cmc/`): with series held out the five field totals win (0.613
+against 0.413 for the descriptors and 0.516 for the kernel), and on the published test set the
+field with descriptors reaches 0.450 RMSE against 0.346 for the published attention network.
+
+Venue: J. Chem. Inf. Model., J. Cheminformatics or Mol. Inform. Before submission: nothing; the
+data statement names the one set whose licence is non-commercial (SurfPro) and the one with no
+licence stated (Delaney).
+
+### 27. Polymers as oligomers
+
+**The claim in one sentence: a repeat unit built as an oligomer makes a polymer a sample of this
+method; with counts the field equals the published glass-transition model, and on gas
+permeability with polymer groups held out it adds to the graph, where the gain is the typing of
+neighbours within 3 Å and not the packing.**
+
+`cmfqsar/polymer.py` builds a trimer from a repeat unit with its end-to-end distance held, since a
+free force-field optimisation in vacuum folds the chain. On 7,316 glass transitions (PolyMetriX,
+22 polymer classes) the field alone is 0.06 to 0.07 behind the descriptors, the central unit with
+counts equals the published gradient-boosting model (+0.009 [+0.004, +0.014] on random folds,
++0.001 [-0.021, +0.035] with classes held out) and a fingerprint kernel is best (0.903; `polymer_tg/`).
+On the density and the permeability of five gases (RadonPy and a permeability table) the field with
+counts beats the bond-count model with counts by +0.059 to +0.084 on new polymer groups for every
+gas, with every interval above zero, and not on the density (`polymer_packing/`). Item PL5 asks what
+the field sees: no one-number candidate (side-chain fraction, largest side group, van der Waals
+volume per mass) removes the margin, the field cut below 3 Å keeps all of it, and the long-range
+channels dilute it, so the gain is finer typing of the near neighbours (`polymer_permeability/`).
+The periodic chain is worse than the trimer everywhere (`polymer_chain/`), a copolymer as an
+ensemble of local environments gains on the electron affinity and not on the ionisation potential
+with new monomers held out (`copolymers/`, a computed set), and the ladder-polymer builder did not
+meet its gate.
+
+Venue: Macromolecules, J. Polym. Sci. or J. Chem. Inf. Model. Before submission: a measured
+copolymer set, of which none open was found; the co-pattern of the permeability model read; a
+polymer co-author. If time runs short the glass-transition and permeability tables join paper 25
+as two of its rows.
+
 ## Sequence
 
 | Tier | When | Papers | Why these first |
 |---|---|---|---|
-| 0 | Month 1 | Release (item 0) | Every paper cites the DOI |
+| 0 | Month 1 | Release (item 0) | Done 7 November 2026; every paper cites the DOI |
 | 1 | Months 1 to 3 | 1, 2, 9 | 1 and 2 to ChemRxiv in the same week so each cites the other; 9 is the most distinctive result, continues the 2003 paper and now carries the anti-target case |
-| 2 | Months 3 to 6 | 3, 4, 14 | 3 and 4 are one argument in two halves; 14 moves up from the last tier because it states the second contribution of the program, and the leaderboard comparison is no longer its claim |
-| 3 | Months 6 to 9 | 21, 16, 10 | 21 carries the comparison with the networks for 14 and needs one split; the COMPAS pilot, which a collaborating group is waiting for; 10 needs only its reference predictor |
-| 4 | Months 9 to 12 | 22, 7, 8 | 22 closes the materials group with the boundary statement; the co-field read four ways; the posterior |
-| 5 | Months 12 to 15 | 5, 6, 12 | The quantum stage with its share of helped series; the corrosion data paper, now on five nodes; the design questions with their three negatives |
-| 6 | Months 15 to 18 | 17, 23, 13 | 17 no longer waits for DFT barriers and needs only its co-author; 23 has results on computed and on measured spectra; 13 is complete |
-| 7 | Year 2 | 18, 11, 24, then 15, and 19 when ND1 and ND2 are compared with the published networks | 18 and 11 fold into others if needed; 24 waits for the rest of BT9 and a co-author in battery modelling; the review comes after tiers 1 to 4 are in print |
+| 2 | Months 3 to 6 | 3, 4, 25 | 3 and 4 are one argument in two halves; 25 is the paper of broad interest whose material is in hand, and it applies its rule to every later paper, so it goes before them |
+| 3 | Months 6 to 9 | 14, 26, 21 | 14 states the second contribution of the program; 26 is ready and rests on public sets with published splits; 21 carries the comparison with the networks for 14 and needs one split |
+| 4 | Months 9 to 12 | 16, 10, 22 | The COMPAS pilot, which a collaborating group is waiting for; the atom targets with their three cases; 22 closes the materials group with the boundary statement, now with its catalytic side |
+| 5 | Months 12 to 15 | 7, 8, 12 | The co-field read four ways and the pattern map; the posterior with the weighted intervals; the design questions with their three negatives and the herding result |
+| 6 | Months 15 to 18 | 5, 6, 19 | The quantum stage with its share of helped series; the corrosion data paper on five nodes; the neural items, now counted |
+| 7 | Months 18 to 24 | 17, 23, 13, 27 | 17 needs only its co-author; 23 has results on computed and on measured spectra and holds route 2 of the venue section; 13 is complete; 27 needs a polymer co-author |
+| 8 | Year 2 | 18, 11, 24, then 15 | 18 and 11 fold into others if needed; 24 waits for BT9 to BT11 and a co-author in battery modelling; the review comes after tiers 1 to 4 are in print |
+| beside the tiers | from month 1 | route 1 of the venue section | a closed loop with experiment needs a partner laboratory before anything is run; the three candidate loops (a prototype space, a designed catalyst, an electrolyte solvent) are named so the conversation can start from a number |
 
-Twenty-three papers in eighteen months is not realistic for one author, and the plan does not
+Twenty-seven papers in two years is not realistic for one author, and the plan does not
 assume it is. The tiers are an order of priority, and rule 5 limits the work in progress to
 three. If time runs out, the papers that fold into others are 12 (into 8), 13 (into 4 and 9), 5
 (into 6), 17 (into 14), 21 and 22 (into 14, as the two sections they were until 6 November 2026),
-24 (into 22 and 8), 18 (a short communication) and 11 (a short communication). Papers 1, 2, 3,
-4, 9, 10, 14, 16 and 23 do not fold into anything.
+24 (into 22 and 8), 19 (into 16), 26 and 27 (into 25, as rows of its table), 18 (a short
+communication) and 11 (a short communication). Papers 1, 2, 3, 4, 9, 10, 14, 16, 23 and 25 do
+not fold into anything.
 
 ## What each paper still needs, in one table
 
 | # | Open item | Effort |
 |---|---|---|
-| 0 | Public release, Zenodo DOI, PyPI, a reproduction run on another machine | days |
+| 0 | Done except the upload to PyPI and the reading of the 30 tables that moved in the reproduction run | days |
 | 1 | Figure of the application; nothing else | days |
 | 2 | Taft constants, one more scaffold, published DFT σ predictions as the reference, a source for the π values | one to two weeks of runs |
 | 3 | Plain 2D baseline on 86 sets, Wilcoxon tests, paired-difference figure; the three diagnostics are in hand | days |
@@ -1718,18 +2049,22 @@ three. If time runs out, the papers that fold into others are 12 (into 8), 13 (i
 | 7 | A medicinal chemist's judgement of three cases | a co-author |
 | 8 | Nothing | none |
 | 9 | Nothing; the 2003 set and the H3/hERG set are in place | none |
-| 10 | One published shift predictor on the same molecules | one week |
+| 10 | A graph-network shift predictor on the same molecules (the HOSE-code lookup is in place) | one week |
 | 11 | Three more LIT-PCBA targets | one to two weeks of runs |
 | 12 | Nothing | none |
 | 13 | Nothing | none |
-| 14 | Two Matbench tasks so the kernel is placed on more than one, a VASP anchor on the benzimidazole structures, a materials co-author | weeks, and a co-author |
+| 14 | The perovskite task on all 18,928 cells, a VASP anchor on the benzimidazole structures, a materials co-author; four Matbench tasks are measured | weeks, and a co-author |
 | 21 | The published networks' own split, run on our kernel; a materials co-author | days, and a co-author |
 | 22 | Nothing; the computed targets and the two offsets are stated | none |
 | 16 | Skeleton frame, plane-flip kernel, NICS field; the collaborating group's reading | one to two weeks, and the group |
 | 17 | A description from the relaxed path or with the vacancy, the polarisability field, a co-author in solid-state ionics | one to two weeks, and a co-author |
 | 18 | Nothing | none |
 | 23 | A measured spectrum with a measured property; measured mixtures of known composition; measured peak lists with classes; a co-author in analytical chemistry | weeks, mostly finding the data |
-| 24 | The rest of BT9, BT11 as its input, a co-author in battery modelling | weeks, and a co-author |
+| 24 | The 30 ns boxes of BT10, the rest of BT9 and BT11, the onsets check of BT13, a co-author in battery modelling | weeks, and a co-author |
+| 19 | A second seed and conformer generator for the pose network; the published COMPAS-1D split run once | days |
+| 25 | One script that assembles its table from the result files; the one-fold rows repeated | one week |
+| 26 | Nothing | none |
+| 27 | A measured copolymer set, the permeability co-pattern read, a polymer co-author | weeks, and a co-author |
 | 20 | The published 600/475 split and the DeepReac catalyst folds; a substrate field aligned on the reacting group; a third catalytic series in which the varying groups sit at comparable places in the frame (the expanded 2,795-reaction set, or a ligand library), since the Buchwald-Hartwig screen (PO2) was the second and the frame lost there; the (R)/(S) label from the supplementary material | two to three weeks of runs, or a section of paper 2 now |
 
 ## Risks
@@ -1745,7 +2080,12 @@ three. If time runs out, the papers that fold into others are 12 (into 8), 13 (i
   14 November: the spectra tables to paper 23, the band and mutant tables to paper 10, the
   Sutherland rows of the surrogate to paper 8 and its hop rows with the cell model, the
   conductors and the electrolyte items to paper 24, the LiTraj and nebDFT2k tables to paper 17,
-  the wavelet screen to paper 3, the enantiomer pairs to paper 4.
+  the wavelet screen to paper 3, the enantiomer pairs to paper 4. Since 11 December: the five
+  property tables to paper 26 and the polymer tables to paper 27, each cited by paper 25 as a
+  row and not reproduced there; the protein, particle, alloy, porphyrin, melting-point, XPS and
+  mimetic tables to paper 25, with the particle tables also the supplementary cases of paper 14;
+  the neural tables to paper 19; the kernel-mean-embedding tools to papers 1, 4, 7, 8 and 12 as
+  the section above says; the reaction field to paper 2.
 * **Novelty of paper 1.** Eight prior publications on the method. The paper opens with what is
   new in the implementation and treats the reproductions as validation.
 * **Negative results.** Papers 5, 8, 11, 12 and 18 are mostly negative. Each carries its positive
@@ -1753,11 +2093,24 @@ three. If time runs out, the papers that fold into others are 12 (into 8), 13 (i
   rules; the crystal pose) and its intervals, and says what the data can and cannot resolve. A
   gate set before the measurement and not met is reported as a gate, with the baseline that did
   pass it.
-* **Accuracy against the networks.** Paper 16 is ten times less accurate than the published
-  equivariant networks on random splits, and paper 14 sits in the lower middle of the Matbench
-  leaderboard. Those papers claim extrapolation, reading and cost, not accuracy, and say so in the
-  abstract. Paper 21 is the one place where the comparison is close, and it is only close under one
-  split, which is why that split is what it needs before submission.
+* **Accuracy against the networks, now measured in four places.** Paper 16 is ten times less
+  accurate than the published equivariant networks on random splits, paper 14 sits in the lower
+  middle of the Matbench leaderboard, a SchNet-type network trained in paper 22's alloy item beats
+  every field and every reference, and paper 19 measures that a trained layer helps only from
+  about 2,000 molecules on. Those papers claim extrapolation, reading, cost and the small-series
+  regime, not accuracy, and say so in the abstract. Paper 21 is the one place where the
+  comparison is close, and it is only close under one split, which is why that split is what it
+  needs before submission. The venue section at the top of the plan is the consequence.
+* **Paper 25 judges the others.** Its rule, that a reference must hold the one-number version of
+  what the field could be measuring, applies to every table of this plan. A paper submitted before
+  25 that lacks such a reference will be asked for it, so each later paper names, in its methods
+  section, the count or composition it was measured against. The papers written before the rule
+  was learned (2, 3, 9, 13) have it in their tables already because the Sutherland and
+  cyclodextrin benchmarks carry atom-type counts.
+* **The venue.** A paper aimed higher than its record and returned costs months. The table's
+  venues are the ones the record supports on 11 December 2026; the flagship ambition is attached
+  to a closed loop with experiment that has no partner yet, and nothing else in the plan waits
+  for it.
 * **Cheap labels, and the learner.** Paper 17 now has DFT labels (nebDFT2k). Its best result
   is a random forest on the field rows; the linear kernel on the same rows is not better than
   the bond-valence barrier alone. The paper says so, or a referee will.
