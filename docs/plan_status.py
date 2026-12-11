@@ -98,7 +98,8 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
     "BT10": ("partly", "a free pilot on the stored boxes of BT9 (21 November 2026): one start "
                        "of 4 ns scatters by 0.136 in the number, so a label needs about 30 ns "
                        "per box, and the simulated number does not fall with the concentration "
-                       "as the measured one does; the longer runs are not started"),
+                       "as the measured one does; the six boxes of 30 ns are prepared "
+                       "with their reading rule (11 December 2026) and not yet run"),
     "BT11": ("partly", "a free pilot on the stored boxes of BT9 (21 November 2026) shows a "
                        "reproducible trend of the factor with the concentration and not the "
                        "measured level; the closed box, corrected on 11 December 2026, does not "

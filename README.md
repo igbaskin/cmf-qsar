@@ -4225,6 +4225,8 @@ for it:
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns
   per box. The simulated number does not fall with the concentration as the measured one does.
+  The six boxes of 30 ns are prepared for Google Colab, with the reading rule written first, and
+  are not yet run.
 - A free pilot for item BT11 reads the thermodynamic factor from the number fluctuations in the
   boxes of item BT9 ([run_kbpilot.py](benchmarks/run_kbpilot.py)). It shows a reproducible trend
   with the concentration (one start scatters by 4 %), and it does not reach the measured level:

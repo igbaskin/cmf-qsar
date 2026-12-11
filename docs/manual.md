@@ -22377,11 +22377,33 @@ at 298 K for a loss of 5 % of the capacity.
   size of the scatter.
 * **The use.** At 298 K the tolerance stage says that the published constant is enough. The item
   is needed for the cold cells, where it needs a value at their own temperature and runs that are
-  several times longer. It is not started.
+  several times longer.
+
+**The six boxes of 30 ns (prepared on 11 December 2026, not yet run).** The next step is the
+six concentrations of the series, each run for 30 ns with the second start, so that the two
+concentrations that already have a box of 20 ns get a second, independent long start. The boxes
+are made on Google Colab with `benchmarks/colab/cmf_transport_colab.ipynb` (about 2.3 hours each
+on a T4, about 14 hours in all, in two sessions). The rule that reads them was written into
+`benchmarks/run_onsager.py` before any of them ran:
+
+* **Precise.** The median block error of the number is at most 0.05, and the scatter of one long
+  start is at most 0.05. The second test rests on two pairs only.
+* **On the measured level.** The mean absolute difference from the measured number is at most
+  0.13 (the shift that the cell tolerates at 298 K), and the rank correlation with the measured
+  numbers of the six concentrations is at least +0.83 (the one-sided 5 % limit for six points).
+  The value 0.13 is the tolerance of the cell. It is not the uncertainty that the measured study
+  gives for its own function, which was not read.
+* **Three outcomes.** (a) Precise and on the level: the label is usable for this force field, and
+  22 mixtures (about 50 hours) are planned under a rule of their own. (b) Precise and not on the
+  level: the item ends for this force field and no mixture is run. (c) Not precise: 30 ns are
+  not enough on this machine.
+* **What to expect.** At 1.13 mol/L the box of 20 ns gave 0.37 against the measured 0.20, so the
+  pilot already points to outcome (b). The long boxes are the test of that.
 
 ```bash
 python benchmarks/run_onsager.py --stage series    # the six concentrations, both starts, and the 20 ns runs
 python benchmarks/run_onsager.py --stage all62     # the 62 formulations
+python benchmarks/run_onsager.py --stage long      # the six boxes of 30 ns, when they are in the cache
 python benchmarks/run_onsager.py --stage report    # the table
 ```
 

@@ -203,3 +203,22 @@ def test_a_long_box_is_not_taken_for_a_short_one_in_the_report():
     # kept out of it until their own table exists
     assert set(R.LONG_FORMULATION_NAMES).isdisjoint(R.REST_NAMES + R.FORMULATION_NAMES)
     assert not set(R.LONG_FORMULATION_NAMES) & set(R.TEMPERATURE_RUNS.values())
+
+
+def test_the_tn_list_is_the_six_boxes_of_the_transference_number():
+    names = C.names_for("tn")
+    assert names == list(R.TRANSFERENCE_NAMES) and len(names) == 6
+    assert not set(names) & set(R.REST_NAMES + R.FORMULATION_NAMES + R.LONG_FORMULATION_NAMES)
+    # the first box taken is the highest concentration: the order is reversed
+    todo, _ = C.plan(names, "no_such_store")
+    assert todo[0] == "tn_c3p0" and "tn_c1p1" in todo[:4]
+
+
+def test_the_notebook_starts_with_the_tn_run_and_its_names_are_known():
+    with open(NOTEBOOK, encoding="utf-8") as fh:
+        nb = json.load(fh)
+    first = "".join([c for c in nb["cells"] if c["cell_type"] == "code"][0]["source"])
+    assert 'RUNS = "tn"' in first
+    # the box of every run name that the notebook text names is registered
+    text = "".join(nb["cells"][0]["source"])
+    assert "--stage long" in text and "30 ns" in text

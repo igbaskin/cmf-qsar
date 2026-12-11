@@ -6579,6 +6579,21 @@ concentration was driven, and the stage counts only discharges that ended at the
   measurement. At 298 K the tolerance stage says that the published constant is enough, so the
   item needs this only for the cold cells, where it needs a value at their own temperature and
   runs that are several times longer. It is not started.
+  *Prepared (11 December 2026): the six boxes of 30 ns.* The six concentrations of the series are
+  registered as `tn_c0p1` to `tn_c3p0` in `benchmarks/run_diffusion.py` (30 ns, the second seed,
+  centres every 2 ps), so that the two concentrations with a box of 20 ns get a second, independent
+  long start. The Colab notebook `benchmarks/colab/cmf_transport_colab.ipynb` runs them by default
+  (`RUNS = "tn"`; about 2.3 hours each on a T4, about 14 hours and 16 compute units in all, two
+  sessions). The reading rule is in the docstring of `benchmarks/run_onsager.py` and in the constants
+  `LONG_BLOCK_ERROR`, `LONG_START_SCATTER`, `LEVEL_SHIFT` and `LEVEL_RANK`, with the function
+  `long_reading` and six tests. *Precise:* the median block error and the scatter of one long start
+  are both at most 0.05. *On the measured level:* the mean absolute difference from the measured
+  number is at most 0.13 (the tolerated shift at 298 K, which is the tolerance of the cell and not
+  the uncertainty that the study states for its own function), and the rank correlation with the
+  measured numbers is at least +0.83. *Outcomes:* (a) both: the label is usable for this force
+  field and the 22 mixtures (about 50 hours) are planned under their own rule; (b) precise only:
+  the item ends for this force field; (c) not precise: the item ends on this machine. The pilot
+  (0.37 against the measured 0.20 at 1.13 mol/L) points to (b). The boxes are not yet run.
 
 * **BT11. The thermodynamic factor.** This is an equilibrium property and not a transport
   coefficient: it says how far the salt is from an ideal solution at each concentration. It

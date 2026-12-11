@@ -43,10 +43,42 @@ six concentrations). The tolerance stage of item MS9 tolerates a shift of -0.13 
 for a loss of 5 % of the capacity, so 0.05 is about a third of that. The pilot makes no claim
 for the cold cells, where the tolerated shift is 0.03 to 0.06.
 
+The six boxes of 30 ns (11 December 2026; the rule was fixed before any of these boxes ran)
+-----------------------------------------------------------------------------------------------
+The pilot says that a box of 4 ns is too short and that about 30 ns bring the scatter of one start
+to 0.05. The next step is the six concentrations of the series, each run for 30 ns (names
+``tn_c0p1`` to ``tn_c3p0`` in ``run_diffusion.py``, started with the second seed, the centres
+stored every 2 ps). The two concentrations that already have a box of 20 ns with the first seed
+(1.1 and 3.3 mol/kg) now have two independent long starts. The boxes are made on Google Colab with
+the notebook ``benchmarks/colab/cmf_transport_colab.ipynb``, and are read with ``--stage long``.
+
+What is read, and the thresholds (all four are constants of this file):
+
+* *Precision.* The median over the six boxes of the block error of t+ is at most 0.05
+  (:data:`LONG_BLOCK_ERROR`). And at the two concentrations that have two long starts, the root
+  mean square difference of the two, divided by the square root of two, is at most 0.05
+  (:data:`LONG_START_SCATTER`). That is the pilot's own threshold. It rests on two pairs only.
+* *Level.* The mean of the absolute differences between the simulated number and the measured
+  function of the study over the six concentrations is at most 0.13 (:data:`LEVEL_SHIFT`), the
+  shift of the transference number that the tolerance stage of item MS9 allows at 298 K for a loss
+  of 5 % of the capacity. This is the tolerance of the cell and not the uncertainty that the
+  measured study states for its own function; that number was not read. And the rank correlation
+  of the six simulated numbers with the six measured numbers is at least +0.83
+  (:data:`LEVEL_RANK`), the one-sided 5 % limit of the rank correlation of six points.
+* *Outcomes.* (a) Precise and the level reached: the label is usable for this force field, and
+  the next step, 22 mixtures at about 50 hours, is planned under its own rule. (b) Precise and the
+  level not reached: the item ends for this force field and no mixture is run. (c) Not precise:
+  30 ns are not enough on this machine, and the item ends here.
+* *Described and not judged.* The self ratio D+ / (D+ + D-) of the same boxes against the
+  measured number, and the difference of the Onsager number from the self ratio. At 1.13 mol/L the
+  box of 20 ns gave 0.37 against the measured 0.20, so the pilot already points to outcome (b).
+  The long boxes are the test of that.
+
 Stages
 ------
     python benchmarks/run_onsager.py --stage series    # the six concentrations, both starts, and the 20 ns runs
     python benchmarks/run_onsager.py --stage all62     # the 62 formulations
+    python benchmarks/run_onsager.py --stage long      # the six boxes of 30 ns, when they are in the cache
     python benchmarks/run_onsager.py --stage report    # the table
     python benchmarks/run_onsager.py                   # all of them
 """
@@ -71,6 +103,11 @@ RESULTS = os.path.join(HERE, "results", "onsager")
 #: one start of 4 ns may scatter by at most this much in t+ for the number to be usable at 298 K
 USABLE_SCATTER = 0.05
 BLOCKS = 5
+#: the rule for the six boxes of 30 ns, fixed on 11 December 2026 before they ran
+LONG_BLOCK_ERROR = 0.05     # the median block error of t+ over the six boxes, at most
+LONG_START_SCATTER = 0.05   # the scatter of one long start (two concentrations), at most
+LEVEL_SHIFT = 0.13          # the mean absolute difference from the measured number, at most
+LEVEL_RANK = 0.83           # the rank correlation with the measured number, at least
 
 
 # --------------------------------------------------------------------------------- the analysis
@@ -193,6 +230,101 @@ def all62_stage() -> Dict[str, object]:
     return out
 
 
+def long_stage() -> Dict[str, object]:
+    """The boxes of 30 ns of item BT10 and the two boxes of 20 ns beside them. Empty when none of
+    the boxes of 30 ns is in the cache."""
+    out: Dict[str, object] = {"boxes": {}}
+    names = list(RD.TRANSFERENCE_NAMES) + list(RD.LONG_RUNS.values())
+    if not any(os.path.isfile(_path(n)) for n in RD.TRANSFERENCE_NAMES):
+        print("  none of the boxes of 30 ns is in the cache", flush=True)
+        return out
+    for name in names:
+        if not os.path.isfile(_path(name)):
+            continue
+        res = box_numbers(_path(name))
+        with open(os.path.join(RD.RESULTS, f"run_{name}.json"), encoding="utf-8") as fh:
+            run = json.load(fh)
+        res["run"] = name
+        res["molarity"] = float(run["molarity"])
+        res["measured_t"] = float(run["measured"]["transference"])
+        out["boxes"][name] = res
+        print(f"  {name}: t+ {res['t']:.3f} +/- {res['se']:.3f}, self ratio {res['t_self']:.3f}, "
+              f"measured {res['measured_t']:.3f}", flush=True)
+    return out
+
+
+def long_reading(boxes: Dict[str, Dict[str, object]]) -> Dict[str, object]:
+    """The reading of the six boxes of 30 ns by the rule in the docstring of this file.
+
+    `boxes` maps a run name to a dictionary with ``t``, ``se``, ``t_self`` and ``measured_t``. The
+    outcome is "a", "b" or "c" as in the rule, or "incomplete" when a box of 30 ns is missing or
+    fewer than two concentrations have two long starts.
+    """
+    def ok(b):
+        return b is not None and np.isfinite(b["t"])
+
+    six = [boxes.get(n) for n in RD.TRANSFERENCE_NAMES]
+    diffs = []
+    for key, short in RD.LONG_RUNS.items():
+        a, b = boxes.get(short), boxes.get(RD.TRANSFERENCE_RUNS[key])
+        if ok(a) and ok(b):
+            diffs.append(a["t"] - b["t"])
+    if not all(ok(b) for b in six) or len(diffs) < 2:
+        return {"outcome": "incomplete", "boxes": sum(1 for b in six if ok(b)), "pairs": len(diffs)}
+    t = np.array([b["t"] for b in six])
+    measured = np.array([b["measured_t"] for b in six])
+    own = np.array([b["t_self"] for b in six])
+    median_se = float(np.median([b["se"] for b in six]))
+    scatter = float(np.sqrt(np.mean(np.square(diffs)) / 2.0))
+    shift = float(np.mean(np.abs(t - measured)))
+    rank = float(RD.spearman(t, measured))
+    precise = bool(median_se <= LONG_BLOCK_ERROR and scatter <= LONG_START_SCATTER)
+    level = bool(shift <= LEVEL_SHIFT and rank >= LEVEL_RANK)
+    outcome = "c" if not precise else ("a" if level else "b")
+    return {"outcome": outcome, "precise": precise, "level": level, "median_se": median_se,
+            "scatter": scatter, "pairs": len(diffs), "shift": shift, "rank": rank,
+            "self_shift": float(np.mean(np.abs(own - measured))),
+            "self_rank": float(RD.spearman(own, measured)),
+            "onsager_minus_self": float(np.mean(t - own))}
+
+
+def long_lines(boxes: Dict[str, Dict[str, object]]) -> List[str]:
+    """The section of the table for the boxes of 30 ns."""
+    r = long_reading(boxes)
+    out = ["## The boxes of 30 ns", ""]
+    w = out.append
+    w("| Run | Molarity, mol/L | Transference number from the Onsager coefficients | Self "
+      "ratio | Measured |")
+    w("|---|---:|---:|---:|---:|")
+    for b in sorted(boxes.values(), key=lambda b: (b["molarity"], b["run"])):
+        w(f"| {b['run']} | {b['molarity']:.2f} | {b['t']:.3f} +/- {b['se']:.3f} | "
+          f"{b['t_self']:.3f} | {b['measured_t']:.3f} |")
+    w("")
+    if r["outcome"] == "incomplete":
+        w(f"* **Not read yet.** {r['boxes']} of the six boxes of 30 ns are in, and "
+          f"{r['pairs']} concentrations have two long starts (two are needed).")
+        w("")
+        return out
+    w(f"* **Precision.** The median block error is {r['median_se']:.3f} (at most "
+      f"{LONG_BLOCK_ERROR}), and the scatter of one long start is {r['scatter']:.3f} from "
+      f"{r['pairs']} pairs (at most {LONG_START_SCATTER}). The number is "
+      + ("precise enough." if r["precise"] else "not precise enough."))
+    w(f"* **Level.** The mean absolute difference from the measured number is {r['shift']:.3f} "
+      f"(at most {LEVEL_SHIFT}), and the rank correlation with it is {r['rank']:+.2f} (at least "
+      f"{LEVEL_RANK:+.2f}). The level is " + ("reached." if r["level"] else "not reached."))
+    w(f"* **Outcome ({r['outcome']}).** " + {
+        "a": "The label is usable for this force field; the 22 mixtures are the next step.",
+        "b": "The number is precise and does not reach the measured level, so the item ends for "
+             "this force field and no mixture is run.",
+        "c": "The number is not precise enough at 30 ns, so the item ends on this machine."}[
+        r["outcome"]])
+    w(f"* **Described, not judged.** The self ratio is {r['self_shift']:.3f} from the measured "
+      f"number on average (rank correlation {r['self_rank']:+.2f}). The Onsager number is "
+      f"{r['onsager_minus_self']:+.3f} from the self ratio on average.")
+    w("")
+    return out
+
+
 def start_scatter(series: Dict[str, Dict[str, object]]) -> Dict[str, float]:
     """The scatter of one start in t+: the root mean square difference of the two starts of the
     series, divided by the square root of two, over the concentrations that have both."""
@@ -276,6 +408,11 @@ def write_table(results: str = RESULTS) -> str:
         for r in sorted(a.values(), key=lambda r: (r["id"], r["run"])):
             w(f"| {r['id']} | {r['run']} | {r['t']:.3f} | {r['se']:.3f} | {r['t_self']:.3f} |")
         w("")
+    path_long = os.path.join(results, "long.json")
+    if os.path.isfile(path_long):
+        long_boxes = _read(results, "long")["boxes"]
+        if long_boxes:
+            out.extend(long_lines(long_boxes))
     path = os.path.join(results, "table.md")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
@@ -285,15 +422,19 @@ def write_table(results: str = RESULTS) -> str:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=("series", "all62", "report", "all"), default="all")
+    ap.add_argument("--stage", choices=("series", "all62", "long", "report", "all"), default="all")
     ap.add_argument("--results", default=RESULTS)
     args = ap.parse_args(argv)
-    stages = ("series", "all62", "report") if args.stage == "all" else (args.stage,)
+    stages = ("series", "all62", "long", "report") if args.stage == "all" else (args.stage,)
     for stage in stages:
         if stage == "series":
             save("series", series_stage(), args.results)
         elif stage == "all62":
             save("all62", all62_stage(), args.results)
+        elif stage == "long":
+            found = long_stage()
+            if found["boxes"]:
+                save("long", found, args.results)
         else:
             print("the table:", write_table(args.results))
     return 0

@@ -105,3 +105,71 @@ def test_the_scatter_of_one_start_is_the_root_mean_square_difference_over_root_t
 
 def test_the_pilot_reads_a_usable_scatter_of_a_twentieth():
     assert ON.USABLE_SCATTER == 0.05 and ON.BLOCKS == 5
+
+
+# ------------------------------------------------------------- the boxes of 30 ns (item BT10)
+
+
+def _long_boxes(t, se=0.02, measured=None, own=None, pair_shift=0.0):
+    """The boxes of 30 ns with the numbers `t` (one per concentration), and the 20 ns boxes at the
+    two concentrations that have them, shifted by `pair_shift`."""
+    import run_diffusion as RD
+    measured = measured if measured is not None else [0.37, 0.30, 0.20, 0.15, 0.13, 0.11]
+    own = own if own is not None else [0.42] * 6
+    boxes = {}
+    for key, tt, m, s in zip(RD.CONCENTRATIONS, t, measured, own):
+        boxes[RD.TRANSFERENCE_RUNS[key]] = {"t": tt, "se": se, "measured_t": m, "t_self": s,
+                                            "run": RD.TRANSFERENCE_RUNS[key], "molarity": 1.0}
+    for key, name in RD.LONG_RUNS.items():
+        base = boxes[RD.TRANSFERENCE_RUNS[key]]
+        boxes[name] = dict(base, t=base["t"] + pair_shift, run=name)
+    return boxes
+
+
+def test_the_six_long_boxes_are_the_series_for_30_ns_with_the_second_start():
+    import run_diffusion as RD
+    assert len(RD.TRANSFERENCE_NAMES) == 6 and len(set(RD.TRANSFERENCE_NAMES)) == 6
+    for key, name in RD.TRANSFERENCE_RUNS.items():
+        run, base = RD.RUNS[name], RD.RUNS[f"conc_{key}"]
+        assert run["molality"] == base["molality"]
+        changed = {k for k in run["settings"] if run["settings"][k] != base["settings"].get(k)}
+        assert changed == {"seed", "production_ps", "sample_ps"}
+        assert run["settings"]["seed"] == 2 and run["settings"]["production_ps"] == 30000.0
+        assert RD.run_dir(name, "x") != RD.run_dir(f"conc_{key}_seed2", "x")
+    # the two boxes of 20 ns are at the two concentrations that get a second long start
+    assert set(RD.LONG_RUNS) <= set(RD.TRANSFERENCE_RUNS)
+
+
+def test_the_rule_for_the_long_boxes_has_the_constants_that_were_fixed_first():
+    assert (ON.LONG_BLOCK_ERROR, ON.LONG_START_SCATTER) == (0.05, 0.05)
+    assert (ON.LEVEL_SHIFT, ON.LEVEL_RANK) == (0.13, 0.83)
+
+
+def test_precise_numbers_on_the_measured_level_are_outcome_a():
+    measured = [0.37, 0.30, 0.20, 0.15, 0.13, 0.11]
+    t = [m + 0.02 for m in measured]
+    r = ON.long_reading(_long_boxes(t, measured=measured, pair_shift=0.03))
+    assert r["outcome"] == "a" and r["precise"] and r["level"]
+
+
+def test_precise_numbers_that_do_not_fall_with_the_concentration_are_outcome_b():
+    r = ON.long_reading(_long_boxes([0.37, 0.36, 0.37, 0.35, 0.36, 0.37]))
+    assert r["precise"] and not r["level"] and r["outcome"] == "b"
+
+
+def test_numbers_with_a_large_error_or_scatter_are_outcome_c_even_on_the_level():
+    measured = [0.37, 0.30, 0.20, 0.15, 0.13, 0.11]
+    big_error = ON.long_reading(_long_boxes(measured, se=0.08, measured=measured))
+    assert big_error["outcome"] == "c"
+    scattered = ON.long_reading(_long_boxes(measured, measured=measured, pair_shift=0.2))
+    assert scattered["outcome"] == "c" and scattered["scatter"] > ON.LONG_START_SCATTER
+
+
+def test_the_reading_waits_for_all_six_boxes_and_two_pairs():
+    import run_diffusion as RD
+    boxes = _long_boxes([0.3] * 6)
+    del boxes[RD.TRANSFERENCE_NAMES[0]]
+    assert ON.long_reading(boxes)["outcome"] == "incomplete"
+    boxes = _long_boxes([0.3] * 6)
+    del boxes[list(RD.LONG_RUNS.values())[0]]
+    assert ON.long_reading(boxes)["outcome"] == "incomplete"

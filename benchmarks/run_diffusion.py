@@ -370,6 +370,22 @@ for _source in LONG_FORMULATION_SOURCES:
     RUNS[_name] = dict(RUNS[_source], label=RUNS[_source]["label"].split(",")[0] + ", 20 ns",
                        settings=dict(RUNS[_source]["settings"], production_ps=20000.0,
                                      sample_ps=2.0))
+#: the six boxes of the concentration series run for 30 ns for item BT10 (11 December 2026). The
+#: cation transference number from the Onsager coefficients scatters by 0.136 for a box of 4 ns, and
+#: about 30 ns are needed to bring it to 0.05. The start is the second one (seed 2), so that at the
+#: concentrations that already have a box of 20 ns (:data:`LONG_RUNS`, seed 1) the two are
+#: independent starts. The centres are stored every 2 ps.
+TRANSFERENCE_SEED = 2
+TRANSFERENCE_PRODUCTION_PS = 30000.0
+TRANSFERENCE_RUNS: Dict[str, str] = {}
+for _key, _molality in CONCENTRATIONS.items():
+    TRANSFERENCE_RUNS[_key] = f"tn_{_key}"
+    RUNS[f"tn_{_key}"] = {
+        "label": f"{_molality:g} mol/kg, 30 ns, a second start",
+        "molality": _molality,
+        "settings": dict(SERIES_SETTINGS, seed=TRANSFERENCE_SEED,
+                         production_ps=TRANSFERENCE_PRODUCTION_PS, sample_ps=2.0)}
+TRANSFERENCE_NAMES: List[str] = list(TRANSFERENCE_RUNS.values())
 #: the smaller box that has the charge factor and the concentration of one box of the series,
 #: and the key of that box of the series: two sizes at the factor that the series uses
 PAIR_SMALL = "scaled_07"
@@ -2495,7 +2511,7 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
     other_forms = [r for r in rows if r["run"] in set(REST_NAMES)]
     long_forms = [r for r in rows if r["run"] in repaired_names]
     rows = [r for r in rows if r["run"] not in series_names | long_names | form_names
-            | temperature_names | repaired_names]
+            | temperature_names | repaired_names | set(TRANSFERENCE_NAMES)]
     if not rows:
         w("# Item BT9: the salt diffusion coefficient of an electrolyte from simulation")
         w("")

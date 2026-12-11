@@ -465,7 +465,7 @@ def closed_other_stage() -> Dict[str, object]:
     """The corrected factor of the older boxes with other charge factors. Described and not
     judged."""
     charges = [n for n, run in RD.RUNS.items()
-               if not n.startswith(("form_", "conc_", "long_", "temp_"))
+               if not n.startswith(("form_", "conc_", "long_", "temp_", "tn_"))
                and "settings" in run]
     out = closed_box_stage(charges)
     for n, b in out["boxes"].items():
