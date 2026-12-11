@@ -4228,8 +4228,11 @@ for it:
 - A free pilot for item BT11 reads the thermodynamic factor from the number fluctuations in the
   boxes of item BT9 ([run_kbpilot.py](benchmarks/run_kbpilot.py)). It shows a reproducible trend
   with the concentration (one start scatters by 4 %), and it does not reach the measured level:
-  1.4 against 2.4 at 1.1 mol/L, and 1.4 against 6.7 at 3 mol/L. Weaker charges on the ions (0.6
-  and 0.5) do not raise it above about 1.5.
+  1.4 against 2.4 at 1.1 mol/L, and 1.4 against 6.7 at 3 mol/L. The cubes are smaller than the
+  box, so the pilot was then corrected for the closed box (the form of Sevilla and Cortes-Huerto).
+  The corrected factor is 1.8 against 2.4 at 1.1 mol/L and 1.6 against 6.7 at 3 mol/L. The
+  correction does not close the gap, so the item ends for the charge factor of 0.7 and the large
+  boxes are not started. With weaker charges the corrected factor keeps rising (2.1 at 0.5).
 - Part (a) of item BT13 forms the potential of the first electron transfer of 2,106 reductions
   and 2,486 oxidations from the LIBE data set and tests fields against the orbital energy
   ([run_interphase.py](benchmarks/run_interphase.py)). With whole chemical families held out the

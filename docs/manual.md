@@ -22211,10 +22211,70 @@ tests check both limits.
   function that the program reads is not a reference, and the simulated 0.95 agrees with the
   limit of 1. From 1.1 mol/L the measured values are 2.4 to 6.7 against 1.4 to 1.5 simulated.
 
+**The closed box, corrected (11 December 2026).** The pilot above left one error open. A box of
+fixed volume holds a fixed number of molecules, so the counts in a cube that is a large share of
+the box fluctuate too little. The cube also has a surface, and the molecules near the surface
+are correlated with molecules outside it. Sevilla and Cortes-Huerto (arXiv:2110.14536, Eq. 14)
+write the matrix B of the covariances of the counts, divided by the volume of the cube, as
+
+    B(share) = (1 - share^3) B_open + C / (share x side of the box).
+
+B_open is the matrix of an open system, which is what the definition of the factor needs. C is
+not known. For every element of the matrix, the program finds B_open and C by linear regression
+over the cubes of one window of sizes, and reads the factor from B_open. Window A has the cubes
+0.200 to 0.300 of the side. Window B has 0.20 to 0.50. The rule of the reading was written
+before any corrected number was computed. Two exact checks on synthetic boxes came before the
+real boxes: points at random give 1 within 5 %, and ions in pairs 3 angstrom apart give 1/2
+within 0.06, where the cube of 1/4 without correction gives about 0.61.
+
+| Concentration, mol/L | Measured factor | Cube 1/4, not corrected | Window A, corrected | Window B, corrected | Window A over measured |
+|---:|---:|---:|---:|---:|---:|
+| 0.10 | 0.54 | 0.95 | 0.82 | 0.78 | 1.52 |
+| 0.49 | 1.35 | 1.03 | 0.99 | 0.94 | 0.74 |
+| 1.13 | 2.37 | 1.40 | 1.80 | 1.74 | 0.76 |
+| 1.49 | 2.92 | 1.51 | 2.24 | 1.98 | 0.77 |
+| 1.98 | 3.81 | 1.53 | 1.61 | 1.21 | 0.42 |
+| 2.97 | 6.74 | 1.41 | 1.64 | 1.45 | 0.24 |
+
+Each value is the geometric mean of two starts of 4 ns.
+
+* **The method is readable on these boxes.** The factor of window B is 0.89 times that of
+  window A (geometric mean over 12 boxes; the rule asked for 0.8 to 1.25), and single boxes run
+  from 0.73 to 1.08. The scatter of one start is 0.19 in the logarithm of the factor (the rule
+  asked for at most 0.25).
+* **The measured level is not reached.** The ratio to the measured factor is 0.76, 0.77, 0.42
+  and 0.24 from 1.13 mol/L upward. Its geometric mean is 0.49, and the rule asked for 0.71 to
+  1.4 (1.4 is the uncertainty of one label of item BT9). This is outcome (b) of the rule: the
+  closed box is not the cause of the low factor. The force field with the charges of the ions
+  multiplied by 0.7 does not give the measured factor at 2 mol/L and above, so the item ends
+  for this force field and the large boxes are not started.
+* **What the correction did change.** It raised the factor from 1.40 to 1.80 at 1.13 mol/L and
+  from 1.51 to 2.24 at 1.49 mol/L, and it left it at 1.6 above 1.9 mol/L. The two boxes of 20
+  ns give 1.67 (1.13 mol/L) and 2.72 (2.97 mol/L, against 1.46 and 1.84 for the two boxes of
+  4 ns), so one box is uncertain by about 0.19 in the logarithm. The rank correlation with the
+  measured factor over the 12 boxes is +0.52 (window A) and +0.45 (window B), against +0.75 for
+  the cube of 1/4 without correction. The correction does not improve the trend.
+* **A limit of the method.** The correlation length of an electrolyte is of the order of 1 nm,
+  which is 0.18 of the side of these boxes (5.7 nm). Window A starts at 0.2, so it sits at the
+  edge of what the form allows. The two windows differ by up to 25 % at the higher
+  concentrations, and neither reaches 3.8 or 6.7.
+* **The charges of the ions, read again (described, not judged).** At 1.11 mol/kg the corrected
+  factor is 1.36 with whole charges, 1.14 to 1.45 with 0.8 (six boxes), 1.71 with 0.7 (a box of
+  250 molecules), 1.86 with 0.6 and 2.12 with 0.5 (boxes of 1,000 molecules), against a
+  measured 2.37. So the plateau near 1.5 that the pilot found with weaker charges came partly
+  from the closed box: after the correction the factor keeps rising. The charge factor of 0.7
+  was chosen for the conductivity and the diffusion coefficient of item BT9, and this reading
+  does not test whether 0.5 serves them too.
+* **The 62 formulations (described, not judged).** The corrected factor of window A has a median
+  of 1.51 and runs from 0.52 to 3.64. Its rank correlation with the molality is +0.66.
+
 ```bash
 python benchmarks/run_kbpilot.py --stage series    # the six concentrations, two starts each
 python benchmarks/run_kbpilot.py --stage all62     # the 62 formulations
 python benchmarks/run_kbpilot.py --stage charges   # the older boxes with other charge factors
+python benchmarks/run_kbpilot.py --stage closed    # the series and the 20 ns boxes, corrected
+python benchmarks/run_kbpilot.py --stage closed_other   # the boxes with other charge factors
+python benchmarks/run_kbpilot.py --stage closed62  # the 62 formulations, corrected
 python benchmarks/run_kbpilot.py --stage report    # the table
 ```
 

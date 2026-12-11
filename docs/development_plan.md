@@ -6491,7 +6491,8 @@ concentration was driven, and the stage counts only discharges that ended at the
   *Next, in this order:* BT11, the thermodynamic factor, because the label is needed in the form
   that the cell reads, and the pilot says that the large boxes are not worth starting before the
   correction for the closed box is read. (The 20 ns runs of the 18 short boxes were made on
-  11 December 2026 and change neither verdict.)
+  11 December 2026 and change neither verdict. The closed box was corrected on 11 December
+  2026 and does not close the gap: see BT11.)
   **The temperature pilot, measured 8 December 2026** (`benchmarks/run_diffusion.py`, stages
   `simulate`, `analyse` and `temperature_cell`; 12 more tests in `tests/test_diffusion_runs.py`;
   the manual under *A transport coefficient from a simulated electrolyte*). The plan asks for
@@ -6641,6 +6642,33 @@ concentration was driven, and the stage counts only discharges that ended at the
   with the concentration and not the level, and weaker charges do not close the gap. On this
   evidence the large boxes of the plan are not worth starting. If the item is resumed, the
   correction for the closed box comes first, and it needs the paper that gives it.
+  *The closed box, corrected (11 December 2026)* (`benchmarks/run_kbpilot.py`, stages `closed`,
+  `closed_other` and `closed62`; 6 more tests in `tests/test_kbpilot.py`). The paper is
+  Sevilla and Cortes-Huerto, arXiv:2110.14536, Eq. 14, which restates Cortes-Huerto, Kremer and
+  Potestio (J. Chem. Phys. 145, 141103, 2016). The covariance matrix B of the counts in a cube,
+  divided by its volume, is B(share) = (1 - share^3) B_open + C / (share x side). The program
+  finds B_open and C for each element by linear regression over a window of cubes, and reads
+  the factor from B_open. The rule was written before any corrected number was computed
+  (docstring of `run_kbpilot.py`), and two exact checks on synthetic boxes passed first: points
+  at random give 1 within 5 %, and ions in pairs 3 angstrom apart give 1/2 within 0.06 (the
+  cube of 1/4 without correction gives 0.61). *The method is readable:* window B over window A
+  is 0.89 (the rule asked for 0.8 to 1.25), and the scatter of one start is 0.19 in the
+  logarithm (at most 0.25 asked). *The level is not reached:* the ratio of the simulated to
+  the measured factor is 0.76, 0.77, 0.42 and 0.24 at 1.13, 1.49, 1.98 and 2.97 mol/L, a
+  geometric mean of 0.49 against the 0.71 to 1.4 that the rule asked for (1.4 is the
+  uncertainty of one label of BT9). This is outcome (b): the closed box is not the cause. The
+  force field with the charges of the ions multiplied by 0.7 does not give the measured
+  factor, and the item ends for this force field. The large boxes are not started. The
+  correction raised the factor at 1.1 and 1.5 mol/L (1.40 to 1.80, 1.51 to 2.24) and left it
+  near 1.6 above 1.9 mol/L; the two boxes of 20 ns give 1.67 and 2.72; the rank correlation
+  with the measured factor fell from +0.75 (cube of 1/4) to +0.52. *Described, not judged:*
+  at 1.11 mol/kg the corrected factor is 1.36 with whole charges, 1.14 to 1.45 with 0.8, 1.71
+  with 0.7, 1.86 with 0.6 and 2.12 with 0.5, against 2.37, so the plateau near 1.5 of the pilot
+  came partly from the closed box and the factor keeps rising with weaker charges. Whether 0.5
+  also serves the diffusion coefficient and the conductivity of BT9 is not tested. For the 62
+  formulations the median is 1.51 (0.52 to 3.64) and the rank correlation with the molality is
+  +0.66. *A limit:* the correlation length of an electrolyte, about 1 nm, is 0.18 of the side
+  of these boxes, so the window of the method is at its edge.
 
 * **BT12. The activation energy of charge transfer at an electrode.** The exchange-current
   density is the rate of the charge-transfer reaction at the surface of an electrode particle at

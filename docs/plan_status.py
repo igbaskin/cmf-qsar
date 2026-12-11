@@ -101,8 +101,10 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                        "as the measured one does; the longer runs are not started"),
     "BT11": ("partly", "a free pilot on the stored boxes of BT9 (21 November 2026) shows a "
                        "reproducible trend of the factor with the concentration and not the "
-                       "measured level, and weaker charges on the ions do not raise it above about "
-                       "1.5; the large boxes of the plan are not started"),
+                       "measured level; the closed box, corrected on 11 December 2026, does not "
+                       "close the gap (0.49 of the measured factor from 1.1 mol/L upward), so "
+                       "the item ends for the charge factor of 0.7 and the large boxes of the "
+                       "plan are not started"),
     "MC3": ("partly", "the series built from ChEMBL and measured 13 November 2026: the "
                       "handedness channels name the better enantiomer more often than chance "
                       "and read it at the stereocentre, but they do not improve the potency "

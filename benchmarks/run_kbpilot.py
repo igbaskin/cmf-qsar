@@ -41,11 +41,71 @@ paper defines it as 1 + d ln f / d ln c, with f the mean molar activity coeffici
 the same quantity. The authors call their data for EC:EMC 3:7 at 0.1 mol/L erroneous, so the
 measured function is not a reference at that concentration.
 
+The closed box, corrected (11 December 2026; the rule was fixed before any corrected number was
+computed)
+------------------------------------------------------------------------------------------
+The pilot of 21 November 2026 left the closed box uncorrected, and the plan says that this
+correction comes before any large box is started. The correction is that of the spatial block
+analysis (Sevilla and Cortes-Huerto, arXiv:2110.14536, Eq. 14, which restates Cortes-Huerto,
+Kremer and Potestio, J. Chem. Phys. 145, 141103, 2016). A box of fixed volume V0 holds a fixed
+number of molecules. A cube of volume V inside it, of side share*L0 with share = (V/V0)^(1/3),
+then has the covariance matrix B(V) of its counts, divided by V, with the form
+
+    B(V) = (1 - share^3) B_inf + C / (share L0).
+
+B_inf is the matrix of an open system, which is what the definition above needs. The first term
+is the effect of the closed box. The second term is the effect of the surface of the cube: the
+molecules near the surface are correlated with molecules outside. C is a matrix that is not
+known. For every element of the matrix, B_inf and C are the two coefficients of a linear
+regression on the cubes of a window of shares, and the factor is then read from B_inf with the
+same equations as before. The form holds only where the cube is larger than the range of the
+correlations of the liquid. The paper estimates that a share of about 0.3 is the largest that
+can be used, and the correlation length of an electrolyte is of the order of 1 nm, which is
+about 0.18 of the side of the boxes of item BT9 (5.7 nm). So the window is narrow, and this
+reading asks first whether the boxes of item BT9 are large enough for it.
+
+* **The two windows.** Window A has the shares 0.200, 0.225, 0.250, 0.275 and 0.300. Window B
+  has 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50. Window A is the one that the paper
+  recommends, and window B shows how much the answer depends on the choice. Both are fixed
+  here and neither is changed after the numbers are seen.
+* **What is read.** The 12 boxes of the concentration series (six concentrations, two starts
+  each, 4 ns), for the four concentrations of 1.1 mol/L or more: 1.13, 1.48, 1.98 and 2.97
+  mol/L. At 0.1 mol/L the authors of the measured function call their own data erroneous,
+  and the gap of the pilot is largest from 1.1 mol/L. The ratio of the simulated to
+  the measured factor is formed for each box with window A, and the two starts of a
+  concentration are combined by the geometric mean.
+* **Is the method readable on these boxes?** It is if both of the following hold. (i) The
+  geometric mean over the 12 boxes of the ratio of the factor from window B to that from
+  window A lies between 0.8 and 1.25. (ii) The scatter of one start (the root mean square of
+  the difference of the logarithms of the two starts, divided by the square root of 2, over
+  the six concentrations) is at most 0.25 in the logarithm of the factor.
+* **Does the corrected factor reach the measured level?** It does if the geometric mean of the
+  four concentration ratios of window A lies between 1/1.4 and 1.4. The factor of 1.4 is the
+  uncertainty of one label of item BT9 (one standard deviation).
+* **What the three outcomes mean.** (a) Readable and the level reached: the closed box was a
+  main cause of the low factor, and the corrected factor is usable as a label; the next step
+  is the 62 formulations. (b) Readable and the level not reached: the closed box is not the
+  cause. The force field with the charges of the ions multiplied by 0.7 does not give the
+  measured factor, so the item ends for this force field and the large boxes are not
+  started. (c) Not readable: the boxes of item BT9 are too small for this route, and the large
+  boxes are the only way on. They are not started either, and their cost is stated.
+* **Two exact checks, which must pass before any number is read.** Points placed at random in a
+  closed box have no correlations, so the corrected factor is 1 within 5 %. Ions placed in
+  pairs 3 angstrom apart in a large box give 1/2 once the cube is larger than the pair, and
+  the corrected value must be closer to 1/2 than the uncorrected value of the cube of one
+  quarter, or equal to it within the scatter.
+* **Described and not judged:** the rank correlation of the corrected factor with the measured
+  one; the corrected factor of the two 20 ns boxes (1.13 and 2.97 mol/L); of the boxes with
+  other charge factors; and of the 62 formulations. These numbers do not change the outcome.
+
 Stages
 ------
     python benchmarks/run_kbpilot.py --stage series    # the six concentrations, two starts each
     python benchmarks/run_kbpilot.py --stage all62     # the 62 formulations
     python benchmarks/run_kbpilot.py --stage charges   # the older boxes with other charge factors
+    python benchmarks/run_kbpilot.py --stage closed    # the series and the 20 ns boxes, corrected
+    python benchmarks/run_kbpilot.py --stage closed_other   # the boxes with other charge factors
+    python benchmarks/run_kbpilot.py --stage closed62       # the 62 formulations, corrected
     python benchmarks/run_kbpilot.py --stage report    # the table
     python benchmarks/run_kbpilot.py                   # all of them
 """
@@ -134,7 +194,16 @@ def thermodynamic_factor(counts: np.ndarray, volume: float) -> float:
     z = np.column_stack([n_s, counts[:, 2:]])
     rho = z.mean(axis=0) / volume
     B = np.atleast_2d(np.cov(z, rowvar=False, bias=True)) / volume
-    k = z.shape[1] - 1
+    return thermodynamic_factor_from_matrix(B, rho)
+
+
+def thermodynamic_factor_from_matrix(B: np.ndarray, rho: np.ndarray) -> float:
+    """The factor Gamma from the matrix B of the covariances of the counts divided by the
+    volume, and the densities `rho`: the salt first (the number of salt units) and then the
+    solvents."""
+    B = np.atleast_2d(np.asarray(B, float))
+    rho = np.asarray(rho, float)
+    k = len(rho) - 1
     # unknowns: d mu_s, d mu_1 .. d mu_k (in kT), eps; the right side fixes d rho_s = 1
     A = np.zeros((k + 2, k + 2))
     b = np.zeros(k + 2)
@@ -172,6 +241,152 @@ def box_factors(path: str, shares: Sequence[float] = CUBES) -> Dict[str, object]
         counts = cube_counts(centres, species, len(order), side, share)
         out["cubes"][f"{share:.3f}"] = block_error(counts, (share * side) ** 3)
     return out
+
+
+# ---------------------------------------------------------------- the closed box, corrected
+
+#: the shares of the side of the box in the two windows of the corrected reading (see the
+#: docstring of this file; both were fixed before any corrected number was computed)
+WINDOW_A = (0.200, 0.225, 0.250, 0.275, 0.300)
+WINDOW_B = (0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50)
+#: the uncertainty of one label of item BT9 (one standard deviation), as a factor
+LABEL_FACTOR = 1.4
+#: the bounds of the reading
+WINDOW_AGREE = (0.8, 1.25)
+START_SCATTER_MAX = 0.25
+#: the concentrations (mol/L) at which the level is judged
+LEVEL_FROM = 1.0
+
+
+def _salt_and_solvents(counts: np.ndarray) -> np.ndarray:
+    """The columns that the factor uses: the number of salt units (the mean of the cation and
+    the anion) and then the solvents."""
+    counts = np.asarray(counts, float)
+    return np.column_stack([0.5 * (counts[..., 0] + counts[..., 1]).reshape(-1)]
+                           + [counts[..., j].reshape(-1) for j in range(2, counts.shape[-1])])
+
+
+def count_matrix(counts: np.ndarray, volume: float) -> np.ndarray:
+    """The covariance of the counts of the salt and the solvents in cubes of the given volume,
+    divided by that volume. `counts` has shape (frames, origins, species)."""
+    z = _salt_and_solvents(counts)
+    return np.atleast_2d(np.cov(z, rowvar=False, bias=True)) / volume
+
+
+def open_matrix(shares: Sequence[float], matrices: Sequence[np.ndarray], side: float
+                ) -> np.ndarray:
+    """The matrix of the open system from the matrices of cubes of several sizes.
+
+    Every element follows B(share) = (1 - share^3) B_inf + C / (share side), and B_inf and C are
+    found by least squares over the shares.
+    """
+    shares = np.asarray(shares, float)
+    design = np.column_stack([1.0 - shares ** 3, 1.0 / (shares * side)])
+    stack = np.array([np.asarray(m, float).ravel() for m in matrices])
+    coef, *_ = np.linalg.lstsq(design, stack, rcond=None)
+    size = np.asarray(matrices[0]).shape[0]
+    b_inf = coef[0].reshape(size, size)
+    return 0.5 * (b_inf + b_inf.T)
+
+
+def closed_factor(counts_by_share: Dict[float, np.ndarray], window: Sequence[float],
+                  side: float, rho: np.ndarray) -> float:
+    """The corrected factor of one stretch of frames for one window of shares. `rho` holds the
+    densities of the salt and the solvents in the whole box."""
+    mats = [count_matrix(counts_by_share[s], (s * side) ** 3) for s in window]
+    return thermodynamic_factor_from_matrix(open_matrix(window, mats, side), rho)
+
+
+def closed_box_factors(centres: np.ndarray, names: Sequence[str], side: float,
+                       windows: Dict[str, Sequence[float]] = None,
+                       blocks: int = BLOCKS) -> Dict[str, object]:
+    """The corrected factor of one box for each window, and its standard error over blocks of
+    frames. The counts of every share are taken once."""
+    windows = windows or {"A": WINDOW_A, "B": WINDOW_B}
+    species, order = species_of(names)
+    shares = sorted({s for w in windows.values() for s in w})
+    counts = {s: cube_counts(centres, species, len(order), side, s) for s in shares}
+    n = np.array([np.sum(species == i) for i in range(len(order))], float)
+    rho = np.concatenate([[0.5 * (n[0] + n[1])], n[2:]]) / side ** 3
+    parts = np.array_split(np.arange(next(iter(counts.values())).shape[0]), blocks)
+    out: Dict[str, object] = {"side": side, "species": order, "n": [int(v) for v in n]}
+    for key, window in windows.items():
+        whole = closed_factor(counts, window, side, rho)
+        vals = [closed_factor({s: counts[s][p] for s in window}, window, side, rho)
+                for p in parts]
+        out[key] = {"gamma": whole,
+                    "se": float(np.std(vals, ddof=1) / np.sqrt(len(vals)))}
+    return out
+
+
+def closed_box_stage(names: Sequence[str]) -> Dict[str, object]:
+    """The corrected factors of the named runs of item BT9 (the series, the 20 ns boxes or any
+    other run that has stored centres)."""
+    out: Dict[str, object] = {"boxes": {}}
+    for name in names:
+        path = os.path.join(RD.run_dir(name), "centres.npz")
+        if not os.path.isfile(path):
+            continue
+        t0 = time.time()
+        centres, box_names, side = load_box(path)
+        res = closed_box_factors(centres, box_names, side)
+        res["run"] = name
+        run_file = os.path.join(RD.RESULTS, f"run_{name}.json")
+        run: Dict[str, object] = {}
+        if os.path.isfile(run_file):
+            with open(run_file, encoding="utf-8") as fh:
+                run = json.load(fh)
+        res["molarity"] = float(run["molarity"]) if "molarity" in run else None
+        if "measured" in run and "thermodynamic_factor" in run["measured"]:
+            res["measured_factor"] = float(run["measured"]["thermodynamic_factor"])
+        out["boxes"][name] = res
+        print(f"  {name}: A {res['A']['gamma']:.2f} +/- {res['A']['se']:.2f}, "
+              f"B {res['B']['gamma']:.2f} +/- {res['B']['se']:.2f} "
+              f"({time.time() - t0:.0f} s)", flush=True)
+    return out
+
+
+def closed_reading(boxes: Dict[str, dict]) -> Dict[str, object]:
+    """The reading of the rule in the docstring of this file, from the corrected factors of the
+    boxes of the series (the runs of RD.CONCENTRATION_RUNS)."""
+    series = [boxes[n] for names in RD.CONCENTRATION_RUNS.values() for n in names if n in boxes]
+    if not series:
+        return {}
+    window_ratio = [b["B"]["gamma"] / b["A"]["gamma"] for b in series]
+    by_conc: Dict[str, List[dict]] = {}
+    for key, names in RD.CONCENTRATION_RUNS.items():
+        got = [boxes[n] for n in names if n in boxes]
+        if got:
+            by_conc[key] = got
+    diffs = []
+    for got in by_conc.values():
+        if len(got) == 2:
+            diffs.append(np.log(got[0]["A"]["gamma"]) - np.log(got[1]["A"]["gamma"]))
+    scatter = float(np.sqrt(np.mean(np.square(diffs)) / 2.0)) if diffs else float("nan")
+    ratios = {}
+    for key, got in by_conc.items():
+        mol = float(np.mean([g["molarity"] for g in got]))
+        if mol < LEVEL_FROM:
+            continue
+        r = [g["A"]["gamma"] / g["measured_factor"] for g in got]
+        ratios[key] = {"molarity": mol, "ratio": float(np.exp(np.mean(np.log(r)))),
+                       "measured": float(got[0]["measured_factor"])}
+    level = (float(np.exp(np.mean(np.log([v["ratio"] for v in ratios.values()]))))
+             if ratios else float("nan"))
+    mean_window = float(np.exp(np.mean(np.log(window_ratio))))
+    readable = (WINDOW_AGREE[0] <= mean_window <= WINDOW_AGREE[1]
+                and scatter <= START_SCATTER_MAX)
+    reached = (1.0 / LABEL_FACTOR) <= level <= LABEL_FACTOR
+    if not readable:
+        outcome = "c"
+    else:
+        outcome = "a" if reached else "b"
+    meas = [b["measured_factor"] for b in series]
+    return {"window_ratio": mean_window, "window_ratio_each": window_ratio,
+            "scatter": scatter, "ratios": ratios, "level": level,
+            "readable": bool(readable), "level_reached": bool(reached), "outcome": outcome,
+            "spearman_a": float(_spearman(meas, [b["A"]["gamma"] for b in series])),
+            "spearman_b": float(_spearman(meas, [b["B"]["gamma"] for b in series]))}
 
 
 # ---------------------------------------------------------------------------------- the stages
@@ -236,6 +451,41 @@ def charges_stage() -> Dict[str, object]:
     return out
 
 
+def closed_stage() -> Dict[str, object]:
+    """The corrected factor of the 12 boxes of the series and the two boxes of 20 ns."""
+    names = [n for pair in RD.CONCENTRATION_RUNS.values() for n in pair]
+    names += list(RD.LONG_RUNS.values())
+    out = closed_box_stage(names)
+    series = {n: b for n, b in out["boxes"].items() if n in names[:-len(RD.LONG_RUNS)]}
+    out["reading"] = closed_reading(series)
+    return out
+
+
+def closed_other_stage() -> Dict[str, object]:
+    """The corrected factor of the older boxes with other charge factors. Described and not
+    judged."""
+    charges = [n for n, run in RD.RUNS.items()
+               if not n.startswith(("form_", "conc_", "long_", "temp_"))
+               and "settings" in run]
+    out = closed_box_stage(charges)
+    for n, b in out["boxes"].items():
+        b["ion_charge_scale"] = float(RD.RUNS[n]["settings"].get("ion_charge_scale", 1.0))
+        b["n_solvent"] = int(RD.RUNS[n]["settings"].get("n_solvent", 250))
+    return out
+
+
+def closed62_stage() -> Dict[str, object]:
+    """The corrected factor of the 62 formulations (one box each, and two for the reference).
+    Described and not judged."""
+    forms = [n for names in RD.ALL_FORMULATION_RUNS.values() for n in names]
+    out = closed_box_stage(forms)
+    for fid, names in RD.ALL_FORMULATION_RUNS.items():
+        for n in names:
+            if n in out["boxes"]:
+                out["boxes"][n]["id"] = fid
+    return out
+
+
 def save(name: str, payload: Dict[str, object], base: str = RESULTS) -> None:
     os.makedirs(base, exist_ok=True)
     with open(os.path.join(base, f"{name}.json"), "w", encoding="utf-8") as fh:
@@ -249,6 +499,97 @@ def _read(base: str, name: str) -> Dict[str, object]:
 
 def _spearman(a, b):
     return RD.spearman(a, b)
+
+
+def closed_lines(results: str) -> List[str]:
+    """The section of the table on the corrected factor, from the stored stages."""
+    path = os.path.join(results, "closed.json")
+    if not os.path.isfile(path):
+        return []
+    closed = _read(results, "closed")
+    series = _read(results, "series")["boxes"]
+    reading = closed["reading"]
+    out: List[str] = []
+    w = out.append
+    w("## The closed box, corrected")
+    w("")
+    w("The cubes of a window of sizes are counted in every box, and the matrix of the open "
+      "system is found by the regression of the docstring of `benchmarks/run_kbpilot.py` (the "
+      "form of Sevilla and Cortes-Huerto, arXiv:2110.14536, Eq. 14). Window A has the cubes "
+      "0.200 to 0.300 of the side of the box and window B has 0.20 to 0.50. The rule of the "
+      "reading was written before any corrected number was computed. The error after +/- is "
+      f"the standard error over {BLOCKS} blocks of frames.")
+    w("")
+    w("| Run | Molarity, mol/L | Measured factor | Cube 1/4, not corrected | "
+      "Window A, corrected | Window B, corrected |")
+    w("|---|---:|---:|---:|---:|---:|")
+    for name, b in sorted(closed["boxes"].items(),
+                          key=lambda kv: (kv[1]["molarity"], kv[0])):
+        old = series.get(name)
+        plain = (f"{old['cubes']['0.250']['gamma']:.2f}" if old is not None else "-")
+        w(f"| {name} | {b['molarity']:.2f} | {b['measured_factor']:.2f} | {plain} | "
+          f"{b['A']['gamma']:.2f} +/- {b['A']['se']:.2f} | "
+          f"{b['B']['gamma']:.2f} +/- {b['B']['se']:.2f} |")
+    w("")
+    w("The runs with `_long` in their name are boxes of 20 ns; the others are of 4 ns.")
+    w("")
+    w("**The reading of the rule.**")
+    w("")
+    lo, hi = WINDOW_AGREE
+    w(f"* *Is the method readable?* The geometric mean over the 12 boxes of the factor from "
+      f"window B over the factor from window A is {reading['window_ratio']:.2f} (the rule asks "
+      f"for {lo:g} to {hi:g}), with single boxes from "
+      f"{min(reading['window_ratio_each']):.2f} to {max(reading['window_ratio_each']):.2f}. "
+      f"The scatter of one start is {reading['scatter']:.2f} in the logarithm of the factor "
+      f"(the rule asks for at most {START_SCATTER_MAX:g}). So the method is "
+      + ("readable." if reading["readable"] else "not readable."))
+    w(f"* *Is the measured level reached?* The ratio of the factor of window A to the measured "
+      f"factor, as the geometric mean of the two starts, is "
+      + ", ".join(f"{v['ratio']:.2f} at {v['molarity']:.2f} mol/L"
+                  for v in sorted(reading["ratios"].values(), key=lambda v: v["molarity"]))
+      + f". Its geometric mean over the four concentrations is {reading['level']:.2f}, and the "
+      f"rule asks for {1 / LABEL_FACTOR:.2f} to {LABEL_FACTOR:g}. The level is "
+      + ("reached." if reading["level_reached"] else "not reached."))
+    meaning = {"a": "the closed box was a main cause of the low factor",
+               "b": "the closed box is not the cause: the force field with the charges of the "
+                    "ions multiplied by 0.7 does not give the measured factor",
+               "c": "the boxes of item BT9 are too small for this route"}
+    w(f"* *Outcome ({reading['outcome']}).* {meaning[reading['outcome']].capitalize()}.")
+    both = [series[n] for n in series if n in closed["boxes"]]
+    plain_rank = _spearman([b["measured_factor"] for b in both],
+                           [b["cubes"]["0.250"]["gamma"] for b in both])
+    w(f"* *Described, not judged.* The rank correlation of the corrected factor with the "
+      f"measured one over the 12 boxes is {reading['spearman_a']:+.2f} (window A) and "
+      f"{reading['spearman_b']:+.2f} (window B); the cube of 1/4 without correction gave "
+      f"{plain_rank:+.2f}.")
+    w("")
+    pathc = os.path.join(results, "closed_other.json")
+    if os.path.isfile(pathc):
+        c = _read(results, "closed_other")["boxes"]
+        w("**The boxes with other charge factors, corrected** (described, not judged). The "
+          "measured factor at 1.11 mol/kg is 2.37.")
+        w("")
+        w("| Run | Factor on the charges | Solvent molecules | Window A | Window B |")
+        w("|---|---:|---:|---:|---:|")
+        for r in sorted(c.values(), key=lambda r: (-r["ion_charge_scale"], r["n_solvent"],
+                                                   r["run"])):
+            w(f"| {r['run']} | {r['ion_charge_scale']:g} | {r['n_solvent']} | "
+              f"{r['A']['gamma']:.2f} +/- {r['A']['se']:.2f} | "
+              f"{r['B']['gamma']:.2f} +/- {r['B']['se']:.2f} |")
+        w("")
+    path62 = os.path.join(results, "closed62.json")
+    if os.path.isfile(path62):
+        a = _read(results, "closed62")["boxes"]
+        w("**The 62 formulations, corrected** (described, not judged; window A; there is no "
+          "measured factor for these electrolytes).")
+        w("")
+        w("| Formulation | Run | Window A | Window B |")
+        w("|---|---|---:|---:|")
+        for r in sorted(a.values(), key=lambda r: (r["id"], r["run"])):
+            w(f"| {r['id']} | {r['run']} | {r['A']['gamma']:.2f} +/- {r['A']['se']:.2f} | "
+              f"{r['B']['gamma']:.2f} +/- {r['B']['se']:.2f} |")
+        w("")
+    return out
 
 
 def write_table(results: str = RESULTS) -> str:
@@ -307,6 +648,7 @@ def write_table(results: str = RESULTS) -> str:
             v = r["cubes"][f"{CUBES[-1]:.3f}"]
             w(f"| {r['id']} | {r['run']} | {v['gamma']:.2f} | {v['se']:.2f} |")
         w("")
+    out.extend(closed_lines(results))
     path = os.path.join(results, "table.md")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
@@ -316,10 +658,12 @@ def write_table(results: str = RESULTS) -> str:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=("series", "all62", "charges", "report", "all"), default="all")
+    ap.add_argument("--stage", choices=("series", "all62", "charges", "closed", "closed_other",
+                                         "closed62", "report", "all"), default="all")
     ap.add_argument("--results", default=RESULTS)
     args = ap.parse_args(argv)
-    stages = ("series", "all62", "charges", "report") if args.stage == "all" else (args.stage,)
+    stages = (("series", "all62", "charges", "closed", "closed_other", "closed62", "report")
+              if args.stage == "all" else (args.stage,))
     for stage in stages:
         if stage == "series":
             save("series", series_stage(), args.results)
@@ -327,6 +671,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             save("all62", all62_stage(), args.results)
         elif stage == "charges":
             save("charges", charges_stage(), args.results)
+        elif stage == "closed":
+            save("closed", closed_stage(), args.results)
+        elif stage == "closed_other":
+            save("closed_other", closed_other_stage(), args.results)
+        elif stage == "closed62":
+            save("closed62", closed62_stage(), args.results)
         else:
             print("the table:", write_table(args.results))
     return 0
