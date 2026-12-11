@@ -1,6 +1,6 @@
 {
- "commit": "802a273661606b1559c9995bf58f670aea1b2df9",
- "created": "2026-12-11T15:05:18",
+ "commit": "c46e6645f0f0154ef2b129adc84f917d8d95aef5",
+ "created": "2026-12-12T00:10:11",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3227,7 +3227,7 @@
    "sha256": "799d4338b5bafde0b052c63ac3d3cd17e7eebde497c36728c1dd474aa9a2a311"
   }
  },
- "dirty": true,
+ "dirty": false,
  "hashes": "sha256 of the file content, with CRLF counted as LF in text files; 'bytes' is the size with LF newlines",
  "packages": {
   "PyOpenGL": "3.1.10",
@@ -3682,6 +3682,8 @@
   "benchmarks/results/clusters/table.md": "63413966e10ef758c1c3a283ef4559b7a0c5500a470238df3d7d331a3809efbc",
   "benchmarks/results/cmc/cmc.json": "cb3a5ea7e62b1787479b195c33fe9619e791349bac8cee8a3432a3e0dffcc573",
   "benchmarks/results/cmc/table.md": "34f1bd78af9a13390538e0132df81fa8ec02367a56e1277da5420432c4343162",
+  "benchmarks/results/cmc_totals/table.md": "3b178cbeb86857f62779d1a30930aea255d8b0c1026c8621245d58cdf6033673",
+  "benchmarks/results/cmc_totals/totals.json": "4bccaefd2551c6eb62195fa8599a6923d9ac6269545f5aa69720e86af3696274",
   "benchmarks/results/cme/ACE.json": "e549e3e1312926706131f9032b0ad66eb7da2784bd162f59713fbaaa0dfb6819",
   "benchmarks/results/cme/AChE.json": "2af27222411978e42b105a8ef84d165cc8a7985953fa830b8044df9269427073",
   "benchmarks/results/cme/BZR.json": "410af19ca3d618f7d127350f57aa7689769472884725ffecbba51520224d883a",
