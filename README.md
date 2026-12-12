@@ -4151,6 +4151,11 @@ cell:
   Bruggeman exponent still pass at all four rates (71 to 77 mV for the electrolyte at C/10 to
   1.5C), with little room at 1C. The measured electrolyte, which depends on the temperature,
   fails at 1C and 1.5C. The BT3 shift and the BT7 diffusion coefficient break the cell as before.
+- The temperature dependence of the measured electrolyte was then added to the curves of the
+  program that had none (`--stage temperature`), because with heat the measured electrolyte
+  failed at 1C and 1.5C. The program's electrolyte then fails too, at C/2, 1C and 1.5C (81, 96
+  and 117 mV, against 77, 76 and 71 mV without the dependence). The earlier pass was too
+  favourable. The dependence is borrowed from the measurement and not predicted.
 - The measured activation energies were then collected from the literature
   (`examples/charge_transfer/`, 162 values from 34 studies, each with its paper and the place
   in it; `benchmarks/run_charge_transfer.py`). All of them were read in the paper that

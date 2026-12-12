@@ -20678,6 +20678,65 @@ move from passing to failing, each by a few tenths of a millivolt over the limit
 measured electrolyte fails (96.0 mV). The single inputs of BT9 and BT10 still pass at 1.5C (76.0
 and 75.7 mV).
 
+#### The same comparison with the temperature dependence of the measured electrolyte
+
+With heat, the electrolyte functions of the published set and the curves of this program do not
+depend on the temperature, and the measured electrolyte does. This stage
+(`--stage temperature`) gives the program's curves the temperature dependence of the measured
+electrolyte, and then repeats the comparison with heat. The three curves that have none (salt
+diffusion coefficient of BT9, thermodynamic factor of BT11 and transference number of BT10)
+are multiplied by the ratio of the measured function at the temperature of the cell to the
+measured function at 298.15 K. At 298.15 K the curves are unchanged, so the comparison without
+heat does not change. The conductivity of the program has the dependence already: it is the
+measured function times the factor of BT5. The dependence is borrowed from the measurement:
+the simulated boxes are at one temperature, so the program does not predict it.
+
+**What was written down before the run.** With heat the measured electrolyte failed at 1C and
+1.5C. The expectation was that the program's electrolyte would then behave like it: fail at 1C
+and 1.5C, with a voltage difference within 10 mV of the measured electrolyte's, and no change at
+C/10.
+
+| Parameter set | Voltage difference, root mean square, mV, with the dependence (without) at C/10 | Voltage difference, root mean square, mV, with the dependence (without) at C/2 | Voltage difference, root mean square, mV, with the dependence (without) at 1C | Voltage difference, root mean square, mV, with the dependence (without) at 1.5C |
+|---|---:|---:|---:|---:|
+| the published set | 71 (71) | 76 (76) | 74 (74) | 68 (68) |
+| the measured electrolyte | 70 (70) | 72 (72) | 80 (80) | 96 (96) |
+| the salt diffusion coefficient (BT9) alone | 72 (72) | 79 (78) | 87 (81) | 99 (76) |
+| the thermodynamic factor (BT11) alone | 69 (69) | 65 (66) | 48 (54) | 31 (44) |
+| the transference number (BT10) alone | 72 (72) | 83 (80) | 94 (80) | 108 (76) |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 72 (72) | 81 (77) | 96 (76) | 117 (71) |
+| and the Bruggeman exponent of the positive electrode (MS9) | 71 (71) | 78 (73) | 92 (66) | 111 (50) |
+| and the shift of the open-circuit voltage (BT3) | 123 (123) | 113 (113) | 112 (106) | 121 (103) |
+
+| Parameter set | Works at C/10, with the dependence (without) | Works at C/2, with the dependence (without) | Works at 1C, with the dependence (without) | Works at 1.5C, with the dependence (without) |
+|---|---:|---:|---:|---:|
+| the published set | yes (yes) | yes (yes) | yes (yes) | yes (yes) |
+| the measured electrolyte | yes (yes) | yes (yes) | no (no) | no (no) |
+| the salt diffusion coefficient (BT9) alone | yes (yes) | yes (yes) | no (no) | no (yes) |
+| the thermodynamic factor (BT11) alone | yes (yes) | yes (yes) | yes (yes) | yes (yes) |
+| the transference number (BT10) alone | yes (yes) | no (yes) | no (no) | no (yes) |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | yes (yes) | no (yes) | no (yes) | no (yes) |
+| and the Bruggeman exponent of the positive electrode (MS9) | yes (yes) | yes (yes) | no (yes) | no (yes) |
+| and the shift of the open-circuit voltage (BT3) | no (no) | no (no) | no (no) | no (no) |
+
+* **The program's electrolyte now fails at C/2, 1C and 1.5C.** Its voltage difference is 72, 81,
+  96 and 117 mV at C/10, C/2, 1C and 1.5C, against 72, 77, 76 and 71 mV without the dependence.
+  The Bruggeman exponent added to it gives 71, 78, 92 and 111 mV, and fails at 1C and 1.5C. The
+  expectation held for C/10 and for the verdicts at 1C and 1.5C. It did not hold for the size:
+  the program's electrolyte is 16 mV (1C) and 21 mV (1.5C) above the measured electrolyte, not
+  within 10 mV.
+* **The transference number and the salt diffusion coefficient make it worse.** Each alone
+  fails at 1C (94 and 87 mV) and 1.5C (108 and 99 mV). The thermodynamic factor alone gets
+  better (48 mV at 1C, 31 mV at 1.5C, against 54 and 44 mV without the dependence).
+* **The cause is the same as before.** A warm cell with the measured temperature dependence
+  has smaller overpotentials, so the model voltage moves further above the measured one, which
+  it is already above because of the open-circuit voltage curve. The temperature dependence of
+  the electrolyte is real, so the comparison without it was too favourable to the program.
+* **The two solid-state inputs break the cell as before.**
+
+**Limits.** The size of the effect depends on the dependence that was borrowed. A different
+measurement of the same electrolyte could give a different one. The heat transfer coefficient
+is not fitted, and the modelled cell is 2 to 5 kelvin colder than the real one.
+
 #### The measured activation energies of charge transfer
 
 Plan item BT12 collects the measured activation energies from the literature
@@ -20925,7 +20984,7 @@ python benchmarks/run_charge_transfer.py --stage binding      # the binding ener
 python benchmarks/run_charge_transfer.py --stage regression   # the regression, seconds
 ```
 
-The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `finish` -- and each stage
+The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `temperature`, `finish` -- and each stage
 writes its own file, so a run that stops is continued and not repeated. One parameter is drawn
 with `--stage sample --parameter NAME`.
 

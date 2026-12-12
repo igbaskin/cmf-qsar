@@ -59,7 +59,7 @@ def test_the_four_rates_are_c_over_10_c_over_2_1c_and_1_5c_and_the_one_hour_rate
 def test_the_stage_comes_after_the_scan_and_before_the_end():
     stages = list(R.STAGES)
     assert stages.index("scan") < stages.index("measured") < stages.index("heat")
-    assert stages.index("heat") < stages.index("finish")
+    assert stages.index("heat") < stages.index("temperature") < stages.index("finish")
 
 
 def test_the_discharge_at_the_one_hour_rate_is_found_and_the_slower_one_is_left_out(tmp_path):
@@ -244,3 +244,56 @@ def test_with_heat_the_cell_warms_and_the_capacity_is_still_near_the_one_without
     assert details["cell_temperature_max"] > 300.15 + 5.0
     cold, _, _ = R.solve_discharge(p, {}, 1.0, temperature=300.15)
     assert abs(capacity[-1] - cold[-1]) < 0.1 and "Voltage" in ended
+
+
+def test_a_curve_with_the_measured_dependence_is_unchanged_at_298_K_and_follows_it_elsewhere():
+    pybamm = pytest.importorskip("pybamm")
+    c = np.array([100.0, 1000.0, 3000.0])
+    values = np.array([1.0, 2.0, 3.0])
+
+    def measured(c_e, T):
+        return (T - 250.0) / 50.0 * (1.0 + 0.0 * c_e)       # 1.0 at 300 K
+
+    same = R.concentration_curve(c, values, measured, 300.0)
+    plain = R.concentration_curve(c, values)
+    x = pybamm.Scalar(1000.0)
+    def value(f, T):
+        return float(np.ravel(f(x, pybamm.Scalar(T)).evaluate())[0])
+    assert value(same, 300.0) == pytest.approx(value(plain, 300.0))
+    assert value(same, 325.0) == pytest.approx(1.5 * value(plain, 300.0))
+    assert value(plain, 325.0) == pytest.approx(value(plain, 300.0))
+    assert value(same, 300.0) == pytest.approx(2.0)
+
+
+def test_the_program_inputs_have_the_dependence_only_when_it_is_asked_for():
+    pybamm = pytest.importorskip("pybamm")
+    from cmfqsar import cellmodel as CM
+    p = CM.published_parameters(R.BASE)
+    four = CM.measured_electrolyte()
+    c = pybamm.Scalar(1000.0)
+
+    def at(inputs, name, T):
+        f = next(o[name] for _, _, o in inputs if name in o)
+        return float(np.ravel(f(c, pybamm.Scalar(T)).evaluate())[0])
+    plain = R.program_inputs(p, four)
+    dep = R.program_inputs(p, four, temperature_dependence=True)
+    for name in (R.DIFFUSIVITY, R.THERMODYNAMIC, R.TRANSFERENCE):
+        assert at(plain, name, 298.15) == pytest.approx(at(plain, name, 318.15))
+        assert at(dep, name, 298.15) == pytest.approx(at(plain, name, 298.15), rel=1e-9)
+    assert at(dep, R.DIFFUSIVITY, 318.15) > 1.2 * at(dep, R.DIFFUSIVITY, 298.15)
+
+
+def test_the_table_of_the_temperature_stage_names_the_dependence():
+    run = {"label": "the published set", "group": "reference", "inputs": [], "ended": "x",
+           "capacity": 4.99, "share": 0.01, "rms": 0.085, "mean": 0.05, "rms_each": [0.06],
+           "works": False, "cell_temperature_max": 318.15}
+    cells = [{"file": "a.csv", "capacity": 4.93, "cell_temperature_max": 43.2}]
+    rate = {"rate": 1.0, "current": 5.0, "heat": {"ambient": 300.15, "initial": 300.65},
+            "measured": cells, "measured_capacity": 4.93, "runs": [run]}
+    h = {"record": "r", "model": "DFN", "thermal": "lumped", "heat_transfer": 10.0,
+         "temperature_dependence": True,
+         "rule": {"capacity_share": 0.05, "voltage_limit": 0.08}, "rates": [rate]}
+    before = {"rates": [{"rate": 1.0, "runs": [dict(run, rms=0.074, works=True)]}]}
+    text = "\n".join(R.heat_lines(h, before))
+    assert "temperature dependence of the measured electrolyte" in text
+    assert "| the published set | 4.990 | +1.0 | 85 | +50 | 74 | no |" in text

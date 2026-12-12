@@ -10304,6 +10304,17 @@ would discard the typed fields and the global kernel that are the method's own.
   fail at 1C by a few tenths of a millivolt. The close fit without heat at 1.5C came from a
   model that was too cold. The shift of the open-circuit voltage and the particle diffusion
   coefficient break the cell as before.
+  *The temperature dependence of the measured electrolyte in the program's curves, 12 December
+  2026* (`--stage temperature`, 26 tests in `tests/test_cellmodel_measured.py`). With heat the
+  three curves of the program that had no temperature dependence (BT9, BT10, BT11) were
+  multiplied by the ratio of the measured electrolyte at the cell's temperature to the one at
+  298.15 K; the curves are unchanged at 298.15 K. Expected before the run: the program's
+  electrolyte behaves like the measured one, failing at 1C and 1.5C within 10 mV of it, and no
+  change at C/10. It fails at C/2 (81 mV), 1C (96 mV) and 1.5C (117 mV), against 77, 76 and
+  71 mV without the dependence, which is 16 and 21 mV above the measured electrolyte at 1C and
+  1.5C, so the verdicts were expected and the size was not. The Bruggeman exponent added to it
+  fails at 1C and 1.5C. The comparison without the dependence was too favourable to the
+  program. The dependence is borrowed from the measurement and not predicted.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

@@ -80,6 +80,9 @@ What is measured
   judged by a rule that was fixed before the first run.
 * The same comparison with heat (``--stage heat``): the full model with a lumped thermal model,
   in air at the temperature of the chamber, the cell starting at its measured temperature.
+* The same with the temperature dependence of the measured electrolyte added to the curves of the
+  program (``--stage temperature``): each curve is multiplied by the ratio of the measured
+  function at the temperature of the cell to the measured function at 298.15 K.
 
 Usage
 -----
@@ -91,6 +94,8 @@ Usage
     python benchmarks/run_cellmodel.py --stage scan      # which input limits the capacity
     python benchmarks/run_cellmodel.py --stage measured  # the cell against measured discharges
     python benchmarks/run_cellmodel.py --stage heat      # the same, with a lumped thermal model
+    python benchmarks/run_cellmodel.py --stage temperature  # with heat, the program's electrolyte
+                                                       # depends on the temperature as measured
     python benchmarks/run_cellmodel.py --report
 """
 from __future__ import annotations
@@ -212,7 +217,7 @@ EXHAUSTED = 1.0
 #: parameters that are not predicted, its tolerance to the two exchange-current densities, which
 #: inputs limit the capacity, the cell against measured discharges, then put the result together
 STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "scan",
-          "measured", "heat",
+          "measured", "heat", "temperature",
           "finish")
 
 
@@ -1916,6 +1921,8 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
         stage_measured(results, force=force)
     if "heat" in stages:
         stage_heat(results, force=force)
+    if "temperature" in stages:
+        stage_temperature(results, force=force)
     if "finish" not in stages:
         return None
 
@@ -2255,6 +2262,14 @@ MEASURED_RATES = (0.1, 0.5, 1.0, 1.5)
 #: decided in advance. The modelled cell is expected to be warmer or colder than the measured one
 #: by at most 10 kelvin: the heat transfer coefficient is not fitted, so this is a check on it and
 #: has no rule.
+#: The temperature stage adds the temperature dependence of the measured electrolyte to the three
+#: curves of the program (the conductivity of the program has it already). Written down before its
+#: first run: with heat the measured electrolyte failed at 1C and 1.5C, and the reason is its
+#: dependence on the temperature, which raises the model voltage of a warm cell further above the
+#: measured one. So the expectation is that the program's electrolyte then behaves like the
+#: measured one: the same verdict as the measured electrolyte (it fails at 1C and 1.5C), the same
+#: voltage difference within 10 mV, and no change at 298 K and at C/10. The ratio is exactly one
+#: at 298.15 K, so the measured stage does not change.
 #: the rule that was fixed before the first run. A parameter set works at this rate when its
 #: capacity is within MEASURED_CAPACITY_SHARE of the mean measured capacity and its voltage
 #: differs from the measured voltage, at equal discharged capacity, by a root mean square of at
@@ -2370,9 +2385,16 @@ def program_electrolyte(results: str = RESULTS) -> dict:
             "salt_diffusion": d_ideal * np.array(gamma, float)}
 
 
-def concentration_curve(concentration: Sequence[float], values: Sequence[float]):
-    """A cell-model function of the concentration (and the temperature, which it ignores): a
-    monotone curve through the points, constant outside them."""
+def concentration_curve(concentration: Sequence[float], values: Sequence[float],
+                        measured=None, reference: float = ROOM):
+    """A cell-model function of the concentration and the temperature: a monotone curve through
+    the points, constant outside them.
+
+    Without `measured` the curve ignores the temperature. With `measured`, a cell-model function
+    of the concentration and the temperature (an electrolyte function of the measured set), the
+    curve is multiplied by the ratio of `measured` at the temperature of the cell to `measured`
+    at `reference` kelvin, both read at the concentration of the curve, so the curve is
+    unchanged at `reference` and has the temperature dependence of the measurement elsewhere."""
     import pybamm
 
     x = np.asarray(concentration, float)
@@ -2380,17 +2402,24 @@ def concentration_curve(concentration: Sequence[float], values: Sequence[float])
 
     def function(c_e, T):
         c = pybamm.minimum(pybamm.maximum(c_e, float(x[0])), float(x[-1]))
-        return pybamm.Interpolant(x, y, c, name="simulated", interpolator="pchip")
+        curve = pybamm.Interpolant(x, y, c, name="simulated", interpolator="pchip")
+        if measured is None:
+            return curve
+        return curve * measured(c, T) / measured(c, pybamm.Scalar(float(reference)))
     return function
 
 
-def program_inputs(p, four, results: str = RESULTS) -> List[Tuple[str, str, dict]]:
+def program_inputs(p, four, results: str = RESULTS,
+                   temperature_dependence: bool = False) -> List[Tuple[str, str, dict]]:
     """The inputs that this program predicts, as replacements for the published set `p`.
 
     Returns (label, entry, overrides) in the order in which they are added up: the four of the
     electrolyte, then the Bruggeman exponent, the shift of the open-circuit voltage and the
     diffusion coefficient in the particles, the last three as the parameter set holds them
-    (``parameters.json``, written by the channels stage)."""
+    (``parameters.json``, written by the channels stage). With `temperature_dependence` the
+    three curves of the simulated boxes (salt diffusion, thermodynamic factor, transference
+    number) get the temperature dependence of the measured electrolyte `four`; the conductivity
+    has it already, because it is the measured function times a factor."""
     from cmfqsar.interfaces import CellParameter
 
     electrolyte = program_electrolyte(results)
@@ -2402,15 +2431,19 @@ def program_inputs(p, four, results: str = RESULTS) -> List[Tuple[str, str, dict
     scale = CellParameter(name="x", value=1.0, kind="scale")
     move = CellParameter(name="x", value=0.0, kind="shift")
     ocp = "Positive electrode OCP [V]"
+
+    def dep(name):
+        return four[name] if temperature_dependence else None
     return [
         ("conductivity of the electrolyte, BT5", "electrolyte",
          {CONDUCTIVITY: scale.apply(four[CONDUCTIVITY], factor)}),
         ("salt diffusion coefficient, BT9", "electrolyte",
-         {DIFFUSIVITY: concentration_curve(c, electrolyte["salt_diffusion"])}),
+         {DIFFUSIVITY: concentration_curve(c, electrolyte["salt_diffusion"], dep(DIFFUSIVITY))}),
         ("thermodynamic factor, BT11", "electrolyte",
-         {THERMODYNAMIC: concentration_curve(c, electrolyte["thermodynamic_factor"])}),
+         {THERMODYNAMIC: concentration_curve(c, electrolyte["thermodynamic_factor"],
+                                            dep(THERMODYNAMIC))}),
         ("cation transference number, BT10", "electrolyte",
-         {TRANSFERENCE: concentration_curve(c, electrolyte["transference"])}),
+         {TRANSFERENCE: concentration_curve(c, electrolyte["transference"], dep(TRANSFERENCE))}),
         ("Bruggeman exponent, positive electrode, MS9", "tortuosity",
          {"Positive electrode Bruggeman coefficient (electrolyte)": float(
              stored["Positive electrode Bruggeman coefficient (electrolyte)"]["value"])}),
@@ -2662,7 +2695,7 @@ def heat_of(measured: Sequence[dict]) -> dict:
             "initial": float(np.mean([m["cell_temperature_start"] for m in measured])) + 273.15}
 
 
-def stage_heat(results: str, force: bool = False) -> None:
+def stage_heat(results: str, force: bool = False, dependence: bool = False) -> None:
     """The comparison of the measured stage again, with a lumped thermal model.
 
     Everything is as in the measured stage (the same 13 sets, the same four rates, the same rule)
@@ -2675,7 +2708,7 @@ def stage_heat(results: str, force: bool = False) -> None:
     """
     from cmfqsar import cellmodel as CM
 
-    path = heat_path(results)
+    path = temperature_path(results) if dependence else heat_path(results)
     if os.path.isfile(path) and not force:
         log("the comparison with heat is there already")
         return
@@ -2685,7 +2718,7 @@ def stage_heat(results: str, force: bool = False) -> None:
         return
     p = CM.published_parameters(BASE)
     four = CM.measured_electrolyte()
-    inputs = program_inputs(p, four, results)
+    inputs = program_inputs(p, four, results, dependence)
     rates = []
     for rate in MEASURED_RATES:
         measured = measured_discharges(current=MEASURED_CURRENT * rate)
@@ -2700,12 +2733,32 @@ def stage_heat(results: str, force: bool = False) -> None:
                                                           for m in measured])),
                       "runs": runs})
     entry = {"record": MEASURED_RECORD, "model": STRESS_MODEL, "thermal": "lumped",
+             "temperature_dependence": bool(dependence),
              "heat_transfer": float(p["Total heat transfer coefficient [W.m-2.K-1]"]),
              "rule": {"capacity_share": MEASURED_CAPACITY_SHARE,
                       "voltage_limit": MEASURED_VOLTAGE_LIMIT},
              "rates": rates}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(entry, fh, indent=1)
+
+
+def temperature_path(results: str) -> str:
+    return os.path.join(results, "temperature.json")
+
+
+def stage_temperature(results: str, force: bool = False) -> None:
+    """The heat stage again, with the temperature dependence of the measured electrolyte added to
+    the three curves of the program that have none (see `program_inputs`)."""
+    stage_heat(results, force=force, dependence=True)
+
+
+def read_temperature(results: str) -> Optional[dict]:
+    """What the temperature stage wrote, or None when it has not been run."""
+    path = temperature_path(results)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def read_heat(results: str) -> Optional[dict]:
@@ -2719,7 +2772,45 @@ def read_heat(results: str) -> Optional[dict]:
 
 def heat_lines(h: dict, isothermal: Optional[dict] = None) -> List[str]:
     """The section of the table on the same comparison with heat. `isothermal` is what the
-    measured stage wrote: when it is given, the voltage difference without heat is shown too."""
+    measured stage wrote: when it is given, the voltage difference without heat is shown too. For
+    the result of the temperature stage it is what the heat stage wrote, and the column compares
+    with the curves that have no temperature dependence."""
+    dependent = bool(h.get("temperature_dependence"))
+    if dependent:
+        out = ["### The same comparison with heat and the temperature dependence of the "
+               "measured electrolyte in the program's curves", ""]
+        out.append(
+            "The comparison with heat was run again. The three curves of the program that do not "
+            "depend on the temperature (salt diffusion coefficient, thermodynamic factor and "
+            "transference number) are multiplied by the ratio of the measured electrolyte at the "
+            "temperature of the cell to the measured electrolyte at 298.15 K. The curves are "
+            "unchanged at 298.15 K. The conductivity of the program has this dependence already. "
+            "The temperature dependence is borrowed from the measurement: the simulated boxes are "
+            "at one temperature. Everything else is as in the comparison with heat.")
+        out.append("")
+        cold = {}
+        if isothermal:
+            for r in isothermal["rates"]:
+                cold[r["rate"]] = {q["label"]: q for q in r["runs"]}
+        for r in h["rates"]:
+            out.append(f"#### With heat and the temperature dependence at {rate_name(r['rate'])}")
+            out.append("")
+            out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, "
+                       "% | Voltage difference, root mean square, mV | Voltage difference, "
+                       "mean, mV | Voltage difference without the dependence, root mean "
+                       "square, mV | Works by the rule |")
+            out.append("|---|---:|---:|---:|---:|---:|---|")
+            for q in r["runs"]:
+                rms = "none" if not np.isfinite(q["rms"]) else f"{1000 * q['rms']:.0f}"
+                mean = "none" if not np.isfinite(q["mean"]) else f"{1000 * q['mean']:+.0f}"
+                share = "none" if not np.isfinite(q["share"]) else f"{100 * q['share']:+.1f}"
+                other = cold.get(r["rate"], {}).get(q["label"])
+                plain = ("none" if other is None or not np.isfinite(other["rms"])
+                         else f"{1000 * other['rms']:.0f}")
+                out.append(f"| {q['label']} | {_n(q['capacity'], 3)} | {share} | {rms} | "
+                           f"{mean} | {plain} | {'yes' if q['works'] else 'no'} |")
+            out.append("")
+        return out
     out = ["### The same comparison with heat", ""]
     out.append(
         "The comparison above was run again with a lumped thermal model: the whole cell has one "
@@ -3082,6 +3173,9 @@ def report(results: str = RESULTS) -> str:
     heated = read_heat(results)
     if heated:
         lines.extend(heat_lines(heated, measured))
+    dependent = read_temperature(results)
+    if dependent:
+        lines.extend(heat_lines(dependent, heated))
     w("## What the gate asked, and what came out")
     w("")
     failed = [n for n, p in params.items()
