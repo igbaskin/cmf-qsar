@@ -10315,6 +10315,15 @@ would discard the typed fields and the global kernel that are the method's own.
   1.5C, so the verdicts were expected and the size was not. The Bruggeman exponent added to it
   fails at 1C and 1.5C. The comparison without the dependence was too favourable to the
   program. The dependence is borrowed from the measurement and not predicted.
+  *The measured curve of the open-circuit voltage in place of the BT3 shift, 13 December 2026*
+  (`--stage voltage`, 28 tests in `tests/test_cellmodel_measured.py`). The measured curve is the
+  one of the published set (half-cell measurements of its authors); the record of the discharges
+  has none. Expected before the run: the published set and the program's electrolyte with the
+  Bruggeman exponent keep working at all four rates, with and without heat, and the set with every
+  input but the voltage still fails, with a capacity between 0.5 and 0.7 A.h. Result: both
+  expectations held. Every input but the voltage gives 0.611 A.h at every rate (-87.6 to
+  -87.8 %), the capacity of the BT7 diffusion coefficient alone, up from 0.453 A.h with the shift.
+  The diffusion coefficient in the particles is the one input that still breaks the cell.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

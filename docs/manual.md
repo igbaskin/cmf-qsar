@@ -20773,6 +20773,47 @@ C/10.
 measurement of the same electrolyte could give a different one. The heat transfer coefficient
 is not fitted, and the modelled cell is 2 to 5 kelvin colder than the real one.
 
+#### The measured curve of the open-circuit voltage in place of the shift
+
+The program's channel for the open-circuit voltage of the positive electrode (item BT3) gives
+a shift of +0.28 V on the published curve, and every set that holds the shift fails. This
+stage (`--stage voltage`) replaces the shift by the measured curve. The measured curve is the
+curve of the published set: its authors measured the open-circuit voltage of each electrode in
+half cells with the galvanostatic intermittent titration technique. The record of the
+discharges holds no half-cell data, so the curve is read from the parameter set. A set with the
+measured curve is therefore the published set with the other inputs of the program on it. Each
+rate is run at 298 K and with the heat of the heat stage. The curves of the program have no
+temperature dependence here, as in the heat stage. The rule is the same as before.
+
+**What was written down before the run.** The published set, and the program's electrolyte with
+the Bruggeman exponent, keep working at all four rates with and without heat. The set with every
+input of the program except the voltage still fails at every rate, because the diffusion
+coefficient in the particles (BT7) alone gave 0.611 A.h, 88 % below the measured capacity. Its
+capacity was expected to rise from 0.453 A.h (all inputs, with the shift) to between 0.5 and
+0.7 A.h, and to stay far outside the rule.
+
+| Parameter set | Capacity, A.h, at 1C | Voltage difference, root mean square, mV, at 298 K, at C/10 / C/2 / 1C / 1.5C | Voltage difference, root mean square, mV, with heat, at C/10 / C/2 / 1C / 1.5C | Works by the rule |
+|---|---:|---|---|---|
+| the published set, with the measured curve | 4.991 | 70 / 68 / 51 / 32 | 71 / 76 / 74 / 68 | yes at all four rates |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 4.987 | 70 / 64 / 38 / 28 | 71 / 73 / 66 / 50 | yes at all four rates |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage | 0.611 | 428 / 414 / 390 / 372 | 427 / 407 / 376 / 352 | no at any rate |
+| for comparison: every input, with the shift (BT3) | 0.453 | no curve | no curve | no at any rate |
+
+* **The expectation held.** The set with every input but the voltage gives 0.611 A.h at every
+  rate, equal to the diffusion coefficient alone, which is 88 % (87.6 to 87.8 %) below the
+  measured capacity. It rose from 0.453 A.h to 0.611 A.h and is still far outside the rule.
+* **The shift was one of two inputs that break the cell, and the other remains.** With the
+  measured curve, the electrolyte inputs and the Bruggeman exponent pass as before. The
+  diffusion coefficient in the particles (BT7) is now the only input that stops the cell from
+  working. The control row with the shift gives the same capacity as in the measured stage.
+* **The cell is not repaired by the measured curve alone.** The voltage difference of the
+  published set (51 mV at 1C, 74 mV with heat) is that of the measured curve, so the offset of
+  the model above the cell remains.
+
+**Limits.** The measured curve is not a result of this program: it is the curve of the published
+set, which was fitted to this cell type. The stage shows what is left when the voltage channel
+is not used. It does not show that the channel could be made to work.
+
 #### The measured activation energies of charge transfer
 
 Plan item BT12 collects the measured activation energies from the literature
@@ -21020,7 +21061,7 @@ python benchmarks/run_charge_transfer.py --stage binding      # the binding ener
 python benchmarks/run_charge_transfer.py --stage regression   # the regression, seconds
 ```
 
-The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `temperature`, `finish` -- and each stage
+The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `temperature`, `voltage`, `finish` -- and each stage
 writes its own file, so a run that stops is continued and not repeated. One parameter is drawn
 with `--stage sample --parameter NAME`.
 

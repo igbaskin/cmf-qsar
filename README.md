@@ -4156,6 +4156,11 @@ cell:
   failed at 1C and 1.5C. The program's electrolyte then fails too, at C/2, 1C and 1.5C (81, 96
   and 117 mV, against 77, 76 and 71 mV without the dependence). The earlier pass was too
   favourable. The dependence is borrowed from the measurement and not predicted.
+- The shift of the open-circuit voltage of BT3 was then replaced by the measured curve (the
+  curve of the published set, `--stage voltage`). The published set and the program's electrolyte
+  with the Bruggeman exponent still pass at all four rates. The set with every input but the
+  voltage still fails at every rate (0.611 A.h, 88 % below the measured capacity), because
+  the diffusion coefficient in the particles of BT7 breaks the cell alone.
 - The measured activation energies were then collected from the literature
   (`examples/charge_transfer/`, 162 values from 34 studies, each with its paper and the place
   in it; `benchmarks/run_charge_transfer.py`). All of them were read in the paper that

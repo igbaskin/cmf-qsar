@@ -533,6 +533,82 @@ The comparison with heat was run again. The three curves of the program that do 
 | and the shift of the open-circuit voltage (BT3) | 3.348 | -32.0 | 121 | +59 | 103 | no |
 | and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | none | none | no |
 
+### The measured curve of the open-circuit voltage in place of the shift
+
+The program's shift of the open-circuit voltage of the positive electrode (item BT3) is replaced by the measured curve: the curve of the published set, which its authors measured in half cells. The record of the discharges holds no half-cell data. The same rule applies as before. Each rate is run at 298 K without heat and with the heat of the heat stage. The last row of each table keeps the shift, for comparison.
+
+#### At C/10, at 298 K
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 5.134 | +2.7 | 70 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 5.134 | +2.7 | 70 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.8 | 428 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.9 | none | no |
+
+#### At C/10, with heat
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 5.134 | +2.7 | 71 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 5.134 | +2.7 | 71 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.8 | 427 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.9 | none | no |
+
+#### At C/2, at 298 K
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 5.069 | +2.9 | 68 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 5.068 | +2.9 | 64 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 414 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
+
+#### At C/2, with heat
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 5.072 | +3.0 | 76 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 5.071 | +3.0 | 73 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 407 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
+
+#### At 1C, at 298 K
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 4.991 | +1.2 | 51 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 4.987 | +1.1 | 38 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 390 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
+
+#### At 1C, with heat
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 5.002 | +1.4 | 74 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 5.000 | +1.4 | 66 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 376 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
+
+#### At 1.5C, at 298 K
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 4.905 | -0.4 | 32 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 4.883 | -0.9 | 28 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 372 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
+
+#### At 1.5C, with heat
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set, with the measured curve of the open-circuit voltage | 4.929 | +0.1 | 68 | yes |
+| the program's electrolyte and Bruggeman exponent, with the measured curve | 4.920 | -0.1 | 50 | yes |
+| and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 352 | no |
+| for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
+
 ## What the gate asked, and what came out
 
 **The first part is not met.** The interval holds the published curve for 4 of 5 parameters, and the gate asks for every parameter whose deviation means what it says. It fails for Positive electrode Bruggeman coefficient (electrolyte), whose deviation is calibrated (z rms 1.04). The interval misses by 6.43e-04 A.h, because the structures this channel was fitted on are more tortuous than the exponent of 1.5 the authors of the cell fitted; the channel says so itself, since its structures are generated and it is marked as outside what the model was fitted on.

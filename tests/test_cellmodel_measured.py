@@ -59,7 +59,8 @@ def test_the_four_rates_are_c_over_10_c_over_2_1c_and_1_5c_and_the_one_hour_rate
 def test_the_stage_comes_after_the_scan_and_before_the_end():
     stages = list(R.STAGES)
     assert stages.index("scan") < stages.index("measured") < stages.index("heat")
-    assert stages.index("heat") < stages.index("temperature") < stages.index("finish")
+    assert stages.index("heat") < stages.index("temperature") < stages.index("voltage")
+    assert stages.index("voltage") < stages.index("finish")
 
 
 def test_the_discharge_at_the_one_hour_rate_is_found_and_the_slower_one_is_left_out(tmp_path):
@@ -297,3 +298,20 @@ def test_the_table_of_the_temperature_stage_names_the_dependence():
     text = "\n".join(R.heat_lines(h, before))
     assert "temperature dependence of the measured electrolyte" in text
     assert "| the published set | 4.990 | +1.0 | 85 | +50 | 74 | no |" in text
+
+
+def test_the_voltage_stage_leaves_out_the_shift_and_keeps_it_in_the_last_row():
+    inputs = [("conductivity", "electrolyte", {"a": 1}), ("exponent", "tortuosity", {"b": 2}),
+              ("shift", "voltage", {"c": 3}), ("particles", "particles", {"d": 4})]
+    sets = R.voltage_sets(inputs)
+    assert [list(o) for _, o in sets] == [[], ["a", "b"], ["a", "b", "d"], ["a", "b", "c", "d"]]
+    assert "measured curve" in sets[2][0] and "shift" in sets[3][0]
+
+
+def test_the_voltage_table_has_one_table_per_rate_and_condition():
+    run = {"label": "every input but the voltage", "capacity": 0.61, "share": -0.88,
+           "rms": float("nan"), "works": False}
+    v = {"rates": [{"rate": r, "isothermal": [run], "heat": [run]} for r in (0.1, 1.5)]}
+    text = "\n".join(R.voltage_lines(v))
+    assert "#### At C/10, at 298 K" in text and "#### At 1.5C, with heat" in text
+    assert text.count("| every input but the voltage | 0.610 | -88.0 | none | no |") == 4

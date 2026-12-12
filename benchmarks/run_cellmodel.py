@@ -83,6 +83,8 @@ What is measured
 * The same with the temperature dependence of the measured electrolyte added to the curves of the
   program (``--stage temperature``): each curve is multiplied by the ratio of the measured
   function at the temperature of the cell to the measured function at 298.15 K.
+* The same with the program's shift of the open-circuit voltage replaced by the measured curve
+  (``--stage voltage``), at 298 K and with heat.
 
 Usage
 -----
@@ -96,6 +98,7 @@ Usage
     python benchmarks/run_cellmodel.py --stage heat      # the same, with a lumped thermal model
     python benchmarks/run_cellmodel.py --stage temperature  # with heat, the program's electrolyte
                                                        # depends on the temperature as measured
+    python benchmarks/run_cellmodel.py --stage voltage   # the measured open-circuit curve, not the shift
     python benchmarks/run_cellmodel.py --report
 """
 from __future__ import annotations
@@ -217,7 +220,7 @@ EXHAUSTED = 1.0
 #: parameters that are not predicted, its tolerance to the two exchange-current densities, which
 #: inputs limit the capacity, the cell against measured discharges, then put the result together
 STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "scan",
-          "measured", "heat", "temperature",
+          "measured", "heat", "temperature", "voltage",
           "finish")
 
 
@@ -1923,6 +1926,8 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
         stage_heat(results, force=force)
     if "temperature" in stages:
         stage_temperature(results, force=force)
+    if "voltage" in stages:
+        stage_voltage(results, force=force)
     if "finish" not in stages:
         return None
 
@@ -2742,6 +2747,127 @@ def stage_heat(results: str, force: bool = False, dependence: bool = False) -> N
         json.dump(entry, fh, indent=1)
 
 
+#: The voltage stage replaces the shift of the open-circuit voltage of the positive electrode (item
+#: BT3, +0.28 V on the published curve) by the measured curve. The measured curve is the one in the
+#: published set: its authors measured the open-circuit voltage of each electrode in half cells with
+#: the galvanostatic intermittent titration technique. The record of the discharges holds no
+#: half-cell data, so the curve is taken from the parameter set. Written down before the first run:
+#: the published set and the program's electrolyte with the Bruggeman exponent keep working at all
+#: four rates, with and without heat, as they did. The cell with every input of the program except
+#: the voltage still fails at every rate, because the diffusion coefficient in the particles (BT7)
+#: alone gave 0.611 A.h, 88 % below the measured capacity. So the capacity of all inputs is expected
+#: to rise from 0.453 A.h to a value near 0.61 A.h (0.5 to 0.7 A.h) and to stay far outside the
+#: rule. The row with the shift is run again as a control and has to equal the row of the measured
+#: stage.
+VOLTAGE_CAPACITY_RANGE = (0.5, 0.7)
+
+
+def voltage_path(results: str) -> str:
+    return os.path.join(results, "voltage.json")
+
+
+def voltage_sets(inputs) -> List[Tuple[str, dict]]:
+    """The four sets of the voltage stage, as (label, overrides) on the published set: the
+    published set itself, which holds the measured curve; the program's electrolyte with the
+    Bruggeman exponent; with the diffusion coefficient in the particles added, which is every
+    input of the program except the voltage; and, for comparison, every input with the shift."""
+    plain: Dict[str, object] = {}
+    for _, group, overrides in inputs:
+        if group in ("electrolyte", "tortuosity"):
+            plain.update(overrides)
+    every_but_voltage = dict(plain)
+    shifted = dict(plain)
+    for _, group, overrides in inputs:
+        if group == "particles":
+            every_but_voltage.update(overrides)
+            shifted.update(overrides)
+        if group == "voltage":
+            shifted.update(overrides)
+    return [("the published set, with the measured curve of the open-circuit voltage", {}),
+            ("the program's electrolyte and Bruggeman exponent, with the measured curve", plain),
+            ("and the diffusion coefficient in the particles (BT7): every input but the "
+             "voltage, with the measured curve", every_but_voltage),
+            ("for comparison: every input, with the shift of the open-circuit voltage (BT3)",
+             shifted)]
+
+
+def stage_voltage(results: str, force: bool = False) -> None:
+    """The sets of `voltage_sets`, judged by the rule of the measured stage at the four rates,
+    at 298 K and with the heat of the heat stage (the program's curves without the temperature
+    dependence, as in the heat stage)."""
+    from cmfqsar import cellmodel as CM
+
+    path = voltage_path(results)
+    if os.path.isfile(path) and not force:
+        log("the comparison with the measured open-circuit curve is there already")
+        return
+    if not all(os.path.isfile(os.path.join(MEASURED_FOLDER, f)) for f in MEASURED_FILES):
+        log(f"the measured discharges are not in {MEASURED_FOLDER}: download {MEASURED_RECORD} "
+            "to run the voltage stage")
+        return
+    p = CM.published_parameters(BASE)
+    four = CM.measured_electrolyte()
+    sets = voltage_sets(program_inputs(p, four, results))
+    rates = []
+    for rate in MEASURED_RATES:
+        measured = measured_discharges(current=MEASURED_CURRENT * rate)
+        entry = {"rate": rate, "current": MEASURED_CURRENT * rate,
+                 "measured_capacity": float(np.mean([m["capacity"][-1] for m in measured]))}
+        for condition, heat in (("isothermal", None), ("heat", heat_of(measured))):
+            runs = []
+            for label, overrides in sets:
+                capacity, voltage, ended = solve_discharge(p, overrides, rate, heat=heat)
+                record = judge_discharge(capacity, voltage, measured)
+                record.update({"label": label, "inputs": list(overrides), "ended": ended})
+                runs.append(record)
+                log(f"  {rate_name(rate)}, {condition}: {label}: {record['capacity']:.3f} A.h "
+                    f"({100 * record['share']:+.1f} %), rms {1000 * record['rms']:.0f} mV, "
+                    f"{'works' if record['works'] else 'does not work'}")
+            entry[condition] = runs
+        rates.append(entry)
+    out = {"record": MEASURED_RECORD, "model": STRESS_MODEL,
+           "rule": {"capacity_share": MEASURED_CAPACITY_SHARE,
+                    "voltage_limit": MEASURED_VOLTAGE_LIMIT},
+           "expected_capacity_range": list(VOLTAGE_CAPACITY_RANGE), "rates": rates}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+
+
+def read_voltage(results: str) -> Optional[dict]:
+    """What the voltage stage wrote, or None when it has not been run."""
+    path = voltage_path(results)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def voltage_lines(v: dict) -> List[str]:
+    """The section of the table on the measured open-circuit curve."""
+    out = ["### The measured curve of the open-circuit voltage in place of the shift", ""]
+    out.append(
+        "The program's shift of the open-circuit voltage of the positive electrode (item BT3) "
+        "is replaced by the measured curve: the curve of the published set, which its authors "
+        "measured in half cells. The record of the discharges holds no half-cell data. The same "
+        "rule applies as before. Each rate is run at 298 K without heat and with the heat of "
+        "the heat stage. The last row of each table keeps the shift, for comparison.")
+    out.append("")
+    for r in v["rates"]:
+        for condition, title in (("isothermal", "at 298 K"), ("heat", "with heat")):
+            out.append(f"#### At {rate_name(r['rate'])}, {title}")
+            out.append("")
+            out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, "
+                       "% | Voltage difference, root mean square, mV | Works by the rule |")
+            out.append("|---|---:|---:|---:|---|")
+            for q in r[condition]:
+                rms = "none" if not np.isfinite(q["rms"]) else f"{1000 * q['rms']:.0f}"
+                share = "none" if not np.isfinite(q["share"]) else f"{100 * q['share']:+.1f}"
+                out.append(f"| {q['label']} | {_n(q['capacity'], 3)} | {share} | {rms} | "
+                           f"{'yes' if q['works'] else 'no'} |")
+            out.append("")
+    return out
+
+
 def temperature_path(results: str) -> str:
     return os.path.join(results, "temperature.json")
 
@@ -3176,6 +3302,9 @@ def report(results: str = RESULTS) -> str:
     dependent = read_temperature(results)
     if dependent:
         lines.extend(heat_lines(dependent, heated))
+    curve = read_voltage(results)
+    if curve:
+        lines.extend(voltage_lines(curve))
     w("## What the gate asked, and what came out")
     w("")
     failed = [n for n, p in params.items()
