@@ -1,0 +1,878 @@
+{
+ "cases": [
+  {
+   "case": "dimethyl_beta, 43 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 43,
+   "mae": {
+    "linear": 0.454643286247597,
+    "Gaussian, width searched": 0.4267664191883689,
+    "mixed": 0.4247028610887533,
+    "arc-cosine": 0.4251269048415541,
+    "nearest neighbour": 0.5038170542635659,
+    "k nearest neighbours": 0.5207156330749354,
+    "counts": 0.46043877274825146,
+    "counts, mixed": 0.4627406427117918,
+    "the layer of the highest evidence": 0.42723669771534817
+   },
+   "q2": {
+    "linear": 0.34256074814048926,
+    "Gaussian, width searched": 0.3891757516335112,
+    "mixed": 0.386807973099285,
+    "arc-cosine": 0.3799570317387293,
+    "nearest neighbour": -0.03303936762519336,
+    "k nearest neighbours": -0.011341842333485674,
+    "counts": 0.32821378884990343,
+    "counts, mixed": 0.23920705932402211,
+    "the layer of the highest evidence": 0.39014155365507946
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 25,
+    "mixed": 5,
+    "arc-cosine": 0
+   }
+  },
+  {
+   "case": "methyl_beta, 77 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 77,
+   "mae": {
+    "linear": 0.41152554225265214,
+    "Gaussian, width searched": 0.3728887398191669,
+    "mixed": 0.35913742276747423,
+    "arc-cosine": 0.3793484875479576,
+    "nearest neighbour": 0.41985757575757576,
+    "k nearest neighbours": 0.45481129870129866,
+    "counts": 0.47593672154084604,
+    "counts, mixed": 0.36999333425372977,
+    "the layer of the highest evidence": 0.3728887398191669
+   },
+   "q2": {
+    "linear": 0.48954010789346736,
+    "Gaussian, width searched": 0.5859967670589867,
+    "mixed": 0.5776588310782609,
+    "arc-cosine": 0.5390339235609151,
+    "nearest neighbour": 0.3133825581262449,
+    "k nearest neighbours": 0.30326559057213764,
+    "counts": 0.3656278565380659,
+    "counts, mixed": 0.59205548646071,
+    "the layer of the highest evidence": 0.5859967670589867
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 30,
+    "mixed": 0,
+    "arc-cosine": 0
+   }
+  },
+  {
+   "case": "sbe_beta, 135 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 135,
+   "mae": {
+    "linear": 0.5295080822145587,
+    "Gaussian, width searched": 0.5272180949443301,
+    "mixed": 0.5107299021364031,
+    "arc-cosine": 0.512077961473223,
+    "nearest neighbour": 0.7134111111111112,
+    "k nearest neighbours": 0.5624290781893004,
+    "counts": 0.5683899170957234,
+    "counts, mixed": 0.5566505226200229,
+    "the layer of the highest evidence": 0.5283868879131294
+   },
+   "q2": {
+    "linear": 0.37561959971425535,
+    "Gaussian, width searched": 0.3662499081909714,
+    "mixed": 0.40663749088412554,
+    "arc-cosine": 0.4117520802657566,
+    "nearest neighbour": -0.16197346471046506,
+    "k nearest neighbours": 0.2957017552889804,
+    "counts": 0.28870450942929576,
+    "counts, mixed": 0.29993171924735595,
+    "the layer of the highest evidence": 0.3686445938728671
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 19,
+    "mixed": 11,
+    "arc-cosine": 0
+   }
+  },
+  {
+   "case": "hp_beta, 135 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 135,
+   "mae": {
+    "linear": 0.40827851989663366,
+    "Gaussian, width searched": 0.4028915862910382,
+    "mixed": 0.39668848489739583,
+    "arc-cosine": 0.39381784713690626,
+    "nearest neighbour": 0.5041145679012345,
+    "k nearest neighbours": 0.45538982716049387,
+    "counts": 0.48168783119291564,
+    "counts, mixed": 0.4093627392042754,
+    "the layer of the highest evidence": 0.40082953964771256
+   },
+   "q2": {
+    "linear": 0.5425113767906299,
+    "Gaussian, width searched": 0.5424632303057263,
+    "mixed": 0.5538791749942643,
+    "arc-cosine": 0.5626763283033204,
+    "nearest neighbour": 0.19385946085231462,
+    "k nearest neighbours": 0.3697444861438677,
+    "counts": 0.3782851679058925,
+    "counts, mixed": 0.4375178848772406,
+    "the layer of the highest evidence": 0.5450331706575381
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 9,
+    "mixed": 20,
+    "arc-cosine": 1
+   }
+  },
+  {
+   "case": "gamma, 292 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 292,
+   "mae": {
+    "linear": 0.48567132488027925,
+    "Gaussian, width searched": 0.46437168534941053,
+    "mixed": 0.45980284262681753,
+    "arc-cosine": 0.46639314588675224,
+    "nearest neighbour": 0.510668607305936,
+    "k nearest neighbours": 0.5115996727549468,
+    "counts": 0.5389466052320798,
+    "counts, mixed": 0.5072600508333132,
+    "the layer of the highest evidence": 0.46516906586867773
+   },
+   "q2": {
+    "linear": 0.47708284811570295,
+    "Gaussian, width searched": 0.514839128957878,
+    "mixed": 0.52566910372431,
+    "arc-cosine": 0.509915490773552,
+    "nearest neighbour": 0.3020978513435446,
+    "k nearest neighbours": 0.4279077633784169,
+    "counts": 0.3562553817497283,
+    "counts, mixed": 0.4193353766390415,
+    "the layer of the highest evidence": 0.5163661289277305
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 17,
+    "mixed": 13,
+    "arc-cosine": 0
+   }
+  },
+  {
+   "case": "alpha, 827 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 827,
+   "mae": {
+    "linear": 0.5366714319527962,
+    "Gaussian, width searched": 0.4368194928207006,
+    "mixed": 0.4524484144876218,
+    "arc-cosine": 0.45486846635043965,
+    "nearest neighbour": 0.5074434502216848,
+    "k nearest neighbours": 0.4785037713287653,
+    "counts": 0.5789797262712296,
+    "counts, mixed": 0.48490125274770773,
+    "the layer of the highest evidence": 0.4368194928207006
+   },
+   "q2": {
+    "linear": 0.30265504045452996,
+    "Gaussian, width searched": 0.492970709575791,
+    "mixed": 0.46021542399857096,
+    "arc-cosine": 0.4484327045785645,
+    "nearest neighbour": 0.20168745062985613,
+    "k nearest neighbours": 0.3769325151697174,
+    "counts": 0.19597560715543894,
+    "counts, mixed": 0.39925613298191626,
+    "the layer of the highest evidence": 0.492970709575791
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 30,
+    "mixed": 0,
+    "arc-cosine": 0
+   }
+  },
+  {
+   "case": "beta, 1162 guests",
+   "group": "small sets (43 to 1,162 guests, cross-validation)",
+   "n": 1162,
+   "mae": {
+    "linear": 0.46316877998649986,
+    "Gaussian, width searched": 0.39687832594247263,
+    "mixed": 0.40129616851649114,
+    "arc-cosine": 0.4087887299607749,
+    "nearest neighbour": 0.4725686746987952,
+    "k nearest neighbours": 0.4498308299866131,
+    "counts": 0.5173732393476144,
+    "counts, mixed": 0.44071730084635674,
+    "the layer of the highest evidence": 0.39740299083770697
+   },
+   "q2": {
+    "linear": 0.441090738238469,
+    "Gaussian, width searched": 0.5553365737469492,
+    "mixed": 0.5514913948613991,
+    "arc-cosine": 0.5451547802744916,
+    "nearest neighbour": 0.3071716017821125,
+    "k nearest neighbours": 0.4534383030457083,
+    "counts": 0.31074768805668906,
+    "counts, mixed": 0.45745361663144335,
+    "the layer of the highest evidence": 0.5542746027911328
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 29,
+    "mixed": 1,
+    "arc-cosine": 0
+   }
+  },
+  {
+   "case": "logp_huuskonen, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 0.5450933904033303,
+    "Gaussian, width searched": 0.5287038741233259,
+    "mixed": 0.5297256411657826,
+    "arc-cosine": 0.5234087983990929,
+    "nearest neighbour": 0.8963062330623307,
+    "k nearest neighbours": 0.7901936766034326,
+    "counts": 0.7385574290094844,
+    "counts, mixed": 0.6804146360508084,
+    "the layer of the highest evidence": 0.5339920042427391
+   },
+   "evidence_wins": {
+    "linear": 3,
+    "Gaussian, width searched": 5,
+    "mixed": 2,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 9,
+    "0.5": 1,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "logp_huuskonen, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 0.4805169163884072,
+    "Gaussian, width searched": 0.4364476544088153,
+    "mixed": 0.4363695125688106,
+    "arc-cosine": 0.44004531563436466,
+    "nearest neighbour": 0.7713848238482384,
+    "k nearest neighbours": 0.6758800361336946,
+    "counts": 0.7342327092553155,
+    "counts, mixed": 0.6073384134719536,
+    "the layer of the highest evidence": 0.4360084156557268
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 2,
+    "mixed": 7,
+    "arc-cosine": 1
+   },
+   "width_counts": {
+    "0.25": 1,
+    "0.5": 9,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "logp_sangster_p, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 0.8271139060495574,
+    "Gaussian, width searched": 0.8205856127321073,
+    "mixed": 0.8215517378988391,
+    "arc-cosine": 0.8189647301050601,
+    "nearest neighbour": 1.3428416666666667,
+    "k nearest neighbours": 1.1458240555555554,
+    "counts": 1.015928189003725,
+    "counts, mixed": 0.9824517463452639,
+    "the layer of the highest evidence": 0.8259754508771996
+   },
+   "evidence_wins": {
+    "linear": 8,
+    "Gaussian, width searched": 1,
+    "mixed": 0,
+    "arc-cosine": 1
+   },
+   "width_counts": {
+    "0.25": 9,
+    "0.5": 1,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "logp_sangster_p, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 0.7400601421653238,
+    "Gaussian, width searched": 0.7277100356167864,
+    "mixed": 0.725404507159109,
+    "arc-cosine": 0.7277177678240367,
+    "nearest neighbour": 1.2159499999999999,
+    "k nearest neighbours": 1.055730388888889,
+    "counts": 0.9609961510701959,
+    "counts, mixed": 0.8931101916729532,
+    "the layer of the highest evidence": 0.7270539570420569
+   },
+   "evidence_wins": {
+    "linear": 1,
+    "Gaussian, width searched": 1,
+    "mixed": 8,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 4,
+    "0.5": 6,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "logp_sangster_p, 1000 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 1000,
+   "mae": {
+    "linear": 0.6695077018377015,
+    "Gaussian, width searched": 0.6135914049051117,
+    "mixed": 0.6161739771241563,
+    "arc-cosine": 0.6356850147894324,
+    "nearest neighbour": 1.0247583333333334,
+    "k nearest neighbours": 0.8952739444444444,
+    "counts": 0.9511145205829765,
+    "counts, mixed": 0.8168693941413808,
+    "the layer of the highest evidence": 0.615578847300587
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 3,
+    "mixed": 7,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 0,
+    "0.5": 0,
+    "1": 10,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "solubility_delaney, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 0.7361839629840051,
+    "Gaussian, width searched": 0.7062926484202392,
+    "mixed": 0.7124685809168463,
+    "arc-cosine": 0.7003144504470349,
+    "nearest neighbour": 1.2081340807174885,
+    "k nearest neighbours": 1.10850331838565,
+    "counts": 0.8517581825461498,
+    "counts, mixed": 0.7467315411445725,
+    "the layer of the highest evidence": 0.7244683966721995
+   },
+   "evidence_wins": {
+    "linear": 5,
+    "Gaussian, width searched": 1,
+    "mixed": 4,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 10,
+    "0.5": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "solubility_delaney, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 0.6167266514026272,
+    "Gaussian, width searched": 0.5756187887064411,
+    "mixed": 0.5726273540960973,
+    "arc-cosine": 0.5701098932912713,
+    "nearest neighbour": 1.0300587443946188,
+    "k nearest neighbours": 0.8978547384155456,
+    "counts": 0.8084737137213223,
+    "counts, mixed": 0.6747091981182559,
+    "the layer of the highest evidence": 0.5702764098142666
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 0,
+    "mixed": 5,
+    "arc-cosine": 5
+   },
+   "width_counts": {
+    "0.25": 4,
+    "0.5": 6,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "solubility_aqsoldb_reliable, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 0.7734663640133717,
+    "Gaussian, width searched": 0.74937247711938,
+    "mixed": 0.7550344848720073,
+    "arc-cosine": 0.7403387603152278,
+    "nearest neighbour": 1.2540139178812502,
+    "k nearest neighbours": 1.027946537688585,
+    "counts": 0.884503734715437,
+    "counts, mixed": 0.7830787964617754,
+    "the layer of the highest evidence": 0.7620264133507959
+   },
+   "evidence_wins": {
+    "linear": 7,
+    "Gaussian, width searched": 0,
+    "mixed": 3,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 9,
+    "0.5": 1,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "solubility_aqsoldb_reliable, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 0.7167793399296946,
+    "Gaussian, width searched": 0.6422601486507097,
+    "mixed": 0.6410977609518216,
+    "arc-cosine": 0.6537425542302131,
+    "nearest neighbour": 1.0689318809623,
+    "k nearest neighbours": 0.8836524701380151,
+    "counts": 0.833573033435879,
+    "counts, mixed": 0.6960498651735878,
+    "the layer of the highest evidence": 0.6410977609518216
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 0,
+    "mixed": 10,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 1,
+    "0.5": 8,
+    "1": 1,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "boiling_physprop_train, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 32.825832130491,
+    "Gaussian, width searched": 32.20323047189416,
+    "mixed": 32.28496044910479,
+    "arc-cosine": 32.30622000929901,
+    "nearest neighbour": 55.41979757799671,
+    "k nearest neighbours": 49.38198340311987,
+    "counts": 31.912699916372176,
+    "counts, mixed": 28.99436333910996,
+    "the layer of the highest evidence": 32.573940930947586
+   },
+   "evidence_wins": {
+    "linear": 6,
+    "Gaussian, width searched": 1,
+    "mixed": 3,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 10,
+    "0.5": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "boiling_physprop_train, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 26.31532679848007,
+    "Gaussian, width searched": 24.209806608528485,
+    "mixed": 24.12253695518949,
+    "arc-cosine": 23.871405469903113,
+    "nearest neighbour": 47.64607060755337,
+    "k nearest neighbours": 42.61378107553366,
+    "counts": 30.667468286311436,
+    "counts, mixed": 26.12363961446046,
+    "the layer of the highest evidence": 24.138724914263157
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 2,
+    "mixed": 7,
+    "arc-cosine": 1
+   },
+   "width_counts": {
+    "0.25": 8,
+    "0.5": 2,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "boiling_physprop_train, 1000 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 1000,
+   "mae": {
+    "linear": 21.258382976914767,
+    "Gaussian, width searched": 17.450914284704698,
+    "mixed": 17.311840508780737,
+    "arc-cosine": 17.252417286558984,
+    "nearest neighbour": 39.62597982348112,
+    "k nearest neighbours": 35.97094511083744,
+    "counts": 30.39431677333301,
+    "counts, mixed": 23.741877715590906,
+    "the layer of the highest evidence": 17.292475914516075
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 0,
+    "mixed": 5,
+    "arc-cosine": 5
+   },
+   "width_counts": {
+    "0.25": 4,
+    "0.5": 6,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "boiling_echemportal, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 48.18706667354842,
+    "Gaussian, width searched": 47.34775634370046,
+    "mixed": 47.4005543079337,
+    "arc-cosine": 47.378197616926094,
+    "nearest neighbour": 66.7872533883729,
+    "k nearest neighbours": 55.72075615239077,
+    "counts": 48.27959394427018,
+    "counts, mixed": 42.42516704519589,
+    "the layer of the highest evidence": 47.227962417120125
+   },
+   "evidence_wins": {
+    "linear": 1,
+    "Gaussian, width searched": 4,
+    "mixed": 4,
+    "arc-cosine": 1
+   },
+   "width_counts": {
+    "0.25": 3,
+    "0.5": 4,
+    "1": 3,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "boiling_echemportal, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 44.464697363269075,
+    "Gaussian, width searched": 42.05291821426704,
+    "mixed": 42.33920004995522,
+    "arc-cosine": 43.04153057158461,
+    "nearest neighbour": 62.565105374957,
+    "k nearest neighbours": 51.94350419762642,
+    "counts": 46.661211540390795,
+    "counts, mixed": 38.83911732124201,
+    "the layer of the highest evidence": 42.12483508242012
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 7,
+    "mixed": 3,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 0,
+    "0.5": 1,
+    "1": 9,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "vapour_physprop_train, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 1.2490285752952583,
+    "Gaussian, width searched": 1.224467100062951,
+    "mixed": 1.2317707689491708,
+    "arc-cosine": 1.2269359932916808,
+    "nearest neighbour": 1.8851422376013152,
+    "k nearest neighbours": 1.7717993147399638,
+    "counts": 1.077435733217613,
+    "counts, mixed": 0.9696490200299107,
+    "the layer of the highest evidence": 1.2490285752952583
+   },
+   "evidence_wins": {
+    "linear": 10,
+    "Gaussian, width searched": 0,
+    "mixed": 0,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 10,
+    "0.5": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "vapour_physprop_train, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 1.0571713190838168,
+    "Gaussian, width searched": 0.961553959121654,
+    "mixed": 0.968754459064045,
+    "arc-cosine": 0.9317966824616216,
+    "nearest neighbour": 1.5842446965377273,
+    "k nearest neighbours": 1.4315173838936024,
+    "counts": 1.0338585898520543,
+    "counts, mixed": 0.8681674126370681,
+    "the layer of the highest evidence": 0.9665388432060475
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 3,
+    "mixed": 7,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 9,
+    "0.5": 1,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "vapour_echemportal, 100 labels",
+   "group": "large sets, 100 labels",
+   "n": 100,
+   "mae": {
+    "linear": 2.028547970387341,
+    "Gaussian, width searched": 2.0338343519602766,
+    "mixed": 2.0319055079629624,
+    "arc-cosine": 2.045063969292146,
+    "nearest neighbour": 2.8877887991681077,
+    "k nearest neighbours": 2.4444715058383255,
+    "counts": 1.9945933178300699,
+    "counts, mixed": 1.7737987348715718,
+    "the layer of the highest evidence": 2.028547970387341
+   },
+   "evidence_wins": {
+    "linear": 10,
+    "Gaussian, width searched": 0,
+    "mixed": 0,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 10,
+    "0.5": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "vapour_echemportal, 300 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 300,
+   "mae": {
+    "linear": 1.864265778211789,
+    "Gaussian, width searched": 1.8394569424822613,
+    "mixed": 1.8407675846939902,
+    "arc-cosine": 1.826444981962289,
+    "nearest neighbour": 2.795025720154545,
+    "k nearest neighbours": 2.274124738392302,
+    "counts": 1.9325986088475955,
+    "counts, mixed": 1.6692283847482232,
+    "the layer of the highest evidence": 1.8447442401552665
+   },
+   "evidence_wins": {
+    "linear": 2,
+    "Gaussian, width searched": 7,
+    "mixed": 1,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 9,
+    "0.5": 1,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   }
+  },
+  {
+   "case": "vapour_echemportal, 1000 labels",
+   "group": "large sets, 300 or 1,000 labels",
+   "n": 1000,
+   "mae": {
+    "linear": 1.7255524308387107,
+    "Gaussian, width searched": 1.6769067884557782,
+    "mixed": 1.6813837249139383,
+    "arc-cosine": 1.709153382211764,
+    "nearest neighbour": 2.6177039644369464,
+    "k nearest neighbours": 2.1713124518801177,
+    "counts": 1.8984559623966177,
+    "counts, mixed": 1.5828617671478753,
+    "the layer of the highest evidence": 1.6776888677857846
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 4,
+    "mixed": 6,
+    "arc-cosine": 0
+   },
+   "width_counts": {
+    "0.25": 0,
+    "0.5": 3,
+    "1": 7,
+    "2": 0,
+    "4": 0
+   }
+  }
+ ],
+ "policies": {
+  "all cases": {
+   "cases": 26,
+   "mean_excess_percent": {
+    "always linear (the default)": 7.441209938572097,
+    "always mixed": 0.7595258719912998,
+    "always Gaussian, width searched": 0.8593226326059172,
+    "the layer of the highest evidence": 1.1508021324304023,
+    "arc-cosine": 1.0371450381540714
+   }
+  },
+  "small sets (43 to 1,162 guests, cross-validation)": {
+   "cases": 7,
+   "mean_excess_percent": {
+    "always linear (the default)": 10.596201709492831,
+    "always mixed": 0.7742804682509589,
+    "always Gaussian, width searched": 1.5487033383700246,
+    "the layer of the highest evidence": 1.5660734004670671,
+    "arc-cosine": 2.0796683312873308
+   }
+  },
+  "large sets, 100 labels": {
+   "cases": 8,
+   "mean_excess_percent": {
+    "always linear (the default)": 2.5558095845960276,
+    "always mixed": 0.7963219184455056,
+    "always Gaussian, width searched": 0.4430035705788732,
+    "the layer of the highest evidence": 1.520062827330479,
+    "arc-cosine": 0.17498906871509234
+   }
+  },
+  "large sets, 300 or 1,000 labels": {
+   "cases": 11,
+   "mean_excess_percent": {
+    "always linear (the default)": 8.986506341786956,
+    "always mixed": 0.7233758224048219,
+    "always Gaussian, width searched": 0.7234033195029718,
+    "the layer of the highest evidence": 0.6179853655706512,
+    "arc-cosine": 1.0007436475703457
+   }
+  }
+ },
+ "width": [
+  {
+   "set": "logp_huuskonen",
+   "labels": 300,
+   "best": "1",
+   "at_edge": false
+  },
+  {
+   "set": "logp_sangster_p",
+   "labels": 1000,
+   "best": "2",
+   "at_edge": false
+  },
+  {
+   "set": "solubility_delaney",
+   "labels": 300,
+   "best": "1",
+   "at_edge": false
+  },
+  {
+   "set": "solubility_aqsoldb_reliable",
+   "labels": 300,
+   "best": "2",
+   "at_edge": false
+  },
+  {
+   "set": "boiling_physprop_train",
+   "labels": 1000,
+   "best": "0.5",
+   "at_edge": false
+  },
+  {
+   "set": "boiling_echemportal",
+   "labels": 300,
+   "best": "1",
+   "at_edge": false
+  },
+  {
+   "set": "vapour_physprop_train",
+   "labels": 300,
+   "best": "1",
+   "at_edge": false
+  },
+  {
+   "set": "vapour_echemportal",
+   "labels": 1000,
+   "best": "2",
+   "at_edge": false
+  }
+ ]
+}

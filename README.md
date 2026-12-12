@@ -7817,6 +7817,7 @@ without any installation; locally they need `pip install cmfqsar[tutorials]`.
 | `34_methane_uptake.ipynb` | simulated methane uptake of 2,500 metal-organic frameworks: six pore-geometry numbers against a straight line on the density and the density alone, what the periodic fields add to the geometry with whole families held out, and a check that the gain does not come from the edge of the grid of window widths |
 | `35_aromatic_hydrocarbon_gaps.ipynb` | the HOMO-LUMO gap of 8,678 polybenzenoid hydrocarbons (COMPAS-1D) from the GFN2-xTB gap: a straight line in the xTB gap as the first reference, and whether the fields fitted to what the line leaves beat a ridge regression on ten counts and random forests, on random splits and for molecules larger than any in training |
 | `36_the_row_length.ipynb` | the length of a feature row, which the invariant kernel divides out: what it is for a molecule (its size) and for a lithium hop (how crowded the environment is), and four ways to decide whether to keep it, compared on 16 cases: always divide, always keep, a correlation rule, and a choice made by the inner cross-validation |
+| `37_the_kernel_layer.ipynb` | the kernel layer (linear, Gaussian, mixed, arc-cosine) against cheap models: the nearest neighbours and a count kernel, with the same layer on both, on seven guest tables and eight large sets; and four ways to choose the layer, compared on 26 cases |
 
 `python docs/tutorials/run_tutorials.py` executes them so that the committed outputs come from the
 current code; `--check` only verifies that they run.

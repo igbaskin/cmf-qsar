@@ -8207,6 +8207,42 @@ python benchmarks/run_gauss_view.py                  # all eight sets (about 16 
 python benchmarks/run_gauss_view.py --report         # results/gauss_view/table.md
 ```
 
+*The layers checked against cheap models, added 13 December 2026.* The result above leaves two
+questions. Does the gain only copy what the nearest neighbours give? And does the same layer
+help a cheap descriptor kernel as much, so that the fields are not needed? Tutorial 37 and
+`run_kernel_layer.py` answer both on 26 cases: the seven cyclodextrin guest tables (ten-fold
+cross-validation, three repeats) and the eight sets above with 100, 300 and 1,000 labels. They
+compare four layers (linear, Gaussian with a searched width, mixed, and the arc-cosine layer
+`--kernel-layer arccos1`, which has no parameter) with the nearest neighbour, the k nearest
+neighbours and a count kernel. The ridge, the width and the weights are chosen inside the
+training part. The control is exact: the linear and mixed arms give the errors of
+`run_gauss_view.py` to 1e-13.
+
+* The mixed layer has a lower error than the linear kernel in 25 of the 26 cases (the exception is
+  the eChemPortal vapour pressures with 100 labels, 0.2 % worse). The k nearest neighbours are
+  worse than the mixed layer in all 26.
+* The same layer lowers the error of a count kernel in 25 of 26 cases. So the layer is not a
+  property of the fields. With the layer on both, the fields beat the counts on all seven guest
+  tables and on the logP and solubility sets, and lose to the counts in 8 of the 19 large-set
+  cases, all of them boiling points or vapour pressures. On the eChemPortal vapour pressures the
+  counts win at every number of labels (1.583 against 1.681 with 1,000).
+* Against the best layer of each case, keeping the linear kernel loses 7.4 % on average. Always
+  using the mixed layer loses 0.8 %, always the searched Gaussian layer 0.9 %, always the
+  arc-cosine layer 1.0 %, and the layer of the highest evidence 1.2 %. The choice by the evidence
+  is not better than the fixed mixed layer.
+* The best fixed width of a Gaussian layer is between 0.5 and 2 times the median width on all
+  eight sets, never at the edge of a grid from 0.125 to 8 times.
+
+**Limits.** One kernel (the invariant autocorrelation kernel), one Gaussian width rule, no
+aligned kernels and no site models, and 26 cases of two kinds of data.
+
+```bash
+python benchmarks/run_kernel_layer.py --hosts        # the seven guest tables (about 1.5 hours)
+python benchmarks/run_kernel_layer.py --labels       # the eight large sets (about 2 hours)
+python benchmarks/run_kernel_layer.py --width        # the width of the Gaussian layer
+python benchmarks/run_kernel_layer.py --report       # results/kernel_layer/table.md
+```
+
 # Classification and virtual screening
 
 ## Setting up a classification task

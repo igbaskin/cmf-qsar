@@ -1576,6 +1576,26 @@ def registry() -> List[Benchmark]:
                   report=lambda: _write_table("gauss_view",
                                               _mod("run_gauss_view").write_table()),
                   tables=["gauss_view/table.md"]),
+        Benchmark("kernel_layer",
+                  "the kernel layer against cheap models (tutorial 37): linear, Gaussian with a "
+                  "searched width, mixed and arc-cosine layers on the field kernel, against the "
+                  "nearest neighbour, the k nearest neighbours and a count kernel with and "
+                  "without the mixed layer, on seven cyclodextrin guest tables (cross-validation) "
+                  "and the eight large sets of gauss_view with 100, 300 and 1,000 labels, and "
+                  "what four ways to choose the layer lose against the best layer of each case "
+                  "(the large sets read the field features that the logp, solubility, boiling "
+                  "and vapour benchmarks keep in benchmarks/cache)",
+                  "run_kernel_layer.py", "kernel_layer",
+                  compute=[["--hosts"], ["--labels"], ["--width"]],
+                  # the cached features are not in the repository, so a reproduction run
+                  # cannot start it
+                  needs="features",
+                  # measured on one thread: 1.5 hours for the seven guest tables (the largest,
+                  # 1,162 guests, takes 71 minutes), 2 hours for the large sets (the sets with
+                  # 1,000 labels take most of it), 12 minutes for the width check
+                  minutes="225",
+                  report=lambda: _mod("run_kernel_layer").report(),
+                  tables=["kernel_layer/table.md"]),
         Benchmark("solvent",
                   "is a ligand's water worth a field of its own",
                   "run_solvent.py", "solvent", compute=[[]],

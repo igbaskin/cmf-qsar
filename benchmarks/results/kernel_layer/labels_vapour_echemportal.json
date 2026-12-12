@@ -1,0 +1,240 @@
+{
+ "case": "vapour_echemportal",
+ "kind": "labels",
+ "set": "vapour_echemportal",
+ "compounds": 2884,
+ "test": 577,
+ "width": 0.01,
+ "draws": 10,
+ "sizes": {
+  "100": {
+   "mae": {
+    "linear": 2.028547970387341,
+    "Gaussian, width searched": 2.0338343519602766,
+    "mixed": 2.0319055079629624,
+    "arc-cosine": 2.045063969292146,
+    "nearest neighbour": 2.8877887991681077,
+    "k nearest neighbours": 2.4444715058383255,
+    "counts": 1.9945933178300699,
+    "counts, mixed": 1.7737987348715718,
+    "the layer of the highest evidence": 2.028547970387341
+   },
+   "evidence_wins": {
+    "linear": 10,
+    "Gaussian, width searched": 0,
+    "mixed": 0,
+    "arc-cosine": 0
+   },
+   "chose": {
+    "linear: ridge": 0.01633155532033676,
+    "Gaussian, width searched: width multiplier": 0.25,
+    "Gaussian, width searched: ridge": 0.001009,
+    "mixed: share of the Gaussian part": 0.2448400540785213,
+    "mixed: ridge": 0.003201900436770064,
+    "arc-cosine: ridge": 1e-05,
+    "k nearest neighbours: neighbours": 11.8,
+    "counts: ridge": 1.5803060746521977,
+    "counts, mixed: ridge": 0.9427188724235732,
+    "counts, mixed: share of the Gaussian part": 0.8078173221752035
+   },
+   "width_counts": {
+    "0.25": 10,
+    "0.5": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   },
+   "differences": {
+    "mixed minus linear": {
+     "mean": 0.0033575375756222806,
+     "low": -0.0005019621737751581,
+     "high": 0.007311723878698156,
+     "n": 577
+    },
+    "mixed minus Gaussian, width searched": {
+     "mean": -0.0019288439973139402,
+     "low": -0.0038617283455275667,
+     "high": 4.264698431704e-06,
+     "n": 577
+    },
+    "mixed minus k nearest neighbours": {
+     "mean": -0.41256599787536286,
+     "low": -0.4650291952636014,
+     "high": -0.3576565996327454,
+     "n": 577
+    },
+    "mixed minus counts": {
+     "mean": 0.03731219013289275,
+     "low": -0.042120290262017905,
+     "high": 0.1147856736430295,
+     "n": 577
+    },
+    "counts, mixed minus counts": {
+     "mean": -0.22079458295849794,
+     "low": -0.28931669970288515,
+     "high": -0.15309467191078543,
+     "n": 577
+    }
+   },
+   "control": {
+    "stored linear": 2.028547970387341,
+    "stored mixed view": 2.0319055079629624,
+    "linear here": 2.028547970387341,
+    "mixed here": 2.0319055079629624
+   }
+  },
+  "300": {
+   "mae": {
+    "linear": 1.864265778211789,
+    "Gaussian, width searched": 1.8394569424822613,
+    "mixed": 1.8407675846939902,
+    "arc-cosine": 1.826444981962289,
+    "nearest neighbour": 2.795025720154545,
+    "k nearest neighbours": 2.274124738392302,
+    "counts": 1.9325986088475955,
+    "counts, mixed": 1.6692283847482232,
+    "the layer of the highest evidence": 1.8447442401552665
+   },
+   "evidence_wins": {
+    "linear": 2,
+    "Gaussian, width searched": 7,
+    "mixed": 1,
+    "arc-cosine": 0
+   },
+   "chose": {
+    "linear: ridge": 0.04148883298050514,
+    "Gaussian, width searched: width multiplier": 0.275,
+    "Gaussian, width searched: ridge": 0.0011079999999999998,
+    "mixed: share of the Gaussian part": 0.35882640534480725,
+    "mixed: ridge": 0.001009,
+    "arc-cosine: ridge": 1e-05,
+    "k nearest neighbours: neighbours": 7.3,
+    "counts: ridge": 1.6486832980505142,
+    "counts, mixed: ridge": 1.216227766016838,
+    "counts, mixed: share of the Gaussian part": 0.8360204002461809
+   },
+   "width_counts": {
+    "0.25": 9,
+    "0.5": 1,
+    "1": 0,
+    "2": 0,
+    "4": 0
+   },
+   "differences": {
+    "mixed minus linear": {
+     "mean": -0.023498193517798836,
+     "low": -0.02876527046971186,
+     "high": -0.01814010619895251,
+     "n": 577
+    },
+    "mixed minus Gaussian, width searched": {
+     "mean": 0.0013106422117289487,
+     "low": 0.00023166974076978622,
+     "high": 0.002404953545667233,
+     "n": 577
+    },
+    "mixed minus k nearest neighbours": {
+     "mean": -0.4333571536983116,
+     "low": -0.5080090263799938,
+     "high": -0.3588160071991082,
+     "n": 577
+    },
+    "mixed minus counts": {
+     "mean": -0.09183102415360506,
+     "low": -0.1806532588824643,
+     "high": -0.007712246410637922,
+     "n": 577
+    },
+    "counts, mixed minus counts": {
+     "mean": -0.26337022409937233,
+     "low": -0.3381738591177269,
+     "high": -0.19072708256458898,
+     "n": 577
+    }
+   },
+   "control": {
+    "stored linear": 1.864265778211789,
+    "stored mixed view": 1.8407675846939902,
+    "linear here": 1.864265778211789,
+    "mixed here": 1.8407675846939902
+   }
+  },
+  "1000": {
+   "mae": {
+    "linear": 1.7255524308387107,
+    "Gaussian, width searched": 1.6769067884557782,
+    "mixed": 1.6813837249139383,
+    "arc-cosine": 1.709153382211764,
+    "nearest neighbour": 2.6177039644369464,
+    "k nearest neighbours": 2.1713124518801177,
+    "counts": 1.8984559623966177,
+    "counts, mixed": 1.5828617671478753,
+    "the layer of the highest evidence": 1.6776888677857846
+   },
+   "evidence_wins": {
+    "linear": 0,
+    "Gaussian, width searched": 4,
+    "mixed": 6,
+    "arc-cosine": 0
+   },
+   "chose": {
+    "linear: ridge": 0.2946049894151542,
+    "Gaussian, width searched: width multiplier": 0.85,
+    "Gaussian, width searched: ridge": 0.009809060746521974,
+    "mixed: share of the Gaussian part": 0.8316354524070102,
+    "mixed: ridge": 0.033168277660168374,
+    "arc-cosine: ridge": 0.03712861606685873,
+    "k nearest neighbours: neighbours": 11.5,
+    "counts: ridge": 1.432455532033676,
+    "counts, mixed: ridge": 1.0,
+    "counts, mixed: share of the Gaussian part": 0.9099170743926897
+   },
+   "width_counts": {
+    "0.25": 0,
+    "0.5": 3,
+    "1": 7,
+    "2": 0,
+    "4": 0
+   },
+   "differences": {
+    "mixed minus linear": {
+     "mean": -0.0441687059247722,
+     "low": -0.05840210588645271,
+     "high": -0.029901159489322572,
+     "n": 577
+    },
+    "mixed minus Gaussian, width searched": {
+     "mean": 0.004476936458160171,
+     "low": 0.0019268317147292542,
+     "high": 0.006926199063417588,
+     "n": 577
+    },
+    "mixed minus k nearest neighbours": {
+     "mean": -0.48992872696617984,
+     "low": -0.5841810718061315,
+     "high": -0.39927464245726974,
+     "n": 577
+    },
+    "mixed minus counts": {
+     "mean": -0.21707223748267943,
+     "low": -0.3035748483021173,
+     "high": -0.13201067490740034,
+     "n": 577
+    },
+    "counts, mixed minus counts": {
+     "mean": -0.3155941952487424,
+     "low": -0.4021726267550455,
+     "high": -0.23381061589361665,
+     "n": 577
+    }
+   },
+   "control": {
+    "stored linear": 1.7255524308387107,
+    "stored mixed view": 1.6813837249139383,
+    "linear here": 1.7255524308387107,
+    "mixed here": 1.6813837249139383
+   }
+  }
+ },
+ "seconds": 2656.7
+}
