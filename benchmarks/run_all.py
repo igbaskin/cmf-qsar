@@ -1120,6 +1120,18 @@ def registry() -> List[Benchmark]:
                   minutes="90",
                   report=lambda: _mod("run_rowlength").report(),
                   tables=["rowlength/table.md"]),
+        Benchmark("rowlength_choice",
+                  "keep the row length or divide it out (tutorial 36): the arms of rowlength "
+                  "again with the ridge grid widened to 1e-8-100, a third arm that lets the inner "
+                  "cross-validation choose between the divided and the kept kernel, and what "
+                  "four ways to decide lose against the better arm -- on the Li sites, the "
+                  "single-atom catalysts, the LiTraj hop sample and the beta-cyclodextrin guests",
+                  "run_rowlength_choice.py", "rowlength_choice",
+                  compute=[["--lithium", "--sac", "--molecules"], ["--hops"]],
+                  # measured: 4.9 minutes for the first three series, 7.1 for the hops
+                  minutes="12",
+                  report=lambda: _mod("run_rowlength_choice").report(),
+                  tables=["rowlength_choice/table.md"]),
         Benchmark("colweights",
                   "which columns of the invariant kernel count: one weight per pair of field "
                   "types, one per column, the best columns alone and a forest's own importances, "

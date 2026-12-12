@@ -12701,12 +12701,36 @@ is not what decides.
 
 **So the question is not whether to divide but when, and it costs one line to ask.** Correlate the
 row length with the target on the training part before choosing: `cmfqsar.invariant.row_lengths`
-returns it. If that correlation is large, keep the length, with `normalize=False` in
+returns it. If that correlation is large, keep the length (but see the check below: the correlation is not a safe rule on a small set), with `normalize=False` in
 `cmfqsar.invariant.autocorrelation_kernel` or `cmfqsar.sites.site_kernel`, or add it as one more
 channel with `cmfqsar.invariant.length_kernel`. If it is small, divide it out. Keeping the length
 is the stronger of the two ways where it works at all: adding it as a channel recovered +0.070 of
 the +0.144 on the hop environments. No default changes, and every stored table in this repository
 was produced with the division in place.
+
+*The rule checked against other ways to decide, added 12 December 2026.* Tutorial 36
+(`docs/tutorials/36_the_row_length.ipynb`) and `benchmarks/run_rowlength_choice.py` fit the
+divided and the kept kernel again on four of the five series, with the ridge grid widened from
+1e-6-1 to 1e-8-100, and add a third arm: both kernels offered to the inner cross-validation,
+which chooses one in every outer fold. On the hops the ridge 1 is still chosen when 10 and 100 are
+offered, so the gain of +0.144 does not come from the edge of the grid. The correlation is not a
+safe rule on its own. On the single-atom catalysts the OH and OOH energies correlate with the row
+length at 0.52 to 0.54 in absolute value, close to the hop environment (0.60), and there keeping
+the length *loses*, beyond the interval in three cases. At a threshold of 0.5 the rule names the
+better arm in 3 of the 6 decided cases. Over 16 cases, the mean loss in q2 against the better arm
+is 0.014 for always dividing, 0.039 for always keeping, 0.024 for the rule at 0.5 and 0.020 for
+the choice made inside the training part. The size of the set decides between the last two and
+the default: on the 139 catalysts always dividing loses 0.005 and the inner choice 0.024 (once
+0.162, with four motifs to learn from); on the 1,162 guests and the 1,801 hops always dividing
+loses 0.040 and the inner choice 0.007. So divide by default, and on a set of a thousand samples
+or more offer both kernels to the search. On the lithium sites (three compounds) the wider grid
+let one fold choose the ridge 1e-8, and q2 fell from +0.484 to -1.99: a wider grid is not free
+when the inner search has two groups to learn from.
+
+```bash
+python benchmarks/run_rowlength_choice.py --lithium --sac --molecules   # 5 minutes
+python benchmarks/run_rowlength_choice.py --hops                        # 7 minutes
+```
 
 ### Which columns count, and how far a weighted distance goes
 
