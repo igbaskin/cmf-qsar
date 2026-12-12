@@ -2396,6 +2396,21 @@ def registry() -> List[Benchmark]:
                   report=lambda: _mod("run_compas").report(_r("compas/table.md")),
                   tables=["compas/table.md"],
                   readme=["A frame by rule: the gap of polybenzenoid hydrocarbons"]),
+        Benchmark("compas_delta",
+                  "Delta-learning of the COMPAS-1D gap from the GFN2-xTB gap against cheap models "
+                  "of the remainder (a ridge regression and a Gaussian kernel on ten counts and "
+                  "the HOMA sum, random forests on the counts and on RDKit descriptors), and the "
+                  "field model of the remainder again on the attenuation grid 0.02-20 (tutorial "
+                  "35); it reads the prepared set, the kernels and the field results that compas "
+                  "leaves in benchmarks/cache and benchmarks/results",
+                  "run_compas_delta.py", "compas_delta",
+                  compute=[["--stage", "references"], ["--stage", "fields"]],
+                  needs="features",
+                  # measured: 14 minutes for the references, 71 for the six field splits (one
+                  # process holds about 5 GB)
+                  minutes="85",
+                  report=lambda: _mod("run_compas_delta").report(),
+                  tables=["compas_delta/table.md"]),
         Benchmark("kpls", "kernel partial least squares against kernel ridge regression on the "
                           "Sutherland sets, each choosing its own setting by cross-validation",
                   "run_kpls.py", "kpls", compute=[[]], minutes="30",

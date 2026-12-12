@@ -1,3 +1,3 @@
 # the sha256 of manual.md that CMF_manual.pdf was built from
 # written by docs/make_manual.py; `python docs/make_manual.py --check` compares it
-71e0372df242015b46b1e1223b2f5108fa2a994f26abd9b82e67923187e33d99  manual.md
+e8751afa6d28a1a3a69a901a13fcc0798e5ab2af60802ac9c368ade3711270e9  manual.md

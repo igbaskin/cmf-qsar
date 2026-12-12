@@ -13341,6 +13341,26 @@ reaches 0.026 ± 0.002 eV RMSE and 0.018 ± 0.001 eV MAE with the Gaussian layer
 the ten-ring molecules against 0.045 eV for the line: inside the range of the published graph
 networks (0.011 to 0.022 eV) for the price of one xTB calculation per molecule.
 
+*Cheap models of the remainder, added 12 December 2026.* Tutorial 35
+(`docs/tutorials/35_aromatic_hydrocarbon_gaps.ipynb`) and `benchmarks/run_compas_delta.py` fit
+four models that need no field to the same remainder, on the same splits: a ridge regression and
+a Gaussian kernel on the ten counts and the sum of the HOMA indices, and random forests on the
+counts and on the RDKit descriptors. On the random splits the descriptor forest is the best of
+them (23.0 to 24.4 meV MAE, against 17.5 to 19.7 meV for the fields); the fields are better by
+4.7 to 6.6 meV, every 95 % interval below zero. On the size splits both forests fail (75 to
+107 meV, worse than the line alone; on the ten-ring molecules the descriptor forest is shifted by
++0.10 eV on average), and the ridge on the counts is the reference: the fields beat it by 6.7
+[5.5, 7.9] meV on `size9` and 9.5 [8.9, 10.2] meV on `size10`, but lose to it by 6.9 [3.0, 10.6]
+meV on `size8`, where 179 molecules train and the fields equal the line alone. The field model
+of the remainder chose the lowest attenuation of its grid (0.1 Å⁻²) for several groups in every
+split; refitted with the grid 0.02 to 20 Å⁻² it changes by -1.3 to +2.9 meV and is worse in
+three of the six splits, so the result is not held back by the edge of the grid.
+
+```bash
+python benchmarks/run_compas_delta.py --stage references   # 14 minutes
+python benchmarks/run_compas_delta.py --stage fields       # 71 minutes, about 5 GB of memory
+```
+
 *The peri-condensed set.* COMPAS-3D (Wahab and Gershoni-Poranne, *Phys. Chem. Chem. Phys.* 2024,
 26, 15344: 8,844 molecules of four to ten rings, 6,891 with ten, CAM-B3LYP-D3BJ/def2-SVP) brings
 the three-ring carbon `C.3r` and a fifth annulation class, `peri` (a ring two of whose shared
