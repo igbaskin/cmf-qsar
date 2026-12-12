@@ -10276,16 +10276,20 @@ would discard the typed fields and the global kernel that are the method's own.
   than 2.7 %. The Bruggeman exponents are not predicted here. The particle diffusion
   coefficients of the published set have no temperature dependence.
   *The cell against measured discharges, 12 December 2026* (`--stage measured` of
-  `benchmarks/run_cellmodel.py`, 14 tests in `tests/test_cellmodel_measured.py`). The data are
-  the three LG M50 cells of Zenodo record 4032561. The rule was fixed before the run: capacity
-  within 5 % of 4.932 A.h and a root mean square of the voltage difference of at most 80 mV, at
-  298 K and 1C. The published set (+1.2 %, 51 mV) and the measured electrolyte (+1.1 %, 35 mV)
-  pass. The program's electrolyte (BT5, BT9, BT10, BT11) passes (+1.2 %, 49 mV), and so does the
-  Bruggeman exponent (+1.1 %, 38 mV), because the cell does not depend on its electrolyte at
-  1C. The shift of the open-circuit voltage from BT3 (+0.277 V) gives -31 % and the diffusion
-  coefficient in the particles from BT7 (4.8e-22 m2/s) gives -88 %; with all inputs the cell
-  gives 0.45 A.h. The solid-state channels, not the electrolyte, decide whether the program's
-  cell works at 1C.
+  `benchmarks/run_cellmodel.py`, 17 tests in `tests/test_cellmodel_measured.py`). The data are
+  the three LG M50 cells of Zenodo record 4032561, discharged at C/10, C/2, 1C and 1.5C. The
+  rule was fixed before the run: capacity within 5 % of the measured one and a root mean square
+  of the voltage difference of at most 80 mV, at 298 K. It was run first at 1C and then at the
+  other three rates, with the expectation written down first. The published set passes at all
+  four rates (capacity +2.7, +2.9, +1.2 and -0.4 %; voltage 70, 68, 51 and 32 mV). The program's
+  electrolyte (BT5, BT9, BT10, BT11) passes at all four (71, 68, 49 and 30 mV) and so does the
+  Bruggeman exponent (70, 64, 38 and 28 mV). The program's electrolyte is never better than the
+  measured electrolyte (larger by 2, 9, 14 and 8 mV). The shift of the open-circuit voltage
+  from BT3 (+0.277 V) gives -30 to -33 % at every rate and the diffusion coefficient in the
+  particles from BT7 (4.8e-22 m2/s) gives -88 %; with all inputs the cell gives 0.45 A.h. The
+  solid-state channels, not the electrolyte, decide whether the program's cell works. The
+  model has no heat and the cells reached 58 degrees Celsius at 1.5C, so the agreement at the
+  highest rate is not evidence of a better model there.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

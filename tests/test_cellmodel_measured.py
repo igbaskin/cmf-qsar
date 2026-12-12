@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "benchmarks"))
 import run_cellmodel as R  # noqa: E402
 
 
-def write_file(folder, name, capacity=4.9, current=5.0, steps=True):
+def write_file(folder, name, capacity=4.9, current=5.0, steps=True, first_v0=4.17):
     """A file in the layout of the record: a header block, a row of names, a rest step, a
     discharge at 0.5 A (not the one wanted) and a discharge at `current`."""
     head = ("Name:,LG_M50_validation.038,,,,,,,,,,,,,\nChannel:,38,,,,,,,,,,,,,\n,,,,,,,,,,,,,,\n"
@@ -34,7 +34,7 @@ def write_file(folder, name, capacity=4.9, current=5.0, steps=True):
                         f"{v0 + (v1 - v0) * f:.4f},CC_DCHG,0,0,{temp + 10 * f:.1f},27.0")
             rec += 1
     add(1, 60, 0.0, 0.0, 4.19, 4.19, 27.0)
-    add(2, 80, 4.99, 0.5, 4.17, 2.5, 27.0)
+    add(2, 80, 4.99, 0.5, first_v0, 2.5, 27.0)
     if steps:
         add(3, 100, capacity, current, 4.03, 2.5, 27.0)
     path = os.path.join(folder, name)
@@ -48,6 +48,12 @@ def test_the_rule_is_the_one_that_was_fixed_first():
     assert R.MEASURED_CURRENT == 5.0 and R.MEASURED_RATE == 1.0
     assert R.MEASURED_FILES == ("LGM50_cell02.csv", "LGM50_cell03.csv", "LGM50_cell04.csv")
     assert R.MEASURED_CAPACITY_SHARE == max(R.TOLERANCE_SHARES)
+
+
+def test_the_four_rates_are_c_over_10_c_over_2_1c_and_1_5c_and_the_one_hour_rate_is_one_of_them():
+    assert R.MEASURED_RATES == (0.1, 0.5, 1.0, 1.5)
+    assert R.MEASURED_RATE in R.MEASURED_RATES
+    assert [R.rate_name(r) for r in R.MEASURED_RATES] == ["C/10", "C/2", "1C", "1.5C"]
 
 
 def test_the_stage_comes_after_the_scan_and_before_the_end():
@@ -64,6 +70,23 @@ def test_the_discharge_at_the_one_hour_rate_is_found_and_the_slower_one_is_left_
         assert d["capacity"][-1] == pytest.approx(4.93)
         assert d["voltage"][-1] == pytest.approx(2.5)
         assert d["cell_temperature_max"] == pytest.approx(37.0)
+
+
+def test_the_discharge_at_another_rate_is_found_by_its_current(tmp_path):
+    for name in R.MEASURED_FILES:
+        write_file(str(tmp_path), name, capacity=4.7, current=7.5)
+    found = R.measured_discharges(str(tmp_path), current=R.MEASURED_CURRENT * 1.5)
+    assert len(found) == 3 and found[0]["capacity"][-1] == pytest.approx(4.7)
+    with pytest.raises(SystemExit):
+        R.measured_discharges(str(tmp_path), current=R.MEASURED_CURRENT)
+
+
+def test_a_short_discharge_of_the_empty_cell_at_the_same_current_is_left_out(tmp_path):
+    for name in R.MEASURED_FILES:
+        write_file(str(tmp_path), name, capacity=5.0, current=0.5, first_v0=3.1)
+    found = R.measured_discharges(str(tmp_path), current=0.5)
+    assert len(found) == 3 and found[0]["capacity"][-1] == pytest.approx(5.0)
+    assert R.MEASURED_FULL == 3.8
 
 
 def test_a_file_without_the_discharge_stops_the_stage(tmp_path):
@@ -152,3 +175,21 @@ def test_the_published_set_at_the_one_hour_rate_ends_at_the_voltage_limit():
 
 def test_a_stored_result_is_read_back_and_a_missing_one_is_not_made_up(tmp_path):
     assert R.read_measured(str(tmp_path)) is None
+
+
+def test_the_table_has_one_section_per_rate_with_the_rule_and_the_measured_capacity():
+    run = {"label": "the published set", "group": "reference", "inputs": [], "ended": "x",
+           "capacity": 4.99, "share": 0.01, "rms": 0.05, "mean": 0.04, "rms_each": [0.05],
+           "works": True}
+    failed = dict(run, label="and the shift", capacity=3.4, share=-0.3, rms=float("nan"),
+                  mean=float("nan"), works=False)
+    cells = [{"file": "a.csv", "capacity": 4.93, "cell_temperature_max": 43.2}]
+    m = {"record": "https://zenodo.org/records/4032561", "temperature": 298.15, "model": "DFN",
+         "rule": {"capacity_share": 0.05, "voltage_limit": 0.08}, "program": {},
+         "rates": [{"rate": r, "current": 5.0 * r, "measured": cells, "measured_capacity": 4.93,
+                    "runs": [run, failed]} for r in (0.1, 1.5)]}
+    text = "\n".join(R.measured_lines(m))
+    assert "#### At C/10" in text and "#### At 1.5C" in text
+    assert "within 5 % of the measured one" in text and "at most 80 mV" in text
+    assert text.count("| the published set |") == 2 and "| 43 |" in text
+    assert "| and the shift | 3.400 | -30.0 | none | none | no |" in text

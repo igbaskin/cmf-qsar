@@ -20503,20 +20503,34 @@ cold cell. One cell, one electrolyte and the discharge capacity only were run.
 #### The cell against measured discharges
 
 The scan above asks how much the capacity depends on each input. It does not say whether the
-cell reproduces a real cell. This stage (`--stage measured`) does that at one condition: 298 K
-and the one-hour rate (1C, 5 A).
+cell reproduces a real cell. This stage (`--stage measured`) does that at 298 K and four
+rates: C/10 (0.5 A), C/2 (2.5 A), 1C (5 A) and 1.5C (7.5 A). It was first run at 1C only. The
+other three rates were added afterwards, with the same rule.
 
 **The measurement.** Chen and others (J. Electrochem. Soc. 167, 080534, 2020) published the
 discharges of three LG M50 cells, which is the cell of the published set (Zenodo record
-4032561, licence CC BY 4.0). The discharge at 5 A gave 4.930, 4.935 and 4.931 A.h. The files are
-not in the repository. Download the three files `LGM50_cell02.csv`, `LGM50_cell03.csv` and
-`LGM50_cell04.csv` into `benchmarks/cache/chen2020_measured/`, which git ignores. If they are
-not there, the stage says so and does nothing.
+4032561, licence CC BY 4.0). The files are not in the repository. Download the three files
+`LGM50_cell02.csv`, `LGM50_cell03.csv` and `LGM50_cell04.csv` into
+`benchmarks/cache/chen2020_measured/`, which git ignores. If they are not there, the stage
+says so and does nothing. In each file the discharge at a rate is the step with that current
+that starts above 3.8 V. This leaves out a short discharge of the nearly empty cell at the
+start of every file.
 
-**The rule, fixed before the first run.** A parameter set *works* at 1C when two things hold.
-Its capacity is within 5 % of the mean measured capacity. And the root mean square of the
-difference between its voltage and the measured voltage, at equal discharged capacity, is at
-most 80 mV, which is twice the 40 mV that the published set gives.
+| Rate | Measured capacity, A.h | Highest temperature of the cell, degrees Celsius |
+|---|---:|---:|
+| C/10 | 4.998 | 29 |
+| C/2 | 4.925 | 35 |
+| 1C | 4.932 | 46 |
+| 1.5C | 4.926 | 58 |
+
+**The rule, fixed before the first run.** A parameter set *works* at a rate when two things
+hold. Its capacity is within 5 % of the mean measured capacity. And the root mean square of
+the difference between its voltage and the measured voltage, at equal discharged capacity, is
+at most 80 mV, which is twice the 40 mV that the published set gives. For the three added
+rates the expectation was also written down before the run: the electrolyte inputs and the
+Bruggeman exponent keep the cell within the rule at C/10 and C/2, the two solid-state inputs
+break it at every rate, and no set can be judged fairly at 1.5C, where the cell warms to about
+55 degrees Celsius and the model has no heat.
 
 **What is run.** The full model starts from the charged state (4.2 V) at 298 K. The sets are: the
 published set; the measured electrolyte of Landesfeind and Gasteiger; each input that this
@@ -20527,38 +20541,56 @@ thermodynamic factor of BT11, and the transference number of BT10. The last thre
 through the six concentrations of the simulated boxes, and are constant outside them. They are
 not corrected for the size of the box.
 
-| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works |
-|---|---:|---:|---:|---|
-| the published set | 4.991 | +1.2 | 51 | yes |
-| the measured electrolyte | 4.987 | +1.1 | 35 | yes |
-| the program's electrolyte (BT5, BT9, BT10, BT11) | 4.991 | +1.2 | 49 | yes |
-| and the Bruggeman exponent of the positive electrode (MS9) | 4.987 | +1.1 | 38 | yes |
-| and the shift of the open-circuit voltage (BT3) | 3.392 | -31.2 | 107 | no |
-| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | no |
+| Parameter set | Capacity difference, % at C/10 | Capacity difference, % at C/2 | Capacity difference, % at 1C | Capacity difference, % at 1.5C |
+|---|---:|---:|---:|---:|
+| the published set | +2.7 | +2.9 | +1.2 | -0.4 |
+| the measured electrolyte | +2.7 | +2.9 | +1.1 | -0.5 |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | +2.7 | +2.9 | +1.2 | -0.5 |
+| and the Bruggeman exponent of the positive electrode (MS9) | +2.7 | +2.9 | +1.1 | -0.9 |
+| and the shift of the open-circuit voltage (BT3) | -29.6 | -29.7 | -31.2 | -32.8 |
+| and the diffusion coefficient in the particles (BT7): all inputs | -90.9 | -90.8 | -90.8 | -90.8 |
 
-* **The electrolyte inputs of the program pass, and so does the Bruggeman exponent.** Each of
-  them, alone on the published set, moves the capacity by at most 1.3 %. This agrees with the
-  scan: at 298 K and 1C the cell does not depend on its electrolyte. The pass is therefore not
-  evidence that the simulated electrolyte is accurate. It shows that, at this rate, the errors
-  of BT9, BT10 and BT11 do not reach the capacity.
-* **The two solid-state inputs break the cell.** The shift of the open-circuit voltage of the
-  positive electrode (+0.277 V, BT3) alone gives 3.395 A.h, which is 31 % below the
-  measurement. The predicted diffusion coefficient in the positive particles (4.8e-22 m2/s,
-  BT7, against 4e-15 m2/s in the published set) alone gives 0.611 A.h, 88 % below. With all
-  inputs the cell gives 0.453 A.h. A positive shift lowers the capacity because "charged" is
-  defined as 4.2 V: the shifted curve reaches 4.2 V at a lower lithium content.
-* **The published set is not exact either.** It is 1.2 % above the measured capacity and its
-  voltage is about 50 mV above the cell. The voltage difference is already there at C/10, so it
-  comes from the open-circuit voltage curve and not from the rate.
+| Parameter set | Voltage difference, root mean square, mV at C/10 | Voltage difference, root mean square, mV at C/2 | Voltage difference, root mean square, mV at 1C | Voltage difference, root mean square, mV at 1.5C |
+|---|---:|---:|---:|---:|
+| the published set | 70 | 68 | 51 | 32 |
+| the measured electrolyte | 69 | 59 | 35 | 22 |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 71 | 68 | 49 | 30 |
+| and the Bruggeman exponent of the positive electrode (MS9) | 70 | 64 | 38 | 28 |
+| and the shift of the open-circuit voltage (BT3) | 123 | 113 | 107 | 114 |
+| and the diffusion coefficient in the particles (BT7): all inputs | none | none | none | none |
+
+* **The expectation held at C/10, C/2 and 1C.** The electrolyte inputs of the program and the
+  Bruggeman exponent pass, and the shift of the open-circuit voltage (BT3) and the diffusion
+  coefficient in the particles (BT7) break the cell. At 1C each electrolyte input alone moves
+  the capacity by at most 1.3 %. At C/10 the electrolyte hardly acts at all: the six
+  electrolyte sets differ by 2 mV in voltage. The pass is therefore not evidence that the
+  simulated electrolyte is accurate. It shows that, at these rates, the errors of BT9, BT10
+  and BT11 do not reach the capacity.
+* **The electrolyte matters more as the rate grows.** The voltage differences of the sets
+  that change only the electrolyte span 2 mV at C/10, 14 mV at C/2, 27 mV at 1C and 18 mV at
+  1.5C. The electrolyte of the program is never better than the measured electrolyte: its
+  voltage difference is larger by 2, 9, 14 and 8 mV at the four rates. It stays inside the rule.
+* **The two solid-state inputs break the cell at every rate.** The shift of the open-circuit
+  voltage of the positive electrode (+0.277 V, BT3) alone gives 3.32 to 3.52 A.h, which is 30
+  to 33 % below the measurement. The predicted diffusion coefficient in the positive
+  particles (4.8e-22 m2/s, BT7, against 4e-15 m2/s in the published set) alone gives 0.611
+  A.h, 88 % below. With all inputs the cell gives 0.453 A.h. A positive shift lowers the
+  capacity because "charged" is defined as 4.2 V: the shifted curve reaches 4.2 V at a lower
+  lithium content.
+* **The published set is not exact either.** At C/10 it is 2.7 % above the measured capacity
+  and its voltage is 61 mV above the cell on average, so the difference comes from the
+  open-circuit voltage curve and not from the rate. The difference shrinks as the rate grows
+  (59, 47 and 25 mV), and at 1.5C the capacity is 0.4 % below the
+  measurement. The model has no heat. The cells reached 55 degrees Celsius at 1.5C, so this
+  closer agreement at the highest rate does not show that the model is better there.
 
 **Limits.** The cells were not isothermal: the surrounding air was at about 27 degrees
-Celsius and the cells reached 42 to 46 degrees Celsius at 1C, while the model is run at 298 K
-without heat. A model with heat at 25 degrees Celsius was worse in a first look (about 56 to 64
-mV), because the real cells were warmer than that model. The published set was fitted to this type
-of cell by the same authors, so its own agreement is no test of this program. The capacity depends by 1 % on how the
-discharge starts: PyBaMM's own start gives 4.938 A.h instead of 4.991 A.h. Only the rate 1C was
-run, and the other three rates of the data (C/10, C/2, 1.5C) were not compared with the
-program's inputs.
+Celsius and the cells reached 29, 35, 46 and 58 degrees Celsius at the four rates, while the
+model is run at 298 K without heat. A model with heat at 25 degrees Celsius was worse in a
+first look at 1C (about 56 to 64 mV), because the real cells were warmer than that model. The
+published set was fitted to this type of cell by the same authors, so its own agreement is no
+test of this program. The capacity depends by 1 % on how the discharge starts: PyBaMM's own
+start gives 4.938 A.h instead of 4.991 A.h at 1C. No run used a model with heat.
 
 #### The measured activation energies of charge transfer
 

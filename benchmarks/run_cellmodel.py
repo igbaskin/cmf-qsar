@@ -74,10 +74,10 @@ What is measured
   densities, the two particle diffusion coefficients, the three Bruggeman exponents and the
   open-circuit voltage of the positive electrode.
 * The cell against measured discharges (``--stage measured``): three LG M50 cells, the cell of
-  the published set, were discharged at the one-hour rate (Zenodo record 4032561, to be
+  the published set, were discharged at four rates, C/10, C/2, 1C and 1.5C (Zenodo record 4032561, to be
   downloaded into ``benchmarks/cache/chen2020_measured``). The published set, the measured
-  electrolyte and the inputs that this program predicts are run at 298 K, and each is judged by
-  a rule that was fixed before the first run.
+  electrolyte and the inputs that this program predicts are run at 298 K at each rate, and each is
+  judged by a rule that was fixed before the first run.
 
 Usage
 -----
@@ -2233,6 +2233,13 @@ MEASURED_FILES = ("LGM50_cell02.csv", "LGM50_cell03.csv", "LGM50_cell04.csv")
 #: the cell holds 5 A.h, so the one-hour rate is 5 A
 MEASURED_CURRENT = 5.0
 MEASURED_RATE = 1.0
+#: the four rates of the discharges in the files, as multiples of the one-hour rate: C/10, C/2,
+#: 1C and 1.5C. The other three were added after the first run at 1C. For them the same rule was
+#: fixed before the run, with these expectations: the electrolyte inputs and the Bruggeman exponent
+#: keep the cell within the rule at C/10 and C/2, the shift of the open-circuit voltage and the
+#: diffusion coefficient in the particles break it at every rate, and no set can be judged fairly
+#: at 1.5C, where the cell warms to about 55 degrees Celsius and the model is run without heat.
+MEASURED_RATES = (0.1, 0.5, 1.0, 1.5)
 #: the rule that was fixed before the first run. A parameter set works at this rate when its
 #: capacity is within MEASURED_CAPACITY_SHARE of the mean measured capacity and its voltage
 #: differs from the measured voltage, at equal discharged capacity, by a root mean square of at
@@ -2241,6 +2248,9 @@ MEASURED_CAPACITY_SHARE = 0.05
 MEASURED_VOLTAGE_LIMIT = 0.080
 #: a discharge shorter than this (A.h) has no curve to compare
 MEASURED_SHORTEST = 0.5
+#: a discharge starts from the charged cell: above this voltage (V), also at 1.5C, where the
+#: voltage drop of the cell is largest
+MEASURED_FULL = 3.8
 #: the voltages are compared at 200 equal steps of the discharged capacity, from this capacity
 #: (A.h) to this share of the shorter of the two discharges
 MEASURED_FIRST = 0.05
@@ -2260,7 +2270,9 @@ def measured_discharges(folder: str = MEASURED_FOLDER, files: Sequence[str] = ME
     voltage of every record, and the highest temperature of the cell.
 
     A file holds a header block, a row that starts with ``Rec`` and then one row per record. The
-    discharge is the step whose median current is `current` and that ends below 2.6 volt.
+    discharge is the step whose median current is `current`, that starts above MEASURED_FULL volt
+    and that ends below 2.6 volt. The start voltage leaves out the short discharge of the nearly
+    empty cell at the beginning of every file.
     """
     import csv
 
@@ -2294,6 +2306,7 @@ def measured_discharges(folder: str = MEASURED_FOLDER, files: Sequence[str] = ME
         for step in np.unique(col["Step"]):
             m = col["Step"] == step
             if (abs(np.median(col["Current [A]"][m]) - current) < 0.05
+                    and col["Voltage [V]"][m][0] > MEASURED_FULL
                     and col["Voltage [V]"][m][-1] < 2.6 and m.sum() > 50):
                 found.append({"file": name, "step": int(step),
                               "capacity": col["Capacity [Ah]"][m],
@@ -2452,13 +2465,13 @@ def judge_discharge(capacity, voltage, measured: Sequence[dict]) -> dict:
 
 
 def stage_measured(results: str, force: bool = False) -> None:
-    """The cell against the measured discharges of three LG M50 cells at the one-hour rate.
+    """The cell against the measured discharges of three LG M50 cells at four rates.
 
-    The sets that are run, all at 298 K with the full model started from the charged state: the
-    published set; the measured electrolyte (the base of the scan stage); each input that this
-    program predicts, one at a time, on the published set; and the same inputs added up in the
-    order electrolyte, Bruggeman exponent, open-circuit voltage, particles. The rule is the one
-    in the constants above.
+    The sets that are run at every rate, all at 298 K with the full model started from the charged
+    state: the published set; the measured electrolyte (the base of the scan stage); each input
+    that this program predicts, one at a time, on the published set; and the same inputs added up
+    in the order electrolyte, Bruggeman exponent, open-circuit voltage, particles. The rule is the
+    one in the constants above.
     """
     from cmfqsar import cellmodel as CM
 
@@ -2470,55 +2483,63 @@ def stage_measured(results: str, force: bool = False) -> None:
         log(f"the measured discharges are not in {MEASURED_FOLDER}: download {MEASURED_RECORD} "
             "to run the measured stage")
         return
-    measured = measured_discharges()
     p = CM.published_parameters(BASE)
     four = CM.measured_electrolyte()
     inputs = program_inputs(p, four, results)
-    reference = float(np.mean([m["capacity"][-1] for m in measured]))
 
-    runs = []
+    rates = []
+    for rate in MEASURED_RATES:
+        measured = measured_discharges(current=MEASURED_CURRENT * rate)
+        reference = float(np.mean([m["capacity"][-1] for m in measured]))
+        log(f"rate {rate:g} C, measured capacity {reference:.3f} A.h")
+        runs = []
 
-    def one(label: str, group: str, overrides: dict, names: Sequence[str]) -> None:
-        capacity, voltage, ended = solve_discharge(p, overrides)
-        record = judge_discharge(capacity, voltage, measured)
-        record.update({"label": label, "group": group, "inputs": list(names), "ended": ended})
-        runs.append(record)
-        log(f"  {label}: {record['capacity']:.3f} A.h ({100 * record['share']:+.1f} %), "
-            f"rms {1000 * record['rms']:.0f} mV, "
-            f"{'works' if record['works'] else 'does not work'}")
+        def one(label: str, group: str, overrides: dict, names: Sequence[str]) -> None:
+            capacity, voltage, ended = solve_discharge(p, overrides, rate)
+            record = judge_discharge(capacity, voltage, measured)
+            record.update({"label": label, "group": group, "inputs": list(names),
+                           "ended": ended})
+            runs.append(record)
+            log(f"  {label}: {record['capacity']:.3f} A.h ({100 * record['share']:+.1f} %), "
+                f"rms {1000 * record['rms']:.0f} mV, "
+                f"{'works' if record['works'] else 'does not work'}")
 
-    one("the published set", "reference", {}, [])
-    one("the measured electrolyte", "reference", dict(four), list(CM.ELECTROLYTE_ENTRIES))
-    for label, _, overrides in inputs:
-        one(f"the published set with {label}", "one input", overrides, list(overrides))
-    added: Dict[str, object] = {}
-    for title, groups in (("the program's electrolyte (BT5, BT9, BT10, BT11)", ("electrolyte",)),
-                          ("and the Bruggeman exponent (MS9)", ("tortuosity",)),
-                          ("and the shift of the open-circuit voltage (BT3)", ("voltage",)),
-                          ("and the diffusion coefficient in the particles (BT7): all inputs",
-                           ("particles",))):
-        for label, group, overrides in inputs:
-            if group in groups:
-                added.update(overrides)
-        one(title, "added up", dict(added), list(added))
-    base = next(r for r in runs if r["label"] == "the measured electrolyte")
-    other = tolerance_path(results, ROOM, MEASURED_RATE)
-    if os.path.isfile(other):
-        with open(other, encoding="utf-8") as fh:
-            stored = float(json.load(fh)["reference"])
-        if not np.isclose(stored, base["capacity"], rtol=0, atol=1e-6):
-            raise SystemExit(f"the measured electrolyte gives {base['capacity']!r} here and "
-                             f"{stored!r} in the tolerance stage; they have to be the same run")
-    entry = {"record": MEASURED_RECORD, "temperature": ROOM, "rate": MEASURED_RATE,
-             "model": STRESS_MODEL, "measured": [
-                 {"file": m["file"], "capacity": float(m["capacity"][-1]),
-                  "cell_temperature_max": m["cell_temperature_max"]} for m in measured],
-             "measured_capacity": reference,
+        one("the published set", "reference", {}, [])
+        one("the measured electrolyte", "reference", dict(four), list(CM.ELECTROLYTE_ENTRIES))
+        for label, _, overrides in inputs:
+            one(f"the published set with {label}", "one input", overrides, list(overrides))
+        added: Dict[str, object] = {}
+        for title, groups in (("the program's electrolyte (BT5, BT9, BT10, BT11)",
+                               ("electrolyte",)),
+                              ("and the Bruggeman exponent (MS9)", ("tortuosity",)),
+                              ("and the shift of the open-circuit voltage (BT3)", ("voltage",)),
+                              ("and the diffusion coefficient in the particles (BT7): all inputs",
+                               ("particles",))):
+            for label, group, overrides in inputs:
+                if group in groups:
+                    added.update(overrides)
+            one(title, "added up", dict(added), list(added))
+        if rate == MEASURED_RATE:
+            base = next(r for r in runs if r["label"] == "the measured electrolyte")
+            other = tolerance_path(results, ROOM, MEASURED_RATE)
+            if os.path.isfile(other):
+                with open(other, encoding="utf-8") as fh:
+                    stored = float(json.load(fh)["reference"])
+                if not np.isclose(stored, base["capacity"], rtol=0, atol=1e-6):
+                    raise SystemExit(f"the measured electrolyte gives {base['capacity']!r} here "
+                                     f"and {stored!r} in the tolerance stage; they have to be "
+                                     "the same run")
+        rates.append({"rate": rate, "current": MEASURED_CURRENT * rate,
+                      "measured": [{"file": m["file"], "capacity": float(m["capacity"][-1]),
+                                    "cell_temperature_max": m["cell_temperature_max"]}
+                                   for m in measured],
+                      "measured_capacity": reference, "runs": runs})
+    entry = {"record": MEASURED_RECORD, "temperature": ROOM, "model": STRESS_MODEL,
              "rule": {"capacity_share": MEASURED_CAPACITY_SHARE,
                       "voltage_limit": MEASURED_VOLTAGE_LIMIT},
              "program": {k: [float(x) for x in v]
                          for k, v in program_electrolyte(results).items()},
-             "runs": runs}
+             "rates": rates}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(entry, fh, indent=1)
 
@@ -2532,34 +2553,50 @@ def read_measured(results: str) -> Optional[dict]:
         return json.load(fh)
 
 
+def rate_name(rate: float) -> str:
+    """The name of a rate as the cell makers write it: C/10, C/2, 1C, 1.5C."""
+    if rate < 1.0:
+        return f"C/{1.0 / rate:g}"
+    return f"{rate:g}C"
+
+
 def measured_lines(m: dict) -> List[str]:
     """The section of the table on the cell against the measured discharges."""
     out = ["### The cell against measured discharges", ""]
-    caps = ", ".join(f"{c['capacity']:.3f}" for c in m["measured"])
-    hot = max(c["cell_temperature_max"] for c in m["measured"])
     out.append(
-        f"Three LG M50 cells, the cell of the published set, were discharged at the one-hour "
-        f"rate ({_n(m['measured_capacity'], 3)} A.h on average; the three cells gave {caps} A.h). "
-        f"The data are the record {m['record']}. The surrounding air was at about 27 degrees "
-        f"Celsius and the cell itself reached {hot:.0f} degrees Celsius, while the model is run at "
-        f"{m['temperature']:.0f} K without heat. The rule was fixed before the first run. A "
-        f"parameter set works when its capacity is within {100 * m['rule']['capacity_share']:g} % "
-        f"of the measured one and the root mean square of the difference of the voltages, at equal "
-        f"discharged capacity, is at most {1000 * m['rule']['voltage_limit']:g} mV. The voltage "
-        "difference is the model minus the measurement, so a positive mean means that the model "
-        "is above the cell.")
+        f"Three LG M50 cells, the cell of the published set, were discharged at four rates. The "
+        f"data are the record {m['record']}. The surrounding air was at about 27 degrees Celsius, "
+        f"while the model is run at {m['temperature']:.0f} K without heat, so the warmer the cell "
+        "became, the less the comparison can show. The rule was fixed before the first run. A "
+        f"parameter set works at a rate when its capacity is within "
+        f"{100 * m['rule']['capacity_share']:g} % of the measured one and the root mean square of "
+        f"the difference of the voltages, at equal discharged capacity, is at most "
+        f"{1000 * m['rule']['voltage_limit']:g} mV. The voltage difference is the model minus the "
+        "measurement, so a positive mean means that the model is above the cell.")
     out.append("")
-    out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, % | "
-               "Voltage difference, root mean square, mV | Voltage difference, mean, mV | "
-               "Works by the rule |")
-    out.append("|---|---:|---:|---:|---:|---|")
-    for r in m["runs"]:
-        rms = "none" if not np.isfinite(r["rms"]) else f"{1000 * r['rms']:.0f}"
-        mean = "none" if not np.isfinite(r["mean"]) else f"{1000 * r['mean']:+.0f}"
-        share = "none" if not np.isfinite(r["share"]) else f"{100 * r['share']:+.1f}"
-        out.append(f"| {r['label']} | {_n(r['capacity'], 3)} | {share} | {rms} | {mean} | "
-                   f"{'yes' if r['works'] else 'no'} |")
+    out.append("| Rate | Measured capacity, A.h | The three cells, A.h | Highest cell temperature, "
+               "degrees Celsius |")
+    out.append("|---|---:|---|---:|")
+    for r in m["rates"]:
+        caps = ", ".join(f"{c['capacity']:.3f}" for c in r["measured"])
+        hot = max(c["cell_temperature_max"] for c in r["measured"])
+        out.append(f"| {rate_name(r['rate'])} | {_n(r['measured_capacity'], 3)} | {caps} | "
+                   f"{hot:.0f} |")
     out.append("")
+    for r in m["rates"]:
+        out.append(f"#### At {rate_name(r['rate'])}")
+        out.append("")
+        out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, % | "
+                   "Voltage difference, root mean square, mV | Voltage difference, mean, mV | "
+                   "Works by the rule |")
+        out.append("|---|---:|---:|---:|---:|---|")
+        for q in r["runs"]:
+            rms = "none" if not np.isfinite(q["rms"]) else f"{1000 * q['rms']:.0f}"
+            mean = "none" if not np.isfinite(q["mean"]) else f"{1000 * q['mean']:+.0f}"
+            share = "none" if not np.isfinite(q["share"]) else f"{100 * q['share']:+.1f}"
+            out.append(f"| {q['label']} | {_n(q['capacity'], 3)} | {share} | {rms} | {mean} | "
+                       f"{'yes' if q['works'] else 'no'} |")
+        out.append("")
     return out
 
 

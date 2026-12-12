@@ -293,7 +293,52 @@ This stage asks which input limits the capacity of the cell under each of the ei
 
 ### The cell against measured discharges
 
-Three LG M50 cells, the cell of the published set, were discharged at the one-hour rate (4.932 A.h on average; the three cells gave 4.930, 4.935, 4.931 A.h). The data are the record https://zenodo.org/records/4032561. The surrounding air was at about 27 degrees Celsius and the cell itself reached 46 degrees Celsius, while the model is run at 298 K without heat. The rule was fixed before the first run. A parameter set works when its capacity is within 5 % of the measured one and the root mean square of the difference of the voltages, at equal discharged capacity, is at most 80 mV. The voltage difference is the model minus the measurement, so a positive mean means that the model is above the cell.
+Three LG M50 cells, the cell of the published set, were discharged at four rates. The data are the record https://zenodo.org/records/4032561. The surrounding air was at about 27 degrees Celsius, while the model is run at 298 K without heat, so the warmer the cell became, the less the comparison can show. The rule was fixed before the first run. A parameter set works at a rate when its capacity is within 5 % of the measured one and the root mean square of the difference of the voltages, at equal discharged capacity, is at most 80 mV. The voltage difference is the model minus the measurement, so a positive mean means that the model is above the cell.
+
+| Rate | Measured capacity, A.h | The three cells, A.h | Highest cell temperature, degrees Celsius |
+|---|---:|---|---:|
+| C/10 | 4.998 | 4.998, 5.002, 4.993 | 29 |
+| C/2 | 4.925 | 4.924, 4.924, 4.928 | 35 |
+| 1C | 4.932 | 4.930, 4.935, 4.931 | 46 |
+| 1.5C | 4.926 | 4.923, 4.932, 4.923 | 58 |
+
+#### At C/10
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Voltage difference, mean, mV | Works by the rule |
+|---|---:|---:|---:|---:|---|
+| the published set | 5.134 | +2.7 | 70 | +61 | yes |
+| the measured electrolyte | 5.133 | +2.7 | 69 | +60 | yes |
+| the published set with conductivity of the electrolyte, BT5 | 5.134 | +2.7 | 70 | +61 | yes |
+| the published set with salt diffusion coefficient, BT9 | 5.134 | +2.7 | 71 | +62 | yes |
+| the published set with thermodynamic factor, BT11 | 5.133 | +2.7 | 69 | +59 | yes |
+| the published set with cation transference number, BT10 | 5.134 | +2.7 | 71 | +62 | yes |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 5.134 | +2.7 | 70 | +60 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.520 | -29.6 | 123 | -9 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.8 | 427 | -386 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 5.134 | +2.7 | 71 | +61 | yes |
+| and the Bruggeman exponent (MS9) | 5.134 | +2.7 | 70 | +61 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.520 | -29.6 | 123 | -10 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.9 | none | none | no |
+
+#### At C/2
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Voltage difference, mean, mV | Works by the rule |
+|---|---:|---:|---:|---:|---|
+| the published set | 5.069 | +2.9 | 68 | +59 | yes |
+| the measured electrolyte | 5.066 | +2.9 | 59 | +49 | yes |
+| the published set with conductivity of the electrolyte, BT5 | 5.069 | +2.9 | 67 | +58 | yes |
+| the published set with salt diffusion coefficient, BT9 | 5.069 | +2.9 | 70 | +61 | yes |
+| the published set with thermodynamic factor, BT11 | 5.066 | +2.9 | 58 | +48 | yes |
+| the published set with cation transference number, BT10 | 5.070 | +2.9 | 72 | +63 | yes |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 5.068 | +2.9 | 64 | +54 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.463 | -29.7 | 113 | -7 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.6 | 410 | -368 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 5.069 | +2.9 | 68 | +59 | yes |
+| and the Bruggeman exponent (MS9) | 5.068 | +2.9 | 64 | +54 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.462 | -29.7 | 113 | -11 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | none | no |
+
+#### At 1C
 
 | Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Voltage difference, mean, mV | Works by the rule |
 |---|---:|---:|---:|---:|---|
@@ -309,6 +354,24 @@ Three LG M50 cells, the cell of the published set, were discharged at the one-ho
 | the program's electrolyte (BT5, BT9, BT10, BT11) | 4.991 | +1.2 | 49 | +46 | yes |
 | and the Bruggeman exponent (MS9) | 4.987 | +1.1 | 38 | +34 | yes |
 | and the shift of the open-circuit voltage (BT3) | 3.392 | -31.2 | 107 | -18 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | none | no |
+
+#### At 1.5C
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Voltage difference, mean, mV | Works by the rule |
+|---|---:|---:|---:|---:|---|
+| the published set | 4.905 | -0.4 | 32 | +25 | yes |
+| the measured electrolyte | 4.899 | -0.5 | 22 | +8 | yes |
+| the published set with conductivity of the electrolyte, BT5 | 4.904 | -0.4 | 31 | +23 | yes |
+| the published set with salt diffusion coefficient, BT9 | 4.908 | -0.4 | 40 | +34 | yes |
+| the published set with thermodynamic factor, BT11 | 4.895 | -0.6 | 22 | +1 | yes |
+| the published set with cation transference number, BT10 | 4.909 | -0.4 | 40 | +34 | yes |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 4.891 | -0.7 | 23 | -0 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.323 | -32.5 | 106 | -12 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.6 | 354 | -299 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 4.902 | -0.5 | 30 | +21 | yes |
+| and the Bruggeman exponent (MS9) | 4.883 | -0.9 | 28 | -7 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.312 | -32.8 | 114 | -40 | no |
 | and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | none | no |
 
 ## What the gate asked, and what came out
