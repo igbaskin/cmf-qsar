@@ -1,6 +1,6 @@
 {
- "commit": "e1d87ab342f977c372141b43229fa439a910c175",
- "created": "2026-12-12T20:30:41",
+ "commit": "d5969b119a158c85ed5769c9d59008363f5a1e38",
+ "created": "2026-12-12T21:55:39",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3635,7 +3635,8 @@
   "benchmarks/results/cellmodel/stress_298K_2.5C.json": "94c8872a5f34203c711e039a4d40c9dc82993ef7a319f44cb1edf89d22d15d76",
   "benchmarks/results/cellmodel/stress_298K_2C.json": "62e5c3155df9d0fc19ff6ed72a66b685876a7ab03e19b38808acd49ea020e6e3",
   "benchmarks/results/cellmodel/stress_fits.json": "ae194cde9d622585aaa4ca59a25000bd4e76eec6d1c4ad31a6740b2895f461be",
-  "benchmarks/results/cellmodel/table.md": "0d2886aac03f1109c9273d658f0216200afd78dd737dc7f2a4f845e14423d1ac",
+  "benchmarks/results/cellmodel/table.md": "9cdb218ecf9b360bb3442e05814fbb72cef15195503ffdc3a988a83789cbbb3a",
+  "benchmarks/results/cellmodel/temperature.json": "b2120f23aa040e95fea74d1e346e71c142399ac2f2ab08641899466befe92339",
   "benchmarks/results/cellmodel/tolerance_253K_1.5C.json": "2ed6cbb541688310692368b24fe29d5f5eaed1f70d46c94b1d096c4a6c193fd0",
   "benchmarks/results/cellmodel/tolerance_253K_1C.json": "8194d51bf685838bc803357475c04bb7a6d12b186ebc9078a4f902e33a7ed8a5",
   "benchmarks/results/cellmodel/tolerance_263K_1.5C.json": "d8c37c774df93fed4f91bdacdd3173570a65404b6f75f24c423e218aa2f5567c",
