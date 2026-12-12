@@ -1,6 +1,6 @@
 {
- "commit": "ff075ea61d263c62fe45593550646393c8153433",
- "created": "2026-12-12T11:23:50",
+ "commit": "55cc6c846da36ac058978652d83d321ac001a297",
+ "created": "2026-12-12T13:01:08",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -1879,12 +1879,16 @@
    "sha256": "5e3e7e69e57970ca33563aa766ea73668389808ec06a8f18058d23d647bbcb7b"
   },
   "examples/mof_uptake/README.md": {
-   "bytes": 1896,
-   "sha256": "c4b89ff07c973187e57318e925314e570ec5cb166efa32c72944701e8c612a41"
+   "bytes": 2761,
+   "sha256": "9029addcc868268e5702fcd68df5235091f994ce63a436388993e33a75422810"
   },
   "examples/mof_uptake/checksums.txt": {
-   "bytes": 151,
-   "sha256": "613a17dbed72ecfd9b8fb23687539bfa2351bfb9d230d5cbce2c7dfcac14550f"
+   "bytes": 236,
+   "sha256": "bc4ff8e37d385719dd2ae39c7e50771f5fa17f1164ac4b66a312d40535d1eb3e"
+  },
+  "examples/mof_uptake/geometry.csv": {
+   "bytes": 186081,
+   "sha256": "9e6c2928abe2821e73bfa6b2f78049f92fa8952fc253c8752ed2258620e1174e"
   },
   "examples/mof_uptake/mof_uptake.csv": {
    "bytes": 386793,
@@ -3227,7 +3231,7 @@
    "sha256": "799d4338b5bafde0b052c63ac3d3cd17e7eebde497c36728c1dd474aa9a2a311"
   }
  },
- "dirty": true,
+ "dirty": false,
  "hashes": "sha256 of the file content, with CRLF counted as LF in text files; 'bytes' is the size with LF newlines",
  "packages": {
   "PyOpenGL": "3.1.10",
@@ -5225,6 +5229,9 @@
   "benchmarks/results/mlip/relaxed/THER.npz": "7212113c7d9b9ccaf7af504ebca62b1423562a4ee47e05fc0387f74a2c8e3f87",
   "benchmarks/results/mlip/relaxed/THR.npz": "f7e62b7612cbea650fa8537fcdddf5821b3583d1dd51abc14c9c90d46a20b691",
   "benchmarks/results/mlip/table.md": "4a60402d8308d866665a4edbec0b2d0fb1aadbd043fe7c93055b99dc16be813b",
+  "benchmarks/results/mof_reference/heldout.csv": "35e089f9594e6512b87231f939420e1463db848f9f71b9af5755e4d23253f268",
+  "benchmarks/results/mof_reference/reference.json": "49f2abdaaccbdab53f9378c65ee3d336a1a2757fa120c638fe52f249ced49bc9",
+  "benchmarks/results/mof_reference/table.md": "15f2b4ff06d6507e6ab84a207ec028dfdf4268aeb26e6f03c5c4191a27db631b",
   "benchmarks/results/mofuptake/mofuptake.json": "9614990dd2a7eddeb748ae808cfb0d486134a79df8844361300760c4a3080472",
   "benchmarks/results/mofuptake/table.md": "3bc4fac475c4732929025e6c9cf3e74eecb2f87496ca3ffe9ab3ad36858baf20",
   "benchmarks/results/molcrystals/melting.json": "0cfe01db1e01e53cc33bae9121553da512860f11c519ce9f960e2a9ed6781a2d",
