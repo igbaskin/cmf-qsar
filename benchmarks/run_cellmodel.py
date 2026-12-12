@@ -78,6 +78,8 @@ What is measured
   downloaded into ``benchmarks/cache/chen2020_measured``). The published set, the measured
   electrolyte and the inputs that this program predicts are run at 298 K at each rate, and each is
   judged by a rule that was fixed before the first run.
+* The same comparison with heat (``--stage heat``): the full model with a lumped thermal model,
+  in air at the temperature of the chamber, the cell starting at its measured temperature.
 
 Usage
 -----
@@ -88,6 +90,7 @@ Usage
     python benchmarks/run_cellmodel.py --stage exchange  # the two exchange-current densities
     python benchmarks/run_cellmodel.py --stage scan      # which input limits the capacity
     python benchmarks/run_cellmodel.py --stage measured  # the cell against measured discharges
+    python benchmarks/run_cellmodel.py --stage heat      # the same, with a lumped thermal model
     python benchmarks/run_cellmodel.py --report
 """
 from __future__ import annotations
@@ -209,7 +212,7 @@ EXHAUSTED = 1.0
 #: parameters that are not predicted, its tolerance to the two exchange-current densities, which
 #: inputs limit the capacity, the cell against measured discharges, then put the result together
 STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "scan",
-          "measured",
+          "measured", "heat",
           "finish")
 
 
@@ -1911,6 +1914,8 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
         stage_scan(results, force=force)
     if "measured" in stages:
         stage_measured(results, force=force)
+    if "heat" in stages:
+        stage_heat(results, force=force)
     if "finish" not in stages:
         return None
 
@@ -2240,6 +2245,16 @@ MEASURED_RATE = 1.0
 #: diffusion coefficient in the particles break it at every rate, and no set can be judged fairly
 #: at 1.5C, where the cell warms to about 55 degrees Celsius and the model is run without heat.
 MEASURED_RATES = (0.1, 0.5, 1.0, 1.5)
+#: the heat stage runs the same sets at the same rates with a lumped thermal model. The rule is
+#: the same. What was written down before its first run: a first look with a thermal model (at 25
+#: degrees Celsius, not at the chamber temperature) made the voltage of the published set worse,
+#: not better, because the model voltage is already above the measured one and a warmer cell has
+#: smaller overpotentials. So the expectation is that heat raises the model voltage, with no change
+#: at C/10, a rise of 10 to 25 mV in the root mean square difference at 1C and 1.5C, and no change
+#: in which inputs break the cell. The published set may pass or fail at 1.5C, which is not
+#: decided in advance. The modelled cell is expected to be warmer or colder than the measured one
+#: by at most 10 kelvin: the heat transfer coefficient is not fitted, so this is a check on it and
+#: has no rule.
 #: the rule that was fixed before the first run. A parameter set works at this rate when its
 #: capacity is within MEASURED_CAPACITY_SHARE of the mean measured capacity and its voltage
 #: differs from the measured voltage, at equal discharged capacity, by a root mean square of at
@@ -2312,7 +2327,11 @@ def measured_discharges(folder: str = MEASURED_FOLDER, files: Sequence[str] = ME
                               "capacity": col["Capacity [Ah]"][m],
                               "voltage": col["Voltage [V]"][m],
                               "cell_temperature_max": float(np.nanmax(
-                                  col["Temperature Cell [degC]"][m]))})
+                                  col["Temperature Cell [degC]"][m])),
+                              "cell_temperature_start": float(
+                                  col["Temperature Cell [degC]"][m][0]),
+                              "chamber_temperature": float(np.nanmedian(
+                                  col["Temperature Chamber [degC]"][m]))})
         if len(found) != 1:
             raise SystemExit(f"{name}: {len(found)} discharges at {current:g} A, one is expected")
         out.append(found[0])
@@ -2404,16 +2423,28 @@ def program_inputs(p, four, results: str = RESULTS) -> List[Tuple[str, str, dict
 
 
 def solve_discharge(p, overrides: dict, rate: float = MEASURED_RATE,
-                    temperature: float = ROOM):
+                    temperature: float = ROOM, heat: Optional[dict] = None,
+                    details: Optional[dict] = None):
     """One discharge of the full model from the charged state: the discharged capacity (A.h)
     and the voltage (V) at every point, and why the discharge ended. A run that fails gives
-    None for both and the error as the reason."""
+    None for both and the error as the reason.
+
+    Without `heat` the cell stays at `temperature` (kelvin). With `heat`, a dictionary with the
+    keys ``ambient`` and ``initial`` (kelvin), the model has a lumped thermal model: the cell
+    warms by the heat it makes and gives it to the air through the heat transfer coefficient of
+    the parameter set. `details`, when given, receives ``cell_temperature_max`` (kelvin)."""
     import pybamm
     from cmfqsar import cellmodel as CM
 
     q = p.copy()
-    q.update({"Ambient temperature [K]": float(temperature),
-              "Initial temperature [K]": float(temperature)})
+    if heat is None:
+        q.update({"Ambient temperature [K]": float(temperature),
+                  "Initial temperature [K]": float(temperature)})
+        options = None
+    else:
+        q.update({"Ambient temperature [K]": float(heat["ambient"]),
+                  "Initial temperature [K]": float(heat["initial"])})
+        options = dict(CM.DEFAULT_OPTIONS, thermal="lumped")
     for name, value in overrides.items():
         if name not in q:
             raise KeyError(f"the parameter set holds no entry called {name!r}")
@@ -2421,9 +2452,12 @@ def solve_discharge(p, overrides: dict, rate: float = MEASURED_RATE,
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            sim = pybamm.Simulation(CM.build_model(STRESS_MODEL), parameter_values=q,
+            sim = pybamm.Simulation(CM.build_model(STRESS_MODEL, options), parameter_values=q,
                                     experiment=pybamm.Experiment([CM.discharge(rate)]))
             solution = sim.solve(initial_soc=1.0)
+        if details is not None and heat is not None:
+            details["cell_temperature_max"] = float(np.max(
+                solution["X-averaged cell temperature [K]"].entries))
         return (np.asarray(solution["Discharge capacity [A.h]"].entries, float),
                 np.asarray(solution["Terminal voltage [V]"].entries, float),
                 str(solution.cycles[-1].steps[0].termination))
@@ -2464,6 +2498,48 @@ def judge_discharge(capacity, voltage, measured: Sequence[dict]) -> dict:
     return out
 
 
+def compare_sets(p, four, inputs, rate: float, measured: Sequence[dict],
+                 heat: Optional[dict] = None) -> List[dict]:
+    """The sets of the measured stage at one rate, each judged against the measured discharges.
+
+    The published set; the measured electrolyte (`four`); each input that this program predicts
+    (`inputs`), one at a time on the published set; and the same inputs added up in the order
+    electrolyte, Bruggeman exponent, open-circuit voltage, particles. With `heat` (see
+    `solve_discharge`) every run also gives the highest temperature of the modelled cell."""
+    from cmfqsar import cellmodel as CM
+
+    runs: List[dict] = []
+
+    def one(label: str, group: str, overrides: dict, names: Sequence[str]) -> None:
+        details: dict = {}
+        capacity, voltage, ended = solve_discharge(p, overrides, rate, heat=heat,
+                                                   details=details)
+        record = judge_discharge(capacity, voltage, measured)
+        record.update({"label": label, "group": group, "inputs": list(names), "ended": ended})
+        if heat is not None:
+            record["cell_temperature_max"] = details.get("cell_temperature_max", float("nan"))
+        runs.append(record)
+        log(f"  {label}: {record['capacity']:.3f} A.h ({100 * record['share']:+.1f} %), "
+            f"rms {1000 * record['rms']:.0f} mV, "
+            f"{'works' if record['works'] else 'does not work'}")
+
+    one("the published set", "reference", {}, [])
+    one("the measured electrolyte", "reference", dict(four), list(CM.ELECTROLYTE_ENTRIES))
+    for label, _, overrides in inputs:
+        one(f"the published set with {label}", "one input", overrides, list(overrides))
+    added: Dict[str, object] = {}
+    for title, groups in (("the program's electrolyte (BT5, BT9, BT10, BT11)", ("electrolyte",)),
+                          ("and the Bruggeman exponent (MS9)", ("tortuosity",)),
+                          ("and the shift of the open-circuit voltage (BT3)", ("voltage",)),
+                          ("and the diffusion coefficient in the particles (BT7): all inputs",
+                           ("particles",))):
+        for label, group, overrides in inputs:
+            if group in groups:
+                added.update(overrides)
+        one(title, "added up", dict(added), list(added))
+    return runs
+
+
 def stage_measured(results: str, force: bool = False) -> None:
     """The cell against the measured discharges of three LG M50 cells at four rates.
 
@@ -2492,33 +2568,7 @@ def stage_measured(results: str, force: bool = False) -> None:
         measured = measured_discharges(current=MEASURED_CURRENT * rate)
         reference = float(np.mean([m["capacity"][-1] for m in measured]))
         log(f"rate {rate:g} C, measured capacity {reference:.3f} A.h")
-        runs = []
-
-        def one(label: str, group: str, overrides: dict, names: Sequence[str]) -> None:
-            capacity, voltage, ended = solve_discharge(p, overrides, rate)
-            record = judge_discharge(capacity, voltage, measured)
-            record.update({"label": label, "group": group, "inputs": list(names),
-                           "ended": ended})
-            runs.append(record)
-            log(f"  {label}: {record['capacity']:.3f} A.h ({100 * record['share']:+.1f} %), "
-                f"rms {1000 * record['rms']:.0f} mV, "
-                f"{'works' if record['works'] else 'does not work'}")
-
-        one("the published set", "reference", {}, [])
-        one("the measured electrolyte", "reference", dict(four), list(CM.ELECTROLYTE_ENTRIES))
-        for label, _, overrides in inputs:
-            one(f"the published set with {label}", "one input", overrides, list(overrides))
-        added: Dict[str, object] = {}
-        for title, groups in (("the program's electrolyte (BT5, BT9, BT10, BT11)",
-                               ("electrolyte",)),
-                              ("and the Bruggeman exponent (MS9)", ("tortuosity",)),
-                              ("and the shift of the open-circuit voltage (BT3)", ("voltage",)),
-                              ("and the diffusion coefficient in the particles (BT7): all inputs",
-                               ("particles",))):
-            for label, group, overrides in inputs:
-                if group in groups:
-                    added.update(overrides)
-            one(title, "added up", dict(added), list(added))
+        runs = compare_sets(p, four, inputs, rate, measured)
         if rate == MEASURED_RATE:
             base = next(r for r in runs if r["label"] == "the measured electrolyte")
             other = tolerance_path(results, ROOM, MEASURED_RATE)
@@ -2596,6 +2646,124 @@ def measured_lines(m: dict) -> List[str]:
             share = "none" if not np.isfinite(q["share"]) else f"{100 * q['share']:+.1f}"
             out.append(f"| {q['label']} | {_n(q['capacity'], 3)} | {share} | {rms} | {mean} | "
                        f"{'yes' if q['works'] else 'no'} |")
+        out.append("")
+    return out
+
+
+def heat_path(results: str) -> str:
+    return os.path.join(results, "heat.json")
+
+
+def heat_of(measured: Sequence[dict]) -> dict:
+    """The thermal conditions of one rate, from the measured discharges: the air is at the mean
+    of the chamber temperatures and the cell starts at the mean of its own temperatures at the
+    start of the discharge (kelvin)."""
+    return {"ambient": float(np.mean([m["chamber_temperature"] for m in measured])) + 273.15,
+            "initial": float(np.mean([m["cell_temperature_start"] for m in measured])) + 273.15}
+
+
+def stage_heat(results: str, force: bool = False) -> None:
+    """The comparison of the measured stage again, with a lumped thermal model.
+
+    Everything is as in the measured stage (the same 13 sets, the same four rates, the same rule)
+    except for the thermal model: the air has the temperature of the chamber, the cell starts at
+    its measured temperature, and the heat transfer coefficient is the one of the published set,
+    not fitted. The published electrolyte functions have no temperature dependence and neither
+    have the curves of this program, the entropic change of the open-circuit voltage is zero in
+    the published set, and only the two exchange-current densities depend on the temperature.
+    The measured electrolyte of Landesfeind and Gasteiger does depend on it.
+    """
+    from cmfqsar import cellmodel as CM
+
+    path = heat_path(results)
+    if os.path.isfile(path) and not force:
+        log("the comparison with heat is there already")
+        return
+    if not all(os.path.isfile(os.path.join(MEASURED_FOLDER, f)) for f in MEASURED_FILES):
+        log(f"the measured discharges are not in {MEASURED_FOLDER}: download {MEASURED_RECORD} "
+            "to run the heat stage")
+        return
+    p = CM.published_parameters(BASE)
+    four = CM.measured_electrolyte()
+    inputs = program_inputs(p, four, results)
+    rates = []
+    for rate in MEASURED_RATES:
+        measured = measured_discharges(current=MEASURED_CURRENT * rate)
+        heat = heat_of(measured)
+        log(f"rate {rate:g} C, air {heat['ambient']:.2f} K, cell starts at {heat['initial']:.2f} K")
+        runs = compare_sets(p, four, inputs, rate, measured, heat)
+        rates.append({"rate": rate, "current": MEASURED_CURRENT * rate, "heat": heat,
+                      "measured": [{"file": m["file"], "capacity": float(m["capacity"][-1]),
+                                    "cell_temperature_max": m["cell_temperature_max"]}
+                                   for m in measured],
+                      "measured_capacity": float(np.mean([m["capacity"][-1]
+                                                          for m in measured])),
+                      "runs": runs})
+    entry = {"record": MEASURED_RECORD, "model": STRESS_MODEL, "thermal": "lumped",
+             "heat_transfer": float(p["Total heat transfer coefficient [W.m-2.K-1]"]),
+             "rule": {"capacity_share": MEASURED_CAPACITY_SHARE,
+                      "voltage_limit": MEASURED_VOLTAGE_LIMIT},
+             "rates": rates}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(entry, fh, indent=1)
+
+
+def read_heat(results: str) -> Optional[dict]:
+    """What the heat stage wrote, or None when it has not been run."""
+    path = heat_path(results)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def heat_lines(h: dict, isothermal: Optional[dict] = None) -> List[str]:
+    """The section of the table on the same comparison with heat. `isothermal` is what the
+    measured stage wrote: when it is given, the voltage difference without heat is shown too."""
+    out = ["### The same comparison with heat", ""]
+    out.append(
+        "The comparison above was run again with a lumped thermal model: the whole cell has one "
+        "temperature, which rises with the heat that the cell makes and falls through a heat "
+        f"transfer coefficient of {h['heat_transfer']:g} W per square metre and kelvin, the value "
+        "of the published set, which was not fitted. The air has the temperature of the chamber "
+        "and the cell starts at its own measured temperature. The sets, the rates and the rule "
+        "are those of the comparison without heat. In the published set the entropic change of "
+        "the open-circuit voltage is zero and only the two exchange-current densities depend on "
+        "the temperature, so the heat acts through the reaction rates. The electrolyte functions "
+        "of the published set and the curves of this program do not depend on the temperature. "
+        "The measured electrolyte does.")
+    out.append("")
+    out.append("| Rate | Air, degrees Celsius | Cell at the start, degrees Celsius | "
+               "Highest temperature of the measured cell, degrees Celsius | "
+               "Highest temperature of the modelled cell, published set, degrees Celsius |")
+    out.append("|---|---:|---:|---:|---:|")
+    for r in h["rates"]:
+        hot = max(c["cell_temperature_max"] for c in r["measured"])
+        model = r["runs"][0].get("cell_temperature_max", float("nan")) - 273.15
+        out.append(f"| {rate_name(r['rate'])} | {r['heat']['ambient'] - 273.15:.1f} | "
+                   f"{r['heat']['initial'] - 273.15:.1f} | {hot:.0f} | {_n(model, 0)} |")
+    out.append("")
+    cold = {}
+    if isothermal:
+        for r in isothermal["rates"]:
+            cold[r["rate"]] = {q["label"]: q for q in r["runs"]}
+    for r in h["rates"]:
+        out.append(f"#### With heat at {rate_name(r['rate'])}")
+        out.append("")
+        out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, % | "
+                   "Voltage difference, root mean square, mV | Voltage difference, mean, mV | "
+                   "Voltage difference without heat, root mean square, mV | "
+                   "Works by the rule |")
+        out.append("|---|---:|---:|---:|---:|---:|---|")
+        for q in r["runs"]:
+            rms = "none" if not np.isfinite(q["rms"]) else f"{1000 * q['rms']:.0f}"
+            mean = "none" if not np.isfinite(q["mean"]) else f"{1000 * q['mean']:+.0f}"
+            share = "none" if not np.isfinite(q["share"]) else f"{100 * q['share']:+.1f}"
+            other = cold.get(r["rate"], {}).get(q["label"])
+            plain = ("none" if other is None or not np.isfinite(other["rms"])
+                     else f"{1000 * other['rms']:.0f}")
+            out.append(f"| {q['label']} | {_n(q['capacity'], 3)} | {share} | {rms} | {mean} | "
+                       f"{plain} | {'yes' if q['works'] else 'no'} |")
         out.append("")
     return out
 
@@ -2911,6 +3079,9 @@ def report(results: str = RESULTS) -> str:
     measured = read_measured(results)
     if measured:
         lines.extend(measured_lines(measured))
+    heated = read_heat(results)
+    if heated:
+        lines.extend(heat_lines(heated, measured))
     w("## What the gate asked, and what came out")
     w("")
     failed = [n for n, p in params.items()

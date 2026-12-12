@@ -58,7 +58,8 @@ def test_the_four_rates_are_c_over_10_c_over_2_1c_and_1_5c_and_the_one_hour_rate
 
 def test_the_stage_comes_after_the_scan_and_before_the_end():
     stages = list(R.STAGES)
-    assert stages.index("scan") < stages.index("measured") < stages.index("finish")
+    assert stages.index("scan") < stages.index("measured") < stages.index("heat")
+    assert stages.index("heat") < stages.index("finish")
 
 
 def test_the_discharge_at_the_one_hour_rate_is_found_and_the_slower_one_is_left_out(tmp_path):
@@ -193,3 +194,53 @@ def test_the_table_has_one_section_per_rate_with_the_rule_and_the_measured_capac
     assert "within 5 % of the measured one" in text and "at most 80 mV" in text
     assert text.count("| the published set |") == 2 and "| 43 |" in text
     assert "| and the shift | 3.400 | -30.0 | none | none | no |" in text
+
+
+def test_the_air_and_the_start_of_the_cell_come_from_the_measured_discharges():
+    found = [{"chamber_temperature": 27.0, "cell_temperature_start": 27.4},
+             {"chamber_temperature": 27.2, "cell_temperature_start": 27.8}]
+    heat = R.heat_of(found)
+    assert heat["ambient"] == pytest.approx(27.1 + 273.15)
+    assert heat["initial"] == pytest.approx(27.6 + 273.15)
+
+
+def test_the_temperatures_of_a_measured_discharge_are_read(tmp_path):
+    for name in R.MEASURED_FILES:
+        write_file(str(tmp_path), name, capacity=4.93)
+    d = R.measured_discharges(str(tmp_path))[0]
+    assert d["cell_temperature_start"] == pytest.approx(27.0)
+    assert d["chamber_temperature"] == pytest.approx(27.0)
+
+
+def test_the_heat_table_shows_the_voltage_without_heat_next_to_the_one_with_heat():
+    run = {"label": "the published set", "group": "reference", "inputs": [], "ended": "x",
+           "capacity": 4.99, "share": 0.01, "rms": 0.060, "mean": 0.05, "rms_each": [0.06],
+           "works": True, "cell_temperature_max": 318.15}
+    cells = [{"file": "a.csv", "capacity": 4.93, "cell_temperature_max": 43.2}]
+    rate = {"rate": 1.0, "current": 5.0, "heat": {"ambient": 300.15, "initial": 300.65},
+            "measured": cells, "measured_capacity": 4.93, "runs": [run]}
+    h = {"record": "r", "model": "DFN", "thermal": "lumped", "heat_transfer": 10.0,
+         "rule": {"capacity_share": 0.05, "voltage_limit": 0.08}, "rates": [rate]}
+    plain = {"rates": [{"rate": 1.0, "runs": [dict(run, rms=0.051)]}]}
+    text = "\n".join(R.heat_lines(h, plain))
+    assert "#### With heat at 1C" in text and "| 27.0 | 27.5 | 43 | 45 |" in text
+    assert "| the published set | 4.990 | +1.0 | 60 | +50 | 51 | yes |" in text
+    assert "|  |" not in text
+    alone = "\n".join(R.heat_lines(h))
+    assert "| 60 | +50 | none | yes |" in alone
+
+
+def test_a_stored_heat_result_is_read_back_and_a_missing_one_is_not_made_up(tmp_path):
+    assert R.read_heat(str(tmp_path)) is None
+
+
+def test_with_heat_the_cell_warms_and_the_capacity_is_still_near_the_one_without_heat():
+    pytest.importorskip("pybamm")
+    from cmfqsar import cellmodel as CM
+    p = CM.published_parameters(R.BASE)
+    details = {}
+    heat = {"ambient": 300.15, "initial": 300.15}
+    capacity, voltage, ended = R.solve_discharge(p, {}, 1.0, heat=heat, details=details)
+    assert details["cell_temperature_max"] > 300.15 + 5.0
+    cold, _, _ = R.solve_discharge(p, {}, 1.0, temperature=300.15)
+    assert abs(capacity[-1] - cold[-1]) < 0.1 and "Voltage" in ended

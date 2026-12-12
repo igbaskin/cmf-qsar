@@ -10290,6 +10290,20 @@ would discard the typed fields and the global kernel that are the method's own.
   solid-state channels, not the electrolyte, decide whether the program's cell works. The
   model has no heat and the cells reached 58 degrees Celsius at 1.5C, so the agreement at the
   highest rate is not evidence of a better model there.
+  *The same comparison with heat, 12 December 2026* (`--stage heat`, 23 tests in
+  `tests/test_cellmodel_measured.py`). The sets, rates and rule are those above, with a lumped
+  thermal model: air at the chamber temperature, the cell at its measured start temperature, the
+  heat transfer coefficient of the published set (10 W/m2/K, not fitted). Expected before the run:
+  no change at C/10, a rise of 10 to 25 mV at 1C and 1.5C, the same inputs breaking the cell,
+  and a modelled cell within 10 K of the measured one. Heat made the voltage fit worse above C/10:
+  the published set went from 70, 68, 51 and 32 mV to 71, 76, 74 and 68 mV, so the rise at
+  1.5C (36 mV) was larger than expected. The modelled cell was 2 to 5 K colder than the real
+  one. The published set, the program's electrolyte (72, 77, 76, 71 mV) and the Bruggeman
+  exponent still pass at all four rates. The measured electrolyte, which depends on the
+  temperature, fails at 1C (80.4 mV) and 1.5C (96 mV), and the single inputs of BT9 and BT10
+  fail at 1C by a few tenths of a millivolt. The close fit without heat at 1.5C came from a
+  model that was too cold. The shift of the open-circuit voltage and the particle diffusion
+  coefficient break the cell as before.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

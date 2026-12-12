@@ -4144,6 +4144,13 @@ cell:
   the diffusion coefficient in the particles of BT7 (4.8e-22 m2/s) gives -88 %. With all inputs
   the cell gives 0.45 A.h instead of about 4.93 A.h. The model has no heat, and the cells
   reached 58 degrees Celsius at 1.5C.
+- The same comparison was run with a lumped thermal model (`--stage heat`): air at the chamber
+  temperature, the heat transfer coefficient of the published set, not fitted. Heat makes the
+  voltage fit worse above C/10: the published set goes from 32 to 68 mV at 1.5C. The close fit
+  without heat came from a model that was too cold. The program's electrolyte and the
+  Bruggeman exponent still pass at all four rates (71 to 77 mV for the electrolyte at C/10 to
+  1.5C), with little room at 1C. The measured electrolyte, which depends on the temperature,
+  fails at 1C and 1.5C. The BT3 shift and the BT7 diffusion coefficient break the cell as before.
 - The measured activation energies were then collected from the literature
   (`examples/charge_transfer/`, 162 values from 34 studies, each with its paper and the place
   in it; `benchmarks/run_charge_transfer.py`). All of them were read in the paper that

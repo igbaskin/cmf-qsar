@@ -20582,7 +20582,8 @@ not corrected for the size of the box.
   open-circuit voltage curve and not from the rate. The difference shrinks as the rate grows
   (59, 47 and 25 mV), and at 1.5C the capacity is 0.4 % below the
   measurement. The model has no heat. The cells reached 55 degrees Celsius at 1.5C, so this
-  closer agreement at the highest rate does not show that the model is better there.
+  closer agreement at the highest rate does not show that the model is better there. The
+  next subsection repeats the comparison with heat, and the agreement is then lost.
 
 **Limits.** The cells were not isothermal: the surrounding air was at about 27 degrees
 Celsius and the cells reached 29, 35, 46 and 58 degrees Celsius at the four rates, while the
@@ -20590,7 +20591,92 @@ model is run at 298 K without heat. A model with heat at 25 degrees Celsius was 
 first look at 1C (about 56 to 64 mV), because the real cells were warmer than that model. The
 published set was fitted to this type of cell by the same authors, so its own agreement is no
 test of this program. The capacity depends by 1 % on how the discharge starts: PyBaMM's own
-start gives 4.938 A.h instead of 4.991 A.h at 1C. No run used a model with heat.
+start gives 4.938 A.h instead of 4.991 A.h at 1C. The runs of this subsection have no heat;
+the next subsection has it.
+
+#### The same comparison with heat
+
+The comparison above has no heat: the model stays at 298 K and the cells were warmer than
+that. This stage (`--stage heat`) runs the same 13 sets at the same four rates with a lumped
+thermal model, which gives the whole cell one temperature. The cell warms by the heat that it
+makes and gives it to the air through a heat transfer coefficient. The coefficient is the value
+of the published set (10 W per square metre and kelvin) and was not fitted. The air
+has the mean temperature of the chamber during the discharge, and the cell starts at its own
+measured temperature. The rule is the same.
+
+In the published set the entropic change of the open-circuit voltage is zero and only the two
+exchange-current densities depend on the temperature, so the heat acts through the reaction
+rates. The electrolyte functions of the published set and the curves of this program do not
+depend on the temperature. The measured electrolyte of Landesfeind and Gasteiger does.
+
+| Rate | Air, degrees Celsius | Cell at the start, degrees Celsius | Highest temperature of the measured cell, degrees Celsius | Highest temperature of the modelled cell, degrees Celsius |
+|---|---:|---:|---:|---:|
+| C/10 | 26.7 | 26.6 | 29 | 27 |
+| C/2 | 26.9 | 26.6 | 35 | 31 |
+| 1C | 27.4 | 26.5 | 46 | 41 |
+| 1.5C | 27.9 | 26.5 | 58 | 54 |
+
+**What was written down before the run.** A first look at 25 degrees Celsius had made the
+voltage of the published set worse, because its voltage is already above the measured one and
+a warmer cell has smaller overpotentials (the voltage losses). So the expectation was: no
+change at C/10, a rise of 10 to 25 mV in the root mean square voltage difference at 1C and
+1.5C, and no change in which inputs break the cell. The modelled cell should be within 10
+kelvin of the measured one, which checks the heat transfer coefficient and has no rule.
+
+| Parameter set | Capacity difference, %, with heat at C/10 | Capacity difference, %, with heat at C/2 | Capacity difference, %, with heat at 1C | Capacity difference, %, with heat at 1.5C |
+|---|---:|---:|---:|---:|
+| the published set | +2.7 | +3.0 | +1.4 | +0.1 |
+| the measured electrolyte | +2.7 | +3.0 | +1.5 | +0.3 |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | +2.7 | +3.0 | +1.4 | +0.1 |
+| and the Bruggeman exponent of the positive electrode (MS9) | +2.7 | +3.0 | +1.4 | -0.1 |
+| and the shift of the open-circuit voltage (BT3) | -29.6 | -29.7 | -31.0 | -32.4 |
+| and the diffusion coefficient in the particles (BT7): all inputs | -90.9 | -90.8 | -90.8 | -90.8 |
+
+| Parameter set | Voltage difference, root mean square, mV, with heat (without heat) at C/10 | Voltage difference, root mean square, mV, with heat (without heat) at C/2 | Voltage difference, root mean square, mV, with heat (without heat) at 1C | Voltage difference, root mean square, mV, with heat (without heat) at 1.5C |
+|---|---:|---:|---:|---:|
+| the published set | 71 (70) | 76 (68) | 74 (51) | 68 (32) |
+| the measured electrolyte | 70 (69) | 72 (59) | 80 (35) | 96 (22) |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 72 (71) | 77 (68) | 76 (49) | 71 (30) |
+| and the Bruggeman exponent of the positive electrode (MS9) | 71 (70) | 73 (64) | 66 (38) | 50 (28) |
+| and the shift of the open-circuit voltage (BT3) | 123 (123) | 113 (113) | 106 (107) | 103 (114) |
+| and the diffusion coefficient in the particles (BT7): all inputs | none (none) | none (none) | none (none) | none (none) |
+
+* **Heat makes the voltage fit worse above C/10.** The published set moves from 70 to 71 mV at
+  C/10, from 68 to 76 mV at C/2, from 51 to 74 mV at 1C and from 32 to 68 mV at 1.5C. The
+  mean voltage difference of the published set is now +62, +67, +70 and +66 mV, against
+  +61, +59, +47 and +25 mV without heat. The expectation held at C/10 and 1C. At 1.5C
+  the rise (36 mV) was larger than the 10 to 25 mV that was written down. The published set
+  still passes at all four rates.
+* **The close fit of the published set at 1.5C, without heat, did not come from a good
+  model.** The model at 298 K was colder than the real cell, so its overpotentials were too
+  large, and this offset the open-circuit voltage curve that is too high. With heat the
+  offset is no longer hidden. The capacity difference becomes +0.1 % at 1.5C.
+* **The modelled cell is 2 to 5 kelvin colder than the measured one.** The highest
+  temperatures are 27, 31, 41 and 54 degrees Celsius against 29, 35, 46 and 58. This is
+  inside the 10 kelvin that was written down, so the heat transfer coefficient is acceptable.
+* **The measured electrolyte now fails at 1C and 1.5C.** Its root mean square voltage
+  difference is 80 mV (80.4 before rounding) and 96 mV. It depends on the temperature, and
+  the electrolyte of the published set and of this program do not. The electrolyte of this
+  program passes, with 76 mV at 1C and 71 mV at 1.5C, which leaves only 4 and 9 mV to the
+  limit. Its pass is therefore no better evidence than it was without heat, and the reference
+  that the program is judged against fails.
+* **The Bruggeman exponent passes at every rate** (71, 73, 66 and 50 mV with the program's
+  electrolyte).
+* **The two solid-state inputs break the cell at every rate, as before.** The shift of the
+  open-circuit voltage gives -29.6 to -32.4 % of the capacity and the diffusion coefficient
+  in the particles gives -87.6 to -87.8 %. With all inputs the cell gives 0.453 A.h.
+
+**Limits.** A lumped model gives one temperature to the whole cell, and a cylindrical cell is
+warmer inside than at its surface, where the temperature was measured. The heat transfer
+coefficient is the published one and the chamber air was not at rest, so the true cooling is
+not known. The published set was fitted to this type of cell, so its own agreement is no test
+of this program.
+
+Four verdicts differ from those without heat. At 1C the measured electrolyte (80.4 mV), the salt
+diffusion coefficient of BT9 alone (81.0 mV) and the transference number of BT10 alone (80.2 mV)
+move from passing to failing, each by a few tenths of a millivolt over the limit. At 1.5C the
+measured electrolyte fails (96.0 mV). The single inputs of BT9 and BT10 still pass at 1.5C (76.0
+and 75.7 mV).
 
 #### The measured activation energies of charge transfer
 
@@ -20839,7 +20925,7 @@ python benchmarks/run_charge_transfer.py --stage binding      # the binding ener
 python benchmarks/run_charge_transfer.py --stage regression   # the regression, seconds
 ```
 
-The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `finish` -- and each stage
+The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `finish` -- and each stage
 writes its own file, so a run that stops is continued and not repeated. One parameter is drawn
 with `--stage sample --parameter NAME`.
 
