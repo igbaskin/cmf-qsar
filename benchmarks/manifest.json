@@ -1,6 +1,6 @@
 {
- "commit": "c46e6645f0f0154ef2b129adc84f917d8d95aef5",
- "created": "2026-12-12T00:10:11",
+ "commit": "ff075ea61d263c62fe45593550646393c8153433",
+ "created": "2026-12-12T11:23:50",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3227,7 +3227,7 @@
    "sha256": "799d4338b5bafde0b052c63ac3d3cd17e7eebde497c36728c1dd474aa9a2a311"
   }
  },
- "dirty": false,
+ "dirty": true,
  "hashes": "sha256 of the file content, with CRLF counted as LF in text files; 'bytes' is the size with LF newlines",
  "packages": {
   "PyOpenGL": "3.1.10",
@@ -4150,6 +4150,8 @@
   "benchmarks/results/diagnose/corrosion_7_c1nncs1_validate.json": "3a3c80ba3f0df673a24c4d48fa108500ee7f89173ba8250db8303b398f6b4355",
   "benchmarks/results/diagnose/table.md": "78643daa999bc02e2dd37824fbf9610a1f85ad6e65a4405309e2aa4f20056488",
   "benchmarks/results/diffusion/cell.json": "2e62284d3c00b410c083fa4936d23de0ad0db9660f4b62f56a5a6e066a4e233f",
+  "benchmarks/results/diffusion/run_charge_0p5.json": "ff84bcf1eca012d3ed5357c6d7040d33c0a16a2f406ec7f8c9d4dda6c095ae35",
+  "benchmarks/results/diffusion/run_charge_0p6.json": "d74d11eed6ce5156b88a3e494428f210c3046f8e042a593742093b7e72c81b5f",
   "benchmarks/results/diffusion/run_conc_c0p1.json": "8d52b652a36c6acf99804af7dc493c7d4376c57e41551c515060f4274be1e7a2",
   "benchmarks/results/diffusion/run_conc_c0p1_seed2.json": "e0bc767bcac68180401c5006579439ad5427643533c488aca0cf3619f0e1877a",
   "benchmarks/results/diffusion/run_conc_c0p5.json": "190d2ddf2223f087577e8def23ed9999a40a1fcaedf27374a4f97ec7bdf2ca4a",
@@ -4254,7 +4256,13 @@
   "benchmarks/results/diffusion/run_temp_t253.json": "882c24969d7e8a939fbe5bb152c15c97300fd4d74234c6724e552dfbbac800d8",
   "benchmarks/results/diffusion/run_temp_t273.json": "c14485ca631da90409566a08883744853aeffdbd7803df184aba58594075bcfc",
   "benchmarks/results/diffusion/run_temp_t323.json": "df30e27c4cb28ac0b543e826d7e1595c6ba5adbc729503b86a3d69de3a0cf1fb",
-  "benchmarks/results/diffusion/table.md": "04a3082d139e3fb949c653cf51efbef236766223d094dc32ae3beaaa749cb932",
+  "benchmarks/results/diffusion/run_tn_c0p1.json": "12ef8e2fd9e29b6bc233bfb2226734eac3bb1907456dcf09b7dab03243dde164",
+  "benchmarks/results/diffusion/run_tn_c0p5.json": "5ea5f8d9e1ec023d07556eebdc042ee6421d4be4d9acafee589d078e66bca65e",
+  "benchmarks/results/diffusion/run_tn_c1p1.json": "606655b061848e98e7b2566e3ee7f889168f8883028e9b3254e339f62c3ff8fe",
+  "benchmarks/results/diffusion/run_tn_c1p5.json": "ea0d623d3ba81e84807b4ab3381e2d9f1c0ab9a0ab119d318f9d860aea4d9209",
+  "benchmarks/results/diffusion/run_tn_c2p0.json": "0ba82f555e43b7c35686c6c8cac3e5c750715eb6ab4314f6719f007a9e639204",
+  "benchmarks/results/diffusion/run_tn_c3p0.json": "8e07c2e120a983608c2fdf031180926c2cff20448fde6e8414aa8ff614ff6b36",
+  "benchmarks/results/diffusion/table.md": "6163307eb2fdad6249c248b716584140b6e9bf6ad053a60383ec7b152cc65fca",
   "benchmarks/results/diffusion/temperature_cell.json": "25752f2c51abfbee9936dd54cad55c507dc9646424c260bd723d2c55ef2e2109",
   "benchmarks/results/efield/check.json": "fe3f237756f77cc30ffa47b63e1cc9bcbb465418b64f75a9712ee4c20087bf2e",
   "benchmarks/results/efield/hammett.json": "cbcdf0dbba08c27e552ab308689c7bb7105c8e229783074188585cbb013cdc37",
@@ -5255,8 +5263,9 @@
   "benchmarks/results/ocx24/ocx24.json": "4471fac6a769c95bafeaa61ca8ddf0afdc179e7846455b7da8c6fdc0be98ab84",
   "benchmarks/results/ocx24/table.md": "bf5b3d6ead4d3f8f1027415dd1bfd8df8de6ecf2c6bb730eb7af07231230025b",
   "benchmarks/results/onsager/all62.json": "c779521187c6042afd0682ba699d7a023dff375a80741880d270a9d416594bb7",
+  "benchmarks/results/onsager/long.json": "afd7ab58797dff75903cb007c85c64569ab76b6510c3bed246296c8e1bc5f132",
   "benchmarks/results/onsager/series.json": "9cc7b4004287a5a5073b423f1cb28855e5a71961e8d6d75ec53f8ec25d12f38c",
-  "benchmarks/results/onsager/table.md": "e9c685ff235839c1124e43d6002ed534d2da7eda4df1aa9e4ca3e16d9f25a211",
+  "benchmarks/results/onsager/table.md": "397339b545a0f6088b9117224e406ab45659bc592ba26e1c615000a247193d64",
   "benchmarks/results/pairscore/ACE_0.json": "2da428b571369dfa32d295290b9694384264b67f289f83fe0f6b425f4aef70dd",
   "benchmarks/results/pairscore/ACE_1.json": "160af84804147c164591b42ede7f3b1f330ccd2c420193635b54055a5628c450",
   "benchmarks/results/pairscore/ACE_2.json": "78459114f99ed87e2825dc9bb0c392e2d96a6c29ab072a01a56117a2d7cddf64",
