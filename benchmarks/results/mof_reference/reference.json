@@ -1,0 +1,156 @@
+{
+ "comparisons": [
+  {
+   "above_zero": true,
+   "against": "six geometry numbers, linear regression",
+   "below_zero": false,
+   "hi": 0.16261770674037795,
+   "lo": 0.13110628363553103,
+   "mean": 0.1465678715399128,
+   "model": "geometry"
+  },
+  {
+   "above_zero": true,
+   "against": "mass density, linear regression",
+   "below_zero": false,
+   "hi": 0.20885220643426336,
+   "lo": 0.15640357582451325,
+   "mean": 0.18161892037632776,
+   "model": "six geometry numbers, linear regression"
+  },
+  {
+   "above_zero": true,
+   "against": "geometry",
+   "below_zero": false,
+   "hi": 0.012371974032848307,
+   "lo": 0.006801722174408531,
+   "mean": 0.009533538383837525,
+   "model": "geometry with periodic fields, six windows"
+  },
+  {
+   "above_zero": false,
+   "against": "geometry with periodic fields, three windows",
+   "below_zero": false,
+   "hi": 0.0,
+   "lo": 0.0,
+   "mean": 0.0,
+   "model": "geometry with periodic fields, six windows"
+  },
+  {
+   "above_zero": true,
+   "against": "periodic fields, three windows",
+   "below_zero": false,
+   "hi": 0.009836420376790635,
+   "lo": 0.0026817052299918016,
+   "mean": 0.006249464017284767,
+   "model": "periodic fields, six windows"
+  },
+  {
+   "above_zero": true,
+   "against": "geometry with element fractions",
+   "below_zero": false,
+   "hi": 0.007635964412264084,
+   "lo": 0.002313516469125143,
+   "mean": 0.004935881856667046,
+   "model": "geometry with periodic fields, six windows"
+  }
+ ],
+ "families": 2073,
+ "folds": 5,
+ "frameworks": 2500,
+ "left_out_missing": 0,
+ "models": {
+  "geometry": {
+   "chosen": {
+    "width 1, ridge 0.01": 14,
+    "width 2, ridge 0.001": 1
+   },
+   "q2_mean": 0.9367123912614711,
+   "q2_sd": 0.001570894330600942,
+   "rmse_mean": 0.6779382958453861
+  },
+  "geometry with element fractions": {
+   "chosen": {
+    "width 1, width 4, ridge 0.01": 15
+   },
+   "q2_mean": 0.9424119710752658,
+   "q2_sd": 0.0016602914368660168,
+   "rmse_mean": 0.6466744490999038
+  },
+  "geometry with periodic fields, six windows": {
+   "chosen": {
+    "width 1, window 1 A, ridge 0.01": 15
+   },
+   "q2_mean": 0.9476162399794275,
+   "q2_sd": 0.0012387339623992468,
+   "rmse_mean": 0.6167831264074214
+  },
+  "geometry with periodic fields, three windows": {
+   "chosen": {
+    "width 1, window 1 A, ridge 0.01": 15
+   },
+   "q2_mean": 0.9476162399794275,
+   "q2_sd": 0.0012387339623992468,
+   "rmse_mean": 0.6167831264074214
+  },
+  "mass density alone": {
+   "chosen": {
+    "width 2, ridge 0.01": 15
+   },
+   "q2_mean": 0.8377981954541655,
+   "q2_sd": 0.0004731912503840859,
+   "rmse_mean": 1.0854048128992522
+  },
+  "mass density, linear regression": {
+   "chosen": {
+    "no setting": 15
+   },
+   "q2_mean": 0.6109224355215052,
+   "q2_sd": 0.0007514930566851776,
+   "rmse_mean": 1.6810562902878476
+  },
+  "mean of the training block": {
+   "chosen": {
+    "no setting": 15
+   },
+   "q2_mean": -0.0017590001931659938,
+   "q2_sd": 0.0009548995690369851,
+   "rmse_mean": 2.697403654353985
+  },
+  "periodic fields, six windows": {
+   "chosen": {
+    "window 0.125 A, ridge 0.1": 8,
+    "window 0.25 A, ridge 0.1": 7
+   },
+   "q2_mean": 0.7541924574948604,
+   "q2_sd": 0.004199055787945942,
+   "rmse_mean": 1.3361220240276903
+  },
+  "periodic fields, three windows": {
+   "chosen": {
+    "window 0.25 A, ridge 0.1": 15
+   },
+   "q2_mean": 0.7521687302230272,
+   "q2_sd": 0.003666385337268886,
+   "rmse_mean": 1.3416231044793703
+  },
+  "six geometry numbers, linear regression": {
+   "chosen": {
+    "no setting": 15
+   },
+   "q2_mean": 0.7924780921792047,
+   "q2_sd": 0.0006702177844848626,
+   "rmse_mean": 1.2277099433086611
+  }
+ },
+ "repeats": 3,
+ "seconds": 1228.1,
+ "windows": [
+  0.125,
+  0.25,
+  0.5,
+  1.0,
+  2.0,
+  4.0
+ ]
+}

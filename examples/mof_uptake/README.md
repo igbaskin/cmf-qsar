@@ -33,3 +33,19 @@ the atoms in the file are not the whole cell: `DONNAW01_SL`, `HIHGEM_manual`,
 `ja406030p_si_002_manual`, `ja406030p_si_007_manual`, `BIWSEG_ion_b` and `VEWLAM_clean`.
 
 The benchmark `benchmarks/run_mofuptake.py` uses a random subset of 2,500 of these frameworks.
+
+## The geometry of the subset
+
+`geometry.csv` lists the six geometry numbers of the 2,500 frameworks of that subset, so that
+tutorial 34 can fit the cheap references without the structure files. It is written by
+`benchmarks/run_mof_reference.py` from the descriptors of `prepare_mofuptake.py --features`.
+
+| Column | Meaning |
+|---|---|
+| `name`, `group`, `uptake` | As in `mof_uptake.csv` |
+| `mass_density` | Mass of the cell over its volume, in g/cm3 |
+| `atoms_per_volume` | Number of atoms per cubic angstrom |
+| `free_share` | Share of the cell outside the van der Waals spheres of all atoms (on a grid of 0.7 angstrom) |
+| `reachable_share` | Share of the cell at least 1.9 angstrom (the radius of a methane-sized probe) from every van der Waals surface |
+| `largest_pore` | Diameter of the largest pore, in angstrom |
+| `n_pores` | Number of pores found |

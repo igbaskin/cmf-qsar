@@ -299,6 +299,19 @@ def registry() -> List[Benchmark]:
                   minutes="13",
                   report=lambda: _mod("run_mofuptake").report(),
                   tables=["mofuptake/table.md"]),
+        Benchmark("mof_reference",
+                  "the cheap references of the methane-uptake benchmark (a linear regression on "
+                  "the mass density and on the six geometry numbers) and the field windows "
+                  "widened from 0.25-1 A to 0.125-4 A, with whole families held out (tutorial "
+                  "34); it reads the descriptors that mofuptake leaves in the cache",
+                  "run_mof_reference.py", "mof_reference", compute=[[]], needs="features",
+                  prepare=["prepare_mofuptake.py --fetch --table --features",
+                           "run_mof_reference.py --rows"],
+                  # measured: 20.4 minutes for the folds; --rows takes 31 more with four
+                  # processes (each can need 1.7 GB)
+                  minutes="20",
+                  report=lambda: _mod("run_mof_reference").report(),
+                  tables=["mof_reference/table.md"]),
         Benchmark("clusters", "DFT energies of metal clusters (plan item NT12): 2,963 clusters of six "
                   "metals with 3 to 55 atoms from the Quantum Cluster Database, counts of "
                   "neighbours and shape numbers against the periodic fields of an open cluster, "

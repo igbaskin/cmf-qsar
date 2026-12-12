@@ -23385,6 +23385,21 @@ available (q² = 0.75 from the structure file alone); they are not a replacement
 analysis. Item NT12 asked for a MOF uptake set with the invariances tested: the supercell, the
 rotation and the shift of a framework change no descriptor of this item (`tests/test_mofuptake.py`).
 
+**The cheap references and the window widths, added 12 December 2026.** Tutorial 34
+(`docs/tutorials/34_methane_uptake.ipynb`) and `benchmarks/run_mof_reference.py` check two things,
+with the same family folds. First, the cheap references: a linear regression on the mass density
+gives q² = 0.611, a linear regression on the six geometry numbers 0.792, and a Gaussian kernel on
+the density alone 0.838. The kernel on the six numbers (0.937) beats the linear regression on them
+by 0.147 [0.131, 0.163], so the relation is not linear and the kernel is the right reference. The
+periodic fields alone (0.754) are below the density curve. Second, the grid: the geometry with
+fields chose the widest window offered (1 A) in all 15 folds. With windows from 0.125 to 4 A it
+chooses 1 A in all 15 folds again, now inside the grid, and the gain stays +0.010 [+0.007, +0.012].
+The fields alone choose 0.125 A in 8 folds and 0.25 A in 7 (q² 0.754 against 0.752), so their
+best window is still at the narrow end. The geometry with fields is better than the geometry with
+element fractions by 0.005 [0.002, 0.008]. Most of the gain is at high uptake: in the fifth of the
+frameworks with the highest uptake the mean absolute error falls from 0.713 to 0.609, and in the
+lowest fifth it rises from 0.363 to 0.383.
+
 **Limits.** (1) The unit and the conditions of the label are not documented, and it is simulated, so
 the result is about this label and not about measured uptake. (2) A random half of the set is used;
 a larger subset would narrow the intervals but not change the order. (3) The methane molecule is
@@ -23397,6 +23412,8 @@ bonded neighbours); a metal node is not told apart from its ligands beyond that.
 python benchmarks/prepare_mofuptake.py --fetch --table --features   # 14 minutes
 python benchmarks/run_mofuptake.py                                  # 13 minutes
 python benchmarks/run_mofuptake.py --report                         # results/mofuptake/table.md
+python benchmarks/run_mof_reference.py --rows                       # 31 minutes, four processes
+python benchmarks/run_mof_reference.py                              # 20 minutes (tutorial 34)
 ```
 
 ## Energies of metal clusters
