@@ -6593,7 +6593,26 @@ concentration was driven, and the stage counts only discharges that ended at the
   measured numbers is at least +0.83. *Outcomes:* (a) both: the label is usable for this force
   field and the 22 mixtures (about 50 hours) are planned under their own rule; (b) precise only:
   the item ends for this force field; (c) not precise: the item ends on this machine. The pilot
-  (0.37 against the measured 0.20 at 1.13 mol/L) points to (b). The boxes are not yet run.
+  (0.37 against the measured 0.20 at 1.13 mol/L) points to (b).
+  *Result (12 December 2026): outcome (c).* The six boxes ran on Google Colab (282 to 372 ns per
+  day). The number of each box, with its error from five blocks of 6 ns, is 0.442 +/- 0.059
+  (0.10 mol/L), 0.280 +/- 0.070 (0.49), 0.409 +/- 0.116 (1.13), 0.173 +/- 0.123 (1.49),
+  0.170 +/- 0.096 (1.98) and 0.151 +/- 0.240 (2.97). The median block error is 0.106 against the
+  limit of 0.05. The two concentrations with two long starts differ by 0.037 (1.13 mol/L) and
+  0.158 (2.97 mol/L), so the scatter of one long start is 0.081 against the limit of 0.05. The
+  block error does not fall with the square root of the time as the pilot assumed: it is 0.116
+  at 1.13 mol/L after 30 ns, and the 20 ns start at the same concentration gave 0.032 by chance. The
+  box at 2.97 mol/L is not yet diffusive (exponent 0.67 for the charge). The level is described
+  and not judged, as the rule says for an imprecise number: the mean difference from the measured
+  number is 0.066 (limit 0.13) and the rank correlation is +0.89 (limit +0.83), and the self ratio
+  stays between 0.40 and 0.48 and does not follow the measured fall. *Verdict.* 30 ns per box are
+  not enough on this machine. If the error fell with the square root of the time, about 135 ns per
+  box (about 10 hours on a T4) would be needed. The 30 ns boxes did not follow that rule, so this
+  is a lower bound. The 22 mixtures are not run. The
+  item ends here for the cold cells, as the tolerance stage already says that the published
+  constant is enough at 298 K. Side result for BT9: the salt coefficient with the measured
+  thermodynamic factor is 0.73 to 1.05 times the measured one from 0.49 mol/L upward, and 0.34 at
+  0.10 mol/L, where the box holds only nine ion pairs.
 
 * **BT11. The thermodynamic factor.** This is an equilibrium property and not a transport
   coefficient: it says how far the salt is from an ideal solution at each concentration. It

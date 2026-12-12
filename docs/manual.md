@@ -22398,7 +22398,7 @@ at 298 K for a loss of 5 % of the capacity.
   is needed for the cold cells, where it needs a value at their own temperature and runs that are
   several times longer.
 
-**The six boxes of 30 ns (prepared on 11 December 2026, not yet run).** The next step is the
+**The six boxes of 30 ns (run on 12 December 2026).** The step was the
 six concentrations of the series, each run for 30 ns with the second start, so that the two
 concentrations that already have a box of 20 ns get a second, independent long start. The boxes
 are made on Google Colab with `benchmarks/colab/cmf_transport_colab.ipynb` (about 2.3 hours each
@@ -22416,13 +22416,39 @@ on a T4, about 14 hours in all, in two sessions). The rule that reads them was w
   22 mixtures (about 50 hours) are planned under a rule of their own. (b) Precise and not on the
   level: the item ends for this force field and no mixture is run. (c) Not precise: 30 ns are
   not enough on this machine.
-* **What to expect.** At 1.13 mol/L the box of 20 ns gave 0.37 against the measured 0.20, so the
-  pilot already points to outcome (b). The long boxes are the test of that.
+* **Result: outcome (c).** The number is not precise enough at 30 ns, so the item ends on this
+  machine. The pilot had pointed to outcome (b), but the precision test fails first.
+
+| Concentration, mol/L | Transference number from the Onsager coefficients | Self ratio | Measured |
+|---:|---:|---:|---:|
+| 0.10 | 0.442 +/- 0.059 | 0.475 | 0.373 |
+| 0.49 | 0.280 +/- 0.070 | 0.401 | 0.307 |
+| 1.13 | 0.409 +/- 0.116 (20 ns start: 0.372 +/- 0.032) | 0.402 | 0.201 |
+| 1.49 | 0.173 +/- 0.123 | 0.401 | 0.152 |
+| 1.98 | 0.170 +/- 0.096 | 0.416 | 0.107 |
+| 2.97 | 0.151 +/- 0.240 (20 ns start: 0.309 +/- 0.079) | 0.439 | 0.143 |
+
+* **Precision.** The median block error is 0.106 (limit 0.05). The two concentrations with two
+  long starts differ by 0.037 and 0.158, so the scatter of one long start is 0.081 (limit 0.05).
+  The block error does not fall with the square root of the time as the pilot assumed. The box at
+  2.97 mol/L is not yet diffusive after 30 ns (exponent 0.67 for the charge).
+* **Level, described and not judged.** The mean difference from the measured number is 0.066
+  (limit 0.13) and the rank correlation is +0.89 (limit +0.83). Both are inside their limits, but
+  the rule does not read them when the number is not precise. The self ratio stays between 0.40
+  and 0.48 at all concentrations and does not follow the measured fall. The Onsager number is
+  0.15 below the self ratio on average.
+* **What follows.** If the error fell with the square root of the time, about 135 ns per box
+  (about 10 hours on a T4) would be needed to reach 0.05. The 30 ns boxes did not follow that
+  rule, so this is a lower bound. The 22 mixtures are not run. At 298 K the
+  tolerance stage says that the published constant is enough, so the item is not continued.
+* **Side result for BT9.** The salt coefficient with the measured thermodynamic factor is 0.73 to
+  1.05 times the measured one from 0.49 mol/L upward. It is 0.34 at 0.10 mol/L, where the box
+  holds only nine ion pairs.
 
 ```bash
 python benchmarks/run_onsager.py --stage series    # the six concentrations, both starts, and the 20 ns runs
 python benchmarks/run_onsager.py --stage all62     # the 62 formulations
-python benchmarks/run_onsager.py --stage long      # the six boxes of 30 ns, when they are in the cache
+python benchmarks/run_onsager.py --stage long      # the six boxes of 30 ns
 python benchmarks/run_onsager.py --stage report    # the table
 ```
 

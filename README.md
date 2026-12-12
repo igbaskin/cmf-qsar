@@ -4225,8 +4225,12 @@ for it:
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns
   per box. The simulated number does not fall with the concentration as the measured one does.
-  The six boxes of 30 ns are prepared for Google Colab, with the reading rule written first, and
-  are not yet run.
+  The six boxes of 30 ns (12 December 2026) end the item at outcome (c) of the rule that was
+  written first. The median block error is 0.106 against the limit of 0.05, and the scatter of
+  one long start is 0.081 against 0.05. The errors do not fall with the square root of the time
+  as the pilot assumed. The level is described and not judged: the mean difference from the
+  measured number is 0.066 and the rank correlation is +0.89, but at this precision these two
+  numbers cannot be trusted. The self ratio stays between 0.40 and 0.48 at all concentrations.
 - A free pilot for item BT11 reads the thermodynamic factor from the number fluctuations in the
   boxes of item BT9 ([run_kbpilot.py](benchmarks/run_kbpilot.py)). It shows a reproducible trend
   with the concentration (one start scatters by 4 %), and it does not reach the measured level:

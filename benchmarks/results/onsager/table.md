@@ -96,3 +96,21 @@ The transference number from the Onsager coefficients runs from 0.04 to 0.69 ove
 | LiPF6_EMC100_m1p500 | form_EMC100 | 0.433 | 0.222 | 0.431 |
 | LiPF6_EMC100_m2p000 | form_EMC100_m2p000 | 0.322 | 0.153 | 0.421 |
 
+## The boxes of 30 ns
+
+| Run | Molarity, mol/L | Transference number from the Onsager coefficients | Self ratio | Measured |
+|---|---:|---:|---:|---:|
+| tn_c0p1 | 0.10 | 0.442 +/- 0.059 | 0.475 | 0.373 |
+| tn_c0p5 | 0.49 | 0.280 +/- 0.070 | 0.401 | 0.307 |
+| tn_c1p1 | 1.13 | 0.409 +/- 0.116 | 0.402 | 0.201 |
+| conc_c1p1_long | 1.13 | 0.372 +/- 0.032 | 0.398 | 0.201 |
+| tn_c1p5 | 1.49 | 0.173 +/- 0.123 | 0.401 | 0.152 |
+| tn_c2p0 | 1.98 | 0.170 +/- 0.096 | 0.416 | 0.107 |
+| conc_c3p0_long | 2.97 | 0.309 +/- 0.079 | 0.441 | 0.143 |
+| tn_c3p0 | 2.97 | 0.151 +/- 0.240 | 0.439 | 0.143 |
+
+* **Precision.** The median block error is 0.106 (at most 0.05), and the scatter of one long start is 0.081 from 2 pairs (at most 0.05). The number is not precise enough.
+* **Level.** The mean absolute difference from the measured number is 0.066 (at most 0.13), and the rank correlation with it is +0.89 (at least +0.83). The level is reached.
+* **Outcome (c).** The number is not precise enough at 30 ns, so the item ends on this machine.
+* **Described, not judged.** The self ratio is 0.209 from the measured number on average (rank correlation +0.09). The Onsager number is -0.151 from the self ratio on average.
+

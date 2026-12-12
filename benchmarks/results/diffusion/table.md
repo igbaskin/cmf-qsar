@@ -16,6 +16,8 @@ A self-diffusion coefficient is the slope of the mean squared displacement of on
 | scaled_seed2 | scaled charges, a second start | 3546 | 27 | 34.28 | 1.186 | 1.113 | 298.4 | 4.0 | 121 |
 | scaled_seed3 | scaled charges, a third start | 3546 | 27 | 34.24 | 1.190 | 1.117 | 298.3 | 4.0 | 99 |
 | scaled_huge | scaled charges, four times as many molecules | 14200 | 110 | 54.40 | 1.191 | 1.135 | 298.2 | 4.0 | 116 |
+| charge_0p5 | charges of the ions multiplied by 0.5, 1,000 solvent molecules | 14200 | 110 | 54.71 | 1.170 | 1.115 | 298.2 | 4.0 | 367 |
+| charge_0p6 | charges of the ions multiplied by 0.6, 1,000 solvent molecules | 14200 | 110 | 54.63 | 1.176 | 1.121 | 298.1 | 4.0 | 375 |
 
 ## The simulated electrolyte against the measured one
 
@@ -33,6 +35,8 @@ The measured values are those of Landesfeind and Gasteiger (2019) for this elect
 | scaled_seed2 | 6.47e-11 +/- 2.6e-12 | 0.80 | 9.06e-11 +/- 5.6e-12 | 0.84 | 1.83e-10 +/- 6.2e-12 | 0.91 | 1.69e-10 +/- 3.8e-12 | 0.89 |
 | scaled_seed3 | 6.02e-11 +/- 4.7e-12 | 0.80 | 7.66e-11 +/- 5.5e-12 | 0.78 | 1.78e-10 +/- 1.0e-11 | 0.92 | 1.58e-10 +/- 8.3e-12 | 0.87 |
 | scaled_huge | 7.15e-11 +/- 1.6e-12 | 0.81 | 8.96e-11 +/- 1.9e-12 | 0.81 | 1.68e-10 +/- 5.8e-12 | 0.88 | 1.74e-10 +/- 2.4e-12 | 0.89 |
+| charge_0p5 | 2.49e-10 +/- 6.8e-12 | 0.90 | 3.34e-10 +/- 9.6e-12 | 0.93 | 3.52e-10 +/- 6.4e-12 | 0.94 | 3.24e-10 +/- 3.6e-12 | 0.94 |
+| charge_0p6 | 1.45e-10 +/- 3.2e-12 | 0.85 | 2.17e-10 +/- 7.1e-12 | 0.88 | 2.65e-10 +/- 4.2e-12 | 0.92 | 2.43e-10 +/- 6.6e-12 | 0.92 |
 
 **The salt diffusion coefficient, m2/s.** For an ideal solution it is 2 D+ D- / (D+ + D-). A concentrated solution multiplies that by the thermodynamic factor, and the measured factor is used here, because this program has no prediction of it (plan item BT11). The ratio is to the measured coefficient.
 
@@ -46,6 +50,8 @@ The measured values are those of Landesfeind and Gasteiger (2019) for this elect
 | scaled_seed2 | 7.55e-11 | 0.28 | 1.78e-10 | 0.66 | 1C, 1.5C |
 | scaled_seed3 | 6.74e-11 | 0.25 | 1.59e-10 | 0.59 | 1C, 1.5C |
 | scaled_huge | 7.95e-11 | 0.30 | 1.90e-10 | 0.71 | 1C, 1.5C, 2C |
+| charge_0p5 | 2.85e-10 | 1.06 | 6.72e-10 | 2.50 | 1C, 1.5C, 2C, 2.5C |
+| charge_0p6 | 1.74e-10 | 0.65 | 4.11e-10 | 1.53 | 1C, 1.5C, 2C, 2.5C |
 
 The last column uses the tolerance stage of `run_cellmodel.py`: for a capacity that may move by 5 % at 298 K the coefficient may be no lower than 0.32 of the measured value at 1C, 0.49 of the measured value at 1.5C, 0.67 of the measured value at 2C, 0.83 of the measured value at 2.5C, and every larger value that was tried is tolerated.
 
@@ -63,6 +69,8 @@ None of these coefficients is corrected for the size of the box. A periodic box 
 | scaled_seed2 | 0.251 +/- 0.085 | 0.649 | 0.39 | 0.28 | 0.417 | 0.202 |
 | scaled_seed3 | 0.166 +/- 0.029 | 0.574 | 0.29 | 0.18 | 0.440 | 0.202 |
 | scaled_huge | 0.351 +/- 0.157 | 0.686 | 0.51 | 0.39 | 0.444 | 0.202 |
+| charge_0p5 | 1.332 +/- 0.339 | 2.442 | 0.55 | 1.47 | 0.428 | 0.202 |
+| charge_0p6 | 1.100 +/- 0.335 | 1.525 | 0.72 | 1.21 | 0.400 | 0.202 |
 
 ## How the error falls with the length of the run
 
@@ -102,6 +110,14 @@ One run is read at several lengths, each from its start. The window of the fit m
 | scaled_huge | 1.0 | 8.06e-11 +/- 3.2e-12 | 0.69 | 1.02e-10 +/- 3.9e-12 | 0.71 | 9.00e-11 | 0.279 +/- 0.135 |
 | scaled_huge | 2.0 | 7.55e-11 +/- 3.9e-13 | 0.74 | 9.82e-11 +/- 1.8e-12 | 0.76 | 8.54e-11 | 0.432 +/- 0.065 |
 | scaled_huge | 4.0 | 7.15e-11 +/- 1.6e-12 | 0.81 | 8.96e-11 +/- 1.9e-12 | 0.81 | 7.95e-11 | 0.351 +/- 0.157 |
+| charge_0p5 | 0.5 | 2.64e-10 +/- 4.0e-12 | 0.79 | 3.23e-10 +/- 8.1e-12 | 0.80 | 2.90e-10 | 0.851 +/- 0.394 |
+| charge_0p5 | 1.0 | 2.73e-10 +/- 8.4e-12 | 0.83 | 3.44e-10 +/- 7.5e-12 | 0.85 | 3.04e-10 | 1.101 +/- 0.565 |
+| charge_0p5 | 2.0 | 2.56e-10 +/- 8.5e-12 | 0.84 | 3.45e-10 +/- 1.6e-11 | 0.89 | 2.94e-10 | 1.814 +/- 0.641 |
+| charge_0p5 | 4.0 | 2.49e-10 +/- 6.8e-12 | 0.90 | 3.34e-10 +/- 9.6e-12 | 0.93 | 2.85e-10 | 1.332 +/- 0.339 |
+| charge_0p6 | 0.5 | 1.63e-10 +/- 7.6e-12 | 0.76 | 2.21e-10 +/- 6.5e-12 | 0.76 | 1.88e-10 | 0.619 +/- 0.323 |
+| charge_0p6 | 1.0 | 1.62e-10 +/- 6.8e-12 | 0.77 | 2.22e-10 +/- 3.6e-12 | 0.78 | 1.87e-10 | 0.895 +/- 0.321 |
+| charge_0p6 | 2.0 | 1.54e-10 +/- 2.5e-12 | 0.80 | 2.16e-10 +/- 4.2e-12 | 0.82 | 1.80e-10 | 1.007 +/- 0.180 |
+| charge_0p6 | 4.0 | 1.45e-10 +/- 3.2e-12 | 0.85 | 2.17e-10 +/- 7.1e-12 | 0.88 | 1.74e-10 | 1.100 +/- 0.335 |
 
 ## Repeats of one box
 
