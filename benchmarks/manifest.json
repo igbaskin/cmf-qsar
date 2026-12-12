@@ -1,6 +1,6 @@
 {
- "commit": "2f7af55bcff7b62699a746e110c07499e8f4497a",
- "created": "2026-12-12T20:09:08",
+ "commit": "e1d87ab342f977c372141b43229fa439a910c175",
+ "created": "2026-12-12T20:30:41",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3608,6 +3608,7 @@
   "benchmarks/results/cellgate/table.md": "f5275f6fa856d983d90c7ba3e1052f6f854377fd5dff16b82e71f22827e51ab5",
   "benchmarks/results/cellmodel/cellmodel.json": "7da2266b06853c88defea4bca893596853fbebbf49a10154856af62fb1d598fc",
   "benchmarks/results/cellmodel/channels.json": "a6fb76eee59fbd2b8a3b57661a579a0708d2a7564eba5fb81f90d3bdd5093fd8",
+  "benchmarks/results/cellmodel/heat.json": "f600d89e53c5c2163446538e82374aba4e77275c16ddb9f927fa6fde37935787",
   "benchmarks/results/cellmodel/measured.json": "de645dd60e0a9ffb95586e0857aee2f8920a00dfa02420f732626cba09dec334",
   "benchmarks/results/cellmodel/parameters.csv": "1927cc3a01e09ce21858d2a5cd879181339e95c61b4d2fc980fd00ef15d99a24",
   "benchmarks/results/cellmodel/parameters.json": "ad4765c9218e29cc9255ea913ca1977f05899bc069f1439da9894a936e91384d",
@@ -3634,7 +3635,7 @@
   "benchmarks/results/cellmodel/stress_298K_2.5C.json": "94c8872a5f34203c711e039a4d40c9dc82993ef7a319f44cb1edf89d22d15d76",
   "benchmarks/results/cellmodel/stress_298K_2C.json": "62e5c3155df9d0fc19ff6ed72a66b685876a7ab03e19b38808acd49ea020e6e3",
   "benchmarks/results/cellmodel/stress_fits.json": "ae194cde9d622585aaa4ca59a25000bd4e76eec6d1c4ad31a6740b2895f461be",
-  "benchmarks/results/cellmodel/table.md": "e443cb301ac2cf618346df04abf57de7af9b73ff27f15948b08f1851fff8d9ea",
+  "benchmarks/results/cellmodel/table.md": "0d2886aac03f1109c9273d658f0216200afd78dd737dc7f2a4f845e14423d1ac",
   "benchmarks/results/cellmodel/tolerance_253K_1.5C.json": "2ed6cbb541688310692368b24fe29d5f5eaed1f70d46c94b1d096c4a6c193fd0",
   "benchmarks/results/cellmodel/tolerance_253K_1C.json": "8194d51bf685838bc803357475c04bb7a6d12b186ebc9078a4f902e33a7ed8a5",
   "benchmarks/results/cellmodel/tolerance_263K_1.5C.json": "d8c37c774df93fed4f91bdacdd3173570a65404b6f75f24c423e218aa2f5567c",
