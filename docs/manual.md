@@ -20392,6 +20392,70 @@ when a cold cell is charged. None of these was run. And in three of the four col
 factor of 100 on the negative electrode lowers the capacity by 0.9 to 3.2 %, where a faster
 reaction was expected to raise it. This was not examined.
 
+#### Which inputs of the cell the capacity depends on most
+
+The stages above ask how accurate one input has to be. This stage (`--stage scan`) puts all the
+inputs on one scale and asks which of them limits the capacity under each of the eight
+conditions. The cell holds the measured electrolyte. One input at a time is changed, and the
+full model is run once per change. There are twelve inputs: the four transport parameters of
+the electrolyte, the exchange-current density of each electrode, the diffusion coefficient in
+the particles of each electrode, the Bruggeman exponent of the electrolyte in each electrode and
+in the separator, and the open-circuit voltage of the positive electrode. The Bruggeman exponent
+says how winding the pores are, and the published set assumes 1.5 for all three.
+
+* **Reading A** changes every input by the same amount. It is multiplied and divided by 2. The
+  transference number and the voltage are shifted by 0.05 instead, since they are not factors.
+* **Reading B** changes the inputs that have a stated deviation by that deviation: the salt
+  diffusion coefficient by 0.54 in the natural logarithm (plan item BT9), the thermodynamic
+  factor to 0.49 of its value (BT11), the transference number by 0.106 (BT10), the exchange-current
+  densities by an activation energy of 18 kJ/mol (BT12), and the Bruggeman exponents by the
+  ratio 1.91 to 1.5 (MS9). That ratio was predicted for the positive electrode only. It is assumed
+  for the negative electrode and the separator.
+* **An input limits the capacity** when the capacity moves by more than 5 % of the base capacity.
+
+The largest change of the capacity, in per cent of the base capacity (the benchmark's result
+table has all eight conditions):
+
+| Input | A, 298 K 1C | A, 298 K 2.5C | A, 263 K 1.5C | A, 253 K 1.5C | B, 263 K 1.5C | B, 253 K 1.5C |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bruggeman exponent, negative electrode | 56.9 | 87.0 | 88.6 | 97.7 | 41.4 | 42.2 |
+| Bruggeman exponent, positive electrode | 0.8 | 66.3 | 71.3 | 73.8 | 16.3 | 19.4 |
+| salt diffusion coefficient | 0.5 | 50.0 | 65.8 | 71.7 | 53.9 | 60.3 |
+| Bruggeman exponent, separator | 0.1 | 2.1 | 20.3 | 32.0 | 3.1 | 5.4 |
+| particle diffusion coefficient, positive electrode | 0.5 | 21.3 | 8.0 | 9.3 | none | none |
+| thermodynamic factor | 0.4 | 9.7 | 13.5 | 10.0 | 14.0 | 10.5 |
+| conductivity of the electrolyte | 0.1 | 3.4 | 7.6 | 6.9 | none | none |
+| cation transference number | 0.0 | 1.2 | 7.4 | 9.6 | 15.6 | 20.8 |
+| open-circuit voltage, positive electrode | 2.7 | 2.3 | 1.7 | 2.2 | none | none |
+| particle diffusion coefficient, negative electrode | 1.9 | 4.1 | 0.6 | 1.3 | none | none |
+| exchange-current density, negative electrode | 0.2 | 0.7 | 0.9 | 0.7 | 1.3 | 1.4 |
+| exchange-current density, positive electrode | 0.1 | 0.7 | 1.0 | 0.7 | 1.4 | 1.4 |
+
+**What the scan says.**
+
+* **At 298 K and 1C no input at its stated deviation moves the capacity by 5 %.** This is the
+  condition for which the published constants are enough.
+* **In the cold at 1.5C the electrolyte decides.** The salt diffusion coefficient at its stated
+  deviation moves the capacity by 54 % at 263 K and by 60 % at 253 K. The Bruggeman exponent of
+  the negative electrode moves it by 41 and 42 %, and that of the positive electrode by 16 and
+  19 %. The cation transference number at its block error moves it by 16 and 21 %. The
+  thermodynamic factor moves it by 14 and 11 %. In the direction of the simulated error (0.49 of
+  the measured factor) the capacity rises by about 5 % at 263 K, which is at the limit.
+* **The exchange-current densities and the open-circuit voltage never limit this cell.** Under
+  all eight conditions and in both readings they move the capacity by at most 2.7 %.
+* **The Bruggeman exponents are inputs that this program does not predict for this cell.** Only
+  the pilot of the positive electrode (MS9) predicts one. At the stated deviation the exponent of
+  the negative electrode has an effect of the same order as the salt diffusion coefficient. An exponent is
+  measured on a real electrode (by tomography or by impedance), and the electrolyte does not set
+  it.
+
+**Two limits.** A factor of 2 on a Bruggeman exponent is a large change, because the pore
+transport is the porosity to the power of the exponent. Reading B is the fairer one for it. And
+the published set has no temperature dependence in the diffusion coefficients of the particles,
+so the cold slowdown inside the particles is not modelled. The rows of the particle diffusion
+coefficient therefore must not be read as evidence that the particles do not matter in a real
+cold cell. One cell, one electrolyte and the discharge capacity only were run.
+
 #### The measured activation energies of charge transfer
 
 Plan item BT12 collects the measured activation energies from the literature
@@ -20639,7 +20703,7 @@ python benchmarks/run_charge_transfer.py --stage binding      # the binding ener
 python benchmarks/run_charge_transfer.py --stage regression   # the regression, seconds
 ```
 
-The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `finish` -- and each stage
+The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `finish` -- and each stage
 writes its own file, so a run that stops is continued and not repeated. One parameter is drawn
 with `--stage sample --parameter NAME`.
 

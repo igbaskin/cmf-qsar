@@ -240,6 +240,57 @@ In the published set each exchange-current density follows an Arrhenius law. The
 | 253 | 1.5C | positive | -0.1 % | -0.9 % | -1.8 % | -2.9 % | -4.2 % | -5.5 % |
 | 253 | 1.5C | both | +0.6 % | -0.5 % | -2.3 % | -4.8 % | -7.8 % | no usable discharge |
 
+### Which inputs of the cell the capacity depends on most
+
+This stage asks which input limits the capacity of the cell under each of the eight conditions. The cell holds the measured electrolyte, as in the tolerance stage, and the full model is run once per change. One input at a time is changed. **Reading A** changes every input by the same amount: it is multiplied and divided by 2, and the two inputs that are shifted (the cation transference number and the open-circuit voltage of the positive electrode) are shifted by 0.05 up and down. **Reading B** changes the inputs that have a stated deviation by that deviation. The Bruggeman exponent describes how winding the pores of an electrode or the separator are; the published set assumes 1.5 for all three. A factor of 2 on it is large, so reading B is the fairer one for it. An input limits the capacity when it moves by more than 5 % of the base capacity. The cell model has no temperature dependence in the diffusion coefficients of the particles, so the cold slowdown inside the particles is not modelled, and the rows of the particle diffusion coefficient must not be read as evidence that the particles do not matter in a real cold cell.
+
+**Reading A. The largest change of the capacity, in per cent of the base capacity.**
+
+| Input | 298 K and 1C | 298 K and 1.5C | 298 K and 2C | 298 K and 2.5C | 263 K and 1C | 263 K and 1.5C | 253 K and 1C | 253 K and 1.5C | Conditions above 5 % (of 8) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bruggeman exponent of the electrolyte, negative electrode | 56.9 | 73.7 | 82.3 | 87.0 | 85.8 | 88.6 | 96.1 | 97.7 | 8 |
+| Bruggeman exponent of the electrolyte, positive electrode | 0.8 | 18.7 | 48.6 | 66.3 | 53.7 | 71.3 | 61.4 | 73.8 | 7 |
+| salt diffusion coefficient of the electrolyte | 0.5 | 2.9 | 29.2 | 50.0 | 46.9 | 65.8 | 56.4 | 71.7 | 6 |
+| Bruggeman exponent of the electrolyte, separator | 0.1 | 0.2 | 0.6 | 2.1 | 3.1 | 20.3 | 11.2 | 32.0 | 3 |
+| diffusion coefficient in the particles, positive electrode | 0.5 | 6.6 | 15.3 | 21.3 | 2.2 | 8.0 | 2.7 | 9.3 | 5 |
+| thermodynamic factor | 0.4 | 1.0 | 3.1 | 9.7 | 12.3 | 13.5 | 13.0 | 10.0 | 5 |
+| conductivity of the electrolyte | 0.1 | 0.3 | 1.0 | 3.4 | 6.5 | 7.6 | 10.2 | 6.9 | 4 |
+| cation transference number | 0.0 | 0.1 | 0.4 | 1.2 | 2.0 | 7.4 | 4.7 | 9.6 | 2 |
+| open-circuit voltage, positive electrode | 2.7 | 2.7 | 2.6 | 2.3 | 1.8 | 1.7 | 1.3 | 2.2 | 0 |
+| diffusion coefficient in the particles, negative electrode | 1.9 | 2.8 | 3.7 | 4.1 | 1.3 | 0.6 | 0.6 | 1.3 | 0 |
+| exchange-current density, negative electrode | 0.2 | 0.3 | 0.5 | 0.7 | 0.9 | 0.9 | 1.0 | 0.7 | 0 |
+| exchange-current density, positive electrode | 0.1 | 0.2 | 0.4 | 0.7 | 0.9 | 1.0 | 1.0 | 0.7 | 0 |
+
+**Reading B. The largest change of the capacity at the stated deviation, in per cent of the base capacity.** The deviations are: salt diffusion coefficient of the electrolyte, BT9, 0.54 in the natural logarithm; thermodynamic factor, BT11, the simulated factor is 0.49 of the measured one; cation transference number, BT10, the median block error of 0.106; exchange-current density, negative electrode, BT12, 18 kJ/mol in the activation energy; exchange-current density, positive electrode, BT12, 18 kJ/mol in the activation energy; Bruggeman exponent of the electrolyte, negative electrode, MS9, 1.91 against 1.5 (the ratio of the positive electrode, assumed here); Bruggeman exponent of the electrolyte, positive electrode, MS9, 1.91 against 1.5; Bruggeman exponent of the electrolyte, separator, MS9, 1.91 against 1.5 (the ratio of the positive electrode, assumed here). The activation energy is a factor on the rate at one temperature, so it changes nothing at 298 K.
+
+| Input | 298 K and 1C | 298 K and 1.5C | 298 K and 2C | 298 K and 2.5C | 263 K and 1C | 263 K and 1.5C | 253 K and 1C | 253 K and 1.5C | Conditions above 5 % (of 8) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| salt diffusion coefficient of the electrolyte | 0.3 | 1.2 | 13.4 | 36.2 | 34.3 | 53.9 | 44.8 | 60.3 | 6 |
+| Bruggeman exponent of the electrolyte, negative electrode | 0.3 | 1.3 | 6.9 | 23.0 | 26.4 | 41.4 | 34.8 | 42.2 | 6 |
+| thermodynamic factor | 0.4 | 1.0 | 3.3 | 10.2 | 12.7 | 14.0 | 13.5 | 10.5 | 5 |
+| cation transference number | 0.1 | 0.3 | 0.9 | 3.7 | 5.1 | 15.6 | 10.1 | 20.8 | 4 |
+| Bruggeman exponent of the electrolyte, positive electrode | 0.1 | 0.2 | 0.6 | 3.4 | 2.9 | 16.3 | 7.9 | 19.4 | 3 |
+| Bruggeman exponent of the electrolyte, separator | 0.0 | 0.0 | 0.1 | 0.3 | 0.4 | 3.1 | 1.7 | 5.4 | 1 |
+| exchange-current density, positive electrode | 0.0 | 0.0 | 0.0 | 0.0 | 1.2 | 1.4 | 1.9 | 1.4 | 0 |
+| exchange-current density, negative electrode | 0.0 | 0.0 | 0.0 | 0.0 | 1.3 | 1.3 | 1.9 | 1.4 | 0 |
+
+**263 K and 1.5C, capacity 3.512 A.h.** The change in A.h at the lower and the upper value of reading A:
+
+| Input | Lower value | Upper value |
+|---|---:|---:|
+| salt diffusion coefficient of the electrolyte | -2.312 | +1.241 |
+| thermodynamic factor | +0.171 | -0.473 |
+| cation transference number | -0.255 | +0.260 |
+| conductivity of the electrolyte | -0.268 | +0.102 |
+| exchange-current density, negative electrode | -0.033 | +0.026 |
+| exchange-current density, positive electrode | -0.034 | +0.030 |
+| diffusion coefficient in the particles, negative electrode | -0.021 | +0.006 |
+| diffusion coefficient in the particles, positive electrode | -0.280 | +0.129 |
+| Bruggeman exponent of the electrolyte, negative electrode | +1.297 | -3.112 |
+| Bruggeman exponent of the electrolyte, positive electrode | +0.459 | -2.502 |
+| Bruggeman exponent of the electrolyte, separator | +0.121 | -0.715 |
+| open-circuit voltage, positive electrode | +0.033 | -0.058 |
+
 ## What the gate asked, and what came out
 
 **The first part is not met.** The interval holds the published curve for 4 of 5 parameters, and the gate asks for every parameter whose deviation means what it says. It fails for Positive electrode Bruggeman coefficient (electrolyte), whose deviation is calibrated (z rms 1.04). The interval misses by 6.43e-04 A.h, because the structures this channel was fitted on are more tortuous than the exponent of 1.5 the authors of the cell fitted; the channel says so itself, since its structures are generated and it is marked as outside what the model was fitted on.

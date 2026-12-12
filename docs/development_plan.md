@@ -10266,6 +10266,15 @@ would discard the typed fields and the global kernel that are the method's own.
   13 November 2026) says that the stated spread of a factor of 10 moves the capacity by less
   than 5 % under all eight conditions, and that a cold cell tolerates an activation energy
   that is 32 kJ/mol or more above the published one on one electrode.
+  *Which input limits the capacity, 12 December 2026* (`--stage scan` of
+  `benchmarks/run_cellmodel.py`, 10 tests in `tests/test_cellmodel_scan.py`). Twelve inputs are
+  changed one at a time under the eight conditions, first by a factor of 2 and then by the
+  deviation that the repository states for them. In the cold at 1.5C the salt diffusion
+  coefficient moves the capacity by 54 % (263 K) and 60 % (253 K), the Bruggeman exponent of the
+  negative electrode by about 41 %, the transference number by 16 to 21 % and the thermodynamic
+  factor by 11 to 14 %. The exchange-current densities and the voltage never move it by more
+  than 2.7 %. The Bruggeman exponents are not predicted here. The particle diffusion
+  coefficients of the published set have no temperature dependence.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

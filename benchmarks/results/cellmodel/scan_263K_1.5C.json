@@ -1,0 +1,361 @@
+{
+ "temperature": 263.15,
+ "rate": 1.5,
+ "model": "DFN",
+ "reference": 3.5115862174173254,
+ "inputs": {
+  "salt_diffusion": {
+   "label": "salt diffusion coefficient of the electrolyte",
+   "name": "Electrolyte diffusivity [m2.s-1]",
+   "kind": "scale",
+   "source": "BT9, 0.54 in the natural logarithm",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     1.1999655218120528,
+     4.752313034882541
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.5827482523739896,
+     1.7160068621848585
+    ],
+    "capacity": [
+     1.6201739022111659,
+     4.633452904520718
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "thermodynamic_factor": {
+   "label": "thermodynamic factor",
+   "name": "Thermodynamic factor",
+   "kind": "scale",
+   "source": "BT11, the simulated factor is 0.49 of the measured one",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.682219116287015,
+     3.0386754016901443
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.49,
+     2.0408163265306123
+    ],
+    "capacity": [
+     3.685519672677502,
+     3.018888190432117
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "transference": {
+   "label": "cation transference number",
+   "name": "Cation transference number",
+   "kind": "shift",
+   "source": "BT10, the median block error of 0.106",
+   "a": {
+    "levels": [
+     -0.05,
+     0.05
+    ],
+    "capacity": [
+     3.2566204544471065,
+     3.7719706879762804
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     -0.106,
+     0.106
+    ],
+    "capacity": [
+     2.985922580530296,
+     4.05884584696939
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "conductivity": {
+   "label": "conductivity of the electrolyte",
+   "name": "Electrolyte conductivity [S.m-1]",
+   "kind": "scale",
+   "source": "",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.2433019385656396,
+     3.613637040240683
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "exchange_negative": {
+   "label": "exchange-current density, negative electrode",
+   "name": "Negative electrode exchange-current density [A.m-2]",
+   "kind": "scale",
+   "source": "BT12, 18 kJ/mol in the activation energy",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.4786837307927687,
+     3.537269027091168
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.3806946407316895,
+     2.6267771936006628
+    ],
+    "capacity": [
+     3.464513164081254,
+     3.54448362287054
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "exchange_positive": {
+   "label": "exchange-current density, positive electrode",
+   "name": "Positive electrode exchange-current density [A.m-2]",
+   "kind": "scale",
+   "source": "BT12, 18 kJ/mol in the activation energy",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.4775997879866773,
+     3.541288550023109
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.3806946407316895,
+     2.6267771936006628
+    ],
+    "capacity": [
+     3.463169940022382,
+     3.5517930217661657
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "particle_negative": {
+   "label": "diffusion coefficient in the particles, negative electrode",
+   "name": "Negative particle diffusivity [m2.s-1]",
+   "kind": "scale",
+   "source": "",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.4910705989416937,
+     3.5179674307535818
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "particle_positive": {
+   "label": "diffusion coefficient in the particles, positive electrode",
+   "name": "Positive particle diffusivity [m2.s-1]",
+   "kind": "scale",
+   "source": "",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.2313473861212785,
+     3.640830420506871
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "bruggeman_negative": {
+   "label": "Bruggeman exponent of the electrolyte, negative electrode",
+   "name": "Negative electrode Bruggeman coefficient (electrolyte)",
+   "kind": "scale",
+   "source": "MS9, 1.91 against 1.5 (the ratio of the positive electrode, assumed here)",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     4.808127715162154,
+     0.39950180046860834
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.7853403141361257,
+     1.2733333333333332
+    ],
+    "capacity": [
+     4.497493647055156,
+     2.0585370199291466
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "bruggeman_positive": {
+   "label": "Bruggeman exponent of the electrolyte, positive electrode",
+   "name": "Positive electrode Bruggeman coefficient (electrolyte)",
+   "kind": "scale",
+   "source": "MS9, 1.91 against 1.5",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.970137195039152,
+     1.0092764772531617
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.7853403141361257,
+     1.2733333333333332
+    ],
+    "capacity": [
+     3.754748749305233,
+     2.9401845639483972
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "bruggeman_separator": {
+   "label": "Bruggeman exponent of the electrolyte, separator",
+   "name": "Separator Bruggeman coefficient (electrolyte)",
+   "kind": "scale",
+   "source": "MS9, 1.91 against 1.5 (the ratio of the positive electrode, assumed here)",
+   "a": {
+    "levels": [
+     0.5,
+     2.0
+    ],
+    "capacity": [
+     3.6330730074427575,
+     2.796995654103616
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   },
+   "b": {
+    "levels": [
+     0.7853403141361257,
+     1.2733333333333332
+    ],
+    "capacity": [
+     3.5736770267553153,
+     3.4030552182869327
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  },
+  "ocp_positive": {
+   "label": "open-circuit voltage, positive electrode",
+   "name": "Positive electrode OCP [V]",
+   "kind": "shift",
+   "source": "",
+   "a": {
+    "levels": [
+     -0.05,
+     0.05
+    ],
+    "capacity": [
+     3.544273456761501,
+     3.4535790467710443
+    ],
+    "ended": [
+     "event: Voltage < 2.5 [V] [experiment]",
+     "event: Voltage < 2.5 [V] [experiment]"
+    ]
+   }
+  }
+ },
+ "seconds": 34.5
+}

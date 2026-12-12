@@ -68,6 +68,11 @@ What is measured
   one temperature, so a tolerated factor is also a tolerated shift of the activation energy of
   the exchange-current density. In the cold cells the model is also run with stated activation
   energies in place of the published ones.
+* Which input limits the capacity (``--stage scan``): every input of the cell is changed by the
+  same factor, one at a time, and then by its stated deviation, under the eight conditions. The
+  inputs are the four transport parameters of the electrolyte, the two exchange-current
+  densities, the two particle diffusion coefficients, the three Bruggeman exponents and the
+  open-circuit voltage of the positive electrode.
 
 Usage
 -----
@@ -76,6 +81,7 @@ Usage
     python benchmarks/run_cellmodel.py --stage stress    # one stage; each writes its own file
     python benchmarks/run_cellmodel.py --stage tolerance # the three unpredicted parameters
     python benchmarks/run_cellmodel.py --stage exchange  # the two exchange-current densities
+    python benchmarks/run_cellmodel.py --stage scan      # which input limits the capacity
     python benchmarks/run_cellmodel.py --report
 """
 from __future__ import annotations
@@ -194,9 +200,10 @@ MEASURED_CONCENTRATIONS = (100.0, 3000.0)
 EXHAUSTED = 1.0
 #: the stages, in order: fit the models and convert, run the published values, draw one
 #: parameter at a time, the electrolyte under stress, the tolerance of the cell to the three
-#: parameters that are not predicted, its tolerance to the two exchange-current densities, then
-#: put the result together
-STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "finish")
+#: parameters that are not predicted, its tolerance to the two exchange-current densities, which
+#: inputs limit the capacity, then put the result together
+STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "scan",
+          "finish")
 
 
 def log(msg: str) -> None:
@@ -1893,6 +1900,8 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
         stage_tolerance(results, force=force)
     if "exchange" in stages:
         stage_exchange(results, force=force)
+    if "scan" in stages:
+        stage_scan(results, force=force)
     if "finish" not in stages:
         return None
 
@@ -1929,6 +1938,277 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
            "seconds": round(time.time() - t0, 1)}
     with open(os.path.join(results, "cellmodel.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Which inputs the capacity depends on most
+# --------------------------------------------------------------------------- #
+#: reading A of the scan: every input is multiplied and divided by this factor
+SCAN_FACTOR = 2.0
+#: reading A for the two inputs that are shifted and not multiplied: the cation transference
+#: number (dimensionless) and the open-circuit voltage of the positive electrode (volt)
+SCAN_SHIFT = 0.05
+#: reading B, the deviations that the repository states for the inputs. Each comes from the
+#: item named next to it.
+#: BT9: the deviation of the predicted salt diffusion coefficient from the measured one, in the
+#: natural logarithm, over the concentrations of the series
+SCAN_LABEL_DEVIATION = 0.54
+#: BT11: the simulated thermodynamic factor is this share of the measured one above 1.1 mol/L
+SCAN_THERMODYNAMIC_RATIO = 0.49
+#: BT10: the median block error of the simulated cation transference number
+SCAN_TRANSFERENCE_ERROR = 0.106
+#: BT12: the level of one solvent moves between series by up to this much (J/mol) in the
+#: activation energy of the charge-transfer resistance
+SCAN_ACTIVATION_SPREAD = 18000.0
+#: MS9: the Bruggeman exponent of the positive electrode, 1.91 predicted for 1.5 published. The
+#: same ratio is used for the negative electrode and the separator, which is an assumption
+SCAN_BRUGGEMAN_RATIO = 1.91 / 1.5
+SCAN_INPUTS = (
+    {"key": "salt_diffusion", "label": "salt diffusion coefficient of the electrolyte",
+     "name": DIFFUSIVITY, "kind": "scale", "deviation": ("factor", float(np.exp(SCAN_LABEL_DEVIATION))),
+     "source": "BT9, 0.54 in the natural logarithm"},
+    {"key": "thermodynamic_factor", "label": "thermodynamic factor", "name": THERMODYNAMIC,
+     "kind": "scale", "deviation": ("factor", 1.0 / SCAN_THERMODYNAMIC_RATIO),
+     "source": "BT11, the simulated factor is 0.49 of the measured one"},
+    {"key": "transference", "label": "cation transference number", "name": TRANSFERENCE,
+     "kind": "shift", "deviation": ("shift", SCAN_TRANSFERENCE_ERROR),
+     "source": "BT10, the median block error of 0.106"},
+    {"key": "conductivity", "label": "conductivity of the electrolyte", "name": CONDUCTIVITY,
+     "kind": "scale", "deviation": None, "source": ""},
+    {"key": "exchange_negative", "label": "exchange-current density, negative electrode",
+     "name": "Negative electrode exchange-current density [A.m-2]", "kind": "scale",
+     "deviation": ("activation", SCAN_ACTIVATION_SPREAD),
+     "source": "BT12, 18 kJ/mol in the activation energy"},
+    {"key": "exchange_positive", "label": "exchange-current density, positive electrode",
+     "name": "Positive electrode exchange-current density [A.m-2]", "kind": "scale",
+     "deviation": ("activation", SCAN_ACTIVATION_SPREAD),
+     "source": "BT12, 18 kJ/mol in the activation energy"},
+    {"key": "particle_negative", "label": "diffusion coefficient in the particles, negative "
+     "electrode", "name": "Negative particle diffusivity [m2.s-1]", "kind": "scale",
+     "deviation": None, "source": ""},
+    {"key": "particle_positive", "label": "diffusion coefficient in the particles, positive "
+     "electrode", "name": "Positive particle diffusivity [m2.s-1]", "kind": "scale",
+     "deviation": None, "source": ""},
+    {"key": "bruggeman_negative", "label": "Bruggeman exponent of the electrolyte, negative "
+     "electrode", "name": "Negative electrode Bruggeman coefficient (electrolyte)",
+     "kind": "scale", "deviation": ("factor", SCAN_BRUGGEMAN_RATIO),
+     "source": "MS9, 1.91 against 1.5 (the ratio of the positive electrode, assumed here)"},
+    {"key": "bruggeman_positive", "label": "Bruggeman exponent of the electrolyte, positive "
+     "electrode", "name": "Positive electrode Bruggeman coefficient (electrolyte)",
+     "kind": "scale", "deviation": ("factor", SCAN_BRUGGEMAN_RATIO),
+     "source": "MS9, 1.91 against 1.5"},
+    {"key": "bruggeman_separator", "label": "Bruggeman exponent of the electrolyte, separator",
+     "name": "Separator Bruggeman coefficient (electrolyte)", "kind": "scale",
+     "deviation": ("factor", SCAN_BRUGGEMAN_RATIO),
+     "source": "MS9, 1.91 against 1.5 (the ratio of the positive electrode, assumed here)"},
+    {"key": "ocp_positive", "label": "open-circuit voltage, positive electrode",
+     "name": "Positive electrode OCP [V]", "kind": "shift", "deviation": None, "source": ""},
+)
+#: the condition that the text of the table names first
+SCAN_FOCUS = (STRESS_COLD[0], 1.5)
+
+
+def scan_path(results: str, temperature: float, rate: float) -> str:
+    return os.path.join(results, f"scan_{temperature:.0f}K_{rate:g}C.json")
+
+
+def scan_levels(spec: dict, temperature: float) -> dict:
+    """The two values of one input that each reading runs: the value below and the value above
+    the unchanged one. A factor is a number to multiply by, a shift a number to add. Reading B
+    is None for an input that has no stated deviation."""
+    from cmfqsar import cellmodel as CM
+
+    if spec["kind"] == "scale":
+        a = (1.0 / SCAN_FACTOR, SCAN_FACTOR)
+    else:
+        a = (-SCAN_SHIFT, SCAN_SHIFT)
+    b = None
+    if spec["deviation"] is not None:
+        what, size = spec["deviation"]
+        if what == "factor":
+            b = (1.0 / size, size)
+        elif what == "shift":
+            b = (-size, size)
+        else:
+            # the cell is run at one temperature, so an activation energy is a factor on the
+            # rate there; it is 1 at the temperature where the published laws are anchored
+            f = CM.arrhenius_factor(-float(size), temperature)
+            b = (1.0 / f, f)
+    return {"a": a, "b": b}
+
+
+def scan_share(base: float, capacity: float) -> float:
+    """The change of the capacity as a share of the base capacity, not-a-number when the run
+    gave no usable capacity."""
+    if not (np.isfinite(base) and np.isfinite(capacity)) or base == 0:
+        return float("nan")
+    return float((capacity - base) / base)
+
+
+def _scan_condition(temperature: float, rate: float, p, four) -> dict:
+    """One condition: the base run and, for every input, the runs of the two readings."""
+    from cmfqsar import cellmodel as CM
+    from cmfqsar.interfaces import CellParameter
+
+    t0 = time.time()
+    common = dict(cycles=1, base=BASE, kind=STRESS_MODEL, cycle=CM.discharge(rate),
+                  temperature=temperature, parameters=p)
+    ref = CM.run_cell(four, details=True, **common)
+    if not _usable(ref):
+        raise SystemExit(f"{temperature:.0f} K, {rate:g}C: the cell with the measured "
+                         f"electrolyte gave no usable discharge ({ref.message or ref.termination})")
+
+    def one(spec, value):
+        parameter = CellParameter(name=spec["name"], value=1.0 if spec["kind"] == "scale" else 0.0,
+                                  kind=spec["kind"])
+        start = four.get(spec["name"], p[spec["name"]])
+        run_ = CM.run_cell({**four, spec["name"]: parameter.apply(start, float(value))},
+                           details=True, **common)
+        return (float(run_.final) if _usable(run_) else float("nan")), run_.termination
+
+    entry = {"temperature": float(temperature), "rate": float(rate), "model": STRESS_MODEL,
+             "reference": float(ref.final), "inputs": {}}
+    for spec in SCAN_INPUTS:
+        levels = scan_levels(spec, temperature)
+        rec = {"label": spec["label"], "name": spec["name"], "kind": spec["kind"],
+               "source": spec["source"]}
+        for reading in ("a", "b"):
+            if levels[reading] is None:
+                continue
+            runs = [one(spec, v) for v in levels[reading]]
+            rec[reading] = {"levels": [float(v) for v in levels[reading]],
+                            "capacity": [r[0] for r in runs], "ended": [r[1] for r in runs]}
+        entry["inputs"][spec["key"]] = rec
+    entry["seconds"] = round(time.time() - t0, 1)
+    return entry
+
+
+def stage_scan(results: str, force: bool = False) -> None:
+    """Which inputs of the cell the capacity depends on most, under the eight conditions of the
+    stress stage.
+
+    The cell holds the measured electrolyte, as in the tolerance stage. One input at a time is
+    changed, and the full model is run for each change. Reading A changes every input by the
+    same factor (2 up and down; a shift of 0.05 for the two inputs that are shifted). Reading B
+    changes the inputs that have a stated deviation by that deviation. An input limits the
+    capacity when it moves by more than 5 per cent of the base capacity.
+    """
+    from cmfqsar import cellmodel as CM
+
+    p = CM.published_parameters(BASE)
+    four = CM.measured_electrolyte()
+    for temperature, rate in stress_conditions():
+        path = scan_path(results, temperature, rate)
+        if os.path.isfile(path) and not force:
+            log(f"{temperature:.0f} K, {rate:g}C: the scan is there already")
+            continue
+        entry = _scan_condition(temperature, rate, p, four)
+        other = tolerance_path(results, temperature, rate)
+        if os.path.isfile(other):
+            with open(other, encoding="utf-8") as fh:
+                stored = float(json.load(fh)["reference"])
+            if not np.isclose(stored, entry["reference"], rtol=0, atol=1e-6):
+                raise SystemExit(f"{temperature:.0f} K, {rate:g}C: the base run gives "
+                                 f"{entry['reference']!r} here and {stored!r} in the tolerance "
+                                 "stage; they have to be the same run")
+        log(f"{temperature:.0f} K, {rate:g}C: {entry['reference']:.3f} A.h; the largest change "
+            f"is {100 * max(_scan_largest(r, entry['reference'], 'a') for r in entry['inputs'].values()):.0f}"
+            f" % ({entry['seconds']:.0f} s)")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(entry, fh, indent=1)
+
+
+def _scan_largest(rec: dict, base: float, reading: str) -> float:
+    """The largest change, as a share of the base, over the two runs of one reading; not a
+    number when the input has no such reading or a run gave no capacity."""
+    if reading not in rec:
+        return float("nan")
+    shares = [abs(scan_share(base, c)) for c in rec[reading]["capacity"]]
+    return float(max(shares)) if all(np.isfinite(shares)) else float("nan")
+
+
+def read_scan(results: str) -> Optional[dict]:
+    """What the scan stage wrote, or None when it has not been run."""
+    paths = [scan_path(results, t, r) for t, r in stress_conditions()]
+    if not any(os.path.isfile(path) for path in paths):
+        return None
+    rows = []
+    for path in paths:
+        if not os.path.isfile(path):
+            raise SystemExit(f"{path} is missing: run this benchmark with --stage scan")
+        with open(path, encoding="utf-8") as fh:
+            rows.append(json.load(fh))
+    return {"conditions": rows}
+
+
+def scan_lines(scan: dict) -> List[str]:
+    """The section of the table on which inputs the capacity depends on most."""
+    rows = scan["conditions"]
+    limit = max(TOLERANCE_SHARES)
+
+    def cell(v):
+        return "none" if not np.isfinite(v) else f"{100 * v:.1f}"
+
+    def table(reading, keys):
+        head = ["| Input |"] + [f" {_where(r)} |" for r in rows] + [" Conditions above "
+                                                                   f"{100 * limit:g} % (of {len(rows)}) |"]
+        out = ["".join(head), "|---|" + "---:|" * (len(rows) + 1)]
+        ordered = sorted(keys, key=lambda k: -np.nanmean(
+            [_scan_largest(r["inputs"][k], r["reference"], reading) for r in rows]))
+        for k in ordered:
+            values = [_scan_largest(r["inputs"][k], r["reference"], reading) for r in rows]
+            above = sum(1 for v in values if np.isfinite(v) and v > limit)
+            out.append(f"| {rows[0]['inputs'][k]['label']} | " + " | ".join(cell(v) for v in values)
+                       + f" | {above} |")
+        return out
+
+    keys = [spec["key"] for spec in SCAN_INPUTS]
+    with_b = [k for k in keys if "b" in rows[0]["inputs"][k]]
+    out = ["### Which inputs of the cell the capacity depends on most", ""]
+    out.append(
+        "This stage asks which input limits the capacity of the cell under each of the eight "
+        "conditions. The cell holds the measured electrolyte, as in the tolerance stage, and the "
+        "full model is run once per change. One input at a time is changed. **Reading A** "
+        f"changes every input by the same amount: it is multiplied and divided by {SCAN_FACTOR:g}, "
+        f"and the two inputs that are shifted (the cation transference number and the open-circuit "
+        f"voltage of the positive electrode) are shifted by {SCAN_SHIFT:g} up and down. **Reading B** "
+        "changes the inputs that have a stated deviation by that deviation. The Bruggeman exponent "
+        "describes how winding the pores of an electrode or the separator are; the published set "
+        "assumes 1.5 for all three. A factor of 2 on it is large, so reading B is the fairer one for "
+        "it. An input limits the capacity when it moves by more than "
+        f"{100 * limit:g} % of the base capacity. The cell model has no temperature dependence in "
+        "the diffusion coefficients of the particles, so the cold slowdown inside the particles is not "
+        "modelled, and the rows of the particle diffusion coefficient must not be read as "
+        "evidence that the particles do not matter in a real cold cell.")
+    out.append("")
+    out.append("**Reading A. The largest change of the capacity, in per cent of the base capacity.**")
+    out.append("")
+    out.extend(table("a", keys))
+    out.append("")
+    out.append("**Reading B. The largest change of the capacity at the stated deviation, in per "
+               "cent of the base capacity.** The deviations are: "
+               + "; ".join(f"{rows[0]['inputs'][k]['label']}, {rows[0]['inputs'][k]['source']}"
+                           for k in with_b)
+               + ". The activation energy is a factor on the rate at one temperature, so it "
+                 "changes nothing at 298 K.")
+    out.append("")
+    out.extend(table("b", with_b))
+    out.append("")
+    focus = [r for r in rows if np.isclose(r["temperature"], SCAN_FOCUS[0], atol=0.5)
+             and np.isclose(r["rate"], SCAN_FOCUS[1])]
+    if focus:
+        r = focus[0]
+        out.append(f"**{_where(r)}, capacity {_n(r['reference'], 3)} A.h.** The change in A.h at "
+                   "the lower and the upper value of reading A:")
+        out.append("")
+        out.append("| Input | Lower value | Upper value |")
+        out.append("|---|---:|---:|")
+        for k in keys:
+            rec = r["inputs"][k]
+            lo, hi = (c - r["reference"] for c in rec["a"]["capacity"])
+            out.append(f"| {rec['label']} | {_n(lo, 3, sign=True)} | {_n(hi, 3, sign=True)} |")
+        out.append("")
     return out
 
 
@@ -2237,6 +2517,9 @@ def report(results: str = RESULTS) -> str:
     exchange = read_exchange(results)
     if exchange:
         lines.extend(exchange_lines(exchange))
+    scan = read_scan(results)
+    if scan:
+        lines.extend(scan_lines(scan))
     w("## What the gate asked, and what came out")
     w("")
     failed = [n for n, p in params.items()

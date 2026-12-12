@@ -4121,6 +4121,18 @@ cell:
   17.8 kJ/mol, it loses 5.2 to 7.8 % of its capacity. A cold cell therefore needs each
   activation energy to about 15 kJ/mol, and nothing more exact. The stage reads the discharge
   capacity only; the energy, the power and the charging of a cold cell were not run.
+- The scan (`--stage scan`) puts the twelve inputs of the cell on one scale: the four transport
+  parameters of the electrolyte, the two exchange-current densities, the two diffusion
+  coefficients in the particles, the three Bruggeman exponents of the pores and the voltage of
+  the positive electrode. In the cold at 1.5C the electrolyte decides the capacity. At the
+  stated deviations the salt diffusion coefficient moves it by 54 % (263 K) and 60 % (253 K), the
+  Bruggeman exponent of the negative electrode by about 41 %, the transference number by 16 to
+  21 % and the thermodynamic factor by 11 to 14 %. The exchange-current densities and the
+  voltage never move it by more than 2.7 %. The Bruggeman exponents are not predicted by this
+  program, and the one of the negative electrode has an effect of the same order as the
+  diffusion coefficient. The particle diffusion
+  coefficients of the published set have no temperature dependence, so the cold slowdown inside
+  the particles is not modelled.
 - The measured activation energies were then collected from the literature
   (`examples/charge_transfer/`, 162 values from 34 studies, each with its paper and the place
   in it; `benchmarks/run_charge_transfer.py`). All of them were read in the paper that
