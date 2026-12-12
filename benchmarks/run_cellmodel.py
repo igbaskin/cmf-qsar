@@ -73,6 +73,11 @@ What is measured
   inputs are the four transport parameters of the electrolyte, the two exchange-current
   densities, the two particle diffusion coefficients, the three Bruggeman exponents and the
   open-circuit voltage of the positive electrode.
+* The cell against measured discharges (``--stage measured``): three LG M50 cells, the cell of
+  the published set, were discharged at the one-hour rate (Zenodo record 4032561, to be
+  downloaded into ``benchmarks/cache/chen2020_measured``). The published set, the measured
+  electrolyte and the inputs that this program predicts are run at 298 K, and each is judged by
+  a rule that was fixed before the first run.
 
 Usage
 -----
@@ -82,6 +87,7 @@ Usage
     python benchmarks/run_cellmodel.py --stage tolerance # the three unpredicted parameters
     python benchmarks/run_cellmodel.py --stage exchange  # the two exchange-current densities
     python benchmarks/run_cellmodel.py --stage scan      # which input limits the capacity
+    python benchmarks/run_cellmodel.py --stage measured  # the cell against measured discharges
     python benchmarks/run_cellmodel.py --report
 """
 from __future__ import annotations
@@ -201,8 +207,9 @@ EXHAUSTED = 1.0
 #: the stages, in order: fit the models and convert, run the published values, draw one
 #: parameter at a time, the electrolyte under stress, the tolerance of the cell to the three
 #: parameters that are not predicted, its tolerance to the two exchange-current densities, which
-#: inputs limit the capacity, then put the result together
+#: inputs limit the capacity, the cell against measured discharges, then put the result together
 STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "scan",
+          "measured",
           "finish")
 
 
@@ -1902,6 +1909,8 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
         stage_exchange(results, force=force)
     if "scan" in stages:
         stage_scan(results, force=force)
+    if "measured" in stages:
+        stage_measured(results, force=force)
     if "finish" not in stages:
         return None
 
@@ -2213,6 +2222,348 @@ def scan_lines(scan: dict) -> List[str]:
 
 
 # --------------------------------------------------------------------------- #
+# The cell against measured discharges
+# --------------------------------------------------------------------------- #
+#: the measured discharges of three LG M50 cells, the cell of the Chen2020 set (Chen and others,
+#: J. Electrochem. Soc. 167, 080534, 2020). Zenodo record 4032561, licence CC BY 4.0. The files
+#: are not part of the repository: download them into MEASURED_FOLDER, which git ignores.
+MEASURED_RECORD = "https://zenodo.org/records/4032561"
+MEASURED_FOLDER = os.path.join(HERE, "cache", "chen2020_measured")
+MEASURED_FILES = ("LGM50_cell02.csv", "LGM50_cell03.csv", "LGM50_cell04.csv")
+#: the cell holds 5 A.h, so the one-hour rate is 5 A
+MEASURED_CURRENT = 5.0
+MEASURED_RATE = 1.0
+#: the rule that was fixed before the first run. A parameter set works at this rate when its
+#: capacity is within MEASURED_CAPACITY_SHARE of the mean measured capacity and its voltage
+#: differs from the measured voltage, at equal discharged capacity, by a root mean square of at
+#: most MEASURED_VOLTAGE_LIMIT volt (twice the 40 mV of the published set), mean over the cells
+MEASURED_CAPACITY_SHARE = 0.05
+MEASURED_VOLTAGE_LIMIT = 0.080
+#: a discharge shorter than this (A.h) has no curve to compare
+MEASURED_SHORTEST = 0.5
+#: the voltages are compared at 200 equal steps of the discharged capacity, from this capacity
+#: (A.h) to this share of the shorter of the two discharges
+MEASURED_FIRST = 0.05
+MEASURED_LAST = 0.98
+MEASURED_POINTS = 200
+#: the six concentrations of the simulated boxes that make the program's electrolyte
+MEASURED_BOXES = ("tn_c0p1", "tn_c0p5", "tn_c1p1", "tn_c1p5", "tn_c2p0", "tn_c3p0")
+
+
+def measured_path(results: str) -> str:
+    return os.path.join(results, "measured.json")
+
+
+def measured_discharges(folder: str = MEASURED_FOLDER, files: Sequence[str] = MEASURED_FILES,
+                        current: float = MEASURED_CURRENT) -> List[dict]:
+    """The constant-current discharge at `current` ampere in each file: the capacity and the
+    voltage of every record, and the highest temperature of the cell.
+
+    A file holds a header block, a row that starts with ``Rec`` and then one row per record. The
+    discharge is the step whose median current is `current` and that ends below 2.6 volt.
+    """
+    import csv
+
+    out = []
+    for name in files:
+        path = os.path.join(folder, name)
+        if not os.path.isfile(path):
+            raise SystemExit(f"{path} is missing: download the record {MEASURED_RECORD} into "
+                             f"{folder}")
+        with open(path, newline="", encoding="utf-8", errors="replace") as fh:
+            reader = csv.reader(fh)
+            header = None
+            for row in reader:
+                if row and row[0] == "Rec":
+                    header = row
+                    break
+            if header is None:
+                raise SystemExit(f"{path} has no row that starts with Rec")
+
+            def number(x):
+                try:
+                    return float(x)
+                except ValueError:
+                    return float("nan")
+
+            rows = [[number(x) for x in row[:len(header)]] for row in reader
+                    if len(row) >= len(header)]
+        table = np.array(rows, float)
+        col = {h: table[:, i] for i, h in enumerate(header)}
+        found = []
+        for step in np.unique(col["Step"]):
+            m = col["Step"] == step
+            if (abs(np.median(col["Current [A]"][m]) - current) < 0.05
+                    and col["Voltage [V]"][m][-1] < 2.6 and m.sum() > 50):
+                found.append({"file": name, "step": int(step),
+                              "capacity": col["Capacity [Ah]"][m],
+                              "voltage": col["Voltage [V]"][m],
+                              "cell_temperature_max": float(np.nanmax(
+                                  col["Temperature Cell [degC]"][m]))})
+        if len(found) != 1:
+            raise SystemExit(f"{name}: {len(found)} discharges at {current:g} A, one is expected")
+        out.append(found[0])
+    return out
+
+
+def program_electrolyte(results: str = RESULTS) -> dict:
+    """The electrolyte as the simulations of items BT9, BT10 and BT11 give it, at the six
+    concentrations of the boxes (mol/m3).
+
+    The transference number and the two diffusion coefficients are those of the 30 ns boxes of
+    BT10. The salt diffusion coefficient is the ideal one, 2 D+ D- / (D+ + D-), times the
+    thermodynamic factor that BT11 reads at the same concentration (the mean of the starts and of
+    the two readings of the closed-box correction). Nothing is corrected for the size of the box.
+    """
+    root = os.path.dirname(os.path.abspath(results))
+    with open(os.path.join(root, "onsager", "long.json"), encoding="utf-8") as fh:
+        boxes = json.load(fh)["boxes"]
+    with open(os.path.join(root, "kbpilot", "closed.json"), encoding="utf-8") as fh:
+        closed = json.load(fh)["boxes"]
+    tn = [boxes[k] for k in MEASURED_BOXES]
+    conc = np.array([b["molarity"] for b in tn], float) * 1000.0
+    gamma = []
+    for b in tn:
+        near = [0.5 * (v["A"]["gamma"] + v["B"]["gamma"]) for k, v in closed.items()
+                if k.startswith("conc_") and not k.endswith("_long")
+                and abs(v["molarity"] * 1000.0 - b["molarity"] * 1000.0) < 20.0]
+        if not near:
+            raise SystemExit(f"BT11 holds no box at {b['molarity']:.2f} mol/L")
+        gamma.append(float(np.mean(near)))
+    d_plus = np.array([b["d_cation"] for b in tn], float)
+    d_minus = np.array([b["d_anion"] for b in tn], float)
+    d_ideal = 2.0 * d_plus * d_minus / (d_plus + d_minus)
+    return {"concentration": conc, "transference": np.array([b["t"] for b in tn], float),
+            "thermodynamic_factor": np.array(gamma, float), "salt_ideal": d_ideal,
+            "salt_diffusion": d_ideal * np.array(gamma, float)}
+
+
+def concentration_curve(concentration: Sequence[float], values: Sequence[float]):
+    """A cell-model function of the concentration (and the temperature, which it ignores): a
+    monotone curve through the points, constant outside them."""
+    import pybamm
+
+    x = np.asarray(concentration, float)
+    y = np.asarray(values, float)
+
+    def function(c_e, T):
+        c = pybamm.minimum(pybamm.maximum(c_e, float(x[0])), float(x[-1]))
+        return pybamm.Interpolant(x, y, c, name="simulated", interpolator="pchip")
+    return function
+
+
+def program_inputs(p, four, results: str = RESULTS) -> List[Tuple[str, str, dict]]:
+    """The inputs that this program predicts, as replacements for the published set `p`.
+
+    Returns (label, entry, overrides) in the order in which they are added up: the four of the
+    electrolyte, then the Bruggeman exponent, the shift of the open-circuit voltage and the
+    diffusion coefficient in the particles, the last three as the parameter set holds them
+    (``parameters.json``, written by the channels stage)."""
+    from cmfqsar.interfaces import CellParameter
+
+    electrolyte = program_electrolyte(results)
+    with open(os.path.join(results, "parameters.json"), encoding="utf-8") as fh:
+        stored = {q["name"]: q for q in json.load(fh)["parameters"]}
+    factor = float(stored[CONDUCTIVITY]["value"])
+    shift = float(stored["Positive electrode OCP [V]"]["value"])
+    c = electrolyte["concentration"]
+    scale = CellParameter(name="x", value=1.0, kind="scale")
+    move = CellParameter(name="x", value=0.0, kind="shift")
+    ocp = "Positive electrode OCP [V]"
+    return [
+        ("conductivity of the electrolyte, BT5", "electrolyte",
+         {CONDUCTIVITY: scale.apply(four[CONDUCTIVITY], factor)}),
+        ("salt diffusion coefficient, BT9", "electrolyte",
+         {DIFFUSIVITY: concentration_curve(c, electrolyte["salt_diffusion"])}),
+        ("thermodynamic factor, BT11", "electrolyte",
+         {THERMODYNAMIC: concentration_curve(c, electrolyte["thermodynamic_factor"])}),
+        ("cation transference number, BT10", "electrolyte",
+         {TRANSFERENCE: concentration_curve(c, electrolyte["transference"])}),
+        ("Bruggeman exponent, positive electrode, MS9", "tortuosity",
+         {"Positive electrode Bruggeman coefficient (electrolyte)": float(
+             stored["Positive electrode Bruggeman coefficient (electrolyte)"]["value"])}),
+        ("shift of the open-circuit voltage, positive electrode, BT3", "voltage",
+         {ocp: move.apply(p[ocp], shift)}),
+        ("diffusion coefficient in the particles, positive electrode, BT7", "particles",
+         {"Positive particle diffusivity [m2.s-1]": float(
+             stored["Positive particle diffusivity [m2.s-1]"]["value"])}),
+    ]
+
+
+def solve_discharge(p, overrides: dict, rate: float = MEASURED_RATE,
+                    temperature: float = ROOM):
+    """One discharge of the full model from the charged state: the discharged capacity (A.h)
+    and the voltage (V) at every point, and why the discharge ended. A run that fails gives
+    None for both and the error as the reason."""
+    import pybamm
+    from cmfqsar import cellmodel as CM
+
+    q = p.copy()
+    q.update({"Ambient temperature [K]": float(temperature),
+              "Initial temperature [K]": float(temperature)})
+    for name, value in overrides.items():
+        if name not in q:
+            raise KeyError(f"the parameter set holds no entry called {name!r}")
+        q[name] = value
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sim = pybamm.Simulation(CM.build_model(STRESS_MODEL), parameter_values=q,
+                                    experiment=pybamm.Experiment([CM.discharge(rate)]))
+            solution = sim.solve(initial_soc=1.0)
+        return (np.asarray(solution["Discharge capacity [A.h]"].entries, float),
+                np.asarray(solution["Terminal voltage [V]"].entries, float),
+                str(solution.cycles[-1].steps[0].termination))
+    except Exception as exc:
+        return None, None, f"{type(exc).__name__}: {str(exc)[:150]}"
+
+
+def judge_discharge(capacity, voltage, measured: Sequence[dict]) -> dict:
+    """How a modelled discharge compares with the measured ones, by the rule of this stage.
+
+    `share` is the capacity of the model against the mean measured capacity. `rms` and `mean`
+    (volt) are the root mean square and the mean of the model's voltage minus the measured one at
+    equal discharged capacity, one value per measured discharge and then their mean."""
+    reference = float(np.mean([m["capacity"][-1] for m in measured]))
+    out = {"capacity": float("nan"), "share": float("nan"), "rms": float("nan"),
+           "mean": float("nan"), "rms_each": [], "works": False}
+    if capacity is None or len(capacity) < 5:
+        return out
+    last = float(capacity[-1])
+    out["capacity"] = last
+    out["share"] = (last - reference) / reference
+    rms, mean = [], []
+    for m in measured:
+        top = min(last, float(m["capacity"][-1])) * MEASURED_LAST
+        if last < MEASURED_SHORTEST or top <= MEASURED_FIRST:
+            rms.append(float("nan"))
+            mean.append(float("nan"))
+            continue
+        grid = np.linspace(MEASURED_FIRST, top, MEASURED_POINTS)
+        d = np.interp(grid, capacity, voltage) - np.interp(grid, m["capacity"], m["voltage"])
+        rms.append(float(np.sqrt(np.mean(d ** 2))))
+        mean.append(float(np.mean(d)))
+    out["rms_each"] = rms
+    out["rms"] = float(np.mean(rms))
+    out["mean"] = float(np.mean(mean))
+    out["works"] = bool(abs(out["share"]) <= MEASURED_CAPACITY_SHARE
+                        and np.isfinite(out["rms"]) and out["rms"] <= MEASURED_VOLTAGE_LIMIT)
+    return out
+
+
+def stage_measured(results: str, force: bool = False) -> None:
+    """The cell against the measured discharges of three LG M50 cells at the one-hour rate.
+
+    The sets that are run, all at 298 K with the full model started from the charged state: the
+    published set; the measured electrolyte (the base of the scan stage); each input that this
+    program predicts, one at a time, on the published set; and the same inputs added up in the
+    order electrolyte, Bruggeman exponent, open-circuit voltage, particles. The rule is the one
+    in the constants above.
+    """
+    from cmfqsar import cellmodel as CM
+
+    path = measured_path(results)
+    if os.path.isfile(path) and not force:
+        log("the comparison with the measured discharges is there already")
+        return
+    if not all(os.path.isfile(os.path.join(MEASURED_FOLDER, f)) for f in MEASURED_FILES):
+        log(f"the measured discharges are not in {MEASURED_FOLDER}: download {MEASURED_RECORD} "
+            "to run the measured stage")
+        return
+    measured = measured_discharges()
+    p = CM.published_parameters(BASE)
+    four = CM.measured_electrolyte()
+    inputs = program_inputs(p, four, results)
+    reference = float(np.mean([m["capacity"][-1] for m in measured]))
+
+    runs = []
+
+    def one(label: str, group: str, overrides: dict, names: Sequence[str]) -> None:
+        capacity, voltage, ended = solve_discharge(p, overrides)
+        record = judge_discharge(capacity, voltage, measured)
+        record.update({"label": label, "group": group, "inputs": list(names), "ended": ended})
+        runs.append(record)
+        log(f"  {label}: {record['capacity']:.3f} A.h ({100 * record['share']:+.1f} %), "
+            f"rms {1000 * record['rms']:.0f} mV, "
+            f"{'works' if record['works'] else 'does not work'}")
+
+    one("the published set", "reference", {}, [])
+    one("the measured electrolyte", "reference", dict(four), list(CM.ELECTROLYTE_ENTRIES))
+    for label, _, overrides in inputs:
+        one(f"the published set with {label}", "one input", overrides, list(overrides))
+    added: Dict[str, object] = {}
+    for title, groups in (("the program's electrolyte (BT5, BT9, BT10, BT11)", ("electrolyte",)),
+                          ("and the Bruggeman exponent (MS9)", ("tortuosity",)),
+                          ("and the shift of the open-circuit voltage (BT3)", ("voltage",)),
+                          ("and the diffusion coefficient in the particles (BT7): all inputs",
+                           ("particles",))):
+        for label, group, overrides in inputs:
+            if group in groups:
+                added.update(overrides)
+        one(title, "added up", dict(added), list(added))
+    base = next(r for r in runs if r["label"] == "the measured electrolyte")
+    other = tolerance_path(results, ROOM, MEASURED_RATE)
+    if os.path.isfile(other):
+        with open(other, encoding="utf-8") as fh:
+            stored = float(json.load(fh)["reference"])
+        if not np.isclose(stored, base["capacity"], rtol=0, atol=1e-6):
+            raise SystemExit(f"the measured electrolyte gives {base['capacity']!r} here and "
+                             f"{stored!r} in the tolerance stage; they have to be the same run")
+    entry = {"record": MEASURED_RECORD, "temperature": ROOM, "rate": MEASURED_RATE,
+             "model": STRESS_MODEL, "measured": [
+                 {"file": m["file"], "capacity": float(m["capacity"][-1]),
+                  "cell_temperature_max": m["cell_temperature_max"]} for m in measured],
+             "measured_capacity": reference,
+             "rule": {"capacity_share": MEASURED_CAPACITY_SHARE,
+                      "voltage_limit": MEASURED_VOLTAGE_LIMIT},
+             "program": {k: [float(x) for x in v]
+                         for k, v in program_electrolyte(results).items()},
+             "runs": runs}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(entry, fh, indent=1)
+
+
+def read_measured(results: str) -> Optional[dict]:
+    """What the measured stage wrote, or None when it has not been run."""
+    path = measured_path(results)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def measured_lines(m: dict) -> List[str]:
+    """The section of the table on the cell against the measured discharges."""
+    out = ["### The cell against measured discharges", ""]
+    caps = ", ".join(f"{c['capacity']:.3f}" for c in m["measured"])
+    hot = max(c["cell_temperature_max"] for c in m["measured"])
+    out.append(
+        f"Three LG M50 cells, the cell of the published set, were discharged at the one-hour "
+        f"rate ({_n(m['measured_capacity'], 3)} A.h on average; the three cells gave {caps} A.h). "
+        f"The data are the record {m['record']}. The surrounding air was at about 27 degrees "
+        f"Celsius and the cell itself reached {hot:.0f} degrees Celsius, while the model is run at "
+        f"{m['temperature']:.0f} K without heat. The rule was fixed before the first run. A "
+        f"parameter set works when its capacity is within {100 * m['rule']['capacity_share']:g} % "
+        f"of the measured one and the root mean square of the difference of the voltages, at equal "
+        f"discharged capacity, is at most {1000 * m['rule']['voltage_limit']:g} mV. The voltage "
+        "difference is the model minus the measurement, so a positive mean means that the model "
+        "is above the cell.")
+    out.append("")
+    out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, % | "
+               "Voltage difference, root mean square, mV | Voltage difference, mean, mV | "
+               "Works by the rule |")
+    out.append("|---|---:|---:|---:|---:|---|")
+    for r in m["runs"]:
+        rms = "none" if not np.isfinite(r["rms"]) else f"{1000 * r['rms']:.0f}"
+        mean = "none" if not np.isfinite(r["mean"]) else f"{1000 * r['mean']:+.0f}"
+        share = "none" if not np.isfinite(r["share"]) else f"{100 * r['share']:+.1f}"
+        out.append(f"| {r['label']} | {_n(r['capacity'], 3)} | {share} | {rms} | {mean} | "
+                   f"{'yes' if r['works'] else 'no'} |")
+    out.append("")
+    return out
+
+
+# --------------------------------------------------------------------------- #
 # The table
 # --------------------------------------------------------------------------- #
 def _n(v, nd: int = 3, sign: bool = False) -> str:
@@ -2520,6 +2871,9 @@ def report(results: str = RESULTS) -> str:
     scan = read_scan(results)
     if scan:
         lines.extend(scan_lines(scan))
+    measured = read_measured(results)
+    if measured:
+        lines.extend(measured_lines(measured))
     w("## What the gate asked, and what came out")
     w("")
     failed = [n for n, p in params.items()

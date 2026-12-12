@@ -1,0 +1,325 @@
+{
+ "record": "https://zenodo.org/records/4032561",
+ "temperature": 298.15,
+ "rate": 1.0,
+ "model": "DFN",
+ "measured": [
+  {
+   "file": "LGM50_cell02.csv",
+   "capacity": 4.92974,
+   "cell_temperature_max": 43.5895
+  },
+  {
+   "file": "LGM50_cell03.csv",
+   "capacity": 4.93471,
+   "cell_temperature_max": 41.8621
+  },
+  {
+   "file": "LGM50_cell04.csv",
+   "capacity": 4.93121,
+   "cell_temperature_max": 45.586
+  }
+ ],
+ "measured_capacity": 4.931886666666666,
+ "rule": {
+  "capacity_share": 0.05,
+  "voltage_limit": 0.08
+ },
+ "program": {
+  "concentration": [
+   97.81697066946828,
+   489.6518808958821,
+   1126.0341769642994,
+   1485.0041878019751,
+   1981.776461069906,
+   2966.7217519700757
+  ],
+  "transference": [
+   0.4417996489338314,
+   0.2804312224675122,
+   0.4091977378517016,
+   0.17264396709556698,
+   0.16966607944187245,
+   0.15129211384256988
+  ],
+  "thermodynamic_factor": [
+   0.8129727076638825,
+   0.9930114596170151,
+   1.7747381188158926,
+   2.2155637253106484,
+   1.4135787587666022,
+   1.5575328024585842
+  ],
+  "salt_ideal": [
+   3.1795754030188536e-10,
+   2.16601464608125e-10,
+   1.1852488679493568e-10,
+   7.691009079728881e-11,
+   4.0861976772735467e-11,
+   1.2586299307989463e-11
+  ],
+  "salt_diffusion": [
+   2.584908024613718e-10,
+   2.1508773652569744e-10,
+   2.1035063462331078e-10,
+   1.703992072808214e-10,
+   5.776162240715313e-11,
+   1.9603574033755367e-11
+  ]
+ },
+ "runs": [
+  {
+   "capacity": 4.991425367778843,
+   "share": 0.012072195720672902,
+   "rms": 0.05104085736906455,
+   "mean": 0.04712722002402645,
+   "rms_each": [
+    0.05571592283657274,
+    0.049585376600966624,
+    0.04782127266965429
+   ],
+   "works": true,
+   "label": "the published set",
+   "group": "reference",
+   "inputs": [],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.986696867004586,
+   "share": 0.011113434683803101,
+   "rms": 0.035109738681642126,
+   "mean": 0.030782477364123813,
+   "rms_each": [
+    0.03956876517337291,
+    0.03376089181510331,
+    0.031999559056450154
+   ],
+   "works": true,
+   "label": "the measured electrolyte",
+   "group": "reference",
+   "inputs": [
+    "Electrolyte conductivity [S.m-1]",
+    "Electrolyte diffusivity [m2.s-1]",
+    "Cation transference number",
+    "Thermodynamic factor"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.991079229142453,
+   "share": 0.01200201190263624,
+   "rms": 0.04997835075275412,
+   "mean": 0.04602307419492611,
+   "rms_each": [
+    0.05464340943916672,
+    0.048527001611505326,
+    0.04676464120759033
+   ],
+   "works": true,
+   "label": "the published set with conductivity of the electrolyte, BT5",
+   "group": "one input",
+   "inputs": [
+    "Electrolyte conductivity [S.m-1]"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.993752987386173,
+   "share": 0.012544148903024185,
+   "rms": 0.05807991238099802,
+   "mean": 0.05416917368079698,
+   "rms_each": [
+    0.06279776140825709,
+    0.05660120077925043,
+    0.05484077495548653
+   ],
+   "works": true,
+   "label": "the published set with salt diffusion coefficient, BT9",
+   "group": "one input",
+   "inputs": [
+    "Electrolyte diffusivity [m2.s-1]"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.984945546712969,
+   "share": 0.0107583331962824,
+   "rms": 0.030569155170205187,
+   "mean": 0.0262646949085846,
+   "rms_each": [
+    0.03495262405496244,
+    0.029249131091206738,
+    0.0275057103644464
+   ],
+   "works": true,
+   "label": "the published set with thermodynamic factor, BT11",
+   "group": "one input",
+   "inputs": [
+    "Thermodynamic factor"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.993529743710335,
+   "share": 0.012498883532806603,
+   "rms": 0.05743793855523489,
+   "mean": 0.0538713343155097,
+   "rms_each": [
+    0.0621807701951116,
+    0.05594380103865677,
+    0.05418924443193631
+   ],
+   "works": true,
+   "label": "the published set with cation transference number, BT10",
+   "group": "one input",
+   "inputs": [
+    "Cation transference number"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.987580226514094,
+   "share": 0.011292546567188165,
+   "rms": 0.040544919125839,
+   "mean": 0.03580704939691495,
+   "rms_each": [
+    0.045032356427772244,
+    0.03918692363046064,
+    0.03741547731928412
+   ],
+   "works": true,
+   "label": "the published set with Bruggeman exponent, positive electrode, MS9",
+   "group": "one input",
+   "inputs": [
+    "Positive electrode Bruggeman coefficient (electrolyte)"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 3.395086592796977,
+   "share": -0.31160490451991113,
+   "rms": 0.10709401890156987,
+   "mean": -0.005610644765771497,
+   "rms_each": [
+    0.10687707859735346,
+    0.10696245276804453,
+    0.10744252533931163
+   ],
+   "works": false,
+   "label": "the published set with shift of the open-circuit voltage, positive electrode, BT3",
+   "group": "one input",
+   "inputs": [
+    "Positive electrode OCP [V]"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 0.6111496308996525,
+   "share": -0.8760819799387821,
+   "rms": 0.38071359568537383,
+   "mean": -0.3339364648124077,
+   "rms_each": [
+    0.3761523680552105,
+    0.38306908674450507,
+    0.38291933225640606
+   ],
+   "works": false,
+   "label": "the published set with diffusion coefficient in the particles, positive electrode, BT7",
+   "group": "one input",
+   "inputs": [
+    "Positive particle diffusivity [m2.s-1]"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.9912419558558225,
+   "share": 0.012035006722746312,
+   "rms": 0.04949593231649515,
+   "mean": 0.045937385122810225,
+   "rms_each": [
+    0.054196433781774786,
+    0.04802462180271344,
+    0.04626674136499723
+   ],
+   "works": true,
+   "label": "the program's electrolyte (BT5, BT9, BT10, BT11)",
+   "group": "added up",
+   "inputs": [
+    "Electrolyte conductivity [S.m-1]",
+    "Electrolyte diffusivity [m2.s-1]",
+    "Thermodynamic factor",
+    "Cation transference number"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 4.9871163423395055,
+   "share": 0.011198488409338795,
+   "rms": 0.0379671538051416,
+   "mean": 0.03367680159300534,
+   "rms_each": [
+    0.042476508723357835,
+    0.036595742669581786,
+    0.03482921002248518
+   ],
+   "works": true,
+   "label": "and the Bruggeman exponent (MS9)",
+   "group": "added up",
+   "inputs": [
+    "Electrolyte conductivity [S.m-1]",
+    "Electrolyte diffusivity [m2.s-1]",
+    "Thermodynamic factor",
+    "Cation transference number",
+    "Positive electrode Bruggeman coefficient (electrolyte)"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 3.39238333201359,
+   "share": -0.31215302351900687,
+   "rms": 0.10732064438562788,
+   "mean": -0.01816542115252956,
+   "rms_each": [
+    0.10650696036208675,
+    0.10742445004046135,
+    0.10803052275433554
+   ],
+   "works": false,
+   "label": "and the shift of the open-circuit voltage (BT3)",
+   "group": "added up",
+   "inputs": [
+    "Electrolyte conductivity [S.m-1]",
+    "Electrolyte diffusivity [m2.s-1]",
+    "Thermodynamic factor",
+    "Cation transference number",
+    "Positive electrode Bruggeman coefficient (electrolyte)",
+    "Positive electrode OCP [V]"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  },
+  {
+   "capacity": 0.45298004634414835,
+   "share": -0.9081527867609526,
+   "rms": NaN,
+   "mean": NaN,
+   "rms_each": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "works": false,
+   "label": "and the diffusion coefficient in the particles (BT7): all inputs",
+   "group": "added up",
+   "inputs": [
+    "Electrolyte conductivity [S.m-1]",
+    "Electrolyte diffusivity [m2.s-1]",
+    "Thermodynamic factor",
+    "Cation transference number",
+    "Positive electrode Bruggeman coefficient (electrolyte)",
+    "Positive electrode OCP [V]",
+    "Positive particle diffusivity [m2.s-1]"
+   ],
+   "ended": "event: Voltage < 2.5 [V] [experiment]"
+  }
+ ]
+}

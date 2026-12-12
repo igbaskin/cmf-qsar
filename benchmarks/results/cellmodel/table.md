@@ -291,6 +291,26 @@ This stage asks which input limits the capacity of the cell under each of the ei
 | Bruggeman exponent of the electrolyte, separator | +0.121 | -0.715 |
 | open-circuit voltage, positive electrode | +0.033 | -0.058 |
 
+### The cell against measured discharges
+
+Three LG M50 cells, the cell of the published set, were discharged at the one-hour rate (4.932 A.h on average; the three cells gave 4.930, 4.935, 4.931 A.h). The data are the record https://zenodo.org/records/4032561. The surrounding air was at about 27 degrees Celsius and the cell itself reached 46 degrees Celsius, while the model is run at 298 K without heat. The rule was fixed before the first run. A parameter set works when its capacity is within 5 % of the measured one and the root mean square of the difference of the voltages, at equal discharged capacity, is at most 80 mV. The voltage difference is the model minus the measurement, so a positive mean means that the model is above the cell.
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Voltage difference, mean, mV | Works by the rule |
+|---|---:|---:|---:|---:|---|
+| the published set | 4.991 | +1.2 | 51 | +47 | yes |
+| the measured electrolyte | 4.987 | +1.1 | 35 | +31 | yes |
+| the published set with conductivity of the electrolyte, BT5 | 4.991 | +1.2 | 50 | +46 | yes |
+| the published set with salt diffusion coefficient, BT9 | 4.994 | +1.3 | 58 | +54 | yes |
+| the published set with thermodynamic factor, BT11 | 4.985 | +1.1 | 31 | +26 | yes |
+| the published set with cation transference number, BT10 | 4.994 | +1.2 | 57 | +54 | yes |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 4.988 | +1.1 | 41 | +36 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.395 | -31.2 | 107 | -6 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.6 | 381 | -334 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 4.991 | +1.2 | 49 | +46 | yes |
+| and the Bruggeman exponent (MS9) | 4.987 | +1.1 | 38 | +34 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.392 | -31.2 | 107 | -18 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | none | no |
+
 ## What the gate asked, and what came out
 
 **The first part is not met.** The interval holds the published curve for 4 of 5 parameters, and the gate asks for every parameter whose deviation means what it says. It fails for Positive electrode Bruggeman coefficient (electrolyte), whose deviation is calibrated (z rms 1.04). The interval misses by 6.43e-04 A.h, because the structures this channel was fitted on are more tortuous than the exponent of 1.5 the authors of the cell fitted; the channel says so itself, since its structures are generated and it is marked as outside what the model was fitted on.

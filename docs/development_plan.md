@@ -10275,6 +10275,17 @@ would discard the typed fields and the global kernel that are the method's own.
   factor by 11 to 14 %. The exchange-current densities and the voltage never move it by more
   than 2.7 %. The Bruggeman exponents are not predicted here. The particle diffusion
   coefficients of the published set have no temperature dependence.
+  *The cell against measured discharges, 12 December 2026* (`--stage measured` of
+  `benchmarks/run_cellmodel.py`, 14 tests in `tests/test_cellmodel_measured.py`). The data are
+  the three LG M50 cells of Zenodo record 4032561. The rule was fixed before the run: capacity
+  within 5 % of 4.932 A.h and a root mean square of the voltage difference of at most 80 mV, at
+  298 K and 1C. The published set (+1.2 %, 51 mV) and the measured electrolyte (+1.1 %, 35 mV)
+  pass. The program's electrolyte (BT5, BT9, BT10, BT11) passes (+1.2 %, 49 mV), and so does the
+  Bruggeman exponent (+1.1 %, 38 mV), because the cell does not depend on its electrolyte at
+  1C. The shift of the open-circuit voltage from BT3 (+0.277 V) gives -31 % and the diffusion
+  coefficient in the particles from BT7 (4.8e-22 m2/s) gives -88 %; with all inputs the cell
+  gives 0.45 A.h. The solid-state channels, not the electrolyte, decide whether the program's
+  cell works at 1C.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

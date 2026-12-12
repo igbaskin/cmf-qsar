@@ -4133,6 +4133,15 @@ cell:
   diffusion coefficient. The particle diffusion
   coefficients of the published set have no temperature dependence, so the cold slowdown inside
   the particles is not modelled.
+- The measured discharges of three LG M50 cells (Zenodo record 4032561, the cell of the published
+  set) were compared with the cell at 298 K and the one-hour rate (`--stage measured`). The rule
+  was fixed first: the capacity within 5 % and the voltage within 80 mV (root mean square). The
+  published set (+1.2 %, 51 mV) and the measured electrolyte (+1.1 %, 35 mV) pass. The
+  electrolyte of this program (BT5, BT9, BT10, BT11) passes with +1.2 % and 49 mV, and so does the
+  Bruggeman exponent of MS9 (+1.1 %, 38 mV). These pass because the cell does not depend on its
+  electrolyte at 1C. The shift of the open-circuit voltage of BT3 (+0.277 V) gives -31 % of the
+  capacity, and the diffusion coefficient in the particles of BT7 (4.8e-22 m2/s) gives -88 %.
+  With all inputs the cell gives 0.45 A.h instead of 4.93 A.h.
 - The measured activation energies were then collected from the literature
   (`examples/charge_transfer/`, 162 values from 34 studies, each with its paper and the place
   in it; `benchmarks/run_charge_transfer.py`). All of them were read in the paper that
