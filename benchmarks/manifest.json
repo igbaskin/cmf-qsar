@@ -1,6 +1,6 @@
 {
- "commit": "00c83dd190867077700a5221d9467092d67e1f5c",
- "created": "2026-12-12T16:08:05",
+ "commit": "06827729cdcb35225187418f4925f921e654df21",
+ "created": "2026-12-12T16:45:10",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3231,7 +3231,7 @@
    "sha256": "799d4338b5bafde0b052c63ac3d3cd17e7eebde497c36728c1dd474aa9a2a311"
   }
  },
- "dirty": true,
+ "dirty": false,
  "hashes": "sha256 of the file content, with CRLF counted as LF in text files; 'bytes' is the size with LF newlines",
  "packages": {
   "PyOpenGL": "3.1.10",
@@ -6276,6 +6276,12 @@
   "benchmarks/results/rowlength/run_sac.json": "54b7686f66907cbb0db5223315b1cc79162bac07c8630b70bc10d8cbc007da7f",
   "benchmarks/results/rowlength/sac.json": "bf8804456abb365a40bb227994fecc3b6f70ba2eb94352e93272916fe52119d8",
   "benchmarks/results/rowlength/table.md": "7587208b3898cae34ece32cb096ac9dc4f3553c393bbb14cbbb4267fe2df3785",
+  "benchmarks/results/rowlength_choice/hops.json": "f2530a705647363a7a5e2fb427227910364d8f37a357aaa01a71aea6592a9408",
+  "benchmarks/results/rowlength_choice/lithium.json": "d5c251d71c52031b1e1eb24bcb6ea5e762a394cd1225fceecf22cfd8f5c9be50",
+  "benchmarks/results/rowlength_choice/molecules.json": "1347c5a5f113536da580e7da0e4cd5af9f9a469cf1d684ac9f1bf1db81cca2bb",
+  "benchmarks/results/rowlength_choice/sac.json": "19fc71b455dcf4b50342a3607007132d9919c82345419520292d5f2f059c1384",
+  "benchmarks/results/rowlength_choice/summary.json": "e5dd9a8aa4dfe59c82d46c6a4b7cc446f6b2d7a3d0b4f33230a602d6f5527ed6",
+  "benchmarks/results/rowlength_choice/table.md": "53382e84ca4859235f24210361c79ed9a439868376db44070abd16ab4b91f683",
   "benchmarks/results/sac/cofields.png": "c52c61d604e3f2a08010693d45b10f44793db78caf4ce5cc9fc8cfb8f65710c6",
   "benchmarks/results/sac/cv_scatter.png": "e52a78ebd4814757da948261ccbf881b606069418ff745b8d1f2a5f4dbf48f3c",
   "benchmarks/results/sac/results.json": "36b8183bc663f0528c5c8c2c605446c38ad938f06f9873a03182038dfe56669f",
