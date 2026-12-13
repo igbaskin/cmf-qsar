@@ -1,6 +1,6 @@
 {
- "commit": "1c856b01e33745b041e2309672031df5b9fe98c2",
- "created": "2026-12-13T15:32:47",
+ "commit": "5aac361f53ce524eeff171fe4c96539b54851b82",
+ "created": "2026-12-13T21:06:21",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4754,6 +4754,12 @@
   "benchmarks/results/guest_atoms/beta.json": "6f633957188d831f959db257e455e120329a577964ccacd96c8fb57f413effef",
   "benchmarks/results/guest_atoms/gamma.json": "fcc6e94b4a5ca23e8fd5f599e43a6371e78d4e1da6a6b4fe0fbecb84af53d3ab",
   "benchmarks/results/guest_atoms/table.md": "872b4c82d814222e0809e8ac496c4f523cbbb9f782f11b031ba8e91979546f1a",
+  "benchmarks/results/guest_cheap/atoms.json": "feb06f58180ab87120758d840b9d2726096f6d532f7d111695a3d1898fc4b557",
+  "benchmarks/results/guest_cheap/design.json": "6579851b84b07e43cf0e306c5587eb44a123695cd640343727399eeb832e8184",
+  "benchmarks/results/guest_cheap/heldout_alpha.json": "44452851fdb17be269015b5005296a25d1d08cc7d7ab2841ae6bce8c97c78cf1",
+  "benchmarks/results/guest_cheap/heldout_beta.json": "c20524c20943cbe6d92725c87b59f95d91711f6bde65e1b74cc908691b844153",
+  "benchmarks/results/guest_cheap/heldout_gamma.json": "7d5e4a094cb8a27a3aa1a76066eecdf50733a9184493a8bc10ac648247770678",
+  "benchmarks/results/guest_cheap/table.md": "cf390a7d4d269f21c79807c1a04b2a4591bc924e16ab0c025bd98bac7adcadd9",
   "benchmarks/results/guest_design/beta.json": "cfaf0fbe7710710bcee4fb80cdbb9fd65f536f9fd2f10225e1cce49138a633c3",
   "benchmarks/results/guest_design/table.md": "19e5ae9af257bc7d336aa3f3f5ac32edd230f6ab4431f034e033f2fb7653267e",
   "benchmarks/results/hammett/cofields.png": "a61b2ec9b4cfa9d8494622d8b6a8ad0ea60210f4b80cf5df71848c6d3be1d1bd",
