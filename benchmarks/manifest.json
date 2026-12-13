@@ -1,6 +1,6 @@
 {
- "commit": "39395fcb50fe1f65342910f9692f4b721b94960e",
- "created": "2026-12-13T08:45:07",
+ "commit": "1c856b01e33745b041e2309672031df5b9fe98c2",
+ "created": "2026-12-13T15:32:47",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3231,7 +3231,7 @@
    "sha256": "799d4338b5bafde0b052c63ac3d3cd17e7eebde497c36728c1dd474aa9a2a311"
   }
  },
- "dirty": true,
+ "dirty": false,
  "hashes": "sha256 of the file content, with CRLF counted as LF in text files; 'bytes' is the size with LF newlines",
  "packages": {
   "PyOpenGL": "3.1.10",
@@ -3304,7 +3304,16 @@
   "benchmarks/results/active/GPB.json": "f0ea32a41108f47b2de8c6431508eacdd768549cc12ca5fb2a0703bf0222be53",
   "benchmarks/results/active/THER.json": "ed4e704375b9edf8c54bcd9a88acd05aa3fb2d85bf87c513a62286acaec936a4",
   "benchmarks/results/active/THR.json": "3546d5486548a4e3f632615c0660cc515ed663d0e4bac0b2bb423ecdd4b0fefb",
-  "benchmarks/results/active/table.md": "23d71e167aa48886c9ea427028655432a9804890cccb353620825d2de50c259b",
+  "benchmarks/results/active/table.md": "48913982f7dc71b4a9b4cb57953bdb47edb6ae35141c239a2c8c8c5864c90586",
+  "benchmarks/results/active_cheap/ACE.json": "f8bef3592c1fbb8135d788e2f21942ebf2d16a9d175a9156424020a91b884f95",
+  "benchmarks/results/active_cheap/AChE.json": "ff71911b3301982a9dde180cb44cba00c96830b9463f5491e7902e72917f0389",
+  "benchmarks/results/active_cheap/BZR.json": "eb5deb3b74c03432a6ca6f8f6783161f894d3eae6f4151ff4a6b4fa8c114c3bf",
+  "benchmarks/results/active_cheap/COX2.json": "d0eb5121a37d8d3e65b50f664156e339d121bdab9da78dcaa98effab9639728b",
+  "benchmarks/results/active_cheap/DHFR.json": "0f733fcbe58464979fb5e49d21cd2fc2246b5cacbf21b7e00b184d8d01e9f3c7",
+  "benchmarks/results/active_cheap/GPB.json": "16ef1c6168bf71939a6f576a32dcd3858a41c75d807a007f735a662dee0cf27a",
+  "benchmarks/results/active_cheap/THER.json": "bdef5e839d3a8bbc4f1e084f48dd5da04701f43bc5fa239172e51f668f72d4ac",
+  "benchmarks/results/active_cheap/THR.json": "882b661f0db502a15deef106d022e8d9daf88271faec1638ccfe3521b4eee4b8",
+  "benchmarks/results/active_cheap/table.md": "5db81401a213ebfeb83ea123e9a5e61675bc10c6194fb2ca6ef1037580c3363a",
   "benchmarks/results/ageing/ageing.json": "66671adfe7cbf4f840a2bf0d97dbb42bc700358ed0ffe682643b80f685e2a766",
   "benchmarks/results/ageing/jobs/253K_1.5C_ec-rate.json": "0abb79341b694a8a4e5f6fbb0fbacc0656f5b4451bae9d5b97a24b535aeb5260",
   "benchmarks/results/ageing/jobs/253K_1.5C_ec-resistivity.json": "8156ee324b97095495c4437668910f6490ed2a5cc56f801a19487ef0e52ab75f",
