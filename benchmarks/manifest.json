@@ -1,6 +1,6 @@
 {
- "commit": "5aac361f53ce524eeff171fe4c96539b54851b82",
- "created": "2026-12-13T21:06:21",
+ "commit": "53e43bf4b23f766f3584f0e2889052fead4e2c26",
+ "created": "2026-12-14T01:19:14",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3607,6 +3607,17 @@
   "benchmarks/results/cases/table.md": "dc37c317b5bc1f88985fa2f0df6630a9a0e9b286f7af2b37faf250912aad79e8",
   "benchmarks/results/cdft_kernels/161_c1ccc2scnc2c1.json": "5d8e8f397169353eca49b090c003b045dbf14f5e1c77b1076a3ade4a7ec925a1",
   "benchmarks/results/cdft_kernels/table.md": "01a71b3f36267fc9f7000243421a911adf4f7773fc60bab023c94bafa55232fe",
+  "benchmarks/results/cell_cheap/control.json": "5051dca1e0937add8f083c6e178f145d4bde1a8e895a0a59618a031c033fbff1",
+  "benchmarks/results/cell_cheap/rank_253K_1.5C.json": "441db21264d1596b4d8a7f0142bd5505dbd9f598333b15edcb371fca12b76960",
+  "benchmarks/results/cell_cheap/rank_253K_1C.json": "e039b822a091a0c56c8ac8defdfb5170103c610ce6f2dfb39ae4b80015027806",
+  "benchmarks/results/cell_cheap/rank_263K_1.5C.json": "c00229c2f7b790598987efa19dcfd13f394d3e7b4bd1a90e48a246713cd2746b",
+  "benchmarks/results/cell_cheap/rank_263K_1C.json": "7acba8232bc3177e204c1e7ec82f42116f233523071681f0ccaa8b908c6963cd",
+  "benchmarks/results/cell_cheap/rank_298K_1.5C.json": "21b0f672730aa5057a92d3fc7bfe87ff5d1436fb4a39d3c2470e9d734f963cf5",
+  "benchmarks/results/cell_cheap/rank_298K_1C.json": "3542ba1b9895c4c1f76bff1a8ec8e39a5f040ce41abf7ce3ac73528c86dceeee",
+  "benchmarks/results/cell_cheap/rank_298K_2.5C.json": "919bdf1900e3f3ddd5f1eb7d69d04a99dcdc42fb67444216bb7e2b7c467b2108",
+  "benchmarks/results/cell_cheap/rank_298K_2C.json": "be669d88746ad5e8d33e58af6459a2323631466b16c8830196f6f6eba4717f62",
+  "benchmarks/results/cell_cheap/table.md": "d349770d759bbb232d3cb159d1dc950296efe9a51af9f49ed9123cf052ee7942",
+  "benchmarks/results/cell_cheap/visible.json": "10a608c85feb176be26050c4c2f96127743506435a24b1ac0d0f10ea9981722b",
   "benchmarks/results/cell_view/draw.json": "29bb32bba12c20a062955befb9fc927c577d7c106d8a1c9e06aab035755e6ace",
   "benchmarks/results/cell_view/log.txt": "cd9e141874764a96e2585aa52b41a09f43c091c71c3abc36841fb6b4427d2e93",
   "benchmarks/results/cell_view/read.json": "3c86bb38dbb77e8e16dc75e99a8df92a6b813ec164fc21120f7a70396bb5ebc7",
