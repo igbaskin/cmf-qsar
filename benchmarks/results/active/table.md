@@ -1,6 +1,6 @@
 # Which molecule to make next
 
-8 Sutherland sets, 10 runs each (80 in all). Every run starts from 20 molecules drawn at random and holding no hit, and acquires 23 more one at a time; alpha and lambda are reselected by the evidence at every step from what has been acquired and nothing else. A **hit** is a molecule in the top 5 % of its set. Every strategy sees the same starting sets, so the comparison is paired.
+8 Sutherland sets, 10 runs each (80 in all). Every run starts from 20 molecules drawn at random and holding no hit, and acquires 11 to 40 more one at a time (a quarter of the molecules left, at most 40); alpha and lambda are reselected by the evidence at every step from what has been acquired and nothing else. A **hit** is a molecule in the top 5 % of its set. Every strategy sees the same starting sets, so the comparison is paired.
 
 ## Finding an active
 

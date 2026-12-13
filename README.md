@@ -7823,6 +7823,7 @@ without any installation; locally they need `pip install cmfqsar[tutorials]`.
 | `35_aromatic_hydrocarbon_gaps.ipynb` | the HOMO-LUMO gap of 8,678 polybenzenoid hydrocarbons (COMPAS-1D) from the GFN2-xTB gap: a straight line in the xTB gap as the first reference, and whether the fields fitted to what the line leaves beat a ridge regression on ten counts and random forests, on random splits and for molecules larger than any in training |
 | `36_the_row_length.ipynb` | the length of a feature row, which the invariant kernel divides out: what it is for a molecule (its size) and for a lithium hop (how crowded the environment is), and four ways to decide whether to keep it, compared on 16 cases: always divide, always keep, a correlation rule, and a choice made by the inner cross-validation |
 | `37_the_kernel_layer.ipynb` | the kernel layer (linear, Gaussian, mixed, arc-cosine) against cheap models: the nearest neighbours and a count kernel, with the same layer on both, on seven guest tables and eight large sets; and four ways to choose the layer, compared on 26 cases |
+| `38_active_learning.ipynb` | which molecule to make next: a rule that uses the model (upper confidence bound) against picking at random and against rules that use the kernel but no model, on eight series and 80 paired runs, with every setting scanned and a ceiling from the true activities |
 
 `python docs/tutorials/run_tutorials.py` executes them so that the committed outputs come from the
 current code; `--check` only verifies that they run.

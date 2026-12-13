@@ -180,7 +180,8 @@ def report(results=RESULTS):
     lines = ["# Which molecule to make next", "",
              f"{len(data)} Sutherland sets, {data[0]['repeats']} runs each ({runs} in all). Every "
              f"run starts from {data[0]['start']} molecules drawn at random and holding no hit, "
-             f"and acquires {data[0]['steps']} more one at a time; alpha and lambda are "
+             f"and acquires {min(d['steps'] for d in data)} to {max(d['steps'] for d in data)} more "
+             "one at a time (a quarter of the molecules left, at most 40); alpha and lambda are "
              "reselected by the evidence at every step from what has been acquired and nothing "
              f"else. A **hit** is a molecule in the top {100 * TOP:.0f} % of its set. Every "
              "strategy sees the same starting sets, so the comparison is paired.", "",

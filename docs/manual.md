@@ -11055,6 +11055,41 @@ answer. These sets are series of analogues, where nothing is far enough away for
 matter; on a library of diverse candidates the protection is gone, and `ei`, which at least tempers
 its optimism with the posterior, is the rule to use.
 
+*A model-free rule checked against these, added 13 December 2026.* The table above leaves one
+question: is the Gaussian process needed to find an active? Tutorial 38 and `run_active_cheap.py`
+answer it on the same eight sets, from the same 80 starting sets, so every rule is compared run by
+run. The cheap rules use the kernel and nothing else. `knn3` makes the molecule whose three most
+similar molecules made so far have the highest mean activity. `nearbest` makes the molecule most
+similar to the best one made so far. `oracle` uses the true activities and is only a ceiling. The
+control is exact: `random` and `ucb` reproduce the stored runs.
+
+| rule | best found, of the best in the set | runs that found a hit | median acquisitions to the first hit |
+|---|---:|---:|---:|
+| random | 92.2 % | 79 % | 6 |
+| ucb | 96.6 % | 95 % | 4 |
+| `knn3`, no model | 97.3 % | 100 % | 3 |
+| `nearbest`, no model | 92.1 % | 100 % | 4 |
+| oracle (a ceiling) | 100.0 % | 100 % | 1 |
+
+* The model is not needed. `knn3` finds as much of the best activity as `ucb` (+0.007 [-0.006,
+  +0.023]) and finds a hit in more runs (+0.050 [+0.013, +0.100]). Both beat random on the best
+  activity found (+0.051 [+0.029, +0.074] and +0.043 [+0.023, +0.064]).
+* `nearbest` finds a hit as often as `knn3` but not a better best activity than random (-0.002
+  [-0.025, +0.021]). One neighbour of the best molecule is enough to reach the top 5 %, but not
+  to find the top molecule.
+* No grid has its best value at an edge. The result does not depend on the number of neighbours
+  (96.1 % to 97.5 % for k from 1 to 10), on the attenuation of the kernel (95.6 % to 97.3 %), on
+  the size of the starting set (10, 20 or 40 molecules) or on the width of the confidence term of
+  `ucb` (94.2 % to 96.6 % for beta from 0.25 to 4).
+* These are series of analogues, and the rules make one molecule at a time. The result is not
+  tested on a library of diverse candidates, where the training mean returned for a molecule far
+  from the series would hurt a rule with no allowance for what it does not know.
+
+```bash
+python benchmarks/run_active_cheap.py            # about 2 minutes
+python benchmarks/run_active_cheap.py --report   # results/active_cheap/table.md
+```
+
 ## Designing the next compound
 
 `suggest` ranks candidates somebody has already drawn. The design loop makes the suggestion
