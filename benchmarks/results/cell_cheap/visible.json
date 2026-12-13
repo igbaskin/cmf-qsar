@@ -1,0 +1,1017 @@
+{
+ "temperature": 298.15,
+ "rates": [
+  {
+   "rate": 0.1,
+   "base_capacity": 5.133758437895738,
+   "spread": 0.0013965917805670164,
+   "published_rms": 0.07036904999090558,
+   "inputs": {
+    "salt_diffusion": {
+     "x2": {
+      "capacity_share": [
+       -0.00011383194936937999,
+       5.083523686194769e-05
+      ],
+      "voltage_change": [
+       0.003124588201543451,
+       0.0015497121937946053
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       -8.3036002831686e-05,
+       4.270871552708984e-05
+      ],
+      "voltage_change": [
+       0.002243772408715574,
+       0.0012850956648076354
+      ],
+      "visible": true
+     }
+    },
+    "thermodynamic_factor": {
+     "x2": {
+      "capacity_share": [
+       6.866679211293646e-05,
+       -0.00013656692699820703
+      ],
+      "voltage_change": [
+       0.001669800267780627,
+       0.0033864807869148777
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       6.63011755885621e-05,
+       -0.0001446690017275909
+      ],
+      "voltage_change": [
+       0.00171782972199757,
+       0.0035316003132435454
+      ],
+      "visible": true
+     }
+    },
+    "transference": {
+     "x2": {
+      "capacity_share": [
+       -2.0147679165596723e-05,
+       1.2355605290080068e-05
+      ],
+      "voltage_change": [
+       0.00044921421252237483,
+       0.00044203971802884035
+      ],
+      "visible": false
+     },
+     "stated": {
+      "capacity_share": [
+       -4.105870150561788e-05,
+       2.8896210138626358e-05
+      ],
+      "voltage_change": [
+       0.0009990383019824723,
+       0.0008720014978833597
+      ],
+      "visible": false
+     }
+    },
+    "conductivity": {
+     "x2": {
+      "capacity_share": [
+       -8.543854673697544e-05,
+       3.687445522138495e-05
+      ],
+      "voltage_change": [
+       0.0020731041665939076,
+       0.0010425405614738824
+      ],
+      "visible": true
+     }
+    },
+    "exchange_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.0010225131111779924,
+       0.0006258976837953211
+      ],
+      "voltage_change": [
+       0.012460685839561968,
+       0.0066161105722951875
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "exchange_positive": {
+     "x2": {
+      "capacity_share": [
+       -8.13665734772653e-05,
+       3.618279447872277e-05
+      ],
+      "voltage_change": [
+       0.0013766235168325923,
+       0.0007258122792101562
+      ],
+      "visible": false
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "particle_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.001837917230450267,
+       0.000914391051980849
+      ],
+      "voltage_change": [
+       0.00315620961070122,
+       0.0016555483945309168
+      ],
+      "visible": true
+     }
+    },
+    "particle_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.0002501252202886108,
+       0.0001236472941653241
+      ],
+      "voltage_change": [
+       0.008272345595117742,
+       0.00428753469966737
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_negative": {
+     "x2": {
+      "capacity_share": [
+       6.624307657043807e-05,
+       -0.000831220756447679
+      ],
+      "voltage_change": [
+       0.0019349489444831789,
+       0.024117548535830317
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       3.4718369390816e-05,
+       -8.685813368798389e-05
+      ],
+      "voltage_change": [
+       0.0011100382550752802,
+       0.0024162168105831164
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_positive": {
+     "x2": {
+      "capacity_share": [
+       3.2683992365203526e-05,
+       -0.00026834856863920003
+      ],
+      "voltage_change": [
+       0.0009252902114391745,
+       0.006642855008219572
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       1.4958381966434964e-05,
+       -3.908616129175346e-05
+      ],
+      "voltage_change": [
+       0.0005029293933829972,
+       0.0008954230076068439
+      ],
+      "visible": false
+     }
+    },
+    "bruggeman_separator": {
+     "x2": {
+      "capacity_share": [
+       9.08270464290225e-06,
+       -4.697277161390218e-05
+      ],
+      "voltage_change": [
+       0.00024959169511156056,
+       0.0010951851096499701
+      ],
+      "visible": false
+     },
+     "stated": {
+      "capacity_share": [
+       1.0758986821443366e-06,
+       -7.586277918293744e-06
+      ],
+      "voltage_change": [
+       0.0001985016161017274,
+       0.0002070436262264289
+      ],
+      "visible": false
+     }
+    },
+    "ocp_positive": {
+     "x2": {
+      "capacity_share": [
+       0.02424444714015645,
+       -0.027275735023120595
+      ],
+      "voltage_change": [
+       0.03459438654335048,
+       0.03736842786695552
+      ],
+      "visible": true
+     }
+    }
+   },
+   "seconds": 11.0
+  },
+  {
+   "rate": 0.5,
+   "base_capacity": 5.068869818895175,
+   "spread": 0.0031798333326315265,
+   "published_rms": 0.0677130428901712,
+   "inputs": {
+    "salt_diffusion": {
+     "x2": {
+      "capacity_share": [
+       -0.0008473148987212308,
+       0.00032680229564708473
+      ],
+      "voltage_change": [
+       0.01731999400351609,
+       0.00699088376076604
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       -0.0005709263092217972,
+       0.0002757089950122149
+      ],
+      "voltage_change": [
+       0.011826119611507976,
+       0.005897777238331415
+      ],
+      "visible": true
+     }
+    },
+    "thermodynamic_factor": {
+     "x2": {
+      "capacity_share": [
+       0.0004083264527565445,
+       -0.0008408940782740796
+      ],
+      "voltage_change": [
+       0.008441471376882977,
+       0.017193888133510363
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.00041606419889496095,
+       -0.0008762889352809228
+      ],
+      "voltage_change": [
+       0.008606857428148961,
+       0.017901572124197112
+      ],
+      "visible": true
+     }
+    },
+    "transference": {
+     "x2": {
+      "capacity_share": [
+       -0.00010679226027878406,
+       9.855644963273065e-05
+      ],
+      "voltage_change": [
+       0.002259113751434712,
+       0.002055674938392458
+      ],
+      "visible": false
+     },
+     "stated": {
+      "capacity_share": [
+       -0.00023982723192423345,
+       0.00019815908539706032
+      ],
+      "voltage_change": [
+       0.0050040058959016,
+       0.004159709787602216
+      ],
+      "visible": true
+     }
+    },
+    "conductivity": {
+     "x2": {
+      "capacity_share": [
+       -0.0005101085410803459,
+       0.00025083188287129693
+      ],
+      "voltage_change": [
+       0.010496931416041208,
+       0.0051740850374168545
+      ],
+      "visible": true
+     }
+    },
+    "exchange_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.0017720436568790193,
+       0.0015460909506026977
+      ],
+      "voltage_change": [
+       0.029969484101845467,
+       0.022338217008424956
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "exchange_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.0005224534343438732,
+       0.00026838683938628066
+      ],
+      "voltage_change": [
+       0.007553911384618688,
+       0.0038395279858457775
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "particle_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.00925336958018434,
+       0.004625732691058287
+      ],
+      "voltage_change": [
+       0.013780037683931446,
+       0.007129094489043793
+      ],
+      "visible": true
+     }
+    },
+    "particle_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.001590822401634259,
+       0.0007518492395956913
+      ],
+      "voltage_change": [
+       0.03776528098900703,
+       0.020075300370834694
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_negative": {
+     "x2": {
+      "capacity_share": [
+       0.0004182361095273442,
+       -0.3081333613938207
+      ],
+      "voltage_change": [
+       0.00900848448730247,
+       0.19327808431361163
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.00023834842857243133,
+       -0.0005750435042592889
+      ],
+      "voltage_change": [
+       0.005158936813837855,
+       0.012350375776778413
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_positive": {
+     "x2": {
+      "capacity_share": [
+       0.00021542469907433155,
+       -0.001947668050879319
+      ],
+      "voltage_change": [
+       0.0043788641167579355,
+       0.03669567968525528
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.00011530757564393853,
+       -0.00022170174171427971
+      ],
+      "voltage_change": [
+       0.0023386846561843327,
+       0.004535180311634525
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_separator": {
+     "x2": {
+      "capacity_share": [
+       5.5872397821872175e-05,
+       -0.00026823027219486577
+      ],
+      "voltage_change": [
+       0.0011134406859106551,
+       0.005443280917791337
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       2.7547182575696053e-05,
+       -4.604187950734706e-05
+      ],
+      "voltage_change": [
+       0.0005661450604109548,
+       0.0009384283675397194
+      ],
+      "visible": false
+     }
+    },
+    "ocp_positive": {
+     "x2": {
+      "capacity_share": [
+       0.024154856042513075,
+       -0.02727796206315073
+      ],
+      "voltage_change": [
+       0.03370467505555964,
+       0.03570910889464978
+      ],
+      "visible": true
+     }
+    }
+   },
+   "seconds": 10.8
+  },
+  {
+   "rate": 1.0,
+   "base_capacity": 4.991425367778843,
+   "spread": 0.007894650166918454,
+   "published_rms": 0.05104085736906455,
+   "inputs": {
+    "salt_diffusion": {
+     "x2": {
+      "capacity_share": [
+       -0.00486172950057304,
+       0.0011592232498623747
+      ],
+      "voltage_change": [
+       0.06136321479428589,
+       0.01810030237336949
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       -0.0028280256788284553,
+       0.0010006085358225875
+      ],
+      "voltage_change": [
+       0.03855818770294591,
+       0.015520098560087271
+      ],
+      "visible": true
+     }
+    },
+    "thermodynamic_factor": {
+     "x2": {
+      "capacity_share": [
+       0.0010932126544820732,
+       -0.0024292801181602015
+      ],
+      "voltage_change": [
+       0.018137710029204925,
+       0.037341080973273454
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.001113559498817537,
+       -0.0025361842933921876
+      ],
+      "voltage_change": [
+       0.018503025012485075,
+       0.03888388224364925
+      ],
+      "visible": true
+     }
+    },
+    "transference": {
+     "x2": {
+      "capacity_share": [
+       -0.0003686625714919359,
+       0.000327642988900128
+      ],
+      "voltage_change": [
+       0.005683479839041474,
+       0.005135213647948636
+      ],
+      "visible": false
+     },
+     "stated": {
+      "capacity_share": [
+       -0.000832530594404204,
+       0.0006496113661388193
+      ],
+      "voltage_change": [
+       0.012712880094582381,
+       0.010263327399730673
+      ],
+      "visible": true
+     }
+    },
+    "conductivity": {
+     "x2": {
+      "capacity_share": [
+       -0.0014101120189925808,
+       0.0006659967269710268
+      ],
+      "voltage_change": [
+       0.02248623669072189,
+       0.01105888502549149
+      ],
+      "visible": true
+     }
+    },
+    "exchange_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.002233913501841528,
+       0.0020195014189992233
+      ],
+      "voltage_change": [
+       0.033356014105859436,
+       0.028796387427264827
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "exchange_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.0013792563471361418,
+       0.0008016027587832364
+      ],
+      "voltage_change": [
+       0.016173681480757058,
+       0.008942694107379466
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "particle_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.018664210548495458,
+       0.009327919751921585
+      ],
+      "voltage_change": [
+       0.02292223496024865,
+       0.012103174356426095
+      ],
+      "visible": true
+     }
+    },
+    "particle_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.0052787074541379726,
+       0.0019400219998707406
+      ],
+      "voltage_change": [
+       0.06525692824915161,
+       0.03803928376043634
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_negative": {
+     "x2": {
+      "capacity_share": [
+       0.0013540845343651704,
+       -0.863988190186891
+      ],
+      "voltage_change": [
+       0.022040601271114853,
+       0.2587094835398371
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0008208542828936025,
+       -0.0024172355615124682
+      ],
+      "voltage_change": [
+       0.013167108515134814,
+       0.03505751531137282
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_positive": {
+     "x2": {
+      "capacity_share": [
+       0.0006762626122013571,
+       -0.14465089022650598
+      ],
+      "voltage_change": [
+       0.010506978292144009,
+       0.16408580294282973
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.00036839025633201704,
+       -0.0007802074615028732
+      ],
+      "voltage_change": [
+       0.005666173679446698,
+       0.011526725737100644
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_separator": {
+     "x2": {
+      "capacity_share": [
+       0.00017121959123660925,
+       -0.0008711117572612195
+      ],
+      "voltage_change": [
+       0.002665567234359018,
+       0.013335411230861936
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       8.557117429925973e-05,
+       -0.0001457008568163237
+      ],
+      "voltage_change": [
+       0.0013332648800514102,
+       0.002260905029204284
+      ],
+      "visible": false
+     }
+    },
+    "ocp_positive": {
+     "x2": {
+      "capacity_share": [
+       0.023954418671548308,
+       -0.02721891819330001
+      ],
+      "voltage_change": [
+       0.03222388716362058,
+       0.033524725444007385
+      ],
+      "visible": true
+     }
+    }
+   },
+   "seconds": 11.1
+  },
+  {
+   "rate": 1.5,
+   "base_capacity": 4.904806104802354,
+   "spread": 0.010488582544046776,
+   "published_rms": 0.03240655406700237,
+   "inputs": {
+    "salt_diffusion": {
+     "x2": {
+      "capacity_share": [
+       -0.42089082926574223,
+       0.0034268844716864692
+      ],
+      "voltage_change": [
+       0.2592580492542365,
+       0.03838830881100072
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       -0.19097847719506209,
+       0.0030143468804564974
+      ],
+      "voltage_change": [
+       0.14930597079431157,
+       0.033350897183170726
+      ],
+      "visible": true
+     }
+    },
+    "thermodynamic_factor": {
+     "x2": {
+      "capacity_share": [
+       0.002430148286177729,
+       -0.006014858208635797
+      ],
+      "voltage_change": [
+       0.029502004066335987,
+       0.060881342619546454
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0024768332081079284,
+       -0.006302465176138181
+      ],
+      "voltage_change": [
+       0.030072648853496666,
+       0.06341404611312758
+      ],
+      "visible": true
+     }
+    },
+    "transference": {
+     "x2": {
+      "capacity_share": [
+       -0.0010653691698371216,
+       0.0009112903482541055
+      ],
+      "voltage_change": [
+       0.011168467444356163,
+       0.010025559476489128
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       -0.0025023793833847687,
+       0.0017859355280189465
+      ],
+      "voltage_change": [
+       0.025238416203833873,
+       0.020053727356149607
+      ],
+      "visible": true
+     }
+    },
+    "conductivity": {
+     "x2": {
+      "capacity_share": [
+       -0.0035848663280500666,
+       0.001548599107406247
+      ],
+      "voltage_change": [
+       0.03817497863926809,
+       0.018566292013477627
+      ],
+      "visible": true
+     }
+    },
+    "exchange_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.0029253027374264054,
+       0.0026228926305226804
+      ],
+      "voltage_change": [
+       0.03427612549511577,
+       0.03118383123732476
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "exchange_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.0025498148070698954,
+       0.0018344802493308
+      ],
+      "voltage_change": [
+       0.024397913490046986,
+       0.015685068066493155
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0,
+       0.0
+      ],
+      "voltage_change": [
+       0.0,
+       0.0
+      ],
+      "visible": false
+     }
+    },
+    "particle_negative": {
+     "x2": {
+      "capacity_share": [
+       -0.02806339098725862,
+       0.014015077879550083
+      ],
+      "voltage_change": [
+       0.02884904886641754,
+       0.015142706835879306
+      ],
+      "visible": true
+     }
+    },
+    "particle_positive": {
+     "x2": {
+      "capacity_share": [
+       -0.0672598292787849,
+       0.004079438005030536
+      ],
+      "voltage_change": [
+       0.08705965557383834,
+       0.05335614738207638
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_negative": {
+     "x2": {
+      "capacity_share": [
+       0.003721810328276374,
+       -0.9145921347119081
+      ],
+      "voltage_change": [
+       0.04389037149734521,
+       NaN
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0023676513352637357,
+       -0.010750235844091557
+      ],
+      "voltage_change": [
+       0.026822536606829997,
+       0.08442497578952893
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_positive": {
+     "x2": {
+      "capacity_share": [
+       0.0018477096889300642,
+       -0.570864101049926
+      ],
+      "voltage_change": [
+       0.020598724720703242,
+       0.34248749698554587
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.0010534621355238747,
+       -0.0029516793695933546
+      ],
+      "voltage_change": [
+       0.011374052682843434,
+       0.02627458443942697
+      ],
+      "visible": true
+     }
+    },
+    "bruggeman_separator": {
+     "x2": {
+      "capacity_share": [
+       0.00045603302522212805,
+       -0.002599300514239502
+      ],
+      "voltage_change": [
+       0.005171439372355483,
+       0.027589423874386468
+      ],
+      "visible": true
+     },
+     "stated": {
+      "capacity_share": [
+       0.00023009439389450758,
+       -0.0003991591211572396
+      ],
+      "voltage_change": [
+       0.002597419948105438,
+       0.004460409908606571
+      ],
+      "visible": false
+     }
+    },
+    "ocp_positive": {
+     "x2": {
+      "capacity_share": [
+       0.02342189037560891,
+       -0.026925835568385147
+      ],
+      "voltage_change": [
+       0.030626415232138878,
+       0.03122889105320829
+      ],
+      "visible": true
+     }
+    }
+   },
+   "seconds": 11.3
+  }
+ ]
+}

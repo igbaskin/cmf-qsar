@@ -117,14 +117,14 @@ reversible: a released version number can be deleted but never reused.
 
 ## 7. One reproduction run on another machine
 
-`benchmarks/run_all.py` registers 210 benchmarks and 322.4 hours of computation, so this is not one
+`benchmarks/run_all.py` registers 211 benchmarks and 322.4 hours of computation, so this is not one
 continuous-integration job: a GitHub runner stops a job after six hours. Which benchmarks a
 reproduction run measures follows from a rule in `benchmarks/run_all.py` rather than from a list
 of names: a benchmark joins the run when it registers 30 minutes or less (`REPRODUCE_MINUTES`) and
 needs no file or program the machine may not have (`needs`). `REPRODUCE_ALSO` names the one
 exception, `hops` at 110 minutes, because the barriers of a lithium hop are the only measurement
 this program has compared with published numbers on the same labels. The rule gives **104 of the
-210 benchmarks, 23.9 hours in all**, and `reproduce_groups()` splits them into **nine groups of
+211 benchmarks, 23.9 hours in all**, and `reproduce_groups()` splits them into **nine groups of
 about 2 hours 30 minutes**, so that a group fits twice over in the 330 minutes its job is allowed.
 There were seven groups until item MS5 (14 November 2026) added 25 minutes and the largest
 group no longer fitted twice, and eight until item NT6 (16 November 2026): the eight groups were

@@ -20609,6 +20609,38 @@ so the cold slowdown inside the particles is not modelled. The rows of the parti
 coefficient therefore must not be read as evidence that the particles do not matter in a real
 cold cell. One cell, one electrolyte and the discharge capacity only were run.
 
+*The ranking and the measured discharges checked against cheap references, added 14 December
+2026.* Tutorial 40 and `run_cell_cheap.py` ask two questions that the scan and the measured stage
+left open. Each question has a cheap reference.
+
+* **Does the ranking depend on how it is made?** The scan was repeated with a change by a factor
+  of 1.1, 1.3 and 4, with the simpler SPMe model, with the ranking at 298 K and 1C used for every
+  condition, and with the stated deviations (reading B). Each list of 12 changes is compared with
+  reading A by the rank correlation (Spearman). The size of the change matters little: 0.77 to
+  0.97 for 1.1, 0.83 to 0.99 for 1.3 and 0.74 to 0.97 for 4. The simpler model gives 0.94 to 1.00 at
+  298 K, but in the cold at 1.5C its cell has a capacity of 0.32 and 0.17 A.h against 3.5 and 2.4 A.h
+  for the full model. **A ranking made at room temperature does not hold in the cold**: the rank
+  correlation is 0.16 to 0.32 there, and it shares at most one of the three inputs with the
+  largest change. The stated deviations give another ranking (0.42 to 0.83), because they rank the
+  uncertainty of an input, not the sensitivity of the cell.
+* **Could the measured discharges have shown an input to be wrong?** The model was run at the four
+  rates (298 K, no heat) with each input changed, and the change of the voltage curve was compared
+  with two limits: the spread between the three measured cells (1.4, 3.2, 7.9 and 10.5 mV from C/10
+  to 1.5C), and the voltage difference of the published set itself (70, 68, 51 and 32 mV). At the
+  stated deviations, 5 of 8 inputs pass the spread and 3 of 8 pass the error of the published set:
+  the salt diffusion coefficient, the thermodynamic factor and the Bruggeman exponent of the
+  negative electrode, at 1.5C only. What the measurement says depends on the thermal model. The
+  program's electrolyte and Bruggeman exponent are closer to the measured curve than the published
+  set by 13.1 mV at 1C without heat and by 7.9 mV with heat, and farther by 17.5 mV with heat and
+  with the temperature dependence of the curves, where they fail the rule of the stage at 1C and
+  1.5C. The four measured transport curves of the electrolyte fail there as well. So this
+  comparison tests the thermal model as much as the inputs.
+
+```bash
+python benchmarks/run_cell_cheap.py                  # about 5 minutes; needs pybamm
+python benchmarks/run_cell_cheap.py --report         # results/cell_cheap/table.md
+```
+
 #### The cell against measured discharges
 
 The scan above asks how much the capacity depends on each input. It does not say whether the

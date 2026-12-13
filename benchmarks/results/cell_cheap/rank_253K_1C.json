@@ -1,0 +1,71 @@
+{
+ "temperature": 253.15,
+ "rate": 1.0,
+ "full": {
+  "base": 3.788453885617149,
+  "sizes": {
+   "1.1": {
+    "salt_diffusion": 0.060811667303804356,
+    "thermodynamic_factor": 0.015260168113065981,
+    "transference": 0.004939081226515303,
+    "conductivity": 0.013002448896916704,
+    "exchange_negative": 0.0013799935759656946,
+    "exchange_positive": 0.0014272751539472649,
+    "particle_negative": 0.0004352969772417962,
+    "particle_positive": 0.002882534851323563,
+    "bruggeman_negative": 0.11955994533779454,
+    "bruggeman_positive": 0.023926036798760257,
+    "bruggeman_separator": 0.005709392739318504,
+    "ocp_positive": 0.000865344125215247
+   },
+   "1.3": {
+    "salt_diffusion": 0.19502828501892244,
+    "thermodynamic_factor": 0.0423169202524178,
+    "transference": 0.01461176166080764,
+    "conductivity": 0.0354345989762791,
+    "exchange_negative": 0.0038489946083539533,
+    "exchange_positive": 0.003938369853892174,
+    "particle_negative": 0.0014109910071106865,
+    "particle_positive": 0.008530004541008595,
+    "bruggeman_negative": 0.3820368190913341,
+    "bruggeman_positive": 0.09135039912217169,
+    "bruggeman_separator": 0.019130405237268687,
+    "ocp_positive": 0.0027886668266138685
+   },
+   "4": {
+    "salt_diffusion": 0.9047197941304358,
+    "thermodynamic_factor": 0.3330198167212331,
+    "transference": 0.09523894117960277,
+    "conductivity": 0.2354654918384151,
+    "exchange_negative": 0.020394749936863923,
+    "exchange_positive": 0.020563776101276958,
+    "particle_negative": 0.023769960432153816,
+    "particle_positive": 0.09092276265276618,
+    "bruggeman_negative": 0.9958902966455652,
+    "bruggeman_positive": 0.9971958609140165,
+    "bruggeman_separator": 0.9690694519716175,
+    "ocp_positive": 0.056398917285385694
+   }
+  }
+ },
+ "simple": {
+  "base": 4.743785843455964,
+  "sizes": {
+   "2": {
+    "salt_diffusion": 0.9713578439762882,
+    "thermodynamic_factor": 0.07444682216636539,
+    "transference": 0.9115404598952628,
+    "conductivity": 0.01936616436036018,
+    "exchange_negative": 0.007972641935661223,
+    "exchange_positive": 0.00781160424650892,
+    "particle_negative": 0.017712868989583276,
+    "particle_positive": 0.020363796884591927,
+    "bruggeman_negative": 0.9720378525559767,
+    "bruggeman_positive": 0.978431635411324,
+    "bruggeman_separator": 0.9424840366190737,
+    "ocp_positive": 0.02051595416988366
+   }
+  }
+ },
+ "seconds": 27.7
+}

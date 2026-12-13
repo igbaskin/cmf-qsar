@@ -648,6 +648,18 @@ def registry() -> List[Benchmark]:
                   minutes="20",
                   report=lambda: _mod("run_cellmodel_fields").report(),
                   tables=["cellmodel_fields/table.md"]),
+        Benchmark("cell_cheap",
+                  "what limits a battery cell, and what measured discharges can tell: the "
+                  "ranking of 12 inputs of the cell by the change of the capacity, repeated "
+                  "with a smaller and a larger change, a simpler model and the ranking at room "
+                  "temperature; and which inputs the four measured discharges could show to be "
+                  "wrong, against the spread between the cells and the error of the published "
+                  "set (needs pybamm and the results of run_cellmodel.py)",
+                  "run_cell_cheap.py", "cell_cheap",
+                  compute=[[]], needs="pybamm",
+                  minutes="5",
+                  report=lambda: _mod("run_cell_cheap").write_table(),
+                  tables=["cell_cheap/table.md"]),
         Benchmark("charge_transfer",
                   "measured activation energies of charge transfer at an electrode, collected "
                   "from the literature (plan item BT12): how well laboratories agree on one "
