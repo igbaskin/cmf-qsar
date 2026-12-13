@@ -20814,6 +20814,18 @@ capacity was expected to rise from 0.453 A.h (all inputs, with the shift) to bet
 set, which was fitted to this cell type. The stage shows what is left when the voltage channel
 is not used. It does not show that the channel could be made to work.
 
+**The diffusion coefficient in the particles replaced by a measured one.** The published set holds
+4e-15 m2/s for the positive particles, a value its authors obtained from measurements on this cell
+type. BT7 predicts 4.8e-22 m2/s, which is seven orders of magnitude smaller. Replacing the
+prediction by the published value, together with the measured curve of the open-circuit voltage,
+leaves the program's electrolyte and the Bruggeman exponent on the published set. That is the
+second row of the table above, so no new run was needed. It works at all four rates, with and
+without heat (70, 64, 38 and 28 mV at 298 K; 71, 73, 66 and 50 mV with heat). So the cell works
+when the two solid-state inputs are measured and the electrolyte inputs and the Bruggeman
+exponent are predicted. It does not work when either solid-state input is the program's. This
+does not show that BT7 could be made to work: the measured value is the one the published set
+was fitted with.
+
 #### The measured activation energies of charge transfer
 
 Plan item BT12 collects the measured activation energies from the literature

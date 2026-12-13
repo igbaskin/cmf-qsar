@@ -10324,6 +10324,11 @@ would discard the typed fields and the global kernel that are the method's own.
   expectations held. Every input but the voltage gives 0.611 A.h at every rate (-87.6 to
   -87.8 %), the capacity of the BT7 diffusion coefficient alone, up from 0.453 A.h with the shift.
   The diffusion coefficient in the particles is the one input that still breaks the cell.
+  *The BT7 diffusion coefficient replaced by the published value, 13 December 2026.* The published
+  value (4e-15 m2/s) replaces the predicted 4.8e-22 m2/s. With the measured open-circuit curve this
+  is the row "the program's electrolyte and Bruggeman exponent" of the voltage stage, so no new run
+  was made: it works at all four rates, with and without heat. Both solid-state inputs have to be
+  measured for the cell to work.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for
