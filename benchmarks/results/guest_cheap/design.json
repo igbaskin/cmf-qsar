@@ -1,0 +1,255 @@
+{
+ "groups": [
+  "methyl",
+  "propyl",
+  "butyl",
+  "pentyl",
+  "hexyl",
+  "phenyl",
+  "4-methylphenyl",
+  "cyclopentyl",
+  "cyclohexyl",
+  "cyclohexylmethyl",
+  "adamantyl"
+ ],
+ "measured": {
+  "methyl": 1.301,
+  "propyl": 1.5051,
+  "butyl": 1.9542,
+  "pentyl": 2.4669,
+  "hexyl": 2.0414,
+  "phenyl": 2.1271,
+  "4-methylphenyl": 3.2253,
+  "cyclopentyl": 3.2041,
+  "cyclohexyl": 3.62,
+  "cyclohexylmethyl": 3.5192,
+  "adamantyl": null
+ },
+ "score": {
+  "model": {
+   "methyl": 1.5445825418916281,
+   "propyl": 1.864167013850611,
+   "butyl": 2.021776070806462,
+   "pentyl": 2.397112548715244,
+   "hexyl": 2.4834227819138057,
+   "phenyl": 2.081335726310903,
+   "4-methylphenyl": 2.4353429875623296,
+   "cyclopentyl": 2.1339450723951017,
+   "cyclohexyl": 2.2434411133798626,
+   "cyclohexylmethyl": 2.612926030376959,
+   "adamantyl": 3.29658559453564
+  },
+  "heavy atoms": {
+   "methyl": 4.0,
+   "propyl": 6.0,
+   "butyl": 7.0,
+   "pentyl": 8.0,
+   "hexyl": 9.0,
+   "phenyl": 9.0,
+   "4-methylphenyl": 10.0,
+   "cyclopentyl": 8.0,
+   "cyclohexyl": 9.0,
+   "cyclohexylmethyl": 10.0,
+   "adamantyl": 13.0
+  },
+  "Crippen MR": {
+   "methyl": 13.309800000000001,
+   "propyl": 22.543799999999994,
+   "butyl": 27.160799999999988,
+   "pentyl": 31.77779999999998,
+   "hexyl": 36.39479999999999,
+   "phenyl": 33.4013,
+   "4-methylphenyl": 38.13830000000001,
+   "cyclopentyl": 29.593799999999987,
+   "cyclohexyl": 34.21079999999999,
+   "cyclohexylmethyl": 38.8278,
+   "adamantyl": 48.240800000000036
+  },
+  "Crippen logP": {
+   "methyl": 0.09089999999999993,
+   "propyl": 0.8711,
+   "butyl": 1.2612,
+   "pentyl": 1.6513,
+   "hexyl": 2.0414,
+   "phenyl": 1.3848,
+   "4-methylphenyl": 1.69322,
+   "cyclopentyl": 1.2612,
+   "cyclohexyl": 1.6513,
+   "cyclohexylmethyl": 2.0414000000000003,
+   "adamantyl": 2.2874000000000008
+  }
+ },
+ "rules": {
+  "model": {
+   "spearman": 0.709090909090909,
+   "rank_of": {
+    "methyl": 11,
+    "propyl": 10,
+    "butyl": 9,
+    "pentyl": 5,
+    "hexyl": 3,
+    "phenyl": 8,
+    "4-methylphenyl": 4,
+    "cyclopentyl": 7,
+    "cyclohexyl": 6,
+    "cyclohexylmethyl": 2,
+    "adamantyl": 1
+   },
+   "order": [
+    "adamantyl",
+    "cyclohexylmethyl",
+    "hexyl",
+    "4-methylphenyl",
+    "pentyl",
+    "cyclohexyl",
+    "cyclopentyl",
+    "phenyl",
+    "butyl",
+    "propyl",
+    "methyl"
+   ]
+  },
+  "heavy atoms": {
+   "spearman": 0.7964328705698839,
+   "rank_of": {
+    "methyl": 11,
+    "propyl": 10,
+    "butyl": 9,
+    "pentyl": 7,
+    "hexyl": 4,
+    "phenyl": 5,
+    "4-methylphenyl": 2,
+    "cyclopentyl": 8,
+    "cyclohexyl": 6,
+    "cyclohexylmethyl": 3,
+    "adamantyl": 1
+   },
+   "order": [
+    "adamantyl",
+    "4-methylphenyl",
+    "cyclohexylmethyl",
+    "hexyl",
+    "phenyl",
+    "cyclohexyl",
+    "pentyl",
+    "cyclopentyl",
+    "butyl",
+    "propyl",
+    "methyl"
+   ],
+   "difference_from_model": {
+    "mean": -0.08734196147897488,
+    "low": -0.4656933328169381,
+    "high": 0.239764292570547,
+    "resamples": 4000
+   }
+  },
+  "Crippen MR": {
+   "spearman": 0.7696969696969697,
+   "rank_of": {
+    "methyl": 11,
+    "propyl": 10,
+    "butyl": 9,
+    "pentyl": 7,
+    "hexyl": 4,
+    "phenyl": 6,
+    "4-methylphenyl": 3,
+    "cyclopentyl": 8,
+    "cyclohexyl": 5,
+    "cyclohexylmethyl": 2,
+    "adamantyl": 1
+   },
+   "order": [
+    "adamantyl",
+    "cyclohexylmethyl",
+    "4-methylphenyl",
+    "hexyl",
+    "cyclohexyl",
+    "phenyl",
+    "pentyl",
+    "cyclopentyl",
+    "butyl",
+    "propyl",
+    "methyl"
+   ],
+   "difference_from_model": {
+    "mean": -0.06060606060606066,
+    "low": -0.37499999999999994,
+    "high": 0.23753734276729577,
+    "resamples": 4000
+   }
+  },
+  "Crippen logP": {
+   "spearman": 0.6890371996505877,
+   "rank_of": {
+    "methyl": 11,
+    "propyl": 10,
+    "butyl": 8,
+    "pentyl": 5,
+    "hexyl": 3,
+    "phenyl": 7,
+    "4-methylphenyl": 4,
+    "cyclopentyl": 9,
+    "cyclohexyl": 6,
+    "cyclohexylmethyl": 2,
+    "adamantyl": 1
+   },
+   "order": [
+    "adamantyl",
+    "cyclohexylmethyl",
+    "hexyl",
+    "4-methylphenyl",
+    "pentyl",
+    "cyclohexyl",
+    "phenyl",
+    "butyl",
+    "cyclopentyl",
+    "propyl",
+    "methyl"
+   ],
+   "difference_from_model": {
+    "mean": 0.020053709440321255,
+    "low": -0.13637556626561675,
+    "high": 0.23949049772560393,
+    "resamples": 4000
+   }
+  }
+ },
+ "same_size_pairs": [
+  {
+   "higher": "cyclopentyl",
+   "lower": "pentyl",
+   "model": false,
+   "Crippen MR": false,
+   "Crippen logP": false
+  },
+  {
+   "higher": "phenyl",
+   "lower": "hexyl",
+   "model": false,
+   "Crippen MR": false,
+   "Crippen logP": false
+  },
+  {
+   "higher": "cyclohexyl",
+   "lower": "hexyl",
+   "model": false,
+   "Crippen MR": false,
+   "Crippen logP": false
+  },
+  {
+   "higher": "cyclohexyl",
+   "lower": "phenyl",
+   "model": true,
+   "Crippen MR": true,
+   "Crippen logP": true
+  },
+  {
+   "higher": "cyclohexylmethyl",
+   "lower": "4-methylphenyl",
+   "model": true,
+   "Crippen MR": true,
+   "Crippen logP": true
+  }
+ ]
+}

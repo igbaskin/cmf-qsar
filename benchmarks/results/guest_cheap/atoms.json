@@ -1,0 +1,176 @@
+{
+ "rows": [
+  {
+   "host": "beta",
+   "group": "adamantyl",
+   "kind": "cavity",
+   "guests": 6,
+   "split": 0.06461652919229026,
+   "mean_difference": 1.3064484429065746,
+   "coefficient": 0.4514638195582043
+  },
+  {
+   "host": "beta",
+   "group": "phenyl",
+   "kind": "cavity",
+   "guests": 818,
+   "split": 0.01577886488284842,
+   "mean_difference": -0.16093822283504888,
+   "coefficient": -0.040613807468752705
+  },
+  {
+   "host": "beta",
+   "group": "cyclohexyl",
+   "kind": "cavity",
+   "guests": 122,
+   "split": 0.037838429525325776,
+   "mean_difference": 0.9219786333543509,
+   "coefficient": 0.8207149263565467
+  },
+  {
+   "host": "beta",
+   "group": "carboxyl",
+   "kind": "water",
+   "guests": 347,
+   "split": -0.036629936663152375,
+   "mean_difference": -0.03288859638266617,
+   "coefficient": -0.12963169484172937
+  },
+  {
+   "host": "beta",
+   "group": "hydroxyl",
+   "kind": "water",
+   "guests": 221,
+   "split": -0.09164878781258039,
+   "mean_difference": -0.014230349440520484,
+   "coefficient": -0.3656361107135807
+  },
+  {
+   "host": "beta",
+   "group": "amine",
+   "kind": "water",
+   "guests": 217,
+   "split": -0.0886035544964523,
+   "mean_difference": -0.1428783717357911,
+   "coefficient": -0.19261948404717147
+  },
+  {
+   "host": "alpha",
+   "group": "adamantyl",
+   "kind": "cavity",
+   "guests": 6,
+   "split": 0.027377431677155183,
+   "mean_difference": 0.13218146569224531,
+   "coefficient": 0.26186975695416165
+  },
+  {
+   "host": "alpha",
+   "group": "phenyl",
+   "kind": "cavity",
+   "guests": 485,
+   "split": -0.01579210614153542,
+   "mean_difference": -0.06979808705612855,
+   "coefficient": -0.18527563469308822
+  },
+  {
+   "host": "alpha",
+   "group": "cyclohexyl",
+   "kind": "cavity",
+   "guests": 65,
+   "split": -0.006434465394590776,
+   "mean_difference": 0.06403242883101168,
+   "coefficient": -0.19071966537075086
+  },
+  {
+   "host": "alpha",
+   "group": "carboxyl",
+   "kind": "water",
+   "guests": 261,
+   "split": 0.07025617244721193,
+   "mean_difference": 0.1421843392496922,
+   "coefficient": 0.08877717131053657
+  },
+  {
+   "host": "alpha",
+   "group": "hydroxyl",
+   "kind": "water",
+   "guests": 171,
+   "split": -0.015552072470487326,
+   "mean_difference": -0.11702273748395364,
+   "coefficient": -0.21069519000767745
+  },
+  {
+   "host": "alpha",
+   "group": "amine",
+   "kind": "water",
+   "guests": 96,
+   "split": -0.02911532349352765,
+   "mean_difference": -0.4008437841997263,
+   "coefficient": -0.40581707568831055
+  },
+  {
+   "host": "gamma",
+   "group": "adamantyl",
+   "kind": "cavity",
+   "guests": 2,
+   "split": -0.04303386381613988,
+   "mean_difference": 0.7506482758620692,
+   "coefficient": 0.8553400403239416
+  },
+  {
+   "host": "gamma",
+   "group": "phenyl",
+   "kind": "cavity",
+   "guests": 195,
+   "split": -0.03334244670376025,
+   "mean_difference": -0.5578105313243458,
+   "coefficient": -0.2301413922460927
+  },
+  {
+   "host": "gamma",
+   "group": "cyclohexyl",
+   "kind": "cavity",
+   "guests": 48,
+   "split": -0.055827678054823436,
+   "mean_difference": 1.1736228142076501,
+   "coefficient": 0.5786574645903088
+  },
+  {
+   "host": "gamma",
+   "group": "carboxyl",
+   "kind": "water",
+   "guests": 74,
+   "split": -0.032286293374378654,
+   "mean_difference": -0.4033606248450279,
+   "coefficient": -0.5937838771328063
+  },
+  {
+   "host": "gamma",
+   "group": "hydroxyl",
+   "kind": "water",
+   "guests": 60,
+   "split": 0.016901812478360718,
+   "mean_difference": 0.9104969252873558,
+   "coefficient": 0.02473083448950507
+  },
+  {
+   "host": "gamma",
+   "group": "amine",
+   "kind": "water",
+   "guests": 19,
+   "split": 0.04349399003444108,
+   "mean_difference": 0.08080412569886297,
+   "coefficient": -0.1110338090891983
+  }
+ ],
+ "mean_difference": {
+  "sign_agree": 14,
+  "of": 18,
+  "spearman": 0.3828689370485036
+ },
+ "coefficient": {
+  "sign_agree": 14,
+  "of": 18,
+  "spearman": 0.391124871001032
+ }
+}

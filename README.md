@@ -7824,6 +7824,7 @@ without any installation; locally they need `pip install cmfqsar[tutorials]`.
 | `36_the_row_length.ipynb` | the length of a feature row, which the invariant kernel divides out: what it is for a molecule (its size) and for a lithium hop (how crowded the environment is), and four ways to decide whether to keep it, compared on 16 cases: always divide, always keep, a correlation rule, and a choice made by the inner cross-validation |
 | `37_the_kernel_layer.ipynb` | the kernel layer (linear, Gaussian, mixed, arc-cosine) against cheap models: the nearest neighbours and a count kernel, with the same layer on both, on seven guest tables and eight large sets; and four ways to choose the layer, compared on 26 cases |
 | `38_active_learning.ipynb` | which molecule to make next: a rule that uses the model (upper confidence bound) against picking at random and against rules that use the kernel but no model, on eight series and 80 paired runs, with every setting scanned and a ceiling from the true activities |
+| `39_guest_models.ipynb` | a model of cyclodextrin guests against size, seven descriptors, the nearest guests and a count kernel: cross-validation with folds of whole clusters of similar guests, a group held out with every guest that carries it, the ranking of 11 new groups against the heavy-atom count, and the split of a prediction over atoms against a plain group regression |
 
 `python docs/tutorials/run_tutorials.py` executes them so that the committed outputs come from the
 current code; `--check` only verifies that they run.

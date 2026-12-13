@@ -495,6 +495,12 @@ def registry() -> List[Benchmark]:
                   report=lambda: _write_table(
                       "guest_atoms", _mod("run_guest_atoms").report(_r("guest_atoms"))),
                   tables=["guest_atoms/table.md"]),
+        Benchmark("guest_cheap",
+                  "what a model of guests adds to size, descriptors and nearest neighbours",
+                  "run_guest_cheap.py", "guest_cheap", compute=[[]],
+                  minutes="16",
+                  report=lambda: _mod("run_guest_cheap").report(),
+                  tables=["guest_cheap/table.md"]),
         Benchmark("local",
                   "does the field around an atom predict a shift or an acidity of that atom, "
                   "and does it beat a HOSE-code lookup",

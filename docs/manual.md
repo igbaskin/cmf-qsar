@@ -12901,6 +12901,44 @@ adamantyl: within one guest the group does not stand out far above the spread of
 What is solid is the mean over hundreds of guests. Use the atom numbers to see what a model has
 learned from a table, not to decide where to put the next substituent on one compound.
 
+*The ranking and the split checked against cheap models, added 13 December 2026.* The two results
+above (the ranking of new groups and the split over atoms) were read with no cheap model beside
+them. Tutorial 39 and `run_guest_cheap.py` add the cheap models for beta-, alpha- and
+gamma-cyclodextrin: a line in the number of heavy atoms, a ridge regression on seven descriptors
+(heavy atoms, Crippen logP, Crippen MR, polar surface area, rings, donors, acceptors), the k
+nearest guests in the field kernel, and a count kernel. Everything a model chooses is chosen inside
+the training part.
+
+* **For a guest with no close relative the field kernel is the best model.** With folds made of
+  whole clusters of similar guests (Butina clustering, Tanimoto distance 0.6) its q2 is 0.380,
+  0.167 and 0.380 on beta, alpha and gamma. Size gives 0.106, 0.004 and -0.050 and the seven
+  descriptors 0.232, 0.158 and -0.094. The squared-error difference against size has an interval
+  below zero on all three hosts, against the descriptors on beta and gamma, and against the count
+  kernel on beta and gamma.
+* **The model fitted on the kernel is not much better than a vote of the nearest guests.** With
+  random folds the k nearest guests have a q2 of 0.461, 0.395 and 0.464, against 0.441, 0.303 and
+  0.477 for the kernel ridge regression. With clusters held out the interval of the difference
+  contains zero on beta and alpha and is below zero on gamma only.
+* **The ranking of new groups is not shown to be better than size.** The number of heavy atoms of
+  the acid has a Spearman correlation of +0.796 with the measured values of the 10 groups, Crippen
+  MR +0.770, Crippen logP +0.689, and the model +0.709. All of them put adamantyl first. The
+  interval of model minus heavy atoms is [-0.466, +0.240]. The model orders 2 of the 5 pairs of
+  measured groups of equal size correctly, and so do both Crippen descriptors.
+* **A new group, with every guest that carries it held out.** The field kernel has the lowest
+  error in 14 of 23 cases against the descriptors, 13 against size, 10 against the count kernel and
+  16 against the nearest neighbours.
+* **The split over atoms agrees in sign with the data in 14 of 18 pairs.** The references are the
+  difference of the mean activities with and without a group and the coefficient of the group in a
+  regression on the six groups and the heavy-atom count. On gamma-cyclodextrin cyclohexyl and
+  adamantyl have a negative split and a higher measured activity when present. The split says
+  where the model puts its weight, not what a group does.
+
+```bash
+python benchmarks/run_guest_cheap.py                    # about 16 minutes
+python benchmarks/run_guest_cheap.py --design --atoms   # a few minutes; no cross-validation
+python benchmarks/run_guest_cheap.py --report           # results/guest_cheap/table.md
+```
+
 ### The bond graph as a view: the graph neural tangent kernel
 
 The field kernel of this program is, as the chapter on nonlinear kernel layers puts it, the kernel of an infinitely
