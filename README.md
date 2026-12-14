@@ -4161,6 +4161,9 @@ cell:
   with the Bruggeman exponent still pass at all four rates. The set with every input but the
   voltage still fails at every rate (0.611 A.h, 88 % below the measured capacity), because
   the diffusion coefficient in the particles of BT7 breaks the cell alone.
+- The heat transfer coefficient was then fitted to the highest temperature of the measured cells
+  (`--stage transfer`): 9 W/m2/K, close to the 10 of the published set, not the 4 to 8 expected. It
+  changes the voltage difference by 0 to 2 mV and no verdict of the comparison with heat.
 - The measured activation energies were then collected from the literature
   (`examples/charge_transfer/`, 162 values from 34 studies, each with its paper and the place
   in it; `benchmarks/run_charge_transfer.py`). All of them were read in the paper that

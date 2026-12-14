@@ -609,6 +609,97 @@ The program's shift of the open-circuit voltage of the positive electrode (item 
 | and the diffusion coefficient in the particles (BT7): every input but the voltage, with the measured curve | 0.611 | -87.6 | 352 | no |
 | for comparison: every input, with the shift of the open-circuit voltage (BT3) | 0.453 | -90.8 | none | no |
 
+### The heat transfer coefficient fitted to the temperature of the cell
+
+The heat stage used the coefficient of the published set, 10 W/m2/K, which was not fitted. Here it is fitted, on the grid below, to the highest temperature of the three measured cells at the four rates, with the published parameter set. The voltage is not part of the fit. The coefficient with the smallest sum of squared differences is 9 W/m2/K.
+
+| Heat transfer coefficient, W/m2/K | Sum of squared differences, kelvin squared | Highest temperature at C/10, model, degrees Celsius | Highest temperature at C/2, model, degrees Celsius | Highest temperature at 1C, model, degrees Celsius | Highest temperature at 1.5C, model, degrees Celsius |
+|---|---:|---:|---:|---:|---:|
+| measured | 0 | 28.3 | 34.3 | 43.7 | 55.0 |
+| 2 | 1011.3 | 27.9 | 41.3 | 60.6 | 81.0 |
+| 3 | 576.7 | 27.5 | 38.2 | 55.8 | 75.4 |
+| 4 | 319.6 | 27.4 | 36.1 | 52.1 | 70.7 |
+| 5 | 167.7 | 27.3 | 34.7 | 49.2 | 66.7 |
+| 6 | 80.8 | 27.2 | 33.7 | 46.8 | 63.4 |
+| 7 | 34.6 | 27.1 | 32.9 | 44.9 | 60.5 |
+| 8 | 14.6 | 27.1 | 32.3 | 43.3 | 58.0 |
+| 9 | 11.5 | 27.0 | 31.8 | 42.0 | 55.9 |
+| 10 | 19.2 | 27.0 | 31.4 | 40.9 | 54.0 |
+
+The comparison with heat, run again with the fitted coefficient:
+
+#### At C/10, with the fitted coefficient
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set | 5.134 | +2.7 | 71 | yes |
+| the measured electrolyte | 5.134 | +2.7 | 70 | yes |
+| the published set with conductivity of the electrolyte, BT5 | 5.134 | +2.7 | 71 | yes |
+| the published set with salt diffusion coefficient, BT9 | 5.134 | +2.7 | 72 | yes |
+| the published set with thermodynamic factor, BT11 | 5.134 | +2.7 | 69 | yes |
+| the published set with cation transference number, BT10 | 5.134 | +2.7 | 72 | yes |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 5.134 | +2.7 | 71 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.521 | -29.6 | 123 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.8 | 426 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 5.134 | +2.7 | 72 | yes |
+| and the Bruggeman exponent (MS9) | 5.134 | +2.7 | 71 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.521 | -29.6 | 123 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.9 | none | no |
+
+#### At C/2, with the fitted coefficient
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set | 5.072 | +3.0 | 76 | yes |
+| the measured electrolyte | 5.072 | +3.0 | 73 | yes |
+| the published set with conductivity of the electrolyte, BT5 | 5.073 | +3.0 | 76 | yes |
+| the published set with salt diffusion coefficient, BT9 | 5.073 | +3.0 | 78 | yes |
+| the published set with thermodynamic factor, BT11 | 5.070 | +2.9 | 66 | yes |
+| the published set with cation transference number, BT10 | 5.073 | +3.0 | 80 | no |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 5.071 | +3.0 | 72 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.465 | -29.6 | 113 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.6 | 404 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 5.073 | +3.0 | 77 | yes |
+| and the Bruggeman exponent (MS9) | 5.072 | +3.0 | 74 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.465 | -29.7 | 113 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | no |
+
+#### At 1C, with the fitted coefficient
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set | 5.003 | +1.4 | 75 | yes |
+| the measured electrolyte | 5.005 | +1.5 | 82 | no |
+| the published set with conductivity of the electrolyte, BT5 | 5.004 | +1.5 | 78 | yes |
+| the published set with salt diffusion coefficient, BT9 | 5.004 | +1.5 | 82 | no |
+| the published set with thermodynamic factor, BT11 | 4.998 | +1.3 | 56 | yes |
+| the published set with cation transference number, BT10 | 5.004 | +1.5 | 81 | no |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 5.000 | +1.4 | 66 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.402 | -31.0 | 108 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.6 | 369 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 5.004 | +1.5 | 78 | yes |
+| and the Bruggeman exponent (MS9) | 5.001 | +1.4 | 68 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.401 | -31.0 | 106 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | no |
+
+#### At 1.5C, with the fitted coefficient
+
+| Parameter set | Capacity, A.h | Difference to the measured capacity, % | Voltage difference, root mean square, mV | Works by the rule |
+|---|---:|---:|---:|---|
+| the published set | 4.930 | +0.1 | 70 | yes |
+| the measured electrolyte | 4.942 | +0.3 | 99 | no |
+| the published set with conductivity of the electrolyte, BT5 | 4.933 | +0.2 | 77 | yes |
+| the published set with salt diffusion coefficient, BT9 | 4.932 | +0.1 | 78 | yes |
+| the published set with thermodynamic factor, BT11 | 4.924 | -0.0 | 46 | yes |
+| the published set with cation transference number, BT10 | 4.933 | +0.1 | 77 | yes |
+| the published set with Bruggeman exponent, positive electrode, MS9 | 4.920 | -0.1 | 48 | yes |
+| the published set with shift of the open-circuit voltage, positive electrode, BT3 | 3.338 | -32.2 | 106 | no |
+| the published set with diffusion coefficient in the particles, positive electrode, BT7 | 0.611 | -87.6 | 337 | no |
+| the program's electrolyte (BT5, BT9, BT10, BT11) | 4.932 | +0.1 | 73 | yes |
+| and the Bruggeman exponent (MS9) | 4.921 | -0.1 | 51 | yes |
+| and the shift of the open-circuit voltage (BT3) | 3.333 | -32.3 | 103 | no |
+| and the diffusion coefficient in the particles (BT7): all inputs | 0.453 | -90.8 | none | no |
+
 ## What the gate asked, and what came out
 
 **The first part is not met.** The interval holds the published curve for 4 of 5 parameters, and the gate asks for every parameter whose deviation means what it says. It fails for Positive electrode Bruggeman coefficient (electrolyte), whose deviation is calibrated (z rms 1.04). The interval misses by 6.43e-04 A.h, because the structures this channel was fitted on are more tortuous than the exponent of 1.5 the authors of the cell fitted; the channel says so itself, since its structures are generated and it is marked as outside what the model was fitted on.

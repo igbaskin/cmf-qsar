@@ -85,6 +85,8 @@ What is measured
   function at the temperature of the cell to the measured function at 298.15 K.
 * The same with the program's shift of the open-circuit voltage replaced by the measured curve
   (``--stage voltage``), at 298 K and with heat.
+* The heat transfer coefficient fitted to the highest temperature of the measured cells
+  (``--stage transfer``), and the comparison with heat run again with it.
 
 Usage
 -----
@@ -99,6 +101,7 @@ Usage
     python benchmarks/run_cellmodel.py --stage temperature  # with heat, the program's electrolyte
                                                        # depends on the temperature as measured
     python benchmarks/run_cellmodel.py --stage voltage   # the measured open-circuit curve, not the shift
+    python benchmarks/run_cellmodel.py --stage transfer  # the heat transfer coefficient, fitted
     python benchmarks/run_cellmodel.py --report
 """
 from __future__ import annotations
@@ -220,7 +223,7 @@ EXHAUSTED = 1.0
 #: parameters that are not predicted, its tolerance to the two exchange-current densities, which
 #: inputs limit the capacity, the cell against measured discharges, then put the result together
 STAGES = ("channels", "reference", "sample", "stress", "tolerance", "exchange", "scan",
-          "measured", "heat", "temperature", "voltage",
+          "measured", "heat", "temperature", "voltage", "transfer",
           "finish")
 
 
@@ -1928,6 +1931,8 @@ def run(results: str = RESULTS, draws: int = DRAWS, cycles: int = CYCLES,
         stage_temperature(results, force=force)
     if "voltage" in stages:
         stage_voltage(results, force=force)
+    if "transfer" in stages:
+        stage_transfer(results, force=force)
     if "finish" not in stages:
         return None
 
@@ -2868,6 +2873,134 @@ def voltage_lines(v: dict) -> List[str]:
     return out
 
 
+#: The transfer stage fits the heat transfer coefficient of the lumped thermal model, which the heat
+#: stage took from the published set (10 W/m2/K) without fitting. The fit uses the published
+#: parameter set at the four rates and one number to match: the highest temperature of the cell,
+#: mean over the three cells. The coefficient is the one on the grid below that gives the smallest
+#: sum of squared differences (kelvin) over the four rates. The voltage is not part of the fit, so
+#: the comparison with the measured voltage stays a test. Written down before the first run: the
+#: modelled cell was 2 to 5 kelvin colder than the real one, so the fitted coefficient is smaller
+#: than 10, between 4 and 8 W/m2/K. A warmer cell has a higher model voltage, so the voltage
+#: difference of the published set is expected to rise a little (by 0 to 10 mV at 1C and 1.5C) and
+#: the verdicts of the heat stage are expected to stay the same. The coefficient fitted to one cell
+#: type holds only for this cell in this chamber.
+TRANSFER_GRID = tuple(float(h) for h in range(2, 11))
+TRANSFER_NAME = "Total heat transfer coefficient [W.m-2.K-1]"
+
+
+def transfer_path(results: str) -> str:
+    return os.path.join(results, "transfer.json")
+
+
+def best_transfer(grid: Sequence[dict]) -> dict:
+    """The entry of the grid whose highest temperatures are closest to the measured ones, by the
+    sum of squared differences over the rates. An entry that holds a failed run is skipped."""
+    ok = [g for g in grid if all(np.isfinite(r["model"]) for r in g["rates"])]
+    if not ok:
+        raise SystemExit("no heat transfer coefficient of the grid gave a temperature at every rate")
+    return min(ok, key=lambda g: sum((r["model"] - r["measured"]) ** 2 for r in g["rates"]))
+
+
+def stage_transfer(results: str, force: bool = False) -> None:
+    """Fit the heat transfer coefficient, then run the comparison with heat again with it."""
+    from cmfqsar import cellmodel as CM
+
+    path = transfer_path(results)
+    if os.path.isfile(path) and not force:
+        log("the fit of the heat transfer coefficient is there already")
+        return
+    if not all(os.path.isfile(os.path.join(MEASURED_FOLDER, f)) for f in MEASURED_FILES):
+        log(f"the measured discharges are not in {MEASURED_FOLDER}: download {MEASURED_RECORD} "
+            "to run the transfer stage")
+        return
+    p = CM.published_parameters(BASE)
+    four = CM.measured_electrolyte()
+    found = {rate: measured_discharges(current=MEASURED_CURRENT * rate)
+             for rate in MEASURED_RATES}
+    grid = []
+    for h in TRANSFER_GRID:
+        rates = []
+        for rate in MEASURED_RATES:
+            details: dict = {}
+            capacity, voltage, _ = solve_discharge(p, {TRANSFER_NAME: h}, rate,
+                                                   heat=heat_of(found[rate]), details=details)
+            judged = judge_discharge(capacity, voltage, found[rate])
+            rates.append({"rate": rate,
+                          "model": details.get("cell_temperature_max", float("nan")) - 273.15,
+                          "measured": float(np.mean([m["cell_temperature_max"]
+                                                     for m in found[rate]])),
+                          "rms": judged["rms"]})
+        grid.append({"coefficient": h, "rates": rates})
+        log(f"  h = {h:g}: " + ", ".join(f"{rate_name(r['rate'])} {r['model']:.1f} C "
+                                         f"(measured {r['measured']:.1f})" for r in rates))
+    best = best_transfer(grid)
+    fitted = best["coefficient"]
+    log(f"fitted heat transfer coefficient: {fitted:g} W/m2/K")
+    q = p.copy()
+    q[TRANSFER_NAME] = fitted
+    inputs = program_inputs(q, four, results)
+    rates = []
+    for rate in MEASURED_RATES:
+        heat = heat_of(found[rate])
+        rates.append({"rate": rate, "current": MEASURED_CURRENT * rate,
+                      "measured_capacity": float(np.mean([m["capacity"][-1]
+                                                          for m in found[rate]])),
+                      "runs": compare_sets(q, four, inputs, rate, found[rate], heat)})
+    out = {"record": MEASURED_RECORD, "model": STRESS_MODEL, "published_coefficient":
+           float(p[TRANSFER_NAME]), "fitted_coefficient": fitted, "grid": grid,
+           "rule": {"capacity_share": MEASURED_CAPACITY_SHARE,
+                    "voltage_limit": MEASURED_VOLTAGE_LIMIT}, "rates": rates}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+
+
+def read_transfer(results: str) -> Optional[dict]:
+    """What the transfer stage wrote, or None when it has not been run."""
+    path = transfer_path(results)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def transfer_lines(t: dict, heated: Optional[dict] = None) -> List[str]:
+    """The section of the table on the fitted heat transfer coefficient."""
+    out = ["### The heat transfer coefficient fitted to the temperature of the cell", ""]
+    out.append(
+        f"The heat stage used the coefficient of the published set, {t['published_coefficient']:g} "
+        "W/m2/K, which was not fitted. Here it is fitted, on the grid below, to the highest "
+        "temperature of the three measured cells at the four rates, with the published parameter "
+        "set. The voltage is not part of the fit. The coefficient with the smallest sum of squared "
+        f"differences is {t['fitted_coefficient']:g} W/m2/K.")
+    out.append("")
+    out.append("| Heat transfer coefficient, W/m2/K | Sum of squared differences, kelvin squared "
+               "| " + " | ".join(f"Highest temperature at {rate_name(r['rate'])}, model, "
+                                 "degrees Celsius" for r in t["grid"][0]["rates"]) + " |")
+    out.append("|---|---:|" + "---:|" * len(t["grid"][0]["rates"]))
+    out.append("| measured | 0 | " + " | ".join(f"{r['measured']:.1f}"
+                                               for r in t["grid"][0]["rates"]) + " |")
+    for g in t["grid"]:
+        sq = sum((r["model"] - r["measured"]) ** 2 for r in g["rates"])
+        out.append(f"| {g['coefficient']:g} | {sq:.1f} | " + " | ".join(
+            f"{r['model']:.1f}" for r in g["rates"]) + " |")
+    out.append("")
+    out.append("The comparison with heat, run again with the fitted coefficient:")
+    out.append("")
+    for r in t["rates"]:
+        out.append(f"#### At {rate_name(r['rate'])}, with the fitted coefficient")
+        out.append("")
+        out.append("| Parameter set | Capacity, A.h | Difference to the measured capacity, % | "
+                   "Voltage difference, root mean square, mV | Works by the rule |")
+        out.append("|---|---:|---:|---:|---|")
+        for q in r["runs"]:
+            rms = "none" if not np.isfinite(q["rms"]) else f"{1000 * q['rms']:.0f}"
+            share = "none" if not np.isfinite(q["share"]) else f"{100 * q['share']:+.1f}"
+            out.append(f"| {q['label']} | {_n(q['capacity'], 3)} | {share} | {rms} | "
+                       f"{'yes' if q['works'] else 'no'} |")
+        out.append("")
+    return out
+
+
 def temperature_path(results: str) -> str:
     return os.path.join(results, "temperature.json")
 
@@ -3305,6 +3438,9 @@ def report(results: str = RESULTS) -> str:
     curve = read_voltage(results)
     if curve:
         lines.extend(voltage_lines(curve))
+    fitted = read_transfer(results)
+    if fitted:
+        lines.extend(transfer_lines(fitted))
     w("## What the gate asked, and what came out")
     w("")
     failed = [n for n, p in params.items()

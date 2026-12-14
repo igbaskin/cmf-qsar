@@ -10329,6 +10329,12 @@ would discard the typed fields and the global kernel that are the method's own.
   is the row "the program's electrolyte and Bruggeman exponent" of the voltage stage, so no new run
   was made: it works at all four rates, with and without heat. Both solid-state inputs have to be
   measured for the cell to work.
+  *The heat transfer coefficient fitted, 14 December 2026* (`--stage transfer`, 30 tests in
+  `tests/test_cellmodel_measured.py`). Fitted on a grid of 2 to 10 W/m2/K to the highest
+  temperature of the measured cells at the four rates, with the voltage left out of the fit.
+  Expected before the run: a value between 4 and 8 W/m2/K and a voltage rise of 0 to 10 mV. The
+  fit gave 9 W/m2/K, so the first expectation was wrong, and the voltage rose by 0 to 2 mV. No
+  verdict of the comparison with heat changed.
   *The same scheme with a field model in every channel, 14 November 2026*
   (`benchmarks/run_cellmodel_fields.py`, `benchmarks/results/cellmodel_fields/`, 9 tests in
   `tests/test_cellmodel_fields.py`; the channels of `run_cellmodel.py` were made reusable for

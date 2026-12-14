@@ -60,7 +60,7 @@ def test_the_stage_comes_after_the_scan_and_before_the_end():
     stages = list(R.STAGES)
     assert stages.index("scan") < stages.index("measured") < stages.index("heat")
     assert stages.index("heat") < stages.index("temperature") < stages.index("voltage")
-    assert stages.index("voltage") < stages.index("finish")
+    assert stages.index("voltage") < stages.index("transfer") < stages.index("finish")
 
 
 def test_the_discharge_at_the_one_hour_rate_is_found_and_the_slower_one_is_left_out(tmp_path):
@@ -315,3 +315,20 @@ def test_the_voltage_table_has_one_table_per_rate_and_condition():
     text = "\n".join(R.voltage_lines(v))
     assert "#### At C/10, at 298 K" in text and "#### At 1.5C, with heat" in text
     assert text.count("| every input but the voltage | 0.610 | -88.0 | none | no |") == 4
+
+
+def test_the_best_coefficient_has_the_smallest_squared_difference_and_a_failed_run_is_skipped():
+    def entry(h, model):
+        return {"coefficient": h, "rates": [{"rate": 1.0, "model": m, "measured": 40.0}
+                                            for m in model]}
+    grid = [entry(10, [30.0, 33.0]), entry(6, [39.0, 41.0]), entry(4, [float("nan"), 40.0])]
+    assert R.best_transfer(grid)["coefficient"] == 6
+
+
+def test_the_transfer_table_names_the_fitted_coefficient_and_lists_the_grid():
+    rate = lambda m: {"rate": 1.0, "model": m, "measured": 40.0, "rms": 0.05}
+    t = {"published_coefficient": 10.0, "fitted_coefficient": 6.0,
+         "grid": [{"coefficient": 10.0, "rates": [rate(30.0)]},
+                  {"coefficient": 6.0, "rates": [rate(39.0)]}], "rates": []}
+    text = "\n".join(R.transfer_lines(t))
+    assert "is 6 W/m2/K" in text and "| 10 | 100.0 | 30.0 |" in text and "| 6 | 1.0 | 39.0 |" in text

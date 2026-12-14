@@ -20931,6 +20931,48 @@ exponent are predicted. It does not work when either solid-state input is the pr
 does not show that BT7 could be made to work: the measured value is the one the published set
 was fitted with.
 
+#### The heat transfer coefficient fitted to the temperature of the cell
+
+The heat stage used the heat transfer coefficient of the published set, 10 W/m2/K, which was not
+fitted, and the modelled cell was colder than the measured one. This stage (`--stage transfer`)
+fits the coefficient, and then runs the comparison with heat again. The fit uses the published
+parameter set at the four rates and one number: the highest temperature of the cell, mean over
+the three cells. The coefficient is the one on a grid from 2 to 10 W/m2/K (step 1) with the
+smallest sum of squared differences in kelvin. The voltage is not part of the fit, so the
+comparison with the measured voltage stays a test.
+
+**What was written down before the run.** The modelled cell was 2 to 5 kelvin colder than the
+real one, so the fitted coefficient was expected below 10, between 4 and 8 W/m2/K. A warmer cell
+has a higher model voltage, so the voltage difference of the published set was expected to rise
+by 0 to 10 mV at 1C and 1.5C, with the same verdicts as the heat stage.
+
+| Heat transfer coefficient, W/m2/K | Highest temperature, model, at C/10 / C/2 / 1C / 1.5C, degrees Celsius | Sum of squared differences, kelvin squared |
+|---|---|---:|
+| measured | 28.3 / 34.3 / 43.7 / 55.0 | 0 |
+| 6 | 27.2 / 33.7 / 46.8 / 63.4 | 80.8 |
+| 8 | 27.1 / 32.3 / 43.3 / 58.0 | 14.6 |
+| 9 (fitted) | 27.0 / 31.8 / 42.0 / 55.9 | 11.5 |
+| 10 (published set) | 27.0 / 31.4 / 40.9 / 54.0 | 19.2 |
+
+* **The expectation did not hold.** The fitted coefficient is 9 W/m2/K, close to the published
+  10 and not between 4 and 8. The earlier reading of "2 to 5 kelvin colder" compared with the
+  hottest of the three cells. The mean of the cells is cooler, and at 1C and 1.5C the model with 10
+  W/m2/K is only 3 and 1 kelvin colder than it.
+* **One coefficient cannot fit all four rates.** At C/10 the model stays at 27 degrees for every
+  coefficient, 1.3 kelvin below the measured cell, because the heat is small. At C/2 the model is
+  2.5 kelvin colder at the fit. The smaller the coefficient, the better C/2 and the worse 1.5C.
+  The fitted value is a compromise, and the difference between 8, 9 and 10 W/m2/K is small.
+* **The voltage and the verdicts are as in the heat stage.** The voltage difference of the
+  published set is 71, 76, 75 and 70 mV at C/10, C/2, 1C and 1.5C, against 71, 76, 74 and 68 mV with
+  10 W/m2/K, a rise of 0 to 2 mV, inside the expected 0 to 10. The program's electrolyte (72, 77, 78
+  and 73 mV) and the Bruggeman exponent (71, 74, 68 and 51 mV) pass at all four rates. The measured
+  electrolyte fails at 1C (82 mV) and 1.5C (99 mV). The shift of the open-circuit voltage and the
+  diffusion coefficient in the particles break the cell as before.
+
+**Limits.** The coefficient is fitted to this cell type in this chamber and holds for no other. The
+model is lumped: it has one temperature for the whole cell, and the measured one is at the surface.
+The fit does not change the conclusion of the heat stage.
+
 #### The measured activation energies of charge transfer
 
 Plan item BT12 collects the measured activation energies from the literature
@@ -21178,7 +21220,7 @@ python benchmarks/run_charge_transfer.py --stage binding      # the binding ener
 python benchmarks/run_charge_transfer.py --stage regression   # the regression, seconds
 ```
 
-The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `temperature`, `voltage`, `finish` -- and each stage
+The run is in stages -- `--stage channels`, `reference`, `sample`, `stress`, `tolerance`, `exchange`, `scan`, `measured`, `heat`, `temperature`, `voltage`, `transfer`, `finish` -- and each stage
 writes its own file, so a run that stops is continued and not repeated. One parameter is drawn
 with `--stage sample --parameter NAME`.
 
