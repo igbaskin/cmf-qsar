@@ -125,7 +125,9 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "instruments do not differ in resolution; the claim about resolution "
                       "holds on a simulated target; on a real pair (butter, 18 December "
                       "2026) the standards-free route matches PDS and the width matching "
-                      "hurts"),
+                      "hurts; 8 standards choosing the fraction of the width: by the "
+                      "error on the standards it nearly helps (44 % of the cells, half "
+                      "asked), by the cosine it hurts"),
     "SP6": ("partly", "half (a), synthesised mixtures, built and measured 11 November 2026; "
                       "half (b), measured mixtures, waits for a data set"),
     "NT12": ("done", "all three sets measured: the MOF uptake set is item NT10, the "

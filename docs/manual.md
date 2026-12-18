@@ -18947,8 +18947,46 @@ cross-validation was not tried, because the target instrument has no values of t
 choose with; transfer standards would give 8 of them. The expectation that the cosine rises up
 to a fraction of 0.75 failed; the four others held.
 
+*Choosing the fraction with 8 transfer standards* (`benchmarks/run_butter_standards.py`,
+`benchmarks/results/butter_standards/table.md`, 2 minutes). The first follow-up ended with the
+remark that the target instrument has no property values to choose the fraction with, and that
+transfer standards would give some. The 8 samples that the rule of Kennard and Stone picks from the
+fit set (the standards of PDS) were used. Two rules were written down before the run, both choosing
+among the fractions 0, 0.25, 0.5, 0.75 and 1: rule S takes the fraction with the highest mean
+cosine of the slopes of the 8 standards on the two instruments (no property is used); rule L takes
+the fraction for which the model fitted on the source instrument predicts the property of the 8
+standards best from their target spectra. The standards belong to the fit set, so rule L is
+optimistic. The splits, folds and control are those of the first follow-up; the control held in 60
+of 60 cells. A third line, the limit, takes the best fraction of each split from the test errors; it
+is not a method and shows the most that this grid allows. In the 50 cells with a fitted width of
+8 nm or more, the mean ratio of the error to that of no broadening is:
+
+| choice of the fraction | ratio of the error | cells with an interval below 0 | reading |
+|---|---|---|---|
+| rule S (cosine of the slopes of the standards) | 2.275 | 22 % | hurts |
+| rule L (error on the standards) | 0.868 | 44 % | does nothing |
+| limit (test errors, not a method) | 0.826 | 90 % | helps |
+| fixed fraction 0.25 | 0.987 | | |
+| fixed fraction 1 | 3.942 | | |
+
+Rule S fails. The cosine of the slopes of the standards is highest at a fraction of 0.5 (it picks
+that in 52 % of the cells), and that fraction raises the error by 24 %. The same butter looks more
+alike on two instruments, and the prediction is worse: this is the second cause of the first
+follow-up, now seen on the standards. Rule L lowers the mean error by 13 %, which is more than any
+fixed fraction does, but the rule asked for an interval below 0 in half of the cells and gets 44 %,
+so by the rule it does nothing. It picks no broadening in 40 % of the cells, as the limit does (44 %).
+Against PLS with PDS on the same 8 standards, the mean ratio of the error is 0.94 without the step
+(37 of 60 cells have a lower mean error), 1.44 with rule S (32 cells) and 0.79 with rule L (47
+cells). These are plain means over the cells, without an interval. Of the five expectations,
+the fourth (the limit is below 0.95) and the fifth (the control) held. The first failed (rule S is not
+safe), the third failed (rule L is better than rule S, not worse), and the second held for the
+reading and failed for the band (the ratio of rule L is 0.87, not between 0.95 and 1.05). The
+property values of the standards, not their spectra, are what choose the fraction. Rule L is
+close to the rule of the claim and was not tested again on other splits, and its optimism cannot
+be removed without more standards.
+
 **What is not done.** The step of matched widths hurts on the real pair; the reason is
-read above (the fitted width is too large). A width found by cross-validation was not tried. Only moisture and C18:1 are read
+read above (the fitted width is too large). A width chosen with the 8 standards by their error is close to helping (above) and has no second set of splits. Only moisture and C18:1 are read
 within one instrument, so the crossing of the other properties has little to say. The
 glass standards that the corn file holds for every instrument are not used. The published
 division of the tablets into three parts is not used; the splits are random. The centring

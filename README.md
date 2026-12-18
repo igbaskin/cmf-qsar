@@ -3807,6 +3807,12 @@ property; 20 random splits.
   quarters 2.2 times and with all of it 3.9 times that without the step. The same butter is
   also less alike on two instruments when all of the width is matched (cosine of the slopes 0.971
   against 0.982). The width fitted on the mean spectra is too large for single butters.
+  *Choosing the fraction with 8 transfer standards*
+  ([run_butter_standards.py](benchmarks/run_butter_standards.py)): the fraction chosen by the
+  cosine of the slopes of the standards hurts (error ratio 2.3). The fraction chosen by the error
+  on the standards (their property values are used) lowers the mean error by 13 % (ratio 0.87), but
+  only 44 % of the cells have an interval below 0 (half were asked), so by the rule it does nothing;
+  it has a lower mean error than PLS with PDS in 47 of 60 cells, against 37 for the fraction 0.
 
 **A reference that corrects every spectrum by itself (added 15 November 2026).** The first
 step of a chemometric model is often a correction of every spectrum by itself: the standard
