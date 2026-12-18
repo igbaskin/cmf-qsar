@@ -1,6 +1,6 @@
 {
- "commit": "e36f015b436c44065ef2dade83ce010fd7785781",
- "created": "2026-12-18T13:40:07",
+ "commit": "1d0bd052d0a7ea0f80760b336563b79f8114a687",
+ "created": "2026-12-18T13:54:14",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -6532,6 +6532,8 @@
   "benchmarks/results/threebody/fit.json": "f56e391b461510f4cba57ffff89b2b331d2e5abb43ce3a7d693c04269f6fac15",
   "benchmarks/results/threebody/probe.json": "0bf8acada24ab896e36173e5b496e088c6fe2be68c193c8bfcc2a882602ead2a",
   "benchmarks/results/threebody/table.md": "cd8a30f6f5284cfc2a7c1fa33d46828d7a6dbe1d6565d91c426b7737e13e4106",
+  "benchmarks/results/tomato_cosy/table.md": "ab9bb1e92d39f31b1a1d7b037a8c0d2d3a2a757f49e15d7f485ee80f4e310462",
+  "benchmarks/results/tomato_cosy/tomato_cosy.json": "2fbe28e7d02d2df6c3102766bc800dcc05c9e687d87f26a8efa072f1b9eb2ecc",
   "benchmarks/results/topomer/ACE.json": "242afae602a0b3e61dc66d229917304c245b9f66f0742c125c4c9438c77a2847",
   "benchmarks/results/topomer/AChE.json": "593c697952bef97d5b8051f1790f6c552c819332591b852f03b36b7c84ede2ca",
   "benchmarks/results/topomer/BZR.json": "9aa54b15a7cc49ea1a4576b4476b1332f5c828ce782a37c75548ac9a24f1f6dd",
