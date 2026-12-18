@@ -1,6 +1,6 @@
 {
- "commit": "4640ccf6518df17bcd9f3f41f4ff88b0eaa3f5a5",
- "created": "2026-12-18T22:57:15",
+ "commit": "5a96a40b36427a0b6ef5dae2bbbc0ecd4ffaed54",
+ "created": "2026-12-18T23:14:38",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -5525,6 +5525,8 @@
   "benchmarks/results/polymer_permeability/polymer_permeability.json": "57daf2faa5ae2133037aee532e22b0861639891aad00c5d916a76979a02b8709",
   "benchmarks/results/polymer_permeability/ranges.json": "9c1d83fa60991ae4cd17e1013ba1d54aebdd2d3d37e3f251f841cd55f56931bf",
   "benchmarks/results/polymer_permeability/table.md": "c310061f7b8269bb39983d8c1aa68c0b9fdbe060dbb47fe8c0e0173808198e11",
+  "benchmarks/results/polymer_props/polymer_props.json": "f3d3dda5cd20d067f869732d4b03c5909d59640f0f94aafc010f6e42658b4f5e",
+  "benchmarks/results/polymer_props/table.md": "1381835b4e389ca429854339ae58979684b7884f7a086bf4e06cd5d91d380d5c",
   "benchmarks/results/polymer_tg/polymer_tg.json": "8affa1d3c3b0e6e73e72f91137242df5ffa269f0daedafe5e786e2125c6d9d17",
   "benchmarks/results/polymer_tg/table.md": "f643f3c57d8c506b1df998411ac9d4fe198bf37ff63250936cd4ae85e8400765",
   "benchmarks/results/pooled_mixing/ACE.json": "d8fdef00b04b88e2b788883f7fde25cb03350e9945fc31e9dd070fbbba1fd4a2",
