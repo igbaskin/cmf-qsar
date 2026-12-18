@@ -3796,6 +3796,11 @@ property; 20 random splits.
   to 16 nm. Without a standard, the kernel route is below or within PLS with PDS on 8 standards in
   51 of 60 cells (the rule asked for 40). Matching the widths **hurts**: the error is 3.6 times
   that without it. Only moisture and C18:1 are read within one instrument, so the test is weak.
+  *Why it hurts* ([run_butter_width.py](benchmarks/run_butter_width.py)): with a quarter of the
+  fitted width the error is unchanged (ratio 0.99); with half it is 1.2 times, with three
+  quarters 2.2 times and with all of it 3.9 times that without the step. The same butter is
+  also less alike on two instruments when all of the width is matched (cosine of the slopes 0.971
+  against 0.982). The width fitted on the mean spectra is too large for single butters.
 
 **A reference that corrects every spectrum by itself (added 15 November 2026).** The first
 step of a chemometric model is often a correction of every spectrum by itself: the standard

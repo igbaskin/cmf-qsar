@@ -18888,9 +18888,34 @@ benchtop against the handhelds (4 to 12 nm) and fails between two handhelds (8 t
 under 4). The second, fifth and sixth failed: the models do not read fat; the standards-free
 route is supported and not about half; the widths step hurts and does not gain under 5 %.
 
-**What is not done.** The step of matched widths hurts on the real pair, and no reason is
-tested; only the mean spectra were used to find the width, and no smaller
-broadening or a width found by cross-validation was tried. Only moisture and C18:1 are read
+*Why matching hurts: a fraction of the fitted width* (`benchmarks/run_butter_width.py`,
+`benchmarks/results/butter_width/table.md`, 30 seconds). Two causes were written down before the
+run: the fitted width is too large, or the step makes the two spectra of a butter more alike
+without improving the prediction. The same 20 splits and folds were used, and the butter was
+broadened by a fraction f of the fitted width. The control held: with f = 0 the error equals that
+of the variant without the step in all 60 cells (within 1 %). In the 50 cells with a fitted width
+of 8 nm or more, the mean ratio of the error to that without the step is:
+
+| fraction of the fitted width | ratio of the error | cells with an interval below 0 | mean cosine of the slopes of the same butter on two instruments |
+|---|---|---|---|
+| 0 (no step) | 1 | not applicable | 0.9823 |
+| 0.25 | 0.987 | 36 % | 0.9854 |
+| 0.5 | 1.235 | 26 % | 0.9845 |
+| 0.75 | 2.154 | 14 % | 0.9791 |
+| 1 (the step as tested) | 3.942 | 4 % | 0.9708 |
+
+No fraction helps. A quarter of the width does nothing, and the error grows with the fraction.
+The cosine, which measures how alike one butter is on the two instruments, rises a little at a
+quarter of the width and then falls below its value without the step. So the cause is the first
+one: the width fitted on the mean spectra is too large for the single butters. The mean spectra
+differ in more than resolution, and the fit puts that into the width. The second cause is not
+found: the spectra do not become more alike when the width is matched. A width chosen by
+cross-validation was not tried, because the target instrument has no values of the property to
+choose with; transfer standards would give 8 of them. The expectation that the cosine rises up
+to a fraction of 0.75 failed; the four others held.
+
+**What is not done.** The step of matched widths hurts on the real pair; the reason is
+read above (the fitted width is too large). A width found by cross-validation was not tried. Only moisture and C18:1 are read
 within one instrument, so the crossing of the other properties has little to say. The
 glass standards that the corn file holds for every instrument are not used. The published
 division of the tablets into three parts is not used; the splits are random. The centring

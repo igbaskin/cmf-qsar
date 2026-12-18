@@ -10929,6 +10929,14 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   below), against the claim. The models read only moisture and C18:1 within one instrument
   (0.7 of the spread); fat and the fatty acids are not read. The first run had a fault (the width
   was fitted after the centring and was zero), repaired before the numbers above.
+  **Why matching hurts, 18 December 2026** (`benchmarks/run_butter_width.py`,
+  `benchmarks/results/butter_width/`). The same splits, broadening by a fraction of the fitted width;
+  the control (no step equals the variant without it) holds in 60 of 60 cells. In the 50 cells with a
+  width of 8 nm or more the error ratio is 0.987 at a quarter of the width, 1.235 at a half, 2.154
+  at three quarters and 3.942 at all of it; no fraction helps. The cosine of the slopes of one butter
+  on two instruments is 0.9823 without the step, 0.9854 at a quarter and 0.9708 at all of it. So the
+  width fitted on the mean spectra is too large for single butters; the second cause (more alike
+  but no better prediction) is not found. A width chosen by cross-validation is not tried.
   **A reference that corrects every spectrum by itself, added 15 November 2026,** while the eighteenth
   tutorial was written.
   The first step of a chemometric model is often a correction of every spectrum by itself: the

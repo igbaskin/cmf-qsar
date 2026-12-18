@@ -1853,6 +1853,15 @@ def registry() -> List[Benchmark]:
                   minutes="22",
                   report=lambda: _mod("run_butter_transfer").report(),
                   tables=["butter_transfer/table.md"]),
+        Benchmark("butter_width",
+                  "why matching the fitted widths hurts on the butter set: a fraction of the "
+                  "fitted width (0, 0.25, 0.5, 0.75, 1), the error against no step, the "
+                  "likeness of one butter on two instruments, and a control against the first "
+                  "test (needs the file of butter_transfer)",
+                  "run_butter_width.py", "butter_width", compute=[[]],
+                  minutes="1",
+                  report=lambda: _mod("run_butter_width").report(),
+                  tables=["butter_width/table.md"]),
         Benchmark("fluorescence",
                   "spectra with two axes: fluorescence maps of 110 honeys (four botanical "
                   "origins, and six false honeys against the real ones) and of 24 olive "
