@@ -1,6 +1,6 @@
 {
- "commit": "feac7128d8beb7d76e96a02e032b0d1f66178680",
- "created": "2026-12-14T23:40:30",
+ "commit": "e36f015b436c44065ef2dade83ce010fd7785781",
+ "created": "2026-12-18T13:40:07",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -6758,7 +6758,9 @@
   "benchmarks/results/wavelet/check.json": "568979386a7db8195eb87a7874aefe8a2315bc66a70a7a724b36f5cc0f30cec9",
   "benchmarks/results/wavelet/wavelet_table.md": "26eef43d965d3cab0e622fd4f67e48f6a1c814ad3eee526947c6f868d8094495",
   "benchmarks/results/xps/c1s.json": "62a2f4a9fc116bc3071700d7b50e75c6e8666db6b8f5ad47b44838c9f887a0c0",
-  "benchmarks/results/xps/table.md": "6001bf3171c44feb1e2912f233fd2e54fd4448c0e9e10e2c5fb352191082543e",
+  "benchmarks/results/xps/spectra.png": "25204fc4109e8606edb57d1b7e2469b58cad2869f3cf9374796b56444c33ebf5",
+  "benchmarks/results/xps/spectrum.json": "a9ea3fe96c8481feb0d882adc83b9bc26eff42eae91df1e1f16634c58dead74c",
+  "benchmarks/results/xps/table.md": "7592bb3d53f19b1d345cc39689b462006e4a871ca1b930d867433a7b5afcedb9",
   "benchmarks/results/xtb/agreement.json": "4cb55fe979d34fda623de2c3ccbd6b5c55ae64aec2ef5ce5010a7a2d55f73f37",
   "benchmarks/results/xtb/cost.json": "7ce60b4ce2d5e0160d9f2671a27fc99a8388611ff6dd68f690553aa9670a50cb",
   "benchmarks/results/xtb/sets/fep__a2a_hip278.json": "0a575f6ce4c4f35c6d2dc7d4a3dda3af591256e8b0f28d289bf80dd5b6b69cc2",
