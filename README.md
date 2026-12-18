@@ -3718,6 +3718,12 @@ and 64.3 K for the mean of the training part. The spectrum reaches the element c
 28.2 K, which is the leak of the identity. The Tg values look like table values, not
 measurements on the scanned specimens.
 
+  The other properties of the same table (`run_polymer_props.py`, 40 seconds) look like model output
+  (stated uncertainties, negative strengths). With them the result is the same: the spectrum
+  reaches the element counts in 5 of 7 sets, beats them for the CO2 permeability, adds to the
+  fingerprint in none, and the fingerprint is the best single description in 6. The spectrum
+  carries Tm and the permeabilities and does not carry Td, the tensile strength or the modulus.
+
 ```bash
 python benchmarks/prepare_polymer_ir.py     # once: extracts the files of the zip
 python benchmarks/run_polymer_ir.py         # 4 minutes

@@ -10798,6 +10798,14 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   the weaker form of the gate is met; it does not add to the fingerprint (+0.5 K [-3.2, +4.3]) and
   is 7.1 K worse than it, so the stronger form is not. The leak: with spectra as units and random
   folds the error is 28.2 K, against 52.5 K with whole polymers held out.
+  *The other properties, 18 December 2026* (`benchmarks/run_polymer_props.py`,
+  `benchmarks/results/polymer_props/`). The table also holds Tm, Td, tensile strength, Young's
+  modulus and the permeabilities of CO2 and O2; their values look like model output (stated
+  uncertainties, negative strengths). Seven sets (Tm twice, with and without a stated uncertainty).
+  The spectrum carries the property in 4 (Tm twice and the two permeabilities), reaches or beats
+  the element counts in 5, adds to the fingerprint in 0, and the fingerprint is the best single
+  description in 6; the result for Tg holds. Expectation 5 (the spectrum does not carry the
+  permeabilities) failed. The sets are not independent.
 
 * **SP4. Multi-way spectra as two- and three-dimensional fields.** A 1H–13C HSQC spectrum, an
   LC-MS or GC×GC map and an excitation-emission fluorescence matrix are peak lists in two

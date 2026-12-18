@@ -93,6 +93,31 @@ def load() -> Dict[str, np.ndarray]:
             "spectra_per_polymer": np.array([len(by_label[l]) for l in labels]), "x": x}
 
 
+PROPERTY_COLUMNS = {                       # sheet `Sheet1`: column number of every property
+    "Tm": 6, "Td": 8, "tensile strength": 10, "Young's modulus": 12,
+    "CO2 permeability": 16, "O2 permeability": 18}
+UNCERTAINTY = {"Tm": 7, "Td": 9, "tensile strength": 11, "Young's modulus": 13}
+
+
+def properties(labels) -> Dict[str, np.ndarray]:
+    """The other properties of the polymers `labels` (NaN where the table has none), and for
+    Tm the flag `Tm has an uncertainty`.  Several values of the table carry a stated uncertainty
+    and some are negative (a tensile strength of -60 MPa), so they look like the output of a
+    model and not like measurements; the flag lets a test keep apart the rows without one."""
+    import openpyxl
+    root = extract()
+    wb = openpyxl.load_workbook(os.path.join(root, "Polymer_Dataset.xlsx"), read_only=True,
+                                data_only=True)
+    by = {str(r[2]): r for r in list(wb["Sheet1"].iter_rows(values_only=True))[1:]
+          if r[2] is not None}
+    out = {}
+    for name, col in PROPERTY_COLUMNS.items():
+        v = [_number(by[str(l)][col]) for l in labels]
+        out[name] = np.array([np.nan if x is None else x for x in v])
+    out["Tm has an uncertainty"] = np.array([_number(by[str(l)][7]) is not None for l in labels])
+    return out
+
+
 def main() -> int:
     d = load()
     print(len(d["labels"]), "polymers,", int(d["spectra_per_polymer"].sum()), "spectra,",

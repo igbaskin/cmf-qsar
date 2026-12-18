@@ -1814,6 +1814,16 @@ def registry() -> List[Benchmark]:
                   minutes="4",
                   report=lambda: _mod("run_polymer_ir").report(),
                   tables=["polymer_ir/table.md"]),
+        Benchmark("polymer_props",
+                  "the polymer infrared spectra against the other properties of the table of the "
+                  "same set: Tm (with and without a stated uncertainty), Td, tensile strength, "
+                  "Young's modulus and the permeability of CO2 and O2, whole polymers held out "
+                  "(the values look like model output; needs the zip of polymer_ir)",
+                  "run_polymer_props.py", "polymer_props", compute=[[]],
+                  prepare=["prepare_polymer_ir.py"],
+                  minutes="1",
+                  report=lambda: _mod("run_polymer_props").report(),
+                  tables=["polymer_props/table.md"]),
         Benchmark("mixtures",
                   "mixtures and quantification: mixtures of four components synthesised from "
                   "the computed spectra of the benzoic acids and from the measured Chemotion "

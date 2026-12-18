@@ -18438,9 +18438,42 @@ other properties of the table (melting and decomposition temperature, the moduli
 permeabilities, 75 polymers each) were not used. Tg is the one property that all 127 polymers
 have.
 
+**The other properties of the table** (`benchmarks/run_polymer_props.py`,
+`benchmarks/results/polymer_props/table.md`, 40 seconds). The same table holds the melting
+temperature (Tm), the decomposition temperature (Td), the tensile strength, the Young's modulus and
+the permeability of CO2 and O2. These values need a warning. Many carry a stated uncertainty, and
+some are impossible for a measurement: a tensile strength of -60 MPa and a modulus of -1650 MPa. They
+look like the output of a model. So for these properties the test asks whether the spectrum carries
+what that model used, which is weaker than the question of the item. Tm is read twice: with all
+127 polymers and with the 67 whose Tm has no stated uncertainty. The permeabilities are read as
+their decimal logarithm. The test is the one above, with the reading rule and five expectations
+written before the run. Errors are the mean absolute error as a share of the standard deviation
+(sd) of the property:
+
+| property | polymers | mean of the training part | spectrum | fingerprint | element counts | spectrum and fingerprint |
+|---|---|---|---|---|---|---|
+| Tm | 127 | 0.826 | 0.722 | 0.597 | 0.678 | 0.618 |
+| Tm without an uncertainty | 67 | 0.866 | 0.674 | 0.601 | 0.663 | 0.617 |
+| Td | 60 | 0.804 | 0.761 | 0.713 | 0.728 | 0.738 |
+| tensile strength | 58 | 0.738 | 0.734 | 0.721 | 0.758 | 0.737 |
+| Young's modulus | 60 | 0.770 | 0.774 | 0.603 | 0.726 | 0.626 |
+| CO2 permeability (log10) | 60 | 0.816 | 0.617 | 0.627 | 0.708 | 0.596 |
+| O2 permeability (log10) | 60 | 0.812 | 0.670 | 0.635 | 0.700 | 0.619 |
+
+The spectrum is below the mean of the training part for Tm (both sets) and for the two
+permeabilities, and not for Td, the tensile strength or the modulus. It reaches or beats the element
+counts in 5 of the 7 sets, and for the CO2 permeability it beats them (-0.091 sd, interval -0.183 to
+-0.008). It adds to the fingerprint in none of the 7 sets, and the fingerprint is the best single
+description in 6. This is the result for Tg again. Four of the five expectations held. The fifth
+failed: the spectrum does carry the permeabilities, which may mean that the spectrum shows the
+free volume of the chain, or that the model that made these values used the same chemical groups.
+The seven sets are not independent (the two Tm sets share polymers, and the 60 polymers with an
+uncertainty are mostly the same), so the count of 7 overstates the evidence.
+
 ```bash
 python benchmarks/prepare_polymer_ir.py     # extracts the files of the zip, once
 python benchmarks/run_polymer_ir.py         # about 4 minutes
+python benchmarks/run_polymer_props.py      # 40 seconds
 ```
 
 ## Mixtures and quantification: the spectrum of a mixture as a sum of fields

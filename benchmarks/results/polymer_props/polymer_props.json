@@ -1,0 +1,237 @@
+{
+ "repeats": 20,
+ "sets": {
+  "Tm": {
+   "polymers": 127,
+   "sd": 96.5197100913014,
+   "mae": {
+    "spectrum": 69.70572812125575,
+    "fingerprint": 57.62920678808969,
+    "composition": 65.40796545592562,
+    "spectrum and fingerprint": 59.672893012524526,
+    "mean": 79.72823555398615
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": -0.10383897157637295,
+     "low": -0.17824631878100625,
+     "high": -0.027865229089132235
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": 0.12511974312544502,
+     "low": 0.06896669031272791,
+     "high": 0.17911720988350752
+    },
+    "spectrum_minus_composition": {
+     "mean": 0.044527305990296875,
+     "low": -0.030526457165006862,
+     "high": 0.11406613957764405
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": 0.021173770854695288,
+     "low": -0.0016132190209149123,
+     "high": 0.04381405141803786
+    }
+   }
+  },
+  "Tm without an uncertainty": {
+   "polymers": 67,
+   "sd": 107.40107686655769,
+   "mae": {
+    "spectrum": 72.3884495526696,
+    "fingerprint": 64.57770983328619,
+    "composition": 71.1631456019804,
+    "spectrum and fingerprint": 66.31553104490756,
+    "mean": 93.05416262502999
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": -0.1924162557330487,
+     "low": -0.3163633804504573,
+     "high": -0.07167583648317093
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": 0.07272496652047546,
+     "low": -0.011633128910301407,
+     "high": 0.15038887545763757
+    },
+    "spectrum_minus_composition": {
+     "mean": 0.011408674721312134,
+     "low": -0.08105533550150609,
+     "high": 0.10396246492396718
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": 0.016180668409689684,
+     "low": -0.03605735313906555,
+     "high": 0.0666362915533125
+    }
+   }
+  },
+  "Td": {
+   "polymers": 60,
+   "sd": 72.59483261377646,
+   "mae": {
+    "spectrum": 55.27589791239191,
+    "fingerprint": 51.750915183944834,
+    "composition": 52.824351033633256,
+    "spectrum and fingerprint": 53.56841250020967,
+    "mean": 58.34263888888889
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": -0.04224461805446736,
+     "low": -0.1549674376788859,
+     "high": 0.07389181643928959
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": 0.04855693720241641,
+     "low": -0.04273830499489277,
+     "high": 0.14148098761275793
+    },
+    "spectrum_minus_composition": {
+     "mean": 0.03377026698031698,
+     "low": -0.07506424347198896,
+     "high": 0.13803296457749778
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": 0.02503618027379991,
+     "low": -0.03577175494338676,
+     "high": 0.08725215739194152
+    }
+   }
+  },
+  "tensile strength": {
+   "polymers": 58,
+   "sd": 32.66511609883389,
+   "mae": {
+    "spectrum": 23.98742810778906,
+    "fingerprint": 23.566620537614725,
+    "composition": 24.7605739811945,
+    "spectrum and fingerprint": 24.07495015166753,
+    "mean": 24.1201362084915
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": -0.004062685719558035,
+     "low": -0.08990132613016968,
+     "high": 0.08442545203043891
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": 0.012882475877358307,
+     "low": -0.06757563841504395,
+     "high": 0.09216499137025855
+    },
+    "spectrum_minus_composition": {
+     "mean": -0.02366885429294515,
+     "low": -0.08802016737205784,
+     "high": 0.035144865152848016
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": 0.015561849298645241,
+     "low": -0.03353845161121739,
+     "high": 0.06713196185509071
+    }
+   }
+  },
+  "Young's modulus": {
+   "polymers": 60,
+   "sd": 1263.9333342124232,
+   "mae": {
+    "spectrum": 977.7432267071505,
+    "fingerprint": 761.5397343950021,
+    "composition": 917.9744204185453,
+    "spectrum and fingerprint": 791.7575776292814,
+    "mean": 972.7967361111112
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": 0.003913569222479314,
+     "low": -0.09387378342468627,
+     "high": 0.10022027871366058
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": 0.1710560885292801,
+     "low": 0.04802926708339493,
+     "high": 0.3112371082160667
+    },
+    "spectrum_minus_composition": {
+     "mean": 0.04728794207002059,
+     "low": -0.040912090753262235,
+     "high": 0.1350932312680637
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": 0.02390778248847148,
+     "low": -0.003162359526613891,
+     "high": 0.05037472727548327
+    }
+   }
+  },
+  "CO2 permeability (log10)": {
+   "polymers": 60,
+   "sd": 1.1503444806434189,
+   "mae": {
+    "spectrum": 0.7099343156667425,
+    "fingerprint": 0.7217393041192663,
+    "composition": 0.8140810476510645,
+    "spectrum and fingerprint": 0.6861410678467954,
+    "mean": 0.9381695924995553
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": -0.19840602591073828,
+     "low": -0.329288313567733,
+     "high": -0.06830443965963781
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": -0.010262133344544852,
+     "low": -0.11412246377552106,
+     "high": 0.09540949884898924
+    },
+    "spectrum_minus_composition": {
+     "mean": -0.09053525594878312,
+     "low": -0.18326440497333696,
+     "high": -0.007697680530485876
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": -0.03094571832305392,
+     "low": -0.11226564579183813,
+     "high": 0.05030778277281388
+    }
+   }
+  },
+  "O2 permeability (log10)": {
+   "polymers": 60,
+   "sd": 1.0798794760092094,
+   "mae": {
+    "spectrum": 0.723886881227666,
+    "fingerprint": 0.6852986563209901,
+    "composition": 0.7563155687475771,
+    "spectrum and fingerprint": 0.6685250922870488,
+    "mean": 0.8773942567872681
+   },
+   "differences": {
+    "spectrum_minus_mean": {
+     "mean": -0.14215232252297472,
+     "low": -0.2784131303100692,
+     "high": -0.012956609853975317
+    },
+    "spectrum_minus_fingerprint": {
+     "mean": 0.0357338256388409,
+     "low": -0.0708555328003858,
+     "high": 0.1453111869680568
+    },
+    "spectrum_minus_composition": {
+     "mean": -0.03002991374533203,
+     "low": -0.12455240512374541,
+     "high": 0.05644935909816694
+    },
+    "spectrum_with_fingerprint_minus_fingerprint": {
+     "mean": -0.015532811213274841,
+     "low": -0.09530972455091719,
+     "high": 0.06254125668114263
+    }
+   }
+  }
+ },
+ "seconds": 35.7
+}
