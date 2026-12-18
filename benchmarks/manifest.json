@@ -1,6 +1,6 @@
 {
- "commit": "4cc8968aca8a592dd4ad5ff2f36daadbaebf77fe",
- "created": "2026-12-18T18:13:06",
+ "commit": "4640ccf6518df17bcd9f3f41f4ff88b0eaa3f5a5",
+ "created": "2026-12-18T22:57:15",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3594,6 +3594,8 @@
   "benchmarks/results/buchwald/table.md": "af4539b5c21ed511f89b4419097f7d60710d51dd43bf48cf00f222de52b0f45b",
   "benchmarks/results/butter_transfer/butter_transfer.json": "d8fcd1387aee357a38f0f3a41b81f786ccc5d952a4cefcba584b387620da1e58",
   "benchmarks/results/butter_transfer/table.md": "a520f17a9cd5148806ff95e0c65c3265d26bda5b0301e5c568d468d87d877ae4",
+  "benchmarks/results/butter_width/butter_width.json": "815db6f0b1971f2ed950ad06bab020ea6b929f3d730e5d30acceab000d4c4467",
+  "benchmarks/results/butter_width/table.md": "d279ec4053f36a47c964d9853dd881c3fceb572d3f7d8adbe44f763f8fc5079b",
   "benchmarks/results/calibration_transfer/scatter.json": "098e09171e6d118e56aca655b7844a42cbf1fff5eac7eae2c95e855316729ebd",
   "benchmarks/results/calibration_transfer/table.md": "b70073f94ecfe8b80a989b454eb99ff73b65d99583f5ed20ed0affdcb7703e31",
   "benchmarks/results/calibration_transfer/transfer.json": "8778fd3a933fbfca537edddddf51f70e4647ca0a08655e47a1acf3562b31f978",
