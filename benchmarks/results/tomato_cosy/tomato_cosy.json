@@ -1,0 +1,296 @@
+{
+ "window_ppm": [
+  0.8,
+  4.5
+ ],
+ "noise_factor": 20.0,
+ "repeats": 10,
+ "widths_f2_ppm": [
+  0.01,
+  0.02,
+  0.04,
+  0.08
+ ],
+ "bin_sizes_ppm": [
+  0.02,
+  0.04,
+  0.08,
+  0.16,
+  0.32
+ ],
+ "within": {
+  "MTBLS131": {
+   "stage": {
+    "accuracy": {
+     "peaks|kernel": 0.7694444444444444,
+     "peaks|pls": 0.7527777777777778,
+     "bins|kernel": 0.7777777777777777,
+     "bins|pls": 0.725,
+     "map as measured|pls": 0.7833333333333333,
+     "bins 0.02|pls": 0.7166666666666667,
+     "bins 0.04|pls": 0.775,
+     "bins 0.08|pls": 0.7805555555555556,
+     "bins 0.16|pls": 0.7305555555555556,
+     "bins 0.32|pls": 0.7888888888888889
+    },
+    "chosen": {
+     "peaks|kernel": "peaks 0.01x3|plain",
+     "peaks|pls": "peaks 0.01x3|plain",
+     "bins|kernel": "bins 0.32|cosine",
+     "bins|pls": "bins 0.04|cosine",
+     "map as measured|pls": "map as measured|plain",
+     "bins 0.02|pls": "bins 0.02|cosine",
+     "bins 0.04|pls": "bins 0.04|cosine",
+     "bins 0.08|pls": "bins 0.08|cosine",
+     "bins 0.16|pls": "bins 0.16|cosine",
+     "bins 0.32|pls": "bins 0.32|cosine"
+    },
+    "setting_at_an_edge": {
+     "kernel": 0.18333333333333332,
+     "pls": 0.0
+    },
+    "peaks_kernel_minus_bins_pls": {
+     "mean": 0.04444444444444443,
+     "low": -0.16111111111111112,
+     "high": 0.2527777777777778,
+     "verdict": "matches"
+    },
+    "peaks_kernel_minus_map_pls": {
+     "mean": -0.01388888888888889,
+     "low": -0.24444444444444446,
+     "high": 0.24729166666666694,
+     "verdict": "matches"
+    }
+   },
+   "seconds_kernel": {
+    "peaks": 11.514,
+    "bins 0.02": 1.392,
+    "bins 0.04": 1.273,
+    "bins 0.08": 1.134,
+    "bins 0.16": 1.122,
+    "bins 0.32": 0.979
+   },
+   "truss_control": {
+    "accuracy": {
+     "peaks|kernel": 0.19444444444444442,
+     "peaks|pls": 0.15277777777777776,
+     "bins|kernel": 0.09999999999999999,
+     "bins|pls": 0.18333333333333335,
+     "bins 0.02|pls": 0.27499999999999997,
+     "bins 0.04|pls": 0.2388888888888889,
+     "bins 0.08|pls": 0.14444444444444446,
+     "bins 0.16|pls": 0.18611111111111112,
+     "bins 0.32|pls": 0.21666666666666667
+    },
+    "chosen": {
+     "peaks|kernel": "peaks 0.01x1|plain",
+     "peaks|pls": "peaks 0.01x1|plain",
+     "bins|kernel": "bins 0.32|cosine",
+     "bins|pls": "bins 0.32|cosine",
+     "bins 0.02|pls": "bins 0.02|cosine",
+     "bins 0.04|pls": "bins 0.04|cosine",
+     "bins 0.08|pls": "bins 0.08|cosine",
+     "bins 0.16|pls": "bins 0.16|cosine",
+     "bins 0.32|pls": "bins 0.32|cosine"
+    },
+    "setting_at_an_edge": {
+     "kernel": 0.25,
+     "pls": 0.0
+    },
+    "peaks_kernel_minus_bins_pls": {
+     "mean": 0.011111111111111118,
+     "low": -0.08055555555555556,
+     "high": 0.1166666666666667,
+     "verdict": "matches"
+    }
+   },
+   "stage_null": {
+    "peaks|kernel": 0.24444444444444446,
+    "bins|pls": 0.21666666666666662,
+    "bins 0.02|pls": 0.23055555555555554,
+    "bins 0.04|pls": 0.22777777777777772,
+    "bins 0.08|pls": 0.22777777777777772,
+    "bins 0.16|pls": 0.23055555555555554,
+    "bins 0.32|pls": 0.21944444444444441
+   }
+  },
+  "MTBLS132": {
+   "stage": {
+    "accuracy": {
+     "peaks|kernel": 0.8777777777777778,
+     "peaks|pls": 0.9611111111111111,
+     "bins|kernel": 0.8722222222222222,
+     "bins|pls": 0.7972222222222223,
+     "map as measured|pls": 0.8055555555555555,
+     "bins 0.02|pls": 0.5666666666666667,
+     "bins 0.04|pls": 0.6583333333333333,
+     "bins 0.08|pls": 0.8083333333333333,
+     "bins 0.16|pls": 0.8166666666666667,
+     "bins 0.32|pls": 0.8444444444444444
+    },
+    "chosen": {
+     "peaks|kernel": "peaks 0.08x1|cosine",
+     "peaks|pls": "peaks 0.08x1|plain",
+     "bins|kernel": "bins 0.32|cosine",
+     "bins|pls": "bins 0.08|plain",
+     "map as measured|pls": "map as measured|plain",
+     "bins 0.02|pls": "bins 0.02|cosine",
+     "bins 0.04|pls": "bins 0.04|cosine",
+     "bins 0.08|pls": "bins 0.08|cosine",
+     "bins 0.16|pls": "bins 0.16|cosine",
+     "bins 0.32|pls": "bins 0.32|cosine"
+    },
+    "setting_at_an_edge": {
+     "kernel": 0.016666666666666666,
+     "pls": 0.0
+    },
+    "peaks_kernel_minus_bins_pls": {
+     "mean": 0.08055555555555556,
+     "low": -0.06388888888888887,
+     "high": 0.2694444444444444,
+     "verdict": "matches"
+    },
+    "peaks_kernel_minus_map_pls": {
+     "mean": 0.07222222222222223,
+     "low": -0.12777777777777777,
+     "high": 0.3222222222222222,
+     "verdict": "matches"
+    }
+   },
+   "seconds_kernel": {
+    "peaks": 10.772,
+    "bins 0.02": 0.61,
+    "bins 0.04": 0.492,
+    "bins 0.08": 0.432,
+    "bins 0.16": 0.423,
+    "bins 0.32": 0.324
+   },
+   "truss_control": {
+    "accuracy": {
+     "peaks|kernel": 0.1111111111111111,
+     "peaks|pls": 0.041666666666666664,
+     "bins|kernel": 0.09166666666666667,
+     "bins|pls": 0.10833333333333332,
+     "bins 0.02|pls": 0.14444444444444446,
+     "bins 0.04|pls": 0.09166666666666666,
+     "bins 0.08|pls": 0.19166666666666665,
+     "bins 0.16|pls": 0.1361111111111111,
+     "bins 0.32|pls": 0.125
+    },
+    "chosen": {
+     "peaks|kernel": "peaks 0.08x3|cosine",
+     "peaks|pls": "peaks 0.08x3|cosine",
+     "bins|kernel": "bins 0.32|plain",
+     "bins|pls": "bins 0.32|plain",
+     "bins 0.02|pls": "bins 0.02|cosine",
+     "bins 0.04|pls": "bins 0.04|cosine",
+     "bins 0.08|pls": "bins 0.08|cosine",
+     "bins 0.16|pls": "bins 0.16|cosine",
+     "bins 0.32|pls": "bins 0.32|cosine"
+    },
+    "setting_at_an_edge": {
+     "kernel": 0.225,
+     "pls": 0.0
+    },
+    "peaks_kernel_minus_bins_pls": {
+     "mean": 0.0027777777777777874,
+     "low": -0.15277777777777776,
+     "high": 0.19444444444444445,
+     "verdict": "matches"
+    }
+   },
+   "stage_null": {
+    "peaks|kernel": 0.21666666666666665,
+    "bins|pls": 0.17777777777777776,
+    "bins 0.02|pls": 0.20555555555555555,
+    "bins 0.04|pls": 0.21111111111111108,
+    "bins 0.08|pls": 0.2,
+    "bins 0.16|pls": 0.20833333333333334,
+    "bins 0.32|pls": 0.2444444444444444
+   }
+  }
+ },
+ "cross": {
+  "500 to 700 MHz": {
+   "accuracy": {
+    "peaks|kernel": 0.4305555555555555,
+    "peaks|pls": 0.37500000000000006,
+    "bins|kernel": 0.4583333333333333,
+    "bins|pls": 0.4194444444444444,
+    "bins 0.02|pls": 0.2555555555555556,
+    "bins 0.04|pls": 0.3666666666666667,
+    "bins 0.08|pls": 0.5805555555555555,
+    "bins 0.16|pls": 0.5555555555555556,
+    "bins 0.32|pls": 0.4472222222222222
+   },
+   "chosen": {
+    "peaks|kernel": "peaks 0.01x3|plain",
+    "peaks|pls": "peaks 0.01x3|plain",
+    "bins|kernel": "bins 0.32|cosine",
+    "bins|pls": "bins 0.04|cosine",
+    "bins 0.02|pls": "bins 0.02|cosine",
+    "bins 0.04|pls": "bins 0.04|cosine",
+    "bins 0.08|pls": "bins 0.08|cosine",
+    "bins 0.16|pls": "bins 0.16|cosine",
+    "bins 0.32|pls": "bins 0.32|cosine"
+   },
+   "setting_at_an_edge": {
+    "kernel": 0.15,
+    "pls": 0.0
+   },
+   "peaks_kernel_minus_bins_pls": {
+    "mean": 0.0111111111111111,
+    "low": -0.15,
+    "high": 0.21944444444444447,
+    "verdict": "matches"
+   }
+  },
+  "700 to 500 MHz": {
+   "accuracy": {
+    "peaks|kernel": 0.35277777777777775,
+    "peaks|pls": 0.2722222222222222,
+    "bins|kernel": 0.4555555555555556,
+    "bins|pls": 0.5111111111111111,
+    "bins 0.02|pls": 0.5777777777777777,
+    "bins 0.04|pls": 0.575,
+    "bins 0.08|pls": 0.5833333333333333,
+    "bins 0.16|pls": 0.43333333333333335,
+    "bins 0.32|pls": 0.45833333333333337
+   },
+   "chosen": {
+    "peaks|kernel": "peaks 0.08x1|cosine",
+    "peaks|pls": "peaks 0.08x1|plain",
+    "bins|kernel": "bins 0.32|cosine",
+    "bins|pls": "bins 0.08|plain",
+    "bins 0.02|pls": "bins 0.02|cosine",
+    "bins 0.04|pls": "bins 0.04|cosine",
+    "bins 0.08|pls": "bins 0.08|cosine",
+    "bins 0.16|pls": "bins 0.16|cosine",
+    "bins 0.32|pls": "bins 0.32|cosine"
+   },
+   "setting_at_an_edge": {
+    "kernel": 0.016666666666666666,
+    "pls": 0.0
+   },
+   "peaks_kernel_minus_bins_pls": {
+    "mean": -0.15833333333333333,
+    "low": -0.4777777777777778,
+    "high": 0.15555555555555559,
+    "verdict": "loses"
+   }
+  }
+ },
+ "peaks_per_map": {
+  "MTBLS131": [
+   193,
+   76,
+   241
+  ],
+  "MTBLS132": [
+   171,
+   149,
+   190
+  ]
+ },
+ "seconds": 303.0
+}

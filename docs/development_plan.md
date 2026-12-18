@@ -10839,9 +10839,22 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   description does. *The gate:* the correlation is reported and predicted both outcomes;
   the classifier matches PLS-DA on measured maps and beats it on simulated lists whose
   peaks move; the co-map is listed and not yet compared with the markers of the paper.
-  *Open:* a measured set of peak lists with a class for every sample (a LC-MS study of
-  MetaboLights is the next place to look); the markers of the honey paper against the
+  *Open:* the markers of the honey paper against the
   co-map; a third axis; the difference of two co-maps.
+  **A measured set of peak lists, 18 December 2026**
+  (`benchmarks/prepare_tomato.py`, `benchmarks/run_tomato_cosy.py`,
+  `benchmarks/results/tomato_cosy/`). The MetaboLights studies MTBLS131 (500 MHz) and MTBLS132
+  (700 MHz) hold the same 36 tomato extracts (4 stages x 3 trusses x 3 replicates) as ultrafast
+  COSY maps; the class is the stage and whole trusses are held out. The reading rule and five
+  expectations were written before the first run. The peak-list kernel finds 0.769 and 0.878,
+  PLS-DA on bins 0.725 and 0.797 (+0.044 [-0.161, +0.253] and +0.081 [-0.064, +0.269]):
+  matches, with intervals too wide to show a gain. A shuffled-stage null gives 0.24 and 0.22.
+  Expectations 1 (every description at 0.85 or more) and 4 (fitted at one field, used at the
+  other: 0.43 and 0.35 for the peak lists, 0.42 and 0.51 for PLS-DA) were not met; expectation 3
+  was badly posed (a truss with whole groups held out is named below chance, 0.04 to 0.19, because
+  the other trusses of the same stage are in the training part); the cost of the peak-list kernel
+  does not depend on the bin size but is ten times that of the bins at 36 samples. The markers of
+  the papers were not compared with a co-map (paywalled papers).
 * **SP5. Resolution mismatch and calibration transfer.** Two Gaussians of widths σ_1 and σ_2
   overlap in closed form with the combined width σ_1² + σ_2², so a spectrum from one instrument and
   a spectrum from another compare with each carrying its own width, and a model fitted on one

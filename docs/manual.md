@@ -18934,16 +18934,63 @@ lists equals the kernel Fisher discriminant on it, and the two models are equal 
 kernel correlation between the two descriptions is 0.91 without jitter and 0.37 to 0.53 with
 it, so here the test says that the descriptions differ, and they do.
 
+**A measured set of peak lists: tomato extracts.** The MetaboLights studies MTBLS131 and
+MTBLS132 hold the same 36 extracts of tomato fruit wall as two-dimensional proton
+correlation spectra (ultrafast COSY): at 500 MHz and at 700 MHz. The design is 4 stages of
+development (8, 21, 34 and 55 days) x 3 trusses (the flower clusters 5, 6 and 7) x 3
+replicates. A map is cut to 0.8 to 4.5 ppm on both axes and divided by its sum. A peak is
+a point that is the largest in a window of 5 x 5 points and exceeds 20 times the noise;
+a map gives 171 to 193 peaks on average. The class is the stage. A whole truss is held out
+(three folds), so the model names the stage of a truss that it has not seen, and the
+three replicates of a sample never separate. The reading rule and the five expectations
+were written into `benchmarks/run_tomato_cosy.py` before the first run that names a class.
+The data are not in the repository (`benchmarks/prepare_tomato.py` reads the archives that
+the user downloads from MetaboLights; they carry the EMBL-EBI Terms of Use).
+
+| Study | peak lists, kernel Fisher discriminant | peak lists, PLS-DA | bins, kernel Fisher discriminant | bins, PLS-DA | map as measured, PLS-DA | peak-list kernel minus PLS-DA on bins (95 % interval) |
+|---|---|---|---|---|---|---|
+| MTBLS131 (500 MHz) | 0.769 | 0.753 | 0.778 | 0.725 | 0.783 | +0.044 [-0.161, +0.253] |
+| MTBLS132 (700 MHz) | 0.878 | 0.961 | 0.872 | 0.797 | 0.806 | +0.081 [-0.064, +0.269] |
+
+The numbers are balanced accuracies over 10 repeats that differ in the inner folds. The
+interval is a bootstrap over the 12 groups of one stage and one truss; it is wide, because
+a group is the unit. By the rule that was written down, the verdict is "matches" for both
+studies. The peak-list kernel is not worse than PLS-DA on bins, and no gain can be seen
+either. A null run, in which the stages are shuffled inside every truss, gives 0.24 and
+0.22 (chance is 0.25), so the folds do not favour the models.
+
+What the test cannot say. The interval of +-0.2 hides any difference that is not very
+large. The stage was not an easy class: the best values are 0.78 and 0.88 and not above
+0.85 for all descriptions, as the first expectation said. The size of the bins matters: PLS-DA on bins of 0.02 ppm gives 0.72 and 0.57, and on bins
+of 0.32 ppm 0.79 and 0.84, so the choice of the bin size moves the result by up to 0.28.
+The peak lists have no such choice, but they have a width. The time to compute the kernels does not depend on the bin size for the peak
+lists, as the plan says (11.5 s and 10.8 s for six widths), but it is ten times the time
+of the bins here (1.0 to 1.4 s and 0.3 to 0.6 s for one bin size), because the lists have
+about 190 peaks and only 36 samples are compared. The cost argument is for large grids,
+not for this one.
+
+Two more results. The truss, with whole groups held out, is named *below* chance
+(0.04 to 0.19): the training part holds the other trusses of the same stage, so a model that
+finds the stage names the wrong truss. This is a property of the folds, not of the models,
+and the second expectation of the test (a truss control near chance) was badly posed. A
+model fitted at one field and used at the other, on a truss that the fit has not seen,
+names the stage of only 43 % (500 to 700 MHz, peak-list kernel; PLS-DA on bins 42 %) and
+35 % (700 to 500 MHz; PLS-DA on bins 51 %, so the peak-list kernel loses there by 0.16, interval
+-0.48 to +0.16). The two experiments use different pulse sequences, so their
+intensities differ, and the transfer fails with every description. The fourth expectation
+(at least 0.70) is not met.
+
 **The gate of the plan item.** It has three parts. The kernel correlation is reported, and
 it predicted both outcomes. The classifier on the kernel matches PLS-DA on the measured
-maps, and beats PLS-DA on bins for simulated peak lists whose peaks move; on measured peak
-lists it is not tested. The third part, that the co-map names the places that the paper of
-the study names as its markers, is not checked: the result table lists the places of the
-co-map of every honey class, and the paper has not been read against them.
+maps, beats PLS-DA on bins for simulated peak lists whose peaks move, and matches it
+within a wide interval on a measured set of peak lists (the tomato stages). The third part, that the
+co-map names the places that the paper of the study names as its markers, is not checked:
+the papers of the honey and of the tomato studies have not been read against the co-maps.
 
-**What is not done.** No measured peak list (HSQC, LC-MS) was fitted, because no set with a
-class for every sample was verified. A third axis, as in a GC×GC-MS run, is not in the
-module. The difference of two co-maps, which says what separates two classes and not one
+**What is not done.** The markers of the papers were not compared with a co-map. The tomato
+set is a weak test: 36 spectra, 12 groups, one class that is not easy. A third axis, as in a
+GC×GC-MS run, is not in the module (the wine study MTBLS212 would hold one, with about 100 GB of
+raw files). The difference of two co-maps, which says what separates two classes and not one
 class from the rest, was not computed. The inner filter effect of an undiluted oil, which
 bends the relation between a concentration and the intensity, was not corrected.
 

@@ -117,8 +117,9 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "zero, while with whole pairs held out instead of whole scaffolds it gives "
                       "0.720 and the interval is clear, so the size is read inside a series"),
     "SP4": ("partly", "built 12 November 2026 and measured on fluorescence maps and on "
-                      "simulated peak lists; a measured set of peak lists and the markers "
-                      "of the paper against the co-map are left"),
+                      "simulated peak lists; measured on tomato 2D NMR maps 18 December 2026 "
+                      "(matches PLS-DA, no gain visible); the markers of the papers against "
+                      "the co-map are left"),
     "SP5": ("partly", "built and measured 12 November 2026 on the two sets, whose "
                       "instruments do not differ in resolution; the claim about resolution "
                       "holds on a simulated target, and a real pair is left"),

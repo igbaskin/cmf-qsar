@@ -3831,8 +3831,20 @@ measured absorbance. The reference is PLS on the map in one row (PLS-DA for a cl
   jitter of 1 the kernel of the peak lists finds 86.7 % and PLS-DA on bins, with the best
   bin size chosen inside the fit, 80.4 % (+6.3 points, interval +3.9 to +8.4). The model
   does not matter; the description does.
-- *Open:* a measured set of peak lists (HSQC or LC-MS) with a class for every sample, and
-  the comparison of the co-map with the markers that the honey paper names.
+- *A measured set of peak lists: tomato extracts (MTBLS131 and MTBLS132).* The same 36
+  extracts at 500 and 700 MHz as two-dimensional proton correlation spectra; the class is
+  the stage of development, whole trusses are held out. The peak-list kernel finds 0.77
+  and 0.88, PLS-DA on bins 0.73 and 0.80: +0.04 and +0.08 with intervals of about +-0.2, so
+  it matches and cannot be called better. Fitted at one field and used at the other, no
+  description names the stage well (0.27 to 0.51). The kernel does not depend on the bin
+  size but takes ten times the time of the bins at this size. The markers of the paper
+  were not checked.
+- *Open:* the comparison of the co-map with the markers that the papers name.
+
+```bash
+python benchmarks/prepare_tomato.py         # once: takes the files out of the archives
+python benchmarks/run_tomato_cosy.py        # 5 minutes
+```
 
 ```bash
 python benchmarks/prepare_fluorescence.py   # once: downloads 77 MB

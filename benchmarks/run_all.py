@@ -1842,6 +1842,20 @@ def registry() -> List[Benchmark]:
                   minutes="33",
                   report=lambda: _mod("run_fluorescence").report(),
                   tables=["fluorescence/table.md"]),
+        Benchmark("tomato_cosy",
+                  "spectra with two axes, a measured set of peak lists: 36 tomato "
+                  "extracts as 2D proton correlation maps at 500 and 700 MHz (MetaboLights "
+                  "MTBLS131 and MTBLS132), the stage of development with whole trusses "
+                  "held out, the kernel of the peak lists against PLS-DA on bins, a null "
+                  "run, and a model fitted at one field and used at the other (the files "
+                  "are not in the repository: the archives are downloaded by hand from "
+                  "MetaboLights into benchmarks/cache/MTBLS131 and MTBLS132, "
+                  "prepare_tomato.py reads them)",
+                  "run_tomato_cosy.py", "tomato_cosy", compute=[[]],
+                  prepare=["prepare_tomato.py"],
+                  minutes="5",
+                  report=lambda: _mod("run_tomato_cosy").report(),
+                  tables=["tomato_cosy/table.md"]),
         Benchmark("mutants",
                   "a point mutant of a protein as a difference field in the frame of the "
                   "mutated residue: the change of folding free energy of single substitutions "
