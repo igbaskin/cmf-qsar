@@ -10908,8 +10908,18 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   spread; matched widths return the error to that of the instrument itself (0.31 for corn,
   0.24 for the tablets), and the difference is found from the two mean spectra without a
   standard in every split.
-  *Open:* the gate on a pair of real instruments that differ in resolution; the cost of the
-  centring against the number of test samples; the glass standards of the corn file.
+  *Open:* the cost of the centring against the number of test samples; the glass standards of the
+  corn file.
+  **A real pair that differs in resolution, 18 December 2026**
+  (`benchmarks/run_butter_transfer.py`, `benchmarks/results/butter_transfer/`). The Padua butter
+  set (99 butters, a benchtop and three handheld near-infrared instruments, CC BY 4.0) differs
+  in resolution: the fitted widths are 4 to 16 nm. The reading rule and six expectations were
+  written before the first run. Part (a): the route without a standard is below or within PLS
+  with PDS on 8 standards in 51 of 60 cells (40 needed): supported, and PDS with 16 standards is
+  better. Part (b): matching the fitted widths hurts (mean error ratio 3.6, 6 % of the cells
+  below), against the claim. The models read only moisture and C18:1 within one instrument
+  (0.7 of the spread); fat and the fatty acids are not read. The first run had a fault (the width
+  was fitted after the centring and was zero), repaired before the numbers above.
   **A reference that corrects every spectrum by itself, added 15 November 2026,** while the eighteenth
   tutorial was written.
   The first step of a chemometric model is often a correction of every spectrum by itself: the

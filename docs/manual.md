@@ -18752,8 +18752,75 @@ The eighteenth tutorial, `docs/tutorials/18_another_instrument.ipynb`, takes the
 between two corn instruments apart, reads one split live with each treatment, reads the
 twenty splits of the stage, and simulates a difference in resolution.
 
-**What is not done.** No pair of real instruments that differ in resolution was tested; the
-plan names Raman spectra at two gratings or powder patterns from two diffractometers. The
+**A real pair that differs in resolution: butter on four instruments.** The corn and tablet
+sets were measured at one resolution, so the claim about resolution was tested only on a
+simulated coarser instrument. The Padua butter set (Serva, Segato, Berzaghi and Cozzi, CC
+BY 4.0, `benchmarks/run_butter_transfer.py`) holds 99 butters measured on a benchtop
+instrument (FOSS DS2500) and on three handheld instruments (Aurora, JDSU and ISC), from 1102
+to 1600 nm on one grid of 2 nm, with moisture, fat and fatty acids from wet chemistry. The
+file is not in the repository (`benchmarks/cache/butter_nir/`). The reading rule and six
+expectations were written into the benchmark before the first run. A split fits on 66 butters
+and tests on 33; there are 20 splits and 12 crossings (one instrument to another). The five
+properties were fixed before the run: moisture, fat, C16:0, C18:1 and the sum of the saturated
+fatty acids.
+
+*What differs.* The fitted difference in width, from the mean spectra without any standard,
+is 4 to 12 nm between the benchtop instrument and a handheld one (the benchtop is coarser than
+Aurora by 4 nm, and finer than ISC by 8 nm and than JDSU by 12 nm) and 8 to 16 nm between two
+handheld ones.
+The shift of the axis is 0.2 to 2.7 nm. After the mean difference, and an offset, a gain and a
+slope for every sample are taken out, the difference between two instruments falls from
+0.09-0.17 to 0.002-0.004 (in absorbance units, rms). So this is the first real pair in which the
+instruments do not have the same resolution, as the plan expected.
+
+*The models do not predict well, even within one instrument.* The error of kernel ridge on the
+slopes, as a share of the spread (standard deviation) of the property, is 0.71 for moisture
+and 0.66 for C18:1 on the benchtop instrument. For fat it is 1.76 and for the sum of the
+saturated acids 1.13, which is worse than predicting the mean. PLS gives the same. The ISC
+handheld instrument is worse still (2.2 to 6.2). With 99 butters in a narrow range, only
+moisture and C18:1 are read at all. The expectation that moisture and fat are read with 0.6
+or less was not met.
+
+*Crossing* (error as a share of the spread, mean over the 12 crossings):
+
+| property | PLS as measured | kernel on the slopes, shift fitted, each instrument centred | the same with the widths fitted | PLS with PDS, 8 standards | PLS with PDS, 16 standards |
+|---|---|---|---|---|---|
+| moisture | 4.12 | 1.19 | 2.61 | 1.62 | 1.18 |
+| fat | 3.65 | 1.31 | 1.51 | 1.33 | 1.06 |
+| C16:0 | 10.19 | 1.98 | 5.76 | 1.93 | 1.41 |
+| C18:1 | 7.48 | 1.60 | 7.55 | 1.73 | 1.30 |
+| sum of saturated acids | 6.84 | 1.42 | 5.67 | 1.55 | 1.19 |
+
+*Part (a) of the claim: centring against standards.* Against PLS with PDS on 8 transfer
+standards, the kernel route without a standard is below it in 23 of the 60 cells (a crossing and
+a property), within its interval in 28 and above it in 9. The rule asked for 40 below or within;
+51 are. Against PLS as measured it is below in 56 cells and within in 4. So part (a) is
+supported. Every crossing error is above 1 for fat and for
+C16:0, so this support says that the route is as good as the reference, not that either is
+useful. PDS with 16 standards is better than the route without standards in every property
+(1.06 to 1.41).
+
+*Part (b): matching the widths.* The fitted widths were 8 nm or more in 50 of the 60 cells. There the
+error with the widths matched is 3.6 times the error without (the mean ratio; the median over
+all 60 cells is 1.7), and only 6 % of the cells are below. By the rule, the step *hurts*. It
+did not help on a real pair, although it works on a simulated one. A reason is not
+established. The fitted width describes the whole difference of the two mean spectra, which
+holds more than resolution, and a broadening of 8 to 16 nm on a range of 500 nm removes the
+fine structure on which the slopes depend. The first full run had a mistake in the step: the
+width was fitted after the centring, when the two mean spectra are equal, so it was zero and
+the step did nothing. The width is now fitted before the centring; every other number of the
+first run was the same.
+
+Of the six expectations, the third (the crossing as measured is at least twice the error
+within the source) and the fourth (centring at least halves it) hold. The first holds for the
+benchtop against the handhelds (4 to 12 nm) and fails between two handhelds (8 to 16 nm, not
+under 4). The second, fifth and sixth failed: the models do not read fat; the standards-free
+route is supported and not about half; the widths step hurts and does not gain under 5 %.
+
+**What is not done.** The step of matched widths hurts on the real pair, and no reason is
+tested; only the mean spectra were used to find the width, and no smaller
+broadening or a width found by cross-validation was tried. Only moisture and C18:1 are read
+within one instrument, so the crossing of the other properties has little to say. The
 glass standards that the corn file holds for every instrument are not used. The published
 division of the tablets into three parts is not used; the splits are random. The centring
 was tried with one number of test samples per set, so its cost is measured at 20 and at 500

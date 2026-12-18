@@ -122,7 +122,9 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "the co-map are left"),
     "SP5": ("partly", "built and measured 12 November 2026 on the two sets, whose "
                       "instruments do not differ in resolution; the claim about resolution "
-                      "holds on a simulated target, and a real pair is left"),
+                      "holds on a simulated target; on a real pair (butter, 18 December "
+                      "2026) the standards-free route matches PDS and the width matching "
+                      "hurts"),
     "SP6": ("partly", "half (a), synthesised mixtures, built and measured 11 November 2026; "
                       "half (b), measured mixtures, waits for a data set"),
     "NT12": ("done", "all three sets measured: the MOF uptake set is item NT10, the "

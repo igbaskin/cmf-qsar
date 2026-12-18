@@ -3771,7 +3771,13 @@ property; 20 random splits.
   times the spread. `spectrum.matched_widths` broadens the sharper instrument so that both
   end at one width, and the error returns to that of the instrument itself.
   `spectrum.fit_width` finds the difference from the two mean spectra without a standard,
-  correctly in every split. A real pair of instruments that differ in resolution is open.
+  correctly in every split.
+- *A real pair that differs in resolution: butter, four instruments.* The Padua set has 99
+  butters on a benchtop and three handheld near-infrared instruments (CC BY 4.0;
+  [run_butter_transfer.py](benchmarks/run_butter_transfer.py)). The fitted widths differ by 4
+  to 16 nm. Without a standard, the kernel route is below or within PLS with PDS on 8 standards in
+  51 of 60 cells (the rule asked for 40). Matching the widths **hurts**: the error is 3.6 times
+  that without it. Only moisture and C18:1 are read within one instrument, so the test is weak.
 
 **A reference that corrects every spectrum by itself (added 15 November 2026).** The first
 step of a chemometric model is often a correction of every spectrum by itself: the standard

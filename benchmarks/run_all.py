@@ -1828,6 +1828,18 @@ def registry() -> List[Benchmark]:
                   minutes="36",
                   report=lambda: _mod("run_calibration_transfer").report(),
                   tables=["calibration_transfer/table.md"]),
+        Benchmark("butter_transfer",
+                  "calibration transfer on a real pair that differs in resolution: 99 "
+                  "butters on a benchtop and three handheld near-infrared instruments, "
+                  "moisture, fat and fatty acids, the fitted difference in width, centring "
+                  "against transfer standards, and matched widths (the file is not in the "
+                  "repository: Butter database.xlsx, 985 kB, from "
+                  "researchdata.cab.unipd.it/1890, goes into benchmarks/cache/butter_nir/ as "
+                  "Butter_database.xlsx)",
+                  "run_butter_transfer.py", "butter_transfer", compute=[[]],
+                  minutes="22",
+                  report=lambda: _mod("run_butter_transfer").report(),
+                  tables=["butter_transfer/table.md"]),
         Benchmark("fluorescence",
                   "spectra with two axes: fluorescence maps of 110 honeys (four botanical "
                   "origins, and six false honeys against the real ones) and of 24 olive "
