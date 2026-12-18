@@ -44,12 +44,24 @@ How it is measured
   with the two xtb numbers added.
 * **Intervals** are bootstrapped over molecules, not atoms.
 
+The spectrum
+------------
+`--spectrum` turns the predicted lines of a measured molecule into a spectrum: one Voigt profile
+of the same area per carbon atom.  It fits five models of the stored run again with their stored
+settings (about one minute), checks that the lines are those of the stored run, and compares each
+spectrum with the curve built from the measured line positions with the same line shape.  The
+release holds line positions and no recorded curves, so this measures the positions of the lines;
+it does not test the line shape, the vibrational structure or the intensities.  It writes
+`spectrum.json` (with the predicted lines of every measured molecule), `spectra.png` and a second
+part of `table.md`.
+
 Usage
 -----
     python benchmarks/run_xps.py --fetch                 # download the two archives
     python benchmarks/run_xps.py --max-molecules 200     # a quick look
     python benchmarks/run_xps.py --max-molecules 1000    # the stored result (about 45 minutes)
     python benchmarks/run_xps.py                         # all 2,116 molecules (needs about 3 GB)
+    python benchmarks/run_xps.py --spectrum              # spectra from the lines of the stored result
     python benchmarks/run_xps.py --report                # write the table from the stored result
 """
 from __future__ import annotations
@@ -544,7 +556,8 @@ def report(results=RESULTS):
           f"{ga[0]:+.3f} [{ga[1]:+.3f}, {ga[2]:+.3f}] on all measured atoms.", "",
           "Published network on the same split (arXiv 2604.27070, all 2,116 computed molecules): "
           "0.27 eV on the validation and 0.33 eV on the evaluation molecules.", ""]
-    return "\n".join(L)
+    more = spectrum_report(results)
+    return "\n".join(L) + ("\n" + more if more else "")
 
 
 def write_table(results=RESULTS):
@@ -552,6 +565,408 @@ def write_table(results=RESULTS):
     with io.open(os.path.join(results, "table.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     return text
+
+
+# --------------------------------------------------------------------------- #
+# The spectrum built from the lines
+# --------------------------------------------------------------------------- #
+
+#: Gaussian part of a line (instrument and vibrations): full widths at half maximum, in eV
+FWHMS = (0.3, 0.6, 1.0)
+#: the width of the main table and of the figure
+FWHM_MAIN = 0.6
+#: Lorentzian part of a line (the lifetime of the C 1s hole): full width at half maximum, in eV
+LIFETIME = 0.10
+#: the largest shift of the energy scale that the comparison may apply, and its step, in eV
+MAX_SHIFT, SHIFT_STEP = 2.0, 0.01
+#: a maximum is counted as a peak when its prominence is at least this part of the highest point
+PEAK_PROMINENCE = 0.05
+#: a molecule has "several lines" when its measured values span more than this, in eV
+SEVERAL_LINES = 0.05
+#: the models whose lines are turned into spectra; the last two are the models that the stored
+#: run chose on the validation molecules
+SPECTRUM_FIELD = "local field, rho 1, with xtb charge and potential, Gaussian"
+SPECTRUM_REFERENCE = "counts to 1.8 A, with xtb charge and potential, Gaussian"
+SPECTRUM_MODELS = ("mean of the training set",
+                   "linear regression on xtb charge and potential",
+                   "local field, rho 1, Gaussian kernel",
+                   SPECTRUM_REFERENCE, SPECTRUM_FIELD)
+_SIGMA = 1.0 / (2.0 * np.sqrt(2.0 * np.log(2.0)))
+
+
+def curve(lines, grid, fwhm):
+    """The spectrum of a set of lines on an energy grid: one Voigt profile of unit area a line."""
+    from scipy.special import voigt_profile
+    d = np.asarray(grid, float)[:, None] - np.asarray(lines, float)[None, :]
+    return voigt_profile(d, fwhm * _SIGMA, 0.5 * LIFETIME).sum(axis=1)
+
+
+def overlap(a, b, fwhm, shifts=(0.0,)):
+    """The integral of the product of two spectra, with the lines `a` moved by each shift.
+
+    No grid is needed.  The product of two Voigt profiles integrates to a Voigt profile of the
+    distance between their centres, with the two Gaussian variances and the two Lorentzian
+    widths added.
+    """
+    from scipy.special import voigt_profile
+    d = np.asarray(a, float)[:, None] - np.asarray(b, float)[None, :]
+    s = np.asarray(shifts, float)
+    return voigt_profile(d[None, :, :] + s[:, None, None], fwhm * _SIGMA * np.sqrt(2.0),
+                         LIFETIME).sum(axis=(1, 2))
+
+
+def similarity(a, b, fwhm, shifts=(0.0,)):
+    """Overlap of two spectra divided by the square root of their self-overlaps: 1 = identical.
+
+    It is the cosine between the two curves, so the total intensity does not matter.
+    """
+    return overlap(a, b, fwhm, shifts) / np.sqrt(overlap(a, a, fwhm)[0] * overlap(b, b, fwhm)[0])
+
+
+def n_peaks(lines, fwhm):
+    """The number of maxima in the spectrum of the lines."""
+    from scipy.signal import find_peaks
+    grid = np.arange(min(lines) - 3.0, max(lines) + 3.0, 0.01)
+    c = curve(lines, grid, fwhm)
+    return int(len(find_peaks(c, prominence=PEAK_PROMINENCE * c.max())[0]))
+
+
+def _refit(row, X, Xx, y, seed):
+    """Predictions of one stored Gaussian-kernel row for the measured atoms, with its settings."""
+    A, B = standardise(X, Xx)
+    w = row["width"] * median_distance(A, seed)
+    (a, b), = _ridge_path(gaussian_kernel(A, A, w), y, [row["lam"]])
+    return gaussian_kernel(B, A, w) @ a + b
+
+
+def measured_lines(seed=0, results=RESULTS):
+    """Predicted C 1s lines of the measured molecules from the models of `SPECTRUM_MODELS`.
+
+    Every model is fitted on the computed atoms of the stored run with the ridge and the kernel
+    width of its stored row; no setting is chosen again.  Returns the measured molecules, their
+    atom index, and one array of predictions per model.
+    """
+    path = os.path.join(results, "c1s.json")
+    if not os.path.exists(path):
+        raise SystemExit("No stored result. Run benchmarks/run_xps.py --max-molecules 1000 first.")
+    with io.open(path, encoding="utf-8") as fh:
+        stored = json.load(fh)
+    if (stored["chosen"]["field"], stored["chosen"]["reference"]) != (SPECTRUM_FIELD,
+                                                                     SPECTRUM_REFERENCE):
+        raise SystemExit(f"the stored run chose {stored['chosen']}; SPECTRUM_FIELD and "
+                         "SPECTRUM_REFERENCE in run_xps.py name other models")
+    by_name = {r["name"]: r for r in stored["rows"]}
+    RDLogger.DisableLog("rdApp.*")
+    mols, names, values, _ = read_set("calc_cebe", stored["max_molecules"])
+    xmols, xnames, xvalues, _ = read_set("exp_cebe", 0)
+    targets = AtomTargets.from_arrays(values, name="C 1s")
+    xt = AtomTargets.from_arrays(xvalues, name="C 1s")
+    y = targets.y
+    Q = potential_rows(mols, targets, xtb_charges(mols, names, "calc"))
+    Qx = potential_rows(xmols, xt, xtb_charges(xmols, xnames, "exp"))
+    fieldset = FieldSet.create()
+    fields = [build_fields(m, fieldset, name=n) for m, n in zip(mols, names)]
+    xfields = [build_fields(m, fieldset, name=n) for m, n in zip(xmols, xnames)]
+    types = types_of(fields, min_atoms=10)
+    S = count_features(fields, targets, types, SHORT_SHELLS[0])
+    Sx = count_features(xfields, xt, types, SHORT_SHELLS[0])
+    X = local_features([environment(fields[int(targets.molecule[r])], int(targets.atom[r]), 1.0)
+                        for r in range(len(targets))])
+    Xx = local_features([environment(xfields[int(xt.molecule[r])], int(xt.atom[r]), 1.0)
+                         for r in range(len(xt))])
+    coef = np.linalg.lstsq(np.column_stack([np.ones(len(y)), Q]), y, rcond=None)[0]
+    lines = {
+        "mean of the training set": np.full(len(xt), y.mean()),
+        "linear regression on xtb charge and potential":
+            np.column_stack([np.ones(len(xt)), Qx]) @ coef,
+        "local field, rho 1, Gaussian kernel":
+            _refit(by_name["local field, rho 1, Gaussian kernel"], X, Xx, y, seed),
+        SPECTRUM_REFERENCE: _refit(by_name[SPECTRUM_REFERENCE], np.hstack([S, Q]),
+                                   np.hstack([Sx, Qx]), y, seed),
+        SPECTRUM_FIELD: _refit(by_name[SPECTRUM_FIELD], np.hstack([X, Q]), np.hstack([Xx, Qx]),
+                               y, seed),
+    }
+    # the control: the lines must be those of the stored run
+    for name in SPECTRUM_MODELS:
+        was = by_name[name]["external"]["mae"]
+        now = float(np.mean(np.abs(lines[name] - xt.y)))
+        _say(f"  {name:62s} measured MAE {now:.4f} (stored run {was:.4f})")
+        if abs(now - was) > 0.002:
+            raise SystemExit(f"{name}: the lines are not those of the stored run")
+    part = {}
+    for p, label in (("val", "validation"), ("eval", "evaluation")):
+        with io.open(os.path.join(DATA, "exp_cebe", f"mol_list_{p}.txt")) as fh:
+            part.update({line.strip(): label for line in fh if line.strip()})
+    return xmols, xnames, xt, lines, part, stored
+
+
+def _mean_difference(a, b, runs=2000, seed=0):
+    """Mean of `a - b` over molecules, with a 95 % bootstrap interval."""
+    d = np.asarray(a, float) - np.asarray(b, float)
+    rng = np.random.default_rng(seed)
+    means = d[rng.integers(0, len(d), (runs, len(d)))].mean(axis=1)
+    return [float(d.mean()), float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))]
+
+
+def run_spectrum(seed=0, results=RESULTS):
+    """Build the C 1s spectrum of every measured molecule from the predicted lines and score it.
+
+    The reference curve of a molecule is built from its measured line positions with the same
+    line shape, because the release holds line positions and no recorded curves.
+    """
+    t_all = time.time()
+    xmols, xnames, xt, lines, part, stored = measured_lines(seed, results)
+    rows_of = [xt.of_molecule(k) for k in range(len(xmols))]
+    keep = [k for k in range(len(xmols)) if len(rows_of[k])]
+    meas = [xt.y[rows_of[k]] for k in keep]
+    several = np.array([m.max() - m.min() > SEVERAL_LINES for m in meas])
+    where = np.array([part.get(xnames[k], "neither") for k in keep])
+    shifts = np.arange(-MAX_SHIFT, MAX_SHIFT + 0.5 * SHIFT_STEP, SHIFT_STEP)
+    zero = int(np.argmin(np.abs(shifts)))
+    # the reference without structure: one line for all carbon atoms, at the best energy
+    single = {f: np.array([similarity([0.0], v, f, np.arange(v.min(), v.max() + 0.005, 0.01)).max()
+                           for v in meas]) for f in FWHMS}
+    per = {}
+    for name in SPECTRUM_MODELS:
+        pred = [lines[name][rows_of[k]] for k in keep]
+        m = {f: dict(as_is=[], shifted=[], shift=[], same_peaks=[], rank=[]) for f in FWHMS}
+        for f in FWHMS:
+            own = np.array([overlap(m_, m_, f)[0] for m_ in meas])
+            for j, (p, v) in enumerate(zip(pred, meas)):
+                s = similarity(p, v, f, shifts)
+                best = int(np.argmax(s))
+                m[f]["as_is"].append(float(s[zero]))
+                m[f]["shifted"].append(float(s[best]))
+                m[f]["shift"].append(float(shifts[best]))
+                m[f]["same_peaks"].append(bool(n_peaks(p, f) == n_peaks(v, f)))
+                # the measured molecule that the predicted spectrum is most similar to
+                to_all = np.array([overlap(p, other, f)[0] for other in meas]) / np.sqrt(own)
+                m[f]["rank"].append(int(1 + (np.delete(to_all, j) >= to_all[j]).sum()))
+        per[name] = dict(
+            by_atom=[float(np.abs(p - v).sum()) for p, v in zip(pred, meas)],
+            by_order=[float(np.abs(np.sort(p) - np.sort(v)).sum()) for p, v in zip(pred, meas)],
+            centred=[float(np.abs((p - v) - (p - v).mean()).sum()) for p, v in zip(pred, meas)],
+            offset=[float(abs((p - v).mean())) for p, v in zip(pred, meas)],
+            widths=m)
+    n_atoms = np.array([len(v) for v in meas], float)
+
+    def summary(name, pick):
+        d = per[name]
+        out = dict(n_molecules=int(pick.sum()), n_atoms=int(n_atoms[pick].sum()),
+                   n_several=int((pick & several).sum()),
+                   mae_by_atom=float(np.sum(np.asarray(d["by_atom"])[pick]) / n_atoms[pick].sum()),
+                   mae_by_order=float(np.sum(np.asarray(d["by_order"])[pick])
+                                      / n_atoms[pick].sum()),
+                   mae_centred_several=float(np.sum(np.asarray(d["centred"])[pick & several])
+                                             / n_atoms[pick & several].sum()),
+                   offset_several=float(np.mean(np.asarray(d["offset"])[pick & several])),
+                   widths={})
+        for f in FWHMS:
+            w = {k: np.asarray(v) for k, v in d["widths"][f].items()}
+            out["widths"][f"{f:g}"] = dict(
+                as_is=float(w["as_is"][pick].mean()),
+                shifted=float(w["shifted"][pick].mean()),
+                shifted_several=float(w["shifted"][pick & several].mean()),
+                single_line_several=float(single[f][pick & several].mean()),
+                abs_shift=float(np.abs(w["shift"][pick]).mean()),
+                same_peaks=float(w["same_peaks"][pick].mean()),
+                found=float((w["rank"][pick] == 1).mean()),
+                median_rank=float(np.median(w["rank"][pick])))
+        return out
+
+    scopes = {"evaluation": where == "evaluation", "all": np.ones(len(keep), bool)}
+    table = {s: {name: summary(name, pick) for name in SPECTRUM_MODELS}
+             for s, pick in scopes.items()}
+    gaps = {}
+    for s, pick in scopes.items():
+        gaps[s] = {}
+        for f in FWHMS:
+            a, b = per[SPECTRUM_FIELD]["widths"][f], per[SPECTRUM_REFERENCE]["widths"][f]
+            gaps[s][f"{f:g}"] = {
+                key: _mean_difference(np.asarray(a[key])[pick], np.asarray(b[key])[pick],
+                                      seed=seed) for key in ("as_is", "shifted")}
+    for s in scopes:
+        _say(f"{s} molecules, Gaussian width {FWHM_MAIN:g} eV")
+        for name in SPECTRUM_MODELS:
+            t = table[s][name]
+            w = t["widths"][f"{FWHM_MAIN:g}"]
+            _say(f"  {name:62s} by atom {t['mae_by_atom']:.3f} by order {t['mae_by_order']:.3f} | "
+                 f"similarity {w['as_is']:.3f}, shifted {w['shifted']:.3f} "
+                 f"(several lines {w['shifted_several']:.3f}) | same peaks "
+                 f"{100 * w['same_peaks']:.0f} % | found {100 * w['found']:.0f} %")
+        g = gaps[s][f"{FWHM_MAIN:g}"]["as_is"]
+        _say(f"  field minus reference, similarity: {g[0]:+.3f} [{g[1]:+.3f}, {g[2]:+.3f}]")
+    out = dict(
+        seed=seed, fwhms=list(FWHMS), fwhm_main=FWHM_MAIN, lifetime=LIFETIME, max_shift=MAX_SHIFT,
+        peak_prominence=PEAK_PROMINENCE, several_lines=SEVERAL_LINES,
+        n_computed_molecules=stored["n_computed_molecules"], models=list(SPECTRUM_MODELS),
+        field=SPECTRUM_FIELD, reference=SPECTRUM_REFERENCE, table=table, gaps=gaps,
+        molecules=[dict(name=xnames[k], part=str(where[j]), several=bool(several[j]),
+                        heavy_atoms=int(xmols[k].GetNumHeavyAtoms()),
+                        atoms=[int(i) for i in xt.atom[rows_of[k]]],
+                        measured=[round(float(v), 3) for v in meas[j]],
+                        lines={name: [round(float(v), 3) for v in lines[name][rows_of[k]]]
+                               for name in SPECTRUM_MODELS},
+                        similarity={name: round(per[name]["widths"][FWHM_MAIN]["as_is"][j], 4)
+                                    for name in SPECTRUM_MODELS})
+                   for j, k in enumerate(keep)],
+        minutes=round((time.time() - t_all) / 60.0, 1))
+    os.makedirs(results, exist_ok=True)
+    with io.open(os.path.join(results, "spectrum.json"), "w", encoding="utf-8",
+                 newline="\n") as fh:
+        json.dump(out, fh, indent=1)
+    _say(f"done in {out['minutes']} min")
+    write_table(results)
+    return out
+
+
+def spectrum_report(results=RESULTS):
+    """The part of the table about the spectra, as text; empty without a stored spectrum run."""
+    path = os.path.join(results, "spectrum.json")
+    if not os.path.exists(path):
+        return ""
+    with io.open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    main = f"{d['fwhm_main']:g}"
+    L = ["## The spectrum built from the predicted lines", "",
+         "The spectrum of a molecule is the sum of one line per carbon atom at its predicted "
+         "binding energy. Every line has the same area and the same shape: a Voigt profile with "
+         f"a Lorentzian width of {d['lifetime']:g} eV (the lifetime of the C 1s hole) and a "
+         "Gaussian width that stands for the instrument and the vibrations. All widths are full "
+         "widths at half maximum. Vibrational structure and shake-up lines are not modelled.", "",
+         "The release holds measured line positions and no recorded curves. So the curve that a "
+         "predicted spectrum is compared with is built from the measured line positions with the "
+         "same line shape.", "",
+         "* **Line error, atom known**: mean absolute error in eV when each predicted line is "
+         "compared with the measured line of the same atom.",
+         "* **Line error, by energy order**: the same when the lines of a molecule are matched in "
+         "order of energy. This is what a spectrum can show, because it does not say which atom "
+         "gives which line.",
+         "* **Offset of a molecule** and **error of the line spacings**: the error of a line is "
+         "split into the mean error of the lines of its molecule (the offset; its mean absolute "
+         "value over molecules is given) and the rest (the mean absolute error of the lines "
+         "after the offset of their molecule is removed). Both are for the molecules with "
+         "several different lines.",
+         "* **Similarity**: the integral of the product of the two curves divided by the square "
+         "root of their two self-integrals (the cosine); 1 means identical curves. Mean over "
+         "molecules.",
+         f"* **Similarity after a shift**: the highest similarity when the predicted spectrum "
+         f"may move as a whole by up to {d['max_shift']:g} eV, as after a calibration of the "
+         "energy scale. For a molecule with one measured line it is 1 whenever the predicted "
+         "line is within that shift, so the value for the molecules with several different "
+         "lines is given too.",
+         f"* **Same number of peaks**: the molecules whose two curves have the same number of "
+         f"maxima (prominence at least {100 * d['peak_prominence']:g} % of the highest point).",
+         "* **Own molecule found**: the molecules whose predicted spectrum is more similar to "
+         "their own measured-line spectrum than to that of every other measured molecule.", ""]
+    for scope, title in (("evaluation", "Evaluation molecules"), ("all", "All measured molecules")):
+        t = d["table"][scope]
+        first = t[d["models"][0]]
+        L += [f"### {title}: {first['n_molecules']} molecules, {first['n_atoms']} lines, "
+              f"{first['n_several']} molecules with several different lines; Gaussian width "
+              f"{main} eV", "",
+              "| Model | Line error, atom known, eV | Line error, by energy order, eV | Offset of "
+              "a molecule, eV | Error of the line spacings, eV | Similarity | Similarity after "
+              "a shift | Similarity after a shift, molecules with several lines | Same number of "
+              "peaks, % | Own molecule found, % |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for name in d["models"]:
+            r, w = t[name], t[name]["widths"][main]
+            L.append(f"| {name} | {r['mae_by_atom']:.3f} | {r['mae_by_order']:.3f} | "
+                     f"{r['offset_several']:.3f} | {r['mae_centred_several']:.3f} | "
+                     f"{w['as_is']:.3f} | {w['shifted']:.3f} | {w['shifted_several']:.3f} | "
+                     f"{100 * w['same_peaks']:.0f} | {100 * w['found']:.0f} |")
+        g, gs = d["gaps"][scope][main]["as_is"], d["gaps"][scope][main]["shifted"]
+        L += ["", f"Field model minus reference ({d['field']} minus {d['reference']}), mean "
+              f"over molecules with a 95 % interval: similarity {g[0]:+.3f} [{g[1]:+.3f}, "
+              f"{g[2]:+.3f}], similarity after a shift {gs[0]:+.3f} [{gs[1]:+.3f}, {gs[2]:+.3f}].",
+              "", "Reference without structure: one line for all carbon atoms of a molecule, "
+              "placed at the best energy, reaches a similarity of "
+              f"{first['widths'][main]['single_line_several']:.3f} on the molecules with several "
+              "different lines.", ""]
+    L += ["### The effect of the line width, all measured molecules", "",
+          "| Gaussian width, eV | Model | Similarity | Similarity after a shift | Same number of "
+          "peaks, % | Own molecule found, % |", "|---|---|---|---|---|---|"]
+    for f in d["fwhms"]:
+        for name in (d["reference"], d["field"]):
+            w = d["table"]["all"][name]["widths"][f"{f:g}"]
+            L.append(f"| {f:g} | {name} | {w['as_is']:.3f} | {w['shifted']:.3f} | "
+                     f"{100 * w['same_peaks']:.0f} | {100 * w['found']:.0f} |")
+    w = d["table"]["all"]
+    narrow = f"{d['fwhms'][0]:g}"
+    L += ["", f"At a Gaussian width of {narrow} eV the reference without structure (one line at "
+          "the best energy) reaches "
+          f"{w[d['field']]['widths'][narrow]['single_line_several']:.3f} on the molecules with "
+          "several different lines, and the two models reach "
+          f"{w[d['reference']]['widths'][narrow]['shifted_several']:.3f} and "
+          f"{w[d['field']]['widths'][narrow]['shifted_several']:.3f} after a shift. The measured "
+          "table gives one value to all atoms of a peak that was not resolved, so a narrow line "
+          "counts against a model that separates such atoms, whether the separation is real or "
+          "not."]
+    if os.path.exists(os.path.join(results, "spectra.png")):
+        L += ["", "![Spectra of six measured molecules built from the measured and from the "
+              "predicted lines](spectra.png)"]
+    return "\n".join(L + [""])
+
+
+def spectrum_figure(results=RESULTS):
+    """Draw the spectra of six measured molecules from the stored lines; returns the path.
+
+    The first is ethyl trifluoroacetate, the standard example of C 1s chemical shifts.  The other
+    five are the molecules with several lines at the highest, the upper-quarter, the median, the
+    lower-quarter and the lowest similarity of the field model, so they are not chosen by eye.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    with io.open(os.path.join(results, "spectrum.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    f, field = d["fwhm_main"], d["field"]
+    first = "ethyl-trifluoroacetate-esca"
+    rest = sorted((m for m in d["molecules"] if m["several"] and m["name"] != first),
+                  key=lambda m: -m["similarity"][field])
+    places = (("highest", 0), ("upper quarter", len(rest) // 4), ("median", len(rest) // 2),
+              ("lower quarter", (3 * len(rest)) // 4), ("lowest", len(rest) - 1))
+    show = [("", m) for m in d["molecules"] if m["name"] == first]
+    show += [(label, rest[i]) for label, i in places]
+    ink, soft, blue = "#191919", "#666666", "#257de0"
+    fig, axes = plt.subplots(2, 3, figsize=(11.4, 6.4), squeeze=False)
+    for ax, (label, m) in zip(axes.ravel(), show):
+        meas, pred = np.asarray(m["measured"]), np.asarray(m["lines"][field])
+        lo, hi = min(meas.min(), pred.min()) - 2.0, max(meas.max(), pred.max()) + 2.0
+        grid = np.arange(lo, hi, 0.01)
+        cm, cp = curve(meas, grid, f), curve(pred, grid, f)
+        top = max(cm.max(), cp.max())
+        ax.fill_between(grid, cm / top, color="#c8c8c8", linewidth=0,
+                        label="from the measured lines")
+        ax.plot(grid, cp / top, color=blue, linewidth=2.0, label="from the predicted lines")
+        ax.vlines(meas, -0.10, -0.02, color=soft, linewidth=1.2)
+        ax.vlines(pred, -0.20, -0.12, color=blue, linewidth=1.2)
+        ax.set_xlim(hi, lo)
+        ax.set_ylim(-0.24, 1.08)
+        ax.set_yticks([])
+        for side in ("left", "right", "top"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color("#b0b0b0")
+        ax.tick_params(axis="x", colors=soft, labelsize=8)
+        name = m["name"].replace("-esca", "").replace("-", " ")
+        ax.set_title(name, fontsize=10, color=ink, loc="left", pad=16)
+        ax.text(0.0, 1.03, f"similarity {m['similarity'][field]:.2f}"
+                + (f" ({label} of {len(rest)})" if label else "") + f", {len(meas)} lines",
+                transform=ax.transAxes, fontsize=8, color=soft)
+    for ax in axes[-1]:
+        ax.set_xlabel("C 1s binding energy, eV", fontsize=9, color=ink)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", ncol=2, frameon=False, fontsize=9)
+    fig.suptitle(f"C 1s spectra built from line positions (line width {f:g} eV); the marks "
+                 "under each curve are the lines", x=0.01, ha="left", fontsize=10, color=ink)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    path = os.path.join(results, "spectra.png")
+    fig.savefig(path, dpi=140, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    write_table(results)
+    return path
 
 
 def main():
@@ -565,9 +980,15 @@ def main():
     ap.add_argument("--fetch", action="store_true", help="download and unpack the two archives")
     ap.add_argument("--report", action="store_true",
                     help="write the table of the stored result and print it")
+    ap.add_argument("--spectrum", action="store_true",
+                    help="build the spectrum of every measured molecule from the predicted lines "
+                         "of the stored run, score it and draw the figure")
     a = ap.parse_args()
     if a.fetch:
         return fetch()
+    if a.spectrum:
+        run_spectrum(a.seed)
+        return _say(f"figure: {spectrum_figure()}")
     if a.report:
         return print(write_table())
     run(a.max_molecules, a.folds, a.seed, a.rho)

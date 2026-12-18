@@ -7901,9 +7901,54 @@ on the same folds.
   the xtb charges as the electrostatic field itself instead of two added numbers; the residual
   of the two-number regression as the target; N 1s, O 1s and F 1s, for which the only open
   measured values found are the 2,800 digitised values of the gas-phase database of the
-  University of Tartu (the ionised atom is marked in a formula, not by an atom index); a spectrum
-  built from the predicted lines. Results in `benchmarks/results/xps/`. The benchmark is not
-  registered in `run_all.py`, because it needs a download and the xtb program.
+  University of Tartu (the ionised atom is marked in a formula, not by an atom index). Results
+  in `benchmarks/results/xps/`. The benchmark is not registered in `run_all.py`, because it needs
+  a download and the xtb program.
+  **The spectrum built from the predicted lines, 18 December 2026** (`--spectrum`, about one
+  minute; `spectrum.json`, `spectra.png`, the second part of `table.md`). The spectrum of a
+  molecule is the sum of one line of the same area per carbon atom. A line is a Voigt profile: a
+  Lorentzian width of 0.1 eV for the lifetime of the C 1s hole and a Gaussian width of 0.3, 0.6
+  or 1.0 eV for the instrument and the vibrations (full widths at half maximum). The release
+  holds measured line positions and no recorded curves, so each predicted spectrum is compared
+  with the curve built from the measured positions with the same line shape. The comparison
+  therefore measures the positions of the lines; it does not test the line shape, the
+  vibrational structure or the intensities. Five models of the stored run are fitted again with
+  their stored settings, and the run stops if their lines are not those of the stored run. The
+  similarity is the cosine between the two curves (1 = identical). All 113 measured molecules,
+  Gaussian width 0.6 eV; the offset and the spacings are for the 78 molecules with several
+  different lines:
+
+  | Model | Line error, eV | Offset of a molecule, eV | Error of the line spacings, eV | Similarity | Similarity after a shift | Same number of peaks, % | Own molecule found, % |
+  |---|---|---|---|---|---|---|---|
+  | mean of the training set | 2.27 | 1.63 | 0.96 | 0.12 | 0.63 | 36 | 1 |
+  | linear regression on xtb charge and potential | 0.46 | 0.41 | 0.22 | 0.60 | 0.93 | 91 | 13 |
+  | local field alone, rho 1, Gaussian kernel | 0.44 | 0.38 | 0.32 | 0.64 | 0.91 | 81 | 14 |
+  | counts to 1.8 A with the two xtb numbers, Gaussian kernel | 0.31 | 0.26 | 0.16 | 0.71 | 0.96 | 91 | 21 |
+  | local field, rho 1, with the two xtb numbers, Gaussian kernel | 0.29 | 0.25 | 0.18 | 0.76 | 0.96 | 89 | 27 |
+
+  (1) **Most of the error of a spectrum is a shift of the whole spectrum.** The error of a line
+  splits into the mean error of the lines of its molecule (the offset, 0.25 eV in absolute
+  value) and the error of the spacings between the lines (0.18 eV). The similarity is 0.76 as
+  predicted and 0.96 when the predicted spectrum may move as a whole by up to 2 eV. A spectrum
+  whose energy scale is calibrated on one known line is predicted better than the line error
+  of 0.29 eV says. (2) The order of the lines is right: the error with the lines matched in
+  order of energy (0.285 eV) equals the error with the atom known (0.292 eV). (3) The number of
+  peaks is right for 89 % of the molecules, and the regression on two xtb numbers alone reaches
+  91 %. (4) **The fields are again worth a count of bonded neighbours.** Field model minus the
+  counts, similarity: +0.049 [-0.007, +0.102] on all molecules and -0.004 [-0.076, +0.066] on
+  the 50 evaluation molecules; after a shift +0.002 [-0.018, +0.026]. The counts have the
+  smaller error of the line spacings (0.16 against 0.18 eV). (5) The cosine is a weak measure
+  here: one line for all carbon atoms of a molecule, placed at the best energy, already reaches
+  0.86 on the molecules with several lines, against 0.94 to 0.95 for the two best models after
+  a shift. At a width of 0.3 eV the same reference reaches 0.85 and the two models 0.90 and
+  0.89. One cause is in the data: the measured table gives one value to all atoms of a peak
+  that was not resolved, so a narrow line counts against a model that separates such atoms,
+  whether the separation is real or not. (6) A C 1s spectrum does not identify a molecule: the
+  predicted spectrum is closest to the measured lines of its own molecule for 27 % of the 113
+  molecules. (7) The similarity
+  depends on the line width: 0.56 at 0.3 eV, 0.76 at 0.6 eV and 0.87 at 1.0 eV for the field
+  model. **Not done:** a comparison with recorded curves (none is in the release); whether the
+  offset of a molecule comes from the computed labels or from the model; vibrational structure.
 
 **Order.** LP1 first and shared with M5. LP2 next, invariant kernel and pKa by difference field,
 because it needs no alignment and settles whether the environment field carries the property.
