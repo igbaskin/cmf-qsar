@@ -58,8 +58,9 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
     "G5": ("partly", "Windows and Linux (Ubuntu 24.04 in WSL2) tested and the faults found repaired on 7 December 2026; macOS tested without a window, and its window was not seen"),
     "SP1": ("partly", "half (a), a calculated spectrum as the sample, built and measured "
                       "10 November 2026; of half (b), measured spectra find each other "
-                      "(11 November 2026); a measured property came with SP5, and a "
-                      "set with a structure or a composition beside it is missing"),
+                      "(11 November 2026) and, on 131 polymers with a glass transition "
+                      "temperature (18 December 2026), the spectrum reaches the element "
+                      "counts and adds nothing to a fingerprint"),
     "BT9": ("partly", "the label and its two tests on one electrolyte built and measured "
                       "14 November 2026; gate (a) measured over the range of concentrations "
                       "and not met; the charge factor transfers to 21 other solvent "

@@ -1,0 +1,58 @@
+{
+ "polymers": 127,
+ "spectra": 847,
+ "tg_sd": 81.38771907309868,
+ "repeats": 20,
+ "mae": {
+  "spectrum": 51.61786315528503,
+  "fingerprint": 44.48084620142493,
+  "composition": 50.530736513217036,
+  "spectrum and fingerprint": 44.999490722423005,
+  "mean": 64.25699485766084
+ },
+ "rmse": {
+  "spectrum": 66.3576845082212,
+  "fingerprint": 59.56728809062451,
+  "composition": 64.24085345333607,
+  "spectrum and fingerprint": 59.7279716592135,
+  "mean": 82.09527076446139
+ },
+ "differences": {
+  "spectrum_minus_mean": {
+   "mean": -12.639131702375828,
+   "low": -19.62813107364859,
+   "high": -5.789911221871713
+  },
+  "spectrum_minus_fingerprint": {
+   "mean": 7.137016953860098,
+   "low": 1.5746431345593077,
+   "high": 12.543892166964769
+  },
+  "spectrum_minus_composition": {
+   "mean": 1.0871266420679793,
+   "low": -5.054614811986795,
+   "high": 7.436635962964749
+  },
+  "composition_minus_fingerprint": {
+   "mean": 6.049890311792119,
+   "low": -0.2057982620352017,
+   "high": 12.298453103553044
+  },
+  "spectrum_with_fingerprint_minus_fingerprint": {
+   "mean": 0.5186445209980942,
+   "low": -3.246425901041163,
+   "high": 4.343509518799809
+  },
+  "fingerprint_minus_mean": {
+   "mean": -19.776148656235925,
+   "low": -26.53572611363728,
+   "high": -13.199950377767674
+  }
+ },
+ "leak": {
+  "random_folds_mae": 28.193343564405353,
+  "whole_polymers_mae": 52.469096859134204,
+  "spectra": 847
+ },
+ "seconds": 196.1
+}

@@ -10549,9 +10549,7 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   region from 700 to 1800 cm⁻¹ alone gives 87.9 %. A wrong answer is a relative of the right
   compound (Tanimoto similarity 0.59 against 0.10 at random). This is the ceiling for a
   measured query against a computed library, which is the next test.
-  *Open:* half (b), a set of measured spectra with a measured property, which has to be a pair
-  in which the experiment shows what decides the property, and which the second measurement
-  now justifies; a kernel that reads the position of a line as exactly as a regression does
+  *Open:* a kernel that reads the position of a line as exactly as a regression does
   (a co-spectrum of the derivative, or the positions of assigned lines as descriptors); the
   scattering vector as the axis of a pattern in place of the angle of one wavelength.
 * **SP2. A localised band position as a local target.** The analogue of LP2 for a vibrational
@@ -10789,6 +10787,17 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   200. In part (a) the carbonyl band itself (r +0.87) and the first principal component of the
   spectra alone (+0.75) already follow the Hammett constant, so pair 1 adds little; pair 2 (para
   against meta, +0.84) is what neither description shows alone (0.45 and 0.60).
+  **Half (b) measured on polymers, 18 December 2026** (`benchmarks/prepare_polymer_ir.py`,
+  `benchmarks/run_polymer_ir.py`, `benchmarks/results/polymer_ir/`). The fifth search found the Bath
+  set (Zenodo 16024594, CC BY 4.0): 860 measured infrared spectra of 131 polymers, a glass
+  transition temperature (Tg) for each (table values, as it seems) and the monomer SMILES. The
+  reading rule and five expectations were written before the first run. With whole polymers held
+  out (127 polymers, 20 repeats) the mean absolute error is 51.6 K from the spectrum, 44.5 K from the
+  fingerprint of the monomer, 50.5 K from its element counts and 64.3 K for the mean of the training
+  part. *The gate:* the spectrum alone reaches the composition descriptor (+1.1 K [-5.1, +7.4]), so
+  the weaker form of the gate is met; it does not add to the fingerprint (+0.5 K [-3.2, +4.3]) and
+  is 7.1 K worse than it, so the stronger form is not. The leak: with spectra as units and random
+  folds the error is 28.2 K, against 52.5 K with whole polymers held out.
 
 * **SP4. Multi-way spectra as two- and three-dimensional fields.** A 1H–13C HSQC spectrum, an
   LC-MS or GC×GC map and an excitation-emission fluorescence matrix are peak lists in two

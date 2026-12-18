@@ -3705,6 +3705,24 @@ python benchmarks/prepare_chemotion_dft.py --jobs 14   # once: 231 compounds at 
 python benchmarks/run_spectra_computed.py --subset     # the two levels on those compounds
 ```
 
+### A measured spectrum and a measured property: the glass transition of polymers
+
+Plan item SP1, half (b) ([run_polymer_ir.py](benchmarks/run_polymer_ir.py)). The Bath set
+(Zenodo 16024594, CC BY 4.0) has 860 measured infrared spectra of 131 polymers, a glass
+transition temperature (Tg) for each and the SMILES of the monomer. With whole polymers held
+out (127 polymers, 20 repeats), kernel ridge regression gives a mean absolute error of 51.6 K
+from the spectrum, 44.5 K from the fingerprint of the monomer, 50.5 K from its element counts,
+and 64.3 K for the mean of the training part. The spectrum reaches the element counts
+(+1.1 K, interval -5.1 to +7.4), is 7.1 K worse than the fingerprint, and adds nothing to it
+(+0.5 K, interval -3.2 to +4.3). With the spectra as units and random folds the error falls to
+28.2 K, which is the leak of the identity. The Tg values look like table values, not
+measurements on the scanned specimens.
+
+```bash
+python benchmarks/prepare_polymer_ir.py     # once: extracts the files of the zip
+python benchmarks/run_polymer_ir.py         # 4 minutes
+```
+
 ### Mixtures and quantification
 
 The first half of plan item SP6 ([run_mixtures.py](benchmarks/run_mixtures.py)); no new data

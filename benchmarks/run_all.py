@@ -1801,6 +1801,19 @@ def registry() -> List[Benchmark]:
                   minutes="17",
                   report=lambda: _mod("run_spectra_computed").report(),
                   tables=["spectra_computed/table.md"]),
+        Benchmark("polymer_ir",
+                  "a measured spectrum and a measured property of the same materials: 860 "
+                  "infrared spectra of 131 polymers and their glass transition temperature, "
+                  "whole polymers held out, the spectrum against a fingerprint and the "
+                  "element counts of the monomer, and the leak of the identity (the zip of "
+                  "3.5 MB, Zenodo 16024594, is not in the repository: it goes into "
+                  "benchmarks/cache/bath_polymer_ir/download/ and prepare_polymer_ir.py "
+                  "extracts it)",
+                  "run_polymer_ir.py", "polymer_ir", compute=[[]],
+                  prepare=["prepare_polymer_ir.py"],
+                  minutes="4",
+                  report=lambda: _mod("run_polymer_ir").report(),
+                  tables=["polymer_ir/table.md"]),
         Benchmark("mixtures",
                   "mixtures and quantification: mixtures of four components synthesised from "
                   "the computed spectra of the benzoic acids and from the measured Chemotion "

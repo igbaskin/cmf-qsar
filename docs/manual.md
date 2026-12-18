@@ -18372,6 +18372,77 @@ conformer search is made, and no spectrum is averaged over conformers. The 280 c
 without a computed spectrum are not candidates, so the library is smaller than the set. A
 measured spectrum of a salt or of a metal complex has no computed partner at all.
 
+## A measured spectrum and a measured property: the glass transition of polymers
+
+This section is half (b) of plan item SP1 (`benchmarks/prepare_polymer_ir.py`,
+`benchmarks/run_polymer_ir.py`, `benchmarks/results/polymer_ir/table.md`). The item asked for a
+set with measured spectra and a measured property of the same materials, fitted on the measured
+curves only. Four searches found none for molecules. The fifth found one for polymers: the Bath
+set (Al, Jafari, Martinez-Hernandez, Leese and Castro-Dominguez; Zenodo 16024594; CC BY 4.0).
+It holds 860 measured infrared spectra of 131 polymers, the glass transition temperature
+(Tg, in K) of every polymer, and the SMILES of its monomer. The Tg values look like table values
+for a polymer and not like values measured on the scanned specimens; the record does not say.
+Where the spectra come from is not stated either. The zip is not in the repository
+(`benchmarks/cache/bath_polymer_ir/`). The paper is behind a publisher block and was not read.
+
+**What is compared.** The reading rule and five expectations were written into the benchmark
+before the first run. The unit is a polymer. Its spectrum is the mean of its spectra, cut to
+4000-650 cm⁻¹ and divided by its largest value. A polymer is kept when it has a Tg, a monomer
+SMILES that RDKit reads and a spectrum: 127 polymers with 847 spectra. Whole polymers are held
+out (5 folds, 20 repeats). Every description is a kernel, and kernel ridge regression is the
+model; the width of the spectrum (8 to 64 cm⁻¹), its form (as it is or its slope), the weight
+of a mixture and the ridge are chosen inside the training part. The descriptions are the
+spectrum, the Tanimoto kernel of the Morgan fingerprint of the monomer, the element counts of
+the monomer (the composition descriptor of the plan), and the spectrum together with the
+fingerprint. The reference without a description is the mean of the training Tg.
+
+| description | mean absolute error (K) | root mean square error (K) |
+|---|---|---|
+| mean of the training part | 64.3 | 82.1 |
+| spectrum | 51.6 | 66.4 |
+| fingerprint of the monomer | 44.5 | 59.6 |
+| element counts of the monomer | 50.5 | 64.2 |
+| spectrum and fingerprint | 45.0 | 59.7 |
+
+The differences in the mean absolute error, with a 95 % bootstrap interval over the 127
+polymers: spectrum minus the mean of the training part -12.6 K [-19.6, -5.8]; fingerprint minus
+the mean -19.8 K [-26.5, -13.2]; spectrum minus fingerprint +7.1 K [+1.6, +12.5]; spectrum minus
+element counts +1.1 K [-5.1, +7.4]; element counts minus fingerprint +6.0 K [-0.2, +12.3];
+spectrum with fingerprint minus fingerprint +0.5 K [-3.2, +4.3].
+
+**The gate of the plan item.** It has two parts. The spectrum alone reaches the composition
+descriptor (the difference is +1.1 K, its interval holds 0, and the rule allowed up to +3 K), so
+the part for a case without an atomic structure is met. The spectrum does not add to the
+structural kernel: with the fingerprint the error is 45.0 K against 44.5 K for the fingerprint
+alone (+0.5 K, the interval holds 0). So the item is a result in its weaker form only. The
+spectrum carries about what the element counts of the monomer carry, and less than the
+fingerprint.
+
+**The same polymer on both sides of a split.** With the 847 spectra as units and random folds,
+the mean absolute error of the spectrum is 28.2 K. With whole polymers held out it is 52.5 K.
+The random folds read the identity of the polymer from its other spectra, which is the leak that
+M12 and the tomato test also showed.
+
+**Expectations.** Four of the five hold: the spectrum is 20 % below the mean (the rule asked for
+15 %), the spectrum with the fingerprint does not add, the leak is 46 % (the rule asked for
+30 %), and the element counts are worse than the fingerprint (+6.0 K, but the interval holds 0).
+One failed: the spectrum and the fingerprint are not equal. The spectrum is 7.1 K worse, and its
+interval is above 0.
+
+**What is not done.** The spectra and the Tg values were not checked against their sources. The
+Tg values are of the polymer, so differences between specimens (the degree of crystallinity, the
+molar mass) are not in the data. The slope form and the width were chosen inside the fit, but
+no other region of the spectrum was tried. A field of the monomer in three dimensions (the
+atomic fields of the program) was not computed, because a polymer is not its monomer. The
+other properties of the table (melting and decomposition temperature, the moduli, the gas
+permeabilities, 75 polymers each) were not used. Tg is the one property that all 127 polymers
+have.
+
+```bash
+python benchmarks/prepare_polymer_ir.py     # extracts the files of the zip, once
+python benchmarks/run_polymer_ir.py         # about 4 minutes
+```
+
 ## Mixtures and quantification: the spectrum of a mixture as a sum of fields
 
 This section is the first half of plan item SP6 (`benchmarks/run_mixtures.py`,
