@@ -7897,8 +7897,7 @@ on the same folds.
   the computed set is therefore the wrong one for larger molecules: the choice needs measured
   molecules or folds that hold out the largest molecules. Envelopes narrower than 1.0 A (rho 2
   and 4) are not better.
-  **Not done:** repeated sets of folds;
-  the xtb charges as the electrostatic field itself instead of two added numbers; the residual
+  **Not done:** the xtb charges as the electrostatic field itself instead of two added numbers; the residual
   of the two-number regression as the target; N 1s, O 1s and F 1s, for which the only open
   measured values found are the 2,800 digitised values of the gas-phase database of the
   University of Tartu (the ionised atom is marked in a formula, not by an atom index). Results
@@ -7926,11 +7925,28 @@ on the same folds.
   molecules and +0.009 [-0.022, +0.040] on all measured atoms. (3) The field alone gains a
   little (0.47 to 0.43 eV) and is now slightly below the two-number regression (0.45).
   (4) The long-range descriptions transfer worse with more data: the counts to 8.5 A with the
-  xtb numbers go from 0.71 to 0.79 eV. (5) **One set of folds can move a row by 0.1 eV.** The
-  chosen reference changed from the counts to 1.8 A to the counts to 3.8 A; the three short
-  count models differ by 0.01 eV on the validation molecules, so the choice is within noise.
-  The row of 3.8 A moved from 0.40 to 0.30 eV because another kernel width was chosen. The
-  spectra below are built from the run on 1,000 molecules.
+  xtb numbers go from 0.71 to 0.79 eV. (5) **The chosen reference changed** from the counts to
+  1.8 A to the counts to 3.8 A; the three short count models differ by 0.01 eV on the
+  validation molecules, so the choice is within noise. The row of 3.8 A moved from 0.40 to
+  0.30 eV. The five sets of folds below show that the folds do not cause this move: on 1,000
+  molecules this row stays between 0.37 and 0.40 eV. The extra training molecules cause it.
+  The spectra below are built from the run on 1,000 molecules.
+  **Five sets of folds, 19 December 2026** (seeds 0 to 4 on 1,000 molecules; `--seed` writes
+  `c1s_1000_seed1.json` to `c1s_1000_seed4.json`; `--folds-report` writes `table_folds.md`).
+  The folds decide only the ridge parameter and the kernel width of a model, because each model
+  is then fitted on all computed atoms. (1) A model of fixed form does not change: the
+  regression on the xtb charge and potential gives 0.451 eV on the evaluation molecules in all
+  five sets. (2) A model whose kernel width changes between the sets does move: counts alone
+  with a Gaussian kernel 0.70 to 1.27 eV, the field at rho 0.25 with the xtb numbers 0.58 to
+  0.74 eV, the field at rho 0.5 with the xtb numbers 0.34 to 0.42 eV. The two models of the gate
+  do not: the field at rho 1 with the xtb numbers 0.303 to 0.310 eV, the counts to 1.8 A with
+  the xtb numbers 0.302 eV in all five sets. (3) **The verdict does not depend on the set of
+  folds.** The same field model and the same reference are chosen on the validation molecules
+  in all five sets. The difference is +0.001 eV in four sets and +0.008 eV in one (mean +0.002,
+  standard deviation 0.003); the field model is never the better one, and the 95 % interval
+  contains zero in all five sets. (4) A width at the edge of the grid (0.5 or 8 times the median
+  distance) was chosen by some models in some sets; it does not touch the two models of the gate.
+  The full run on 2,116 molecules has one set of folds only.
   **The spectrum built from the predicted lines, 18 December 2026** (`--spectrum`, about one
   minute; `spectrum.json`, `spectra.png`, the second part of `table.md`). The spectrum of a
   molecule is the sum of one line of the same area per carbon atom. A line is a Voigt profile: a

@@ -64,6 +64,8 @@ Usage
     python benchmarks/run_xps.py --spectrum              # spectra from the lines of the stored result
     python benchmarks/run_xps.py --report                # write the table from the stored result
     python benchmarks/run_xps.py --report-all            # the table of the run on all molecules
+    python benchmarks/run_xps.py --max-molecules 1000 --seed 1   # another set of folds
+    python benchmarks/run_xps.py --folds-report          # the spread over the sets of folds
 """
 from __future__ import annotations
 
@@ -329,7 +331,7 @@ def kernel_model(name, K, Kx, targets, y_ext, folds, seed, note="", res=None):
 def best_width(name, X, Xx, targets, y_ext, folds, seed, note=""):
     """The same with a Gaussian kernel, the width chosen by the cross-validation."""
     A, B = standardise(X, Xx)
-    m = median_distance(A, seed)
+    m = median_distance(A)        # a fixed sample, so that the seed changes the folds only
     best, tried = None, {}
     for w in WIDTHS:
         res = cross_validated(name, gaussian_kernel(A, A, w * m), targets, folds, seed)
@@ -514,9 +516,14 @@ def run(max_molecules=0, folds=5, seed=0, rhos=RHOS, results=RESULTS):
                minutes=round((time.time() - t_all) / 60.0, 1))
     os.makedirs(results, exist_ok=True)
     tag = "c1s" if max_molecules == STORED else f"c1s_{max_molecules or 'all'}"
+    if seed:
+        # another set of folds: its own file, and the stored result and its table stay
+        tag = f"c1s_{max_molecules or 'all'}_seed{seed}"
     with io.open(os.path.join(results, f"{tag}.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=1)
     _say(f"done in {out['minutes']} min")
+    if seed:
+        return out
     if max_molecules == STORED:
         write_table(results)
     elif not max_molecules:
@@ -566,6 +573,78 @@ def report(results=RESULTS, tag="c1s"):
     # the spectra are built from the run on 1,000 molecules, so they belong to its table only
     more = spectrum_report(results) if tag == "c1s" else ""
     return "\n".join(L) + ("\n" + more if more else "")
+
+
+def folds_report(results=RESULTS):
+    """The spread of every row over the sets of folds of the run on 1,000 molecules, as text."""
+    import glob
+
+    paths = [os.path.join(results, "c1s.json")] + sorted(
+        glob.glob(os.path.join(results, f"c1s_{STORED}_seed*.json")))
+    runs = []
+    for path in paths:
+        if os.path.exists(path):
+            with io.open(path, encoding="utf-8") as fh:
+                runs.append(json.load(fh))
+    if len(runs) < 2:
+        return ("Fewer than two sets of folds. Run benchmarks/run_xps.py --max-molecules 1000 "
+                "--seed 1 (and 2, 3, ...) first.\n")
+    seeds = [d["seed"] for d in runs]
+    by = [{r["name"]: r for r in d["rows"]} for d in runs]
+    parts = (("cv", "Computed set, cross-validation"), ("validation", "Validation molecules"),
+             ("evaluation", "Evaluation molecules"))
+    L = ["# C 1s binding energies: the spread over sets of folds (plan item LP6)", "",
+         f"{len(runs)} runs on {runs[0]['n_computed_molecules']} computed molecules that differ "
+         f"only in the set of {runs[0]['folds']} folds (seeds {', '.join(str(k) for k in seeds)}). "
+         "The folds decide the ridge parameter and the kernel width of a model. The model is "
+         "then fitted on all computed atoms, so the folds change the errors on the measured "
+         "molecules only through these two settings.", "",
+         "Mean absolute error in eV: the mean over the sets, and the lowest and the highest set "
+         "in brackets. The last column lists the kernel widths that were chosen, in units of "
+         "the median distance.", "",
+         "| Model | " + " | ".join(t for _, t in parts) + " | Kernel widths chosen |",
+         "|---|---|---|---|---|"]
+    for name in by[0]:
+        cells = []
+        for key, _ in parts:
+            v = np.array([b[name][key]["mae"] for b in by])
+            cells.append(f"{v.mean():.3f} ({v.min():.3f} to {v.max():.3f})")
+        widths = sorted({b[name]["width"] for b in by if b[name].get("width") is not None})
+        L.append(f"| {name} | " + " | ".join(cells) + " | "
+                 + (", ".join(f"{w:g}" for w in widths) if widths else "") + " |")
+    L += ["", "## The comparison of the gate in each set of folds", "",
+          "The field model and the reference are chosen on the validation molecules. The "
+          "difference is the mean absolute error of the field model minus that of the reference "
+          "on the evaluation molecules, in eV, with a 95 % interval over molecules.", "",
+          "| Seed | Field model chosen | Reference chosen | Difference |", "|---|---|---|---|"]
+    for d in runs:
+        g = d["chosen_gap"]
+        L.append(f"| {d['seed']} | {d['chosen']['field']} | {d['chosen']['reference']} | "
+                 f"{g[0]:+.3f} [{g[1]:+.3f}, {g[2]:+.3f}] |")
+    a = "local field, rho 1, with xtb charge and potential, Gaussian"
+    b = "counts to 1.8 A, with xtb charge and potential, Gaussian"
+    L += ["", "## One fixed pair of models in each set of folds", "",
+          f"Field model: {a}. Reference: {b}. No model is chosen here, so the difference shows "
+          "the effect of the folds alone. Mean absolute error on the evaluation molecules, eV.",
+          "", "| Seed | Field model | Reference | Difference |", "|---|---|---|---|"]
+    diffs = []
+    for d, rows in zip(runs, by):
+        fa, fb = rows[a]["evaluation"]["mae"], rows[b]["evaluation"]["mae"]
+        diffs.append(fa - fb)
+        L.append(f"| {d['seed']} | {fa:.3f} | {fb:.3f} | {fa - fb:+.3f} |")
+    diffs = np.array(diffs)
+    L += ["", f"Mean difference {diffs.mean():+.3f} eV; standard deviation over the sets "
+              f"{diffs.std(ddof=1):.3f} eV; the field model is the better one in "
+              f"{int((diffs < 0).sum())} of {len(diffs)} sets.", ""]
+    return "\n".join(L)
+
+
+def write_folds_table(results=RESULTS):
+    text = folds_report(results)
+    with io.open(os.path.join(results, "table_folds.md"), "w", encoding="utf-8",
+                 newline="\n") as fh:
+        fh.write(text)
+    return text
 
 
 def write_table(results=RESULTS, tag="c1s"):
@@ -992,6 +1071,8 @@ def main():
     ap.add_argument("--report-all", action="store_true",
                     help="write the table of the run on all 2,116 molecules (table_all.md) "
                          "and print it")
+    ap.add_argument("--folds-report", action="store_true",
+                    help="write the spread over the sets of folds (table_folds.md) and print it")
     ap.add_argument("--spectrum", action="store_true",
                     help="build the spectrum of every measured molecule from the predicted lines "
                          "of the stored run, score it and draw the figure")
@@ -1005,6 +1086,8 @@ def main():
         return print(write_table())
     if a.report_all:
         return print(write_table(tag="c1s_all"))
+    if a.folds_report:
+        return print(write_folds_table())
     run(a.max_molecules, a.folds, a.seed, a.rho)
 
 
