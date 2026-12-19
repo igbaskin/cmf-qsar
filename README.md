@@ -3813,6 +3813,10 @@ property; 20 random splits.
   on the standards (their property values are used) lowers the mean error by 13 % (ratio 0.87), but
   only 44 % of the cells have an interval below 0 (half were asked), so by the rule it does nothing;
   it has a lower mean error than PLS with PDS in 47 of 60 cells, against 37 for the fraction 0.
+  *Rule L again* ([run_butter_rule_l.py](benchmarks/run_butter_rule_l.py)): on 40 new splits the
+  choice by the error on the standards lowers the error by 14 % with 8 standards (52 % of the cells
+  below 0) and by 16 % with 16 standards (70 %), so the rule is met. With the standards held out
+  of the model, the choice does not help (ratio 1.03 to 1.07).
 
 **A reference that corrects every spectrum by itself (added 15 November 2026).** The first
 step of a chemometric model is often a correction of every spectrum by itself: the standard

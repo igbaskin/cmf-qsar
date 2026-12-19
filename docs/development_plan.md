@@ -10976,11 +10976,19 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   `benchmarks/results/butter_standards/`). The 8 standards of PDS choose the fraction of the fitted
   width, by two rules written down before the run; the control holds in 60 of 60 cells. In the 50 cells
   with a width of 8 nm or more: rule S (cosine of the slopes of the standards) hurts, ratio 2.275;
-  rule L (error on the standards, their property values used, optimistic because they are fit samples)
+  rule L (error on the standards, their property values used)
   has ratio 0.868 and 44 % of the cells below, so it does nothing by the rule (half were asked); the
   limit from the test errors is 0.826. Against PLS with PDS the mean ratio is 0.944 for fraction 0,
   1.435 for rule S and 0.793 for rule L (47 of 60 cells lower). Expectations 1 and 3 failed, 2 held for
   the reading only, 4 and 5 held. Not tried: other splits for rule L, more than 8 standards.
+  **Rule L again, 19 December 2026** (`benchmarks/run_butter_rule_l.py`,
+  `benchmarks/results/butter_rule_l/`). 40 new splits, 8 and 16 standards, and the model with or
+  without the standards; the control holds (60 of 60 cells, ratio 0.868 repeated). In the 50 cells with
+  a large width: 8 standards, model has seen them 0.857 (52 % of cells below 0, helps); 16 standards
+  0.840 (70 %, helps); held out of the model 1.069 and 1.032 (hurts, does nothing). So the rule is
+  met, by a small margin for 8 standards. The choice works through how closely the model reproduces
+  the standards it was fitted on, not through its error on new samples. Expectations 2, 3 and 5 held;
+  1 and 4 failed. Not tried: more than 16 standards, other pairs of instruments.
   **A reference that corrects every spectrum by itself, added 15 November 2026,** while the eighteenth
   tutorial was written.
   The first step of a chemometric model is often a correction of every spectrum by itself: the

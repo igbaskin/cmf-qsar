@@ -17,7 +17,8 @@ with f from {0, 0.25, 0.5, 0.75, 1}:
   L  (with property values).  Choose the f for which the model fitted on the source instrument
      predicts the property of the 8 standards best (root mean square error), from their spectra on
      the target instrument after the shift and the broadening.  The standards are samples of the
-     fit set, so the model has seen their source spectra; the choice is therefore optimistic.
+     fit set, so the model has seen their source spectra (the third follow-up also tries the
+     model without them).
 
 Data, splits, folds, models and the control are those of `run_butter_width.py` (the same
 seed and the same draws): 66 butters to fit, 33 to test, 20 splits, 12 crossings, 5 properties,

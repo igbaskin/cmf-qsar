@@ -1881,6 +1881,14 @@ def registry() -> List[Benchmark]:
                   minutes="2",
                   report=lambda: _mod("run_butter_standards").report(),
                   tables=["butter_standards/table.md"]),
+        Benchmark("butter_rule_l",
+                  "rule L of the transfer standards on 40 new splits, with 8 and 16 standards, "
+                  "and with the standards in or out of the model that scores them, with a "
+                  "control on the splits of the first run (needs the file of butter_transfer)",
+                  "run_butter_rule_l.py", "butter_rule_l", compute=[[]],
+                  minutes="5",
+                  report=lambda: _mod("run_butter_rule_l").report(),
+                  tables=["butter_rule_l/table.md"]),
         Benchmark("fluorescence",
                   "spectra with two axes: fluorescence maps of 110 honeys (four botanical "
                   "origins, and six false honeys against the real ones) and of 24 olive "

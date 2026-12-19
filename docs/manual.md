@@ -18955,8 +18955,8 @@ fit set (the standards of PDS) were used. Two rules were written down before the
 among the fractions 0, 0.25, 0.5, 0.75 and 1: rule S takes the fraction with the highest mean
 cosine of the slopes of the 8 standards on the two instruments (no property is used); rule L takes
 the fraction for which the model fitted on the source instrument predicts the property of the 8
-standards best from their target spectra. The standards belong to the fit set, so rule L is
-optimistic. The splits, folds and control are those of the first follow-up; the control held in 60
+standards best from their target spectra. The standards belong to the fit set, so the model has
+seen them. The splits, folds and control are those of the first follow-up; the control held in 60
 of 60 cells. A third line, the limit, takes the best fraction of each split from the test errors; it
 is not a method and shows the most that this grid allows. In the 50 cells with a fitted width of
 8 nm or more, the mean ratio of the error to that of no broadening is:
@@ -18981,12 +18981,42 @@ cells). These are plain means over the cells, without an interval. Of the five e
 the fourth (the limit is below 0.95) and the fifth (the control) held. The first failed (rule S is not
 safe), the third failed (rule L is better than rule S, not worse), and the second held for the
 reading and failed for the band (the ratio of rule L is 0.87, not between 0.95 and 1.05). The
-property values of the standards, not their spectra, are what choose the fraction. Rule L is
-close to the rule of the claim and was not tested again on other splits, and its optimism cannot
-be removed without more standards.
+property values of the standards, not their spectra, are what choose the fraction. Rule L was
+tested again on other splits in the next paragraph.
+
+*Rule L on new splits, with 16 standards and with the standards held out*
+(`benchmarks/run_butter_rule_l.py`, `benchmarks/results/butter_rule_l/table.md`, 5 minutes). Rule L
+lowered the error by 13 % but met the rule in 44 % of the cells and not in the 50 % that were asked.
+Three changes were written down before the run: 40 new splits (another seed), 16 standards as well
+as 8, and a second form of the rule in which the model that scores the standards is fitted without
+them, so that they are new samples for it ("held out"; in the first form the model has seen them).
+The test butters are never used by a rule, so the error on the test butters is a fair measure in
+both forms. The control, run with the splits of the first test, held: the error with no broadening
+is within 1 % of the first test in 60 of 60 cells, and rule L with 8 standards repeats its ratio of
+0.868. In the 50 cells with a fitted width of 8 nm or more, on the new splits:
+
+| standards | ratio of the error to no broadening | cells with an interval below 0 | reading |
+|---|---|---|---|
+| 8, the model has seen them | 0.857 | 52 % | helps |
+| 16, the model has seen them | 0.840 | 70 % | helps |
+| 8, held out of the model | 1.069 | 26 % | hurts |
+| 16, held out of the model | 1.032 | 28 % | does nothing |
+
+The gain of 14 to 16 % repeats on a second set of splits, and this time the rule is met by a
+small margin for 8 standards (52 % against the 50 % asked) and clearly for 16 (70 %). Sixteen
+standards are better than 8 in both forms. The form with the standards held out does not help. So
+the choice does not come from how well the model predicts a new sample: that error is too noisy
+with 8 or 16 samples. It comes from how closely the model reproduces the standards that it was fitted
+on, once their target spectra are shifted, centred and broadened. This is a measure of how like the
+source spectra the transformed target spectra are, seen through the model, and it works where the
+cosine of the slopes did not. The first follow-up called rule L optimistic; for the choice that is
+not so, because the test error is measured on other butters. Of the five expectations, the second,
+third and fifth held; the first (that the rule is not met again) and the fourth (that no variant
+helps) failed. The margin of 8 standards is small, so 16 is the safer form. Not tried: more than 16
+standards, other pairs of instruments, and another kind of sample.
 
 **What is not done.** The step of matched widths hurts on the real pair; the reason is
-read above (the fitted width is too large). A width chosen with the 8 standards by their error is close to helping (above) and has no second set of splits. Only moisture and C18:1 are read
+read above (the fitted width is too large). A width chosen with 16 standards by their error helps by a small margin (above); other pairs of instruments were not tried. Only moisture and C18:1 are read
 within one instrument, so the crossing of the other properties has little to say. The
 glass standards that the corn file holds for every instrument are not used. The published
 division of the tablets into three parts is not used; the splits are random. The centring
