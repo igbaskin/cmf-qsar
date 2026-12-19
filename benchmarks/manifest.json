@@ -1,6 +1,6 @@
 {
- "commit": "122649d35974bc8f185a27d322228865259b8d36",
- "created": "2026-12-19T08:26:18",
+ "commit": "d130879a38c36e60be09748d4d71b548c44462db",
+ "created": "2026-12-19T15:35:30",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3592,6 +3592,9 @@
   "benchmarks/results/buchwald/parts/method_parts_sum.json": "f4b7394407799ba9e8f6b5d6b7576d5d084e106cf3708b525292af6245776e17",
   "benchmarks/results/buchwald/summary.json": "2930412f1f75f1303aa8f88562ea08ae5b85e3a27d698000de114857bf56d846",
   "benchmarks/results/buchwald/table.md": "af4539b5c21ed511f89b4419097f7d60710d51dd43bf48cf00f222de52b0f45b",
+  "benchmarks/results/butter_rule_l/butter_rule_l_new.json": "fb1ca14e6d6c91f390f4989fa20765d285258ebc24da781a3a423818d7655909",
+  "benchmarks/results/butter_rule_l/butter_rule_l_old.json": "d6d1e2a011069f2f12294e464454da311ad5d365c327e0d41fe2d2c920791373",
+  "benchmarks/results/butter_rule_l/table.md": "896906505c84fb9853caf8787da6f1b6623ac213174a1fb6a9a9522a6b7260b5",
   "benchmarks/results/butter_standards/butter_standards.json": "210742375b8bfa212d0fe8d06470dcfcc4c2fea037a62728726900d704418e41",
   "benchmarks/results/butter_standards/table.md": "6f8c021dfd44080baf886d0ab5012bcd2e567215c4f0abc4db72a8005cefeda3",
   "benchmarks/results/butter_transfer/butter_transfer.json": "d8fcd1387aee357a38f0f3a41b81f786ccc5d952a4cefcba584b387620da1e58",
