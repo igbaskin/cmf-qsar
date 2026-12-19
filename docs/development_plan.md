@@ -7897,13 +7897,40 @@ on the same folds.
   the computed set is therefore the wrong one for larger molecules: the choice needs measured
   molecules or folds that hold out the largest molecules. Envelopes narrower than 1.0 A (rho 2
   and 4) are not better.
-  **Not done:** all 2,116 molecules (about 3 GB for the kernel work); repeated sets of folds;
+  **Not done:** repeated sets of folds;
   the xtb charges as the electrostatic field itself instead of two added numbers; the residual
   of the two-number regression as the target; N 1s, O 1s and F 1s, for which the only open
   measured values found are the 2,800 digitised values of the gas-phase database of the
   University of Tartu (the ionised atom is marked in a formula, not by an atom index). Results
   in `benchmarks/results/xps/`. The benchmark is not registered in `run_all.py`, because it needs
   a download and the xtb program.
+  **All 2,116 computed molecules, 19 December 2026; the verdict does not change** (171 minutes;
+  `c1s_all.json`, `table_all.md`, written again by `--report-all`). Training on all 8,637 carbon
+  atoms, the same rule for the five folds and the same measured molecules. Mean absolute error in eV,
+  with the run on 1,000 molecules in brackets:
+
+  | Model | Computed | Validation | Evaluation |
+  |---|---|---|---|
+  | linear regression on xtb charge and potential | 0.33 (0.33) | 0.47 (0.47) | 0.45 (0.45) |
+  | local field alone, rho 1, Gaussian kernel | 0.29 (0.32) | 0.38 (0.42) | 0.43 (0.47) |
+  | counts to 8.5 A with the two xtb numbers, Gaussian kernel | 0.11 (0.12) | 0.39 (0.40) | 0.79 (0.71) |
+  | counts to 1.8 A with the two xtb numbers, Gaussian kernel | 0.17 (0.18) | 0.30 (0.32) | 0.29 (0.30) |
+  | counts to 3.8 A with the two xtb numbers, Gaussian kernel | 0.11 (0.12) | 0.29 (0.42) | 0.30 (0.40) |
+  | local field, rho 1, with the two xtb numbers, Gaussian kernel | 0.14 (0.16) | 0.28 (0.28) | 0.32 (0.30) |
+
+  (1) **Twice the training molecules help inside the computed set and not on the measured
+  molecules.** The errors of the cross-validation fall by 0.01 to 0.05 eV; the best models stay
+  at 0.29 to 0.32 eV on the evaluation molecules. This agrees with the limit of the labels
+  (0.27 eV from experiment). (2) **The gate is still not met.** The field model minus the
+  reference chosen on the validation molecules: +0.023 [-0.013, +0.059] eV on the evaluation
+  molecules and +0.009 [-0.022, +0.040] on all measured atoms. (3) The field alone gains a
+  little (0.47 to 0.43 eV) and is now slightly below the two-number regression (0.45).
+  (4) The long-range descriptions transfer worse with more data: the counts to 8.5 A with the
+  xtb numbers go from 0.71 to 0.79 eV. (5) **One set of folds can move a row by 0.1 eV.** The
+  chosen reference changed from the counts to 1.8 A to the counts to 3.8 A; the three short
+  count models differ by 0.01 eV on the validation molecules, so the choice is within noise.
+  The row of 3.8 A moved from 0.40 to 0.30 eV because another kernel width was chosen. The
+  spectra below are built from the run on 1,000 molecules.
   **The spectrum built from the predicted lines, 18 December 2026** (`--spectrum`, about one
   minute; `spectrum.json`, `spectra.png`, the second part of `table.md`). The spectrum of a
   molecule is the sum of one line of the same area per carbon atom. A line is a Voigt profile: a

@@ -60,9 +60,10 @@ Usage
     python benchmarks/run_xps.py --fetch                 # download the two archives
     python benchmarks/run_xps.py --max-molecules 200     # a quick look
     python benchmarks/run_xps.py --max-molecules 1000    # the stored result (about 45 minutes)
-    python benchmarks/run_xps.py                         # all 2,116 molecules (needs about 3 GB)
+    python benchmarks/run_xps.py                         # all 2,116 molecules (about 3 hours)
     python benchmarks/run_xps.py --spectrum              # spectra from the lines of the stored result
     python benchmarks/run_xps.py --report                # write the table from the stored result
+    python benchmarks/run_xps.py --report-all            # the table of the run on all molecules
 """
 from __future__ import annotations
 
@@ -518,17 +519,23 @@ def run(max_molecules=0, folds=5, seed=0, rhos=RHOS, results=RESULTS):
     _say(f"done in {out['minutes']} min")
     if max_molecules == STORED:
         write_table(results)
+    elif not max_molecules:
+        write_table(results, "c1s_all")
     return out
 
 
-def report(results=RESULTS):
-    """The table of the stored result, as text."""
-    path = os.path.join(results, "c1s.json")
+def report(results=RESULTS, tag="c1s"):
+    """The table of a stored result, as text: "c1s" (1,000 molecules) or "c1s_all" (all)."""
+    path = os.path.join(results, f"{tag}.json")
     if not os.path.exists(path):
-        return "No stored result. Run benchmarks/run_xps.py --max-molecules 1000 first.\n"
+        need = "--max-molecules 1000" if tag == "c1s" else "without --max-molecules"
+        return f"No stored result. Run benchmarks/run_xps.py {need} first.\n"
     with io.open(path, encoding="utf-8") as fh:
         d = json.load(fh)
-    L = ["# C 1s binding energies of carbon atoms (plan item LP6)", "",
+    title = "# C 1s binding energies of carbon atoms (plan item LP6)"
+    if tag != "c1s":
+        title += ": all computed molecules"
+    L = [title, "",
          f"Training: {d['n_computed']} carbon atoms of {d['n_computed_molecules']} computed "
          f"molecules of the AugerNet release ({d['folds']} folds, whole molecules held out). "
          f"Test: {d['n_measured']} measured values in {d['n_measured_molecules']} molecules, "
@@ -556,13 +563,15 @@ def report(results=RESULTS):
           f"{ga[0]:+.3f} [{ga[1]:+.3f}, {ga[2]:+.3f}] on all measured atoms.", "",
           "Published network on the same split (arXiv 2604.27070, all 2,116 computed molecules): "
           "0.27 eV on the validation and 0.33 eV on the evaluation molecules.", ""]
-    more = spectrum_report(results)
+    # the spectra are built from the run on 1,000 molecules, so they belong to its table only
+    more = spectrum_report(results) if tag == "c1s" else ""
     return "\n".join(L) + ("\n" + more if more else "")
 
 
-def write_table(results=RESULTS):
-    text = report(results)
-    with io.open(os.path.join(results, "table.md"), "w", encoding="utf-8", newline="\n") as fh:
+def write_table(results=RESULTS, tag="c1s"):
+    text = report(results, tag)
+    name = "table.md" if tag == "c1s" else "table_all.md"
+    with io.open(os.path.join(results, name), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     return text
 
@@ -980,6 +989,9 @@ def main():
     ap.add_argument("--fetch", action="store_true", help="download and unpack the two archives")
     ap.add_argument("--report", action="store_true",
                     help="write the table of the stored result and print it")
+    ap.add_argument("--report-all", action="store_true",
+                    help="write the table of the run on all 2,116 molecules (table_all.md) "
+                         "and print it")
     ap.add_argument("--spectrum", action="store_true",
                     help="build the spectrum of every measured molecule from the predicted lines "
                          "of the stored run, score it and draw the figure")
@@ -991,6 +1003,8 @@ def main():
         return _say(f"figure: {spectrum_figure()}")
     if a.report:
         return print(write_table())
+    if a.report_all:
+        return print(write_table(tag="c1s_all"))
     run(a.max_molecules, a.folds, a.seed, a.rho)
 
 
