@@ -3817,6 +3817,10 @@ property; 20 random splits.
   choice by the error on the standards lowers the error by 14 % with 8 standards (52 % of the cells
   below 0) and by 16 % with 16 standards (70 %), so the rule is met. With the standards held out
   of the model, the choice does not help (ratio 1.03 to 1.07).
+  *More standards* ([run_butter_more_standards.py](benchmarks/run_butter_more_standards.py)): with 8, 16,
+  24, 32 and 48 standards the gain levels off (ratio 0.855, 0.842, 0.836, 0.833, 0.831; 60 % to 78 % of
+  the cells below 0), so 16 are enough. With the standards held out of the model the choice never helps,
+  and it is worse with 32 and 48 (1.08 and 1.49).
 
 **A reference that corrects every spectrum by itself (added 15 November 2026).** The first
 step of a chemometric model is often a correction of every spectrum by itself: the standard

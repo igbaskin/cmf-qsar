@@ -19012,11 +19012,44 @@ source spectra the transformed target spectra are, seen through the model, and i
 cosine of the slopes did not. The first follow-up called rule L optimistic; for the choice that is
 not so, because the test error is measured on other butters. Of the five expectations, the second,
 third and fifth held; the first (that the rule is not met again) and the fourth (that no variant
-helps) failed. The margin of 8 standards is small, so 16 is the safer form. Not tried: more than 16
-standards, other pairs of instruments, and another kind of sample.
+helps) failed. The margin of 8 standards is small, so 16 is the safer form. More standards are tried in the
+next paragraph.
+
+*More standards for rule L* (`benchmarks/run_butter_more_standards.py`,
+`benchmarks/results/butter_more_standards/table.md`, 12 minutes). The same rule is run with 8, 16, 24,
+32 and 48 standards (each set is the start of the next), on 40 new splits (another seed). The reading
+rule and five expectations were written before the run. "Seen" means that the model that scores the
+standards was fitted on all 66 butters of the fit set; "held out" means that it was fitted without the
+standards, so with 48 standards only 18 butters are left for it. The control, run with the splits of the
+first test, held: the error with no broadening is within 1 % of the first test in 60 of 60 cells, and
+rule L with 8 standards repeats its ratio of 0.868. In the 50 cells with a fitted width of 8 nm or more:
+
+| standards | model | ratio of the error to no broadening | cells with an interval below 0 | reading |
+|---|---|---|---|---|
+| 8 | seen | 0.855 | 60 % | helps |
+| 16 | seen | 0.842 | 72 % | helps |
+| 24 | seen | 0.836 | 78 % | helps |
+| 32 | seen | 0.833 | 76 % | helps |
+| 48 | seen | 0.831 | 76 % | helps |
+| 8 | held out | 1.080 | 30 % | hurts |
+| 16 | held out | 1.014 | 28 % | does nothing |
+| 24 | held out | 1.027 | 28 % | does nothing |
+| 32 | held out | 1.083 | 22 % | hurts |
+| 48 | held out | 1.490 | 20 % | hurts |
+
+The gain levels off. With 16 standards the mean error is 16 % lower than with no broadening; with 48
+standards it is 17 % lower, and the share of cells with an interval below 0 stays between 72 % and
+78 % from 16 standards on. So 16 standards are enough, and more do not harm. The form with the
+standards held out never helps. It is best with 16 standards (ratio 1.014) and worse with 32 and 48,
+because the model that scores the standards then has only 34 or 18 butters to learn from. The
+expectations: the first (the ratio with 48 standards is not more than 0.03 below that with 16), the
+second (the seen form helps from 16 standards on), the third (the held-out form never helps) and the
+fifth (the control) held. The fourth held only in part: the held-out form is worst with 48 standards,
+as expected, but it did not improve up to 24 or 32 standards. Not tried: other pairs of instruments,
+and another kind of sample.
 
 **What is not done.** The step of matched widths hurts on the real pair; the reason is
-read above (the fitted width is too large). A width chosen with 16 standards by their error helps by a small margin (above); other pairs of instruments were not tried. Only moisture and C18:1 are read
+read above (the fitted width is too large). A width chosen with 16 or more standards by their error helps (above); other pairs of instruments were not tried. Only moisture and C18:1 are read
 within one instrument, so the crossing of the other properties has little to say. The
 glass standards that the corn file holds for every instrument are not used. The published
 division of the tablets into three parts is not used; the splits are random. The centring

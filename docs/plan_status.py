@@ -127,8 +127,8 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "2026) the standards-free route matches PDS and the width matching "
                       "hurts; 8 standards choosing the fraction of the width: by the "
                       "error on the standards it helps on a second set of splits (52 % "
-                      "of the cells with 8, 70 % with 16; half asked), by the cosine it "
-                      "hurts"),
+                      "of the cells with 8, 70 % with 16; half asked; the gain levels off "
+                      "from 16 to 48 standards), by the cosine it hurts"),
     "SP6": ("partly", "half (a), synthesised mixtures, built and measured 11 November 2026; "
                       "half (b), measured mixtures, waits for a data set"),
     "NT12": ("done", "all three sets measured: the MOF uptake set is item NT10, the "

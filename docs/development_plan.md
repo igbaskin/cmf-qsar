@@ -10989,6 +10989,14 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   met, by a small margin for 8 standards. The choice works through how closely the model reproduces
   the standards it was fitted on, not through its error on new samples. Expectations 2, 3 and 5 held;
   1 and 4 failed. Not tried: more than 16 standards, other pairs of instruments.
+  **More standards for rule L, 19 December 2026** (`benchmarks/run_butter_more_standards.py`,
+  `benchmarks/results/butter_more_standards/`). 40 new splits (seed 20261220), 8, 16, 24, 32 and 48
+  standards; the control holds (60 of 60 cells, ratio 0.868 repeated). In the 50 cells with a large
+  width, model has seen the standards: 0.855, 0.842, 0.836, 0.833, 0.831 (60 %, 72 %, 78 %, 76 %, 76 %
+  of cells below 0, all help). The gain levels off; 16 standards are enough. Held out of the model:
+  1.080, 1.014, 1.027, 1.083, 1.490 (never helps, worse with 32 and 48, where the model has 34 and 18
+  butters left). Expectations 1, 2, 3 and 5 held; 4 held in part. Not tried: other pairs of
+  instruments, another kind of sample.
   **A reference that corrects every spectrum by itself, added 15 November 2026,** while the eighteenth
   tutorial was written.
   The first step of a chemometric model is often a correction of every spectrum by itself: the
