@@ -1,6 +1,6 @@
 {
- "commit": "c23f5375e788172ab1ac158645b8a968a67b24ae",
- "created": "2026-12-19T00:26:01",
+ "commit": "f39c33b975816cfde1d3893f653ff95f20cc3337",
+ "created": "2026-12-19T08:20:27",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3592,6 +3592,8 @@
   "benchmarks/results/buchwald/parts/method_parts_sum.json": "f4b7394407799ba9e8f6b5d6b7576d5d084e106cf3708b525292af6245776e17",
   "benchmarks/results/buchwald/summary.json": "2930412f1f75f1303aa8f88562ea08ae5b85e3a27d698000de114857bf56d846",
   "benchmarks/results/buchwald/table.md": "af4539b5c21ed511f89b4419097f7d60710d51dd43bf48cf00f222de52b0f45b",
+  "benchmarks/results/butter_standards/butter_standards.json": "210742375b8bfa212d0fe8d06470dcfcc4c2fea037a62728726900d704418e41",
+  "benchmarks/results/butter_standards/table.md": "6f8c021dfd44080baf886d0ab5012bcd2e567215c4f0abc4db72a8005cefeda3",
   "benchmarks/results/butter_transfer/butter_transfer.json": "d8fcd1387aee357a38f0f3a41b81f786ccc5d952a4cefcba584b387620da1e58",
   "benchmarks/results/butter_transfer/table.md": "a520f17a9cd5148806ff95e0c65c3265d26bda5b0301e5c568d468d87d877ae4",
   "benchmarks/results/butter_width/butter_width.json": "815db6f0b1971f2ed950ad06bab020ea6b929f3d730e5d30acceab000d4c4467",
@@ -6768,9 +6770,11 @@
   "benchmarks/results/wavelet/check.json": "568979386a7db8195eb87a7874aefe8a2315bc66a70a7a724b36f5cc0f30cec9",
   "benchmarks/results/wavelet/wavelet_table.md": "26eef43d965d3cab0e622fd4f67e48f6a1c814ad3eee526947c6f868d8094495",
   "benchmarks/results/xps/c1s.json": "62a2f4a9fc116bc3071700d7b50e75c6e8666db6b8f5ad47b44838c9f887a0c0",
+  "benchmarks/results/xps/c1s_all.json": "2c575d6e4a2b1f4177d8be247309677e8a815dc6b1c2b4432e5ca92c2d57298d",
   "benchmarks/results/xps/spectra.png": "25204fc4109e8606edb57d1b7e2469b58cad2869f3cf9374796b56444c33ebf5",
   "benchmarks/results/xps/spectrum.json": "a9ea3fe96c8481feb0d882adc83b9bc26eff42eae91df1e1f16634c58dead74c",
   "benchmarks/results/xps/table.md": "7592bb3d53f19b1d345cc39689b462006e4a871ca1b930d867433a7b5afcedb9",
+  "benchmarks/results/xps/table_all.md": "fbefa067d20b33b50972f13bbca3cedae6325cfec40ba7810bf89f8c1ce14f7e",
   "benchmarks/results/xtb/agreement.json": "4cb55fe979d34fda623de2c3ccbd6b5c55ae64aec2ef5ce5010a7a2d55f73f37",
   "benchmarks/results/xtb/cost.json": "7ce60b4ce2d5e0160d9f2671a27fc99a8388611ff6dd68f690553aa9670a50cb",
   "benchmarks/results/xtb/sets/fep__a2a_hip278.json": "0a575f6ce4c4f35c6d2dc7d4a3dda3af591256e8b0f28d289bf80dd5b6b69cc2",
