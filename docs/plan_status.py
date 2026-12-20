@@ -72,7 +72,10 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "(21 November 2026) and not met: the interval holds the capacity under 6 "
                       "of 8 conditions and misses in the cold at 1.5C; the temperature pilot "
                       "(8 December 2026) gives an activation energy of 31.6 kJ/mol against "
-                      "18.0 measured, so the gate on it is not met"),
+                      "18.0 measured, so the gate on it is not met; a route without simulation "
+                      "(20 December 2026): from a measured conductivity and the ratio of a "
+                      "similar electrolyte the coefficient is within 0.79 to 1.26 of the "
+                      "measured one at 298 K on two electrolytes, and fails at 263 K"),
     "BT13": ("partly", "part (a) measured (22 November 2026) and gate (a) not met: on the "
                        "potentials of 2,106 reductions and 2,486 oxidations from the LIBE set, "
                        "with whole families held out the fields are behind the orbital energy "

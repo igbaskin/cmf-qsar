@@ -4325,6 +4325,13 @@ for it:
   simulation is 1.41 times the measured coefficient at 323 K and 0.57 times at 273 K. The box at
   253 K is not diffusive after 20 ns. The cold cells tolerate an error of this activation energy
   of about 0.5 to 3 kJ/mol, so it is too large.
+- A route without simulation ([run_measured_route.py](benchmarks/run_measured_route.py)): the
+  diffusion coefficient of one electrolyte from its measured conductivity and the ratio of
+  diffusion coefficient to conductivity of another electrolyte. On two LiPF6 electrolytes in
+  carbonates, at 298 K, the predicted coefficient is 0.79 to 1.26 of the measured one, and the
+  capacity of the reference cell changes by at most 1.9 % up to 2.5C. At 263 K it fails (0.12 to
+  8.1 of the measured coefficient). The measured conductivities of the public set CALiSol-23
+  agree with those of the diffusion study to 4 %.
 - A free pilot for item BT10 reads the cation transference number from the Onsager coefficients
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns

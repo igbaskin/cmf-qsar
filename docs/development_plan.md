@@ -6519,6 +6519,18 @@ concentration was driven, and the stage counts only discharges that ended at the
   cells, and the level at 298 K cannot be moved to the cold by a single activation energy of
   this force field. (The 20 ns re-runs of the 18 short boxes were made on 11 December 2026;
   the cold error is larger than the concentration error, and they did not change it.)
+  **A route without simulation, 20 December 2026** (`benchmarks/run_measured_route.py`,
+  `benchmarks/results/measured_route/`). A search found one large measured set, for the
+  conductivity only (CALiSol-23, 13,825 points, CC BY 4.0), and about ten electrolytes with a
+  measured salt diffusion coefficient, each in its own paper. The pilot predicts the coefficient of
+  one electrolyte from its measured conductivity and the ratio D F^2 c / (R T kappa) of another, on
+  the two LiPF6 electrolytes whose functions are in PyBaMM (EC:EMC 3:7 and PC:EC:DMC). Rule and six
+  expectations written first; all six held. At 298 K, with the ratio at the same concentration: 0.79
+  to 0.90 and 1.11 to 1.26 of the measured coefficient (tolerated: 0.67 to 1.6); the reference cell
+  changes by at most -1.9 % up to 2.5C. At 263 K: 0.12 to 0.24 and 4.2 to 8.1, so the route fails in
+  the cold. The ideal solution is 2 to 5 times too low. CALiSol-23 conductivities of the first
+  electrolyte from two other papers agree with the diffusion study to 4.1 %. Not done: other salts
+  and solvent classes, a model of the conductivity on CALiSol-23, the other measured papers.
 
 * **BT10. The cation transference number.** Two different quantities carry this name. The cell
   model reads the one counted against the motion of the solvent, which includes the correlated

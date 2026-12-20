@@ -23105,6 +23105,76 @@ python benchmarks/run_labelmodel.py --stage value    # what the simulation adds
 python benchmarks/run_labelmodel.py --stage report   # the table
 ```
 
+### A route without simulation: the diffusion coefficient from measured data
+
+The simulations of item BT9 did not reach the salt diffusion coefficient. Measured data is the
+other source. Measured conductivities exist for many electrolytes: the public set CALiSol-23 holds
+13,825 points for 38 solvents and 14 lithium salts (licence CC BY 4.0). Measured salt diffusion
+coefficients exist for about ten electrolytes, each in its own paper. So a model of the diffusion
+coefficient cannot be trained on measured values, but a conductivity can be turned into a diffusion
+coefficient if their ratio carries over from one electrolyte to another.
+`benchmarks/run_measured_route.py` (1 minute; `benchmarks/results/measured_route/table.md`) tests
+this on the two electrolytes of LiPF6 whose measured functions are in PyBaMM: A is EC:EMC 3:7 by
+weight (Landesfeind and Gasteiger 2019, the electrolyte of the reference cell) and B is PC:EC:DMC
+10:27:63 (Valoen and Reimers 2005).
+
+The ratio is q = D F^2 c / (R T kappa), with D the salt diffusion coefficient, c the concentration
+and kappa the conductivity. For an ideal solution of free ions it is 2 t (1 - t), with t the cation
+transference number; this is the Nernst-Einstein relation. Each electrolyte is predicted from its
+own measured conductivity and the ratio of the other one. Four ways to set the ratio are compared:
+no calibration (t = 0.3), one number (the other electrolyte at 1 mol/L and 298 K), the ratio of the
+other electrolyte at the same concentration and 298 K, and its ratio at the same concentration and
+temperature. The last one is D = D of the other electrolyte, multiplied by the ratio of the two
+conductivities. The reading rule and six expectations were written before any number was computed.
+A way is tolerated at room temperature when the predicted coefficient is between 0.67 and 1.6
+times the measured one at 0.5, 1, 1.5 and 2 mol/L (0.67 is what the cell tolerates at 2C; 1.6 is the
+factor between two measurements of electrolyte A). It is tolerated cold when it is between 0.93
+and 1.10 at 263 K.
+
+Predicted coefficient divided by the measured one at 298 K:
+
+| direction | how the ratio is set | 0.5 mol/L | 1 mol/L | 1.5 mol/L | 2 mol/L | tolerated |
+|---|---|---|---|---|---|---|
+| A from B | no calibration | 0.43 | 0.35 | 0.29 | 0.21 | no |
+| A from B | one number | 1.03 | 0.85 | 0.69 | 0.52 | no |
+| A from B | same concentration | 0.90 | 0.85 | 0.83 | 0.79 | yes |
+| B from A | no calibration | 0.48 | 0.41 | 0.34 | 0.27 | no |
+| B from A | one number | 1.35 | 1.17 | 0.98 | 0.77 | yes |
+| B from A | same concentration | 1.11 | 1.17 | 1.21 | 1.26 | yes |
+
+At room temperature the route passes. With the ratio of the other electrolyte at the same
+concentration, the predicted coefficient is 0.79 to 0.90 of the measured one for A and 1.11 to 1.26
+for B. This is closer than the two measurements of A agree with each other: the second one (Nyman
+and others 2008) is 0.78, 0.61, 0.42 and 0.28 of the first at the four concentrations. The ideal
+solution is 2 to 5 times too low, as the tolerance stage found. One number is not enough at 2 mol/L,
+because the ratio rises with the concentration.
+
+In the cold the route fails. At 263 K the ratio at the same concentration and temperature gives
+0.12 to 0.24 of the measured coefficient for A and 4.2 to 8.1 times for B. The two studies disagree
+about how the diffusion coefficient falls with the temperature in relation to the conductivity, so
+the ratio of one does not carry over to the other. The ratio taken at 298 K is closer for A (0.63 to
+0.88) and still outside the tolerance.
+
+Two more checks. The conductivity of A from two other papers in CALiSol-23 (11 points) differs
+from the conductivity function of the diffusion study by 4.1 % (median of the absolute
+differences), so a conductivity from the public set can stand in for that of the diffusion study.
+In the reference cell (Chen 2020, DFN model), the coefficient of A predicted from B changes the
+discharge capacity by -0.1 %, -0.2 %, -0.7 % and -1.9 % at 1, 1.5, 2 and 2.5C at 298 K (5 % is
+tolerated); the ideal solution changes it by -1.7 % to -65.8 %. At 263 K and 1C the change is
+-19 % to -96 %, or the discharge does not end at the cutoff voltage. All six expectations held.
+
+**What this does and does not show.** It is a pilot with two electrolytes of one salt in carbonate
+solvents. For such an electrolyte at room temperature, a measured conductivity and the ratio of a
+similar electrolyte give a diffusion coefficient that the cell tolerates, without a simulation. It
+says nothing about another salt or another class of solvent, and it does not serve cold cells. A
+model of the conductivity on CALiSol-23 (the part that molecular fields could add) is not built.
+More electrolytes with a measured diffusion coefficient are in single papers and were not read.
+
+```bash
+python benchmarks/prepare_calisol.py --fetch     # 2.9 MB, once
+python benchmarks/run_measured_route.py          # needs pybamm
+```
+
 ### A pilot for the thermodynamic factor
 
 Item BT11 needs the thermodynamic factor of the salt: how far the salt is from an ideal

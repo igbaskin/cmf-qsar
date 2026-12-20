@@ -754,6 +754,18 @@ def registry() -> List[Benchmark]:
                   minutes="10",
                   report=lambda: _mod("run_diffusion").report(),
                   tables=["diffusion/table.md"]),
+        Benchmark("measured_route",
+                  "the salt diffusion coefficient without simulation: one electrolyte from its "
+                  "measured conductivity and the ratio of diffusion coefficient to conductivity "
+                  "of another, on two LiPF6 electrolytes, against the measured coefficient, "
+                  "what the cell tolerates and the reference cell; with the conductivities of "
+                  "the public set CALiSol-23 (not in the repository: prepare_calisol.py "
+                  "downloads 2.9 MB)",
+                  "run_measured_route.py", "measured_route", compute=[[]], needs="pybamm",
+                  prepare=["prepare_calisol.py --fetch"],
+                  minutes="1",
+                  report=lambda: _mod("run_measured_route").report(),
+                  tables=["measured_route/table.md"]),
         Benchmark("labelmodel",
                   "gate (b) of plan item BT9: a model of the simulated label of an "
                   "electrolyte, read on solvent mixtures it has not seen, from the sampled "
