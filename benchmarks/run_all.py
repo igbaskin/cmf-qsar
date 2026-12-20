@@ -654,12 +654,13 @@ def registry() -> List[Benchmark]:
                   "electrode of the published set, constructed and not measured; the cell "
                   "with the measured conductivities of three solid electrolytes, which inputs "
                   "its capacity depends on most, what the conductivity that plan item MS8 "
-                  "predicts gives and how accurate it has to be, and the parameters of the "
-                  "positive electrode drawn from their deviations (needs pybamm and the "
-                  "results of run_cellmodel.py and run_conductivity.py)",
+                  "predicts gives and how accurate it has to be, the parameters of the "
+                  "positive electrode drawn from their deviations, and how large a constant "
+                  "resistance at each interface of the solid electrolyte may be (needs pybamm "
+                  "and the results of run_cellmodel.py and run_conductivity.py)",
                   "run_cellmodel_solid.py", "cellmodel_solid",
                   compute=[[]], needs="pybamm",
-                  minutes="6",
+                  minutes="7",
                   report=lambda: _mod("run_cellmodel_solid").report(),
                   tables=["cellmodel_solid/table.md"]),
         Benchmark("cell_cheap",

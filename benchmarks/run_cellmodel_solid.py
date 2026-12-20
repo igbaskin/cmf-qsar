@@ -18,8 +18,8 @@ transport parameters of a liquid electrolyte only the conductivity is left
 
 The cell is constructed, not measured. The positive electrode is the one of the published set
 Chen2020. The layer of solid electrolyte between the electrodes is dense and 30 micrometres
-thick, which is an assumed design value. The cell has no resistance of the interfaces beyond
-the exchange-current densities, no loss of contact and no lithium filaments. No published
+thick, which is an assumed design value. The cell has no loss of contact and no lithium
+filaments, and a resistance at the interfaces only in the last stage. No published
 discharge belongs to it, so every statement here is about what the cell model does with its
 inputs, and none is a comparison with a measured cell.
 
@@ -43,6 +43,10 @@ Stages
 * ``channels``: the parameters of MS9 that belong to the positive electrode (its diffusion
   coefficient, the shift of its voltage, its Bruggeman exponent, its exchange-current density)
   are drawn from their deviations, one at a time, and the solid-state cell is run per draw.
+* ``interfaces``: a constant resistance at the interface of the solid electrolyte with the
+  lithium metal, and one at the surface of the particles of the positive electrode, each
+  scanned from 1 to 3000 ohm cm2. The capacity, the energy and the mean voltage of the
+  discharge, and the resistance at which 5 % of the energy or of the capacity is lost.
 
 Expectations, written before the first run
 ------------------------------------------
@@ -60,6 +64,21 @@ Expectations, written before the first run
    two oxides and a capacity within 5 % for the sulfide.
 6. At the one-hour rate the conductivity of each oxide may be too low by less than one decade
    before the capacity changes by 5 %.
+
+Expectations on the interface resistances, written after a first trial at the one-hour rate
+and before the stage was run
+----------------------------------------------------------------------------------------------
+1. A resistance of 1e-12 ohm m2 at either interface changes the capacity and the energy by
+   less than 1e-6 (A.h or W.h).
+2. At the lithium metal, up to 100 ohm cm2, the mean voltage falls by the current density
+   times the resistance, to 2 mV, in every run that keeps the capacity to 1 %.
+3. At the particles, up to 1000 ohm cm2, it falls by the current density times the resistance
+   divided by the ratio of the particle surface to the cell area, to 20 %.
+4. At the one-hour rate, 100 ohm cm2 at the lithium metal loses more than 5 % of the energy
+   and less than 5 % of the capacity, and 1000 ohm cm2 gives no discharge.
+5. At the one-hour rate, 100 ohm cm2 at the particles loses less than 5 % of the energy.
+6. The resistance at the lithium metal that loses 5 % of the energy is 3 to 5 times larger at
+   0.5C than at 2C.
 
 Usage
 -----
@@ -94,7 +113,7 @@ RESULTS = os.path.join(HERE, "results", "cellmodel_solid")
 #: the parameter set of ``run_cellmodel.py`` and the conductivities of ``run_conductivity.py``
 PARAMETERS = RC.RESULTS
 CONDUCTIVITIES = os.path.join(HERE, "results", "conductivity", "conductivity.json")
-STAGES = ("reference", "scan", "conductivity", "channels", "finish")
+STAGES = ("reference", "scan", "conductivity", "channels", "interfaces", "finish")
 
 #: the discharge rates, in multiples of the one-hour rate, and the one the text names first
 RATES = (0.1, 0.5, 1.0, 2.0)
@@ -115,6 +134,17 @@ DRAWS = 100
 SEED = 0
 #: one siemens per centimetre in siemens per metre
 PER_CM = 100.0
+
+#: the resistances of an interface that the last stage runs, in ohm square centimetre. The
+#: range is assumed: it is meant to reach from an interface that does not matter to one that
+#: stops the cell
+INTERFACE_GRID = (1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0, 3000.0)
+#: the two interfaces: a name for the table, and the entry of the parameter set
+INTERFACES = (("lithium metal", "Lithium metal interface resistance [Ohm.m2]"),
+              ("particles", "Positive particle interface resistance [Ohm.m2]"))
+#: the audit of that stage: a resistance this small, in ohm square metre, switches the
+#: resistance on in the cell model and must change nothing
+INTERFACE_TINY = 1e-12
 
 CONDUCTIVITY = "Electrolyte conductivity [S.m-1]"
 METAL_EXCHANGE = "Exchange-current density for lithium metal electrode [A.m-2]"
@@ -555,6 +585,162 @@ def stage_channels(results: str, draws: int = DRAWS) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# Stage 5: a resistance at each of the two interfaces of the solid electrolyte
+# --------------------------------------------------------------------------- #
+def discharge_of(run) -> dict:
+    """The capacity, the energy and the mean voltage of one run, and how it ended. A cell with
+    no discharge has a capacity and an energy of zero and no mean voltage."""
+    capacity, how = capacity_of(run)
+    if how == "no discharge":
+        return {"capacity": 0.0, "energy": 0.0, "voltage": float("nan"), "ended": how}
+    if not np.isfinite(capacity):
+        return {"capacity": float("nan"), "energy": float("nan"), "voltage": float("nan"),
+                "ended": how}
+    return {"capacity": capacity, "energy": float(run.energy),
+            "voltage": float(run.mean_voltage), "ended": how}
+
+
+def resistance_for_loss(grid: Sequence[float], values: Sequence[float], base: float,
+                        limit: float = LIMIT) -> Tuple[float, str]:
+    """The smallest resistance at which a quantity has lost more than the share `limit` of its
+    value `base` without a resistance, and how it was found.
+
+    `values` are the quantity at the resistances `grid`, which rise. The answer is read by
+    linear interpolation of the lost share between the two neighbouring points, in the
+    logarithm of the resistance; below the first point the interpolation starts from no
+    resistance and no loss. ``"crossed"`` says that the limit was passed between two points,
+    ``"open"`` that the largest resistance of the grid still loses less (the answer is then
+    that resistance, and the true one is larger), ``"failed"`` that a run before the limit
+    gave no value.
+    """
+    r = np.asarray(grid, float)
+    lost = 1.0 - np.asarray(values, float) / float(base)
+    for k in range(len(r)):
+        if not np.isfinite(lost[k]):
+            return float(r[k]), "failed"
+        if lost[k] > limit:
+            if k == 0:
+                return float(r[0] * limit / lost[0]), "crossed"
+            t = (limit - lost[k - 1]) / (lost[k] - lost[k - 1])
+            return float(np.exp(np.log(r[k - 1]) + t * (np.log(r[k]) - np.log(r[k - 1])))), \
+                "crossed"
+    return float(r[-1]), "open"
+
+
+def stage_interfaces(results: str) -> dict:
+    from cmfqsar import cellmodel as CM
+    t0 = time.time()
+    p = CM.solid_state_parameters(1.0)
+    ratio = CM.particle_area_ratio(p)
+    current = design_of(p)["current_density_1c"]
+    rows, audit = [], []
+    for cell in electrolytes():
+        for rate in RATES:
+            base = discharge_of(one_run(cell["measured"], rate, parameters=p))
+            if base["ended"] != "voltage limit":
+                raise SystemExit(f"{cell['key']} at {rate:g}C: the cell without a resistance "
+                                 f"gave no usable discharge ({base['ended']})")
+            for which, name in INTERFACES:
+                tiny = discharge_of(one_run(cell["measured"], rate, {name: INTERFACE_TINY},
+                                            parameters=p))
+                audit.append({"key": cell["key"], "rate": float(rate), "interface": which,
+                              "capacity": tiny["capacity"] - base["capacity"],
+                              "energy": tiny["energy"] - base["energy"]})
+                runs = [discharge_of(one_run(cell["measured"], rate,
+                                             {name: r * CM.OHM_CM2}, parameters=p))
+                        for r in INTERFACE_GRID]
+                # the fall of the voltage that Ohm's law gives for a uniform current
+                per_ohm_cm2 = rate * current * CM.OHM_CM2 / (ratio if which == "particles" else 1.0)
+                tol_e, how_e = resistance_for_loss(INTERFACE_GRID, [x["energy"] for x in runs],
+                                                   base["energy"])
+                tol_c, how_c = resistance_for_loss(INTERFACE_GRID, [x["capacity"] for x in runs],
+                                                   base["capacity"])
+                rows.append({"key": cell["key"], "rate": float(rate), "interface": which,
+                             "base": base, "grid": list(INTERFACE_GRID), "runs": runs,
+                             "ohmic_volt_per_ohm_cm2": float(per_ohm_cm2),
+                             "energy_tolerance": [tol_e, how_e],
+                             "capacity_tolerance": [tol_c, how_c]})
+            log(f"  {cell['key']} at {rate:g}C: 5 % of the energy is lost at "
+                + " and ".join(f"{r['energy_tolerance'][0]:.3g} ohm cm2 ({r['interface']})"
+                               for r in rows[-2:]))
+    out = {"rows": rows, "audit": audit, "tiny": INTERFACE_TINY, "limit": LIMIT,
+           "area_ratio": float(ratio), "current_density_1c": float(current),
+           "seconds": round(time.time() - t0, 1)}
+    write(results, "interfaces.json", out)
+    return out
+
+
+def interface_expectations(inter: dict) -> List[dict]:
+    """The six expectations on the interface resistances, each with whether it held."""
+    rows = inter["rows"]
+
+    def falls(row):
+        """(resistance, the fall of the mean voltage, the fall by Ohm's law) of the runs that
+        kept the capacity to 1 %."""
+        out = []
+        for r, x in zip(row["grid"], row["runs"]):
+            if (x["ended"] == "voltage limit"
+                    and abs(x["capacity"] - row["base"]["capacity"]) < 0.01 * row["base"]["capacity"]):
+                out.append((r, row["base"]["voltage"] - x["voltage"],
+                            r * row["ohmic_volt_per_ohm_cm2"]))
+        return out
+
+    def at(row, resistance):
+        return row["runs"][row["grid"].index(resistance)]
+
+    out = []
+    worst = max(max(abs(a["capacity"]), abs(a["energy"])) for a in inter["audit"])
+    out.append({"held": bool(worst < NULL_TOLERANCE),
+                "text": f"A resistance of {inter['tiny']:g} ohm m2 at either interface changes "
+                        "neither the capacity nor the energy: switching the resistance on "
+                        "changes nothing by itself.",
+                "found": f"largest change {worst:.1e} (A.h or W.h)"})
+    metal = [r for r in rows if r["interface"] == "lithium metal"]
+    gaps = [abs(d - o) for r in metal for g, d, o in falls(r) if g <= 100.0]
+    out.append({"held": bool(gaps and max(gaps) < 0.002),
+                "text": "At the lithium metal, up to 100 ohm cm2, the mean voltage falls by the "
+                        "current density times the resistance, to 2 mV.",
+                "found": f"largest difference {1000 * max(gaps):.2f} mV over {len(gaps)} runs"
+                if gaps else "no run to compare"})
+    part = [r for r in rows if r["interface"] == "particles"]
+    rel = [abs(d - o) / o for r in part for g, d, o in falls(r) if g <= 1000.0]
+    out.append({"held": bool(rel and max(rel) < 0.20),
+                "text": "At the particles, up to 1000 ohm cm2, the mean voltage falls by the "
+                        "current density times the resistance divided by the ratio of the "
+                        "particle surface to the cell area, to 20 %.",
+                "found": f"largest relative difference {100 * max(rel):.1f} % over {len(rel)} "
+                         f"runs; the ratio is {inter['area_ratio']:.1f}" if rel
+                else "no run to compare"})
+    focus = [r for r in metal if np.isclose(r["rate"], FOCUS)]
+    e100 = [1.0 - at(r, 100.0)["energy"] / r["base"]["energy"] for r in focus]
+    c100 = [1.0 - at(r, 100.0)["capacity"] / r["base"]["capacity"] for r in focus]
+    dead = [at(r, 1000.0)["ended"] == "no discharge" for r in focus]
+    out.append({"held": bool(all(e > LIMIT for e in e100) and all(c < LIMIT for c in c100)
+                             and all(dead)),
+                "text": f"At {FOCUS:g}C a resistance of 100 ohm cm2 at the lithium metal loses "
+                        f"more than {100 * LIMIT:g} % of the energy and less than "
+                        f"{100 * LIMIT:g} % of the capacity, and 1000 ohm cm2 gives no discharge.",
+                "found": f"energy lost {100 * min(e100):.1f} to {100 * max(e100):.1f} %, "
+                         f"capacity lost {100 * min(c100):.2f} to {100 * max(c100):.2f} %, no "
+                         f"discharge at 1000 ohm cm2 in {sum(dead)} of {len(dead)} cells"})
+    p100 = [1.0 - at(r, 100.0)["energy"] / r["base"]["energy"]
+            for r in part if np.isclose(r["rate"], FOCUS)]
+    out.append({"held": bool(all(e < LIMIT for e in p100)),
+                "text": f"At {FOCUS:g}C a resistance of 100 ohm cm2 at the particles loses less "
+                        f"than {100 * LIMIT:g} % of the energy.",
+                "found": f"energy lost {100 * min(p100):.2f} to {100 * max(p100):.2f} %"})
+    ratios = []
+    for key in {r["key"] for r in metal}:
+        tol = {r["rate"]: r["energy_tolerance"][0] for r in metal if r["key"] == key}
+        ratios.append(tol[0.5] / tol[2.0])
+    out.append({"held": bool(all(3.0 <= v <= 5.0 for v in ratios)),
+                "text": "The resistance at the lithium metal that loses 5 % of the energy is 3 "
+                        "to 5 times larger at 0.5C than at 2C: it falls as the current rises.",
+                "found": f"{min(ratios):.2f} to {max(ratios):.2f} times"})
+    return out
+
+
+# --------------------------------------------------------------------------- #
 # The expectations and the table
 # --------------------------------------------------------------------------- #
 def expectations(ref: dict, scan: dict, cond: dict) -> List[dict]:
@@ -628,12 +814,13 @@ def expectations(ref: dict, scan: dict, cond: dict) -> List[dict]:
 
 def summarise(results: str = RESULTS) -> dict:
     parts = {name: read(results, f"{name}.json")
-             for name in ("reference", "scan", "conductivity", "channels")}
+             for name in ("reference", "scan", "conductivity", "channels", "interfaces")}
     missing = [k for k, v in parts.items() if v is None]
     if missing:
         raise SystemExit(f"the stages {', '.join(missing)} have not been run")
     out = dict(parts)
     out["expectations"] = expectations(parts["reference"], parts["scan"], parts["conductivity"])
+    out["interface_expectations"] = interface_expectations(parts["interfaces"])
     write(results, "cellmodel_solid.json", out)
     return out
 
@@ -673,9 +860,10 @@ def table_lines(res: dict) -> List[str]:
       f"{100 * d['electrolyte_fraction']:.1f} % solid electrolyte by volume, Bruggeman exponent "
       f"{d['bruggeman']:g}). The layer of solid electrolyte between the electrodes is dense and "
       f"{1e6 * d['separator_thickness']:g} micrometres thick, an assumed design value. The "
-      f"one-hour rate (1C) is {d['current_density_1c'] / 10:.2f} mA/cm2. The cell has no "
-      "resistance of the interfaces beyond the exchange-current densities, no loss of contact "
-      "and no lithium filaments. No published discharge belongs to it.")
+      f"one-hour rate (1C) is {d['current_density_1c'] / 10:.2f} mA/cm2. Until the last "
+      "section the cell has no resistance at the interfaces of the solid electrolyte beyond "
+      "the exchange-current densities. It has no loss of contact and no lithium filaments "
+      "anywhere. No published discharge belongs to it.")
     w("")
     w("## The expectations, written before the first run")
     w("")
@@ -840,14 +1028,81 @@ def table_lines(res: dict) -> List[str]:
           f"{100 * r['refused']:.0f} | {100 * (r['failed'] - r['refused']):.0f} | "
           f"{_n(100 * r['share'], 1)} |")
     w("")
+    w("## A resistance at each interface of the solid electrolyte")
+    w("")
+    inter = res["interfaces"]
+    w("The cells above have no resistance at the interfaces of the solid electrolyte. This "
+      "stage adds one, at one interface at a time. Both are area-specific resistances in ohm "
+      "cm2: the voltage lost at the interface per unit of current density through it. At the "
+      "**lithium metal** the interface is flat, so its area is the area of the cell and the "
+      "resistance acts in series with the whole cell. At the **particles** of the positive "
+      "electrode the resistance is a layer on the particle surface, which is "
+      f"{inter['area_ratio']:.1f} times the area of the cell. Both resistances are constant: "
+      "they do not grow with time. The values are scanned from "
+      f"{inter['rows'][0]['grid'][0]:g} to {inter['rows'][0]['grid'][-1]:g} ohm cm2. They are "
+      "not measured values of these three electrolytes and not predictions.")
+    w("")
+    w("A resistance in series lowers the voltage of the cell and hardly changes the charge it "
+      "delivers until the voltage limit is reached early. The capacity is therefore the wrong "
+      "quantity to judge it by, and this stage also reports the energy of the discharge.")
+    w("")
+    w("These six expectations were written after a first trial of the model at 1C and before "
+      "the stage was run.")
+    w("")
+    w("| No. | Expectation | Held | Found |")
+    w("|---:|---|---|---|")
+    for i, e in enumerate(res["interface_expectations"], 1):
+        w(f"| {i} | {e['text']} | {'yes' if e['held'] else 'no'} | {e['found']} |")
+    w("")
+    first = cells[0]["key"]
+    for which in ("lithium metal", "particles"):
+        row = next(r for r in inter["rows"] if r["key"] == first and r["interface"] == which
+                   and np.isclose(r["rate"], FOCUS))
+        b = row["base"]
+        w(f"**A resistance at the {which}, {names[first]}, {FOCUS:g}C.** Without a resistance: "
+          f"{_n(b['capacity'])} A.h, {_n(b['energy'], 2)} W.h, mean voltage {_n(b['voltage'])} V.")
+        w("")
+        w("| Resistance, ohm cm2 | Capacity, A.h | Energy, W.h | Energy lost, % | Mean voltage, V "
+          "| Fall of the mean voltage, V | Fall by Ohm's law, V |")
+        w("|---:|---:|---:|---:|---:|---:|---:|")
+        for r, x in zip(row["grid"], row["runs"]):
+            if x["ended"] == "no discharge":
+                w(f"| {r:g} | no discharge | 0 | 100.0 | none | none | "
+                  f"{_n(r * row['ohmic_volt_per_ohm_cm2'])} |")
+                continue
+            w(f"| {r:g} | {_cap(x['capacity'], x['ended'])} | {_n(x['energy'], 2)} | "
+              f"{_n(100 * (1 - x['energy'] / b['energy']), 1)} | {_n(x['voltage'])} | "
+              f"{_n(b['voltage'] - x['voltage'])} | {_n(r * row['ohmic_volt_per_ohm_cm2'])} |")
+        w("")
+    w(f"**The resistance at which {100 * inter['limit']:g} % is lost**, in ohm cm2, for the "
+      "energy and for the capacity. \"Above\" means that the largest resistance of the scan "
+      "still loses less.")
+    w("")
+    w("| Electrolyte | Interface | Quantity | " + " | ".join(f"{r:g}C" for r in ref["rates"])
+      + " |")
+    w("|---|---|---|" + "---:|" * len(ref["rates"]))
+
+    def tolerance(t):
+        value, how = t
+        return (f"above {value:g}" if how == "open" else "failed" if how == "failed"
+                else f"{float(f'{value:.3g}'):g}")
+
+    for e in cells:
+        for which in ("lithium metal", "particles"):
+            mine = [r for r in inter["rows"] if r["key"] == e["key"] and r["interface"] == which]
+            for quantity, field in (("energy", "energy_tolerance"),
+                                    ("capacity", "capacity_tolerance")):
+                w(f"| {names[e['key']]} | {which} | {quantity} | "
+                  + " | ".join(tolerance(r[field]) for r in mine) + " |")
+    w("")
     w("## What this benchmark does not show")
     w("")
     w("- It does not compare the cell with a measured solid-state cell. There is no published "
       "parameter set with discharges for one in PyBaMM, and this benchmark does not add one.")
-    w("- It does not describe the interfaces. In real solid-state cells the resistance of the "
-      "interface between the electrolyte and the electrodes, the loss of contact on cycling "
-      "and the growth of lithium filaments often limit the cell. The scan changes the two "
-      "exchange-current densities, which is the only part of the interface in this model.")
+    w("- The interface resistances are constant and their values are scanned. In real "
+      "solid-state cells they grow on cycling, contact is lost, and lithium filaments grow; "
+      "none of this is in the model. Which resistance a given pair of materials has is not "
+      "predicted here.")
     w("- The Bruggeman exponent of 1.5 is the value of the liquid cell. A pressed mixture of "
       "two solids can be much more winding, and the scan shows how strongly the cell responds.")
     w("- The exchange-current densities were fitted for liquid electrolytes. They are inputs "
@@ -874,7 +1129,8 @@ def run(results: str = RESULTS, stages: Sequence[str] = STAGES, draws: int = DRA
     todo = (("reference", lambda: stage_reference(results)),
             ("scan", lambda: stage_scan(results)),
             ("conductivity", lambda: stage_conductivity(results)),
-            ("channels", lambda: stage_channels(results, draws)))
+            ("channels", lambda: stage_channels(results, draws)),
+            ("interfaces", lambda: stage_interfaces(results)))
     for name, stage in todo:
         if name not in stages:
             continue
@@ -905,8 +1161,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         done = run(args.results, tuple(args.stage or STAGES), args.draws, args.force)
         if done is None:
             return 0
-        for i, e in enumerate(done["expectations"], 1):
-            log(f"expectation {i}: {'held' if e['held'] else 'did NOT hold'} ({e['found']})")
+        for title, key in (("expectation", "expectations"),
+                           ("expectation on the interfaces", "interface_expectations")):
+            for i, e in enumerate(done[key], 1):
+                log(f"{title} {i}: {'held' if e['held'] else 'did NOT hold'} ({e['found']})")
     log(f"the table: {report(args.results)}")
     return 0
 

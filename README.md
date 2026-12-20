@@ -4145,7 +4145,10 @@ cell:
   are within 0.8 decades of losing 5 % at 1C. The conductivity that MS8 predicts gives no
   discharge for the two oxides, and its interval reaches from no discharge to the full
   capacity. The largest inputs are the voltage and the diffusion coefficient of the positive
-  electrode, as in the liquid cell. Interface resistance, loss of contact and lithium
+  electrode, as in the liquid cell. A constant resistance at each interface of the solid
+  electrolyte is an input: at 1C the cell loses 5 % of its energy at 34 ohm cm² at the lithium
+  metal and at about 1050 ohm cm² on the particle surface, which is 28.9 times the cell area.
+  These resistances are scanned, not predicted. Their growth, loss of contact and lithium
   filaments are not in the model.
 - The same scheme runs with a kernel on continuous fields in every predicted channel
   ([run_cellmodel_fields.py](benchmarks/run_cellmodel_fields.py)): fields of a hop for the
@@ -4268,7 +4271,7 @@ cell:
 
 ```bash
 python benchmarks/run_cellmodel.py             # 50 minutes after run_nebdft.py; needs pybamm
-python benchmarks/run_cellmodel_solid.py       # 6 minutes after run_cellmodel.py and run_conductivity.py
+python benchmarks/run_cellmodel_solid.py       # 7 minutes after run_cellmodel.py and run_conductivity.py
 ```
 
 **A transport coefficient from a simulated electrolyte**

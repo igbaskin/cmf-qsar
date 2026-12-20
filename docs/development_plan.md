@@ -10318,8 +10318,23 @@ would discard the typed fields and the global kernel that are the method's own.
   of 5.442 A.h, voltage 3.434). Two traps: the default solver tolerances fail in about 2 of
   100 discharges, so the solid cell uses 1e-8; a voltage curve shifted up by a volt leaves the
   electrode full and the solver never returns, so that cell is not run. Not done: a measured
-  solid-state cell as the reference, a resistance of the interfaces, loss of contact,
-  filaments, and a Bruggeman exponent for a pressed mixture of two solids.
+  solid-state cell as the reference, loss of contact, filaments, and a Bruggeman exponent for
+  a pressed mixture of two solids.
+  **A resistance at each interface, 20 December 2026** (`solid_state_parameters(...,
+  metal_resistance, particle_resistance)`, `particle_area_ratio`, stage `interfaces`). Two
+  constant area-specific resistances: one at the flat interface with the lithium metal, in
+  series with the cell (the contact resistance of the cell model), and one as a layer on the
+  particles of the positive electrode (its constant film on the working electrode). A run now
+  carries the energy and the mean voltage, because a series resistance lowers the voltage and
+  not the capacity. Each resistance scanned from 1 to 3000 ohm cm2; six expectations written
+  after a trial at 1C, five held. The voltage falls by Ohm's law at the lithium metal (to
+  0.23 mV) and by Ohm's law divided by the ratio of particle surface to cell area, 28.9, at
+  the particles (to 3.3 %). 5 % of the energy is lost at 350, 67, 34 and 15 ohm cm2 at the
+  lithium metal (0.1C to 2C) and at about 1950, 1050 and 440 ohm cm2 at the particles (0.5C to
+  2C); 1000 ohm cm2 at the lithium metal gives no discharge at 1C. Not held: the audit, a
+  resistance of 1e-12 ohm m2 changes the energy by up to 6.4e-6 W.h (limit 1e-6), which is
+  3e-7 of the energy. Not done: a predicted or measured value of either resistance, and its
+  growth on cycling.
   **Built and measured 13 November 2026** (`cmfqsar/interfaces.py`, `cmfqsar/cellmodel.py`,
   `benchmarks/run_cellmodel.py`, `benchmarks/results/cellmodel/`). The writer, the sampler and
   the report are as described; the cell model is PyBaMM's single-particle model with electrolyte

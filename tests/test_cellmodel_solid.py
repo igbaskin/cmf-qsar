@@ -91,6 +91,68 @@ def test_a_voltage_curve_shifted_by_a_volt_or_more_is_not_run():
         CM.run_solid_cell({"No such entry": 1.0}, parameters=p)
 
 
+def test_the_interface_resistances_are_entries_of_the_set_and_zero_by_default():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(0.2)
+    assert p[CM.SOLID_METAL_RESISTANCE] == 0.0 and p[CM.SOLID_PARTICLE_RESISTANCE] == 0.0
+    q, options = CM._with_interfaces(p)
+    assert options == CM.SOLID_OPTIONS                       # the cell model is left as it is
+    p = CM.solid_state_parameters(0.2, metal_resistance=10 * CM.OHM_CM2,
+                                  particle_resistance=100 * CM.OHM_CM2)
+    q, options = CM._with_interfaces(p)
+    area = p["Electrode width [m]"] * p["Electrode height [m]"]
+    assert q["Contact resistance [Ohm]"] == pytest.approx(1e-3 / area)
+    assert q["SEI resistivity [Ohm.m]"] * q["Initial SEI thickness [m]"] == pytest.approx(1e-2)
+    assert options["contact resistance"] == "true"
+    assert options["SEI"] == ("none", "constant")
+    assert options["working electrode"] == "positive"
+    assert p["Contact resistance [Ohm]"] == 0                # the set given is not changed
+    with pytest.raises(ValueError, match="zero or above"):
+        CM.solid_state_parameters(0.2, metal_resistance=-1.0)
+    # the particle surface per cell area: 3 * 0.665 / 5.22e-6 m * 75.6e-6 m
+    assert CM.particle_area_ratio(p) == pytest.approx(28.893, abs=1e-3)
+
+
+def test_a_resistance_at_the_lithium_metal_lowers_the_voltage_by_ohms_law():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(1.2)
+    base = CM.run_solid_cell(parameters=p)
+    assert base.energy == pytest.approx(base.final * base.mean_voltage)
+    assert 3.5 < base.mean_voltage < 3.8
+    current = p["Nominal cell capacity [A.h]"] / (p["Electrode width [m]"]
+                                                  * p["Electrode height [m]"])
+    run = CM.run_solid_cell({CM.SOLID_METAL_RESISTANCE: 10 * CM.OHM_CM2}, parameters=p)
+    assert run.ok and run.final == pytest.approx(base.final, abs=1e-3)
+    assert base.mean_voltage - run.mean_voltage == pytest.approx(current * 1e-3, abs=1e-3)
+    assert run.energy < base.energy
+    # a resistance through the set itself is the same cell as one through the overrides
+    same = CM.run_solid_cell(parameters=CM.solid_state_parameters(
+        1.2, metal_resistance=10 * CM.OHM_CM2))
+    assert same.energy == pytest.approx(run.energy, rel=1e-9)
+    # a very large resistance: the voltage is below its limit at once
+    dead = CM.run_solid_cell({CM.SOLID_METAL_RESISTANCE: 1000 * CM.OHM_CM2}, parameters=p)
+    assert not dead.started and S.discharge_of(dead)["energy"] == 0.0
+
+
+def test_a_resistance_at_the_particles_acts_through_the_particle_surface():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(1.2)
+    base = CM.run_solid_cell(parameters=p)
+    current = p["Nominal cell capacity [A.h]"] / (p["Electrode width [m]"]
+                                                  * p["Electrode height [m]"])
+    run = CM.run_solid_cell({CM.SOLID_PARTICLE_RESISTANCE: 100 * CM.OHM_CM2}, parameters=p)
+    fall = base.mean_voltage - run.mean_voltage
+    assert fall == pytest.approx(current * 1e-2 / CM.particle_area_ratio(p), rel=0.1)
+    # the same resistance at the lithium metal costs about 29 times more voltage
+    metal = CM.run_solid_cell({CM.SOLID_METAL_RESISTANCE: 100 * CM.OHM_CM2}, parameters=p)
+    assert 20.0 < (base.mean_voltage - metal.mean_voltage) / fall < 40.0
+    # both together: the falls add
+    both = CM.run_solid_cell({CM.SOLID_PARTICLE_RESISTANCE: 100 * CM.OHM_CM2,
+                              CM.SOLID_METAL_RESISTANCE: 10 * CM.OHM_CM2}, parameters=p)
+    assert base.mean_voltage - both.mean_voltage == pytest.approx(
+        fall + current * 1e-3, abs=2e-3)
+
+
 def test_an_electrolyte_that_conducts_too_little_gives_no_discharge_and_not_a_failure():
     pytest.importorskip("pybamm")
     run = CM.run_solid_cell(conductivity=1e-4)
@@ -139,6 +201,38 @@ def test_a_conductivity_below_one_that_gave_no_discharge_is_not_run(monkeypatch)
     assert seen == []
     assert S.capacity_at(0.5, 1.0, None, dead_below=1e-3) == (4.0, "voltage limit")
     assert S.capacity_at(0.5, 1.0, None) == (4.0, "voltage limit") and seen == [0.5, 0.5]
+
+
+def test_the_resistance_that_loses_a_share_is_read_between_two_points():
+    grid = (1.0, 10.0, 100.0, 1000.0)
+    # 2 %, 4 %, 8 % lost: 5 % is a quarter of the way from 10 to 100 on the logarithmic axis
+    value, how = S.resistance_for_loss(grid, [98.0, 96.0, 92.0, 0.0], 100.0, 0.05)
+    assert how == "crossed" and value == pytest.approx(10.0 ** 1.25)
+    # lost at the first point already: read from no resistance and no loss
+    value, how = S.resistance_for_loss(grid, [90.0, 80.0, 70.0, 60.0], 100.0, 0.05)
+    assert how == "crossed" and value == pytest.approx(0.5)
+    # never lost inside the scan
+    assert S.resistance_for_loss(grid, [99.9, 99.8, 99.5, 99.0], 100.0, 0.05) == (1000.0, "open")
+    # a failed run before the limit
+    assert S.resistance_for_loss(grid, [99.0, float("nan"), 50.0, 0.0], 100.0, 0.05) == \
+        (10.0, "failed")
+    # a cell with no discharge has lost everything
+    value, how = S.resistance_for_loss(grid, [99.0, 99.0, 0.0, 0.0], 100.0, 0.05)
+    assert how == "crossed" and 10.0 < value < 100.0
+
+
+def test_the_discharge_of_a_run_has_its_energy_and_a_dead_cell_has_none():
+    run = _fake(final=5.0)
+    run.energy = 18.0
+    out = S.discharge_of(run)
+    assert out == {"capacity": 5.0, "energy": 18.0, "voltage": 3.6, "ended": "voltage limit"}
+    dead = S.discharge_of(_fake(ok=False, started=False))
+    assert dead["capacity"] == 0.0 and dead["energy"] == 0.0 and np.isnan(dead["voltage"])
+    failed = S.discharge_of(_fake(ok=False, message="SolverError"))
+    assert np.isnan(failed["capacity"]) and np.isnan(failed["energy"])
+    assert len(S.INTERFACES) == 2 and S.INTERFACE_GRID[0] == 1.0
+    assert {name for _, name in S.INTERFACES} == {CM.SOLID_METAL_RESISTANCE,
+                                                  CM.SOLID_PARTICLE_RESISTANCE}
 
 
 def _record(tmp_path):
@@ -260,7 +354,7 @@ def test_one_parameter_is_drawn_and_the_cell_is_run_per_draw(monkeypatch):
 
 def test_a_stage_whose_file_is_there_is_not_run_again(tmp_path, monkeypatch):
     calls = []
-    for name in ("reference", "scan", "conductivity"):
+    for name in ("reference", "scan", "conductivity", "interfaces"):
         monkeypatch.setattr(S, f"stage_{name}", lambda results, _n=name: calls.append(_n))
     monkeypatch.setattr(S, "stage_channels", lambda results, draws: calls.append("channels"))
     (tmp_path / "scan.json").write_text("{}", encoding="utf-8")
@@ -280,12 +374,18 @@ def test_the_stored_result_gives_its_table_and_its_six_expectations():
     again = S.expectations(res["reference"], res["scan"], res["conductivity"])
     assert [e["held"] for e in again] == [e["held"] for e in res["expectations"]]
     assert res["expectations"][0]["held"]                         # the audit of the model
+    assert len(res["interface_expectations"]) == 6
+    again = S.interface_expectations(res["interfaces"])
+    assert [e["held"] for e in again] == [e["held"] for e in res["interface_expectations"]]
+    # Ohm's law at the lithium metal and through the particle surface
+    assert res["interface_expectations"][1]["held"] and res["interface_expectations"][2]["held"]
     text = "\n".join(S.table_lines(res))
     for heading in ("## The expectations, written before the first run",
                     "## The cells at their measured conductivities",
                     "## Which inputs the capacity depends on most",
                     "## The conductivity that is predicted, and the one that the cell needs",
                     "## The parameters of the positive electrode, drawn from their deviations",
+                    "## A resistance at each interface of the solid electrolyte",
                     "## What this benchmark does not show"):
         assert heading in text
     assert "constructed, not measured" in text

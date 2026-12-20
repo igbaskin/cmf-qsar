@@ -20581,9 +20581,9 @@ print(run.final, run.concentration)         # capacity in A.h; the concentration
 **The cell is constructed, not measured.** The positive electrode is the one of the published
 set Chen2020 (75.6 micrometres thick, 33.5 % solid electrolyte by volume, Bruggeman exponent
 1.5). The layer between the electrodes is dense and 30 micrometres thick, which is an assumed
-design value. The cell has no resistance of the interfaces beyond the exchange-current
-densities, no loss of contact and no lithium filaments, and no published discharge belongs to
-it. Every statement below is about what the cell model does with its inputs. None is a
+design value. The cell has no loss of contact and no lithium filaments, and no published
+discharge belongs to it. A resistance at the interfaces of the solid electrolyte is zero until
+the paragraph on it below. Every statement below is about what the cell model does with its inputs. None is a
 comparison with a measured solid-state cell.
 
 The solid electrolytes are the three with a measured conductivity in the conductivity benchmark
@@ -20637,6 +20637,48 @@ less than 0.001 A.h. The voltage has 78 to 79 % of the variance and the diffusio
 the rest. This is the verdict of the liquid cell: the two parameters of the positive electrode
 have a bias that a narrower interval would not remove.
 
+*A resistance at the interfaces.* The solid electrolyte has two interfaces, and each can have
+a resistance. Both are *area-specific resistances*: the voltage lost at the interface per unit
+of current density through it, in ohm cm². `solid_state_parameters` takes them in ohm m²
+(`OHM_CM2` converts), and `run_solid_cell` also reads them from its `overrides`:
+
+```python
+p = CM.solid_state_parameters(1.2, metal_resistance=10 * CM.OHM_CM2,
+                              particle_resistance=100 * CM.OHM_CM2)
+run = CM.run_solid_cell(rate=1.0, parameters=p)
+print(run.final, run.energy, run.mean_voltage)   # A.h, W.h, V
+```
+
+The interface with the lithium metal is flat, so its area is the area of the cell and its
+resistance acts in series with the whole cell. The resistance at the positive electrode is a
+layer on the surface of the particles, and that surface is 28.9 times the area of the cell
+(`particle_area_ratio`). Both resistances are constant; they do not grow with time. A
+resistance in series lowers the voltage and hardly changes the charge that the cell delivers,
+so a run now also carries the energy of the discharge and its mean voltage.
+
+The benchmark scans each resistance from 1 to 3000 ohm cm², one at a time, for the three
+electrolytes and the four rates. The values are assumed, not measured for these materials and
+not predicted. Six expectations were written after a first trial at 1C and before the stage
+was run. Five held. At the lithium metal the mean voltage falls by the current density times
+the resistance, to 0.23 mV, up to 100 ohm cm². At the particles it falls by the same product
+divided by 28.9, to 3.3 %, up to 1000 ohm cm². At 1C (4.87 mA/cm²), 100 ohm cm² at the lithium
+metal loses 13.1 to 13.4 % of the energy and 0.02 to 0.03 % of the capacity, 300 ohm cm²
+leaves 0.44 A.h of 5.44 in the garnet cell, and 1000 ohm cm² gives no discharge. The same 100
+ohm cm² at the particles loses 0.45 to 0.47 % of the energy. The cell loses 5 % of its energy
+at these resistances:
+
+| Interface | 0.1C | 0.5C | 1C | 2C |
+|---|---:|---:|---:|---:|
+| lithium metal, ohm cm² | 350 | 67 to 68 | 34 to 35 | 15 to 16 |
+| particles of the positive electrode, ohm cm² | above 3000 | 1930 to 1970 | 1040 to 1060 | 420 to 455 |
+
+The ranges are over the three electrolytes, which differ little here. The capacity is lost
+later: 5 % at 106 to 107 ohm cm² at the lithium metal at 1C. The expectation that did not hold
+is the audit. A resistance of 1e-12 ohm m² switches the resistance on in the cell model and
+was expected to change nothing above 1e-6. The capacity changes by 1.5e-9 A.h at most, but the
+energy changes by up to 6.4e-6 W.h of about 20 W.h, above the limit in 10 of 24 runs. This is
+3e-7 of the energy, far below every effect reported here.
+
 A shifted voltage curve needs care in this cell. The cell is charged to the same voltage limit,
 so a curve shifted up by a volt leaves the positive electrode full of lithium, and nothing can
 be discharged. `run_solid_cell` does not run such a cell, because the solver may never return
@@ -20649,16 +20691,17 @@ order of what must be predicted well is the same in it: first the voltage and th
 coefficient of the positive electrode, then the tortuosity of the solid electrolyte inside it
 at high rate. The conductivity of the solid electrolyte matters only within about one decade
 above the point where the cell stops working, and the prediction of MS8 is far from that
-accuracy. What the model leaves out is what often limits real solid-state cells: the resistance
-of the interfaces, the loss of contact on cycling and the growth of lithium filaments. A
-measured solid-state cell with a published parameter set is the reference this target still
+accuracy. The interface resistances are inputs with assumed values: the scan says how large
+each may be, and nothing here predicts them. What the model leaves out often limits real
+solid-state cells: the growth of these resistances and the loss of contact on cycling, and the
+growth of lithium filaments. A measured solid-state cell with a published parameter set is the reference this target still
 lacks.
 
 ```bash
-python benchmarks/run_cellmodel_solid.py     # 6 minutes, after run_cellmodel.py and run_conductivity.py
+python benchmarks/run_cellmodel_solid.py     # 7 minutes, after run_cellmodel.py and run_conductivity.py
 ```
 
-The stages are `reference`, `scan`, `conductivity`, `channels` and `finish`. The table is in
+The stages are `reference`, `scan`, `conductivity`, `channels`, `interfaces` and `finish`. The table is in
 `benchmarks/results/cellmodel_solid/table.md`.
 
 ### The electrolyte at faster discharge and in the cold

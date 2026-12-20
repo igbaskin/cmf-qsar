@@ -170,6 +170,17 @@ class CellRun:
     #: its limits at the first instant. Such a cell delivers nothing, which is different from a
     #: run that the solver gave up on
     started: bool = True
+    #: the energy of the discharge of the last cycle, in watt-hours: the voltage integrated
+    #: over the charge. Filled only when the run was asked for details. A resistance in series
+    #: lowers the voltage and hardly changes the capacity, so it shows here and not there
+    energy: float = float("nan")
+
+    @property
+    def mean_voltage(self) -> float:
+        """The mean voltage of the last discharge, in volt: its energy divided by its
+        capacity. Not-a-number when the run carries no energy."""
+        q = self.final
+        return float(self.energy / q) if np.isfinite(self.energy) and q > 0 else float("nan")
 
     @property
     def at_cutoff(self) -> bool:
@@ -249,10 +260,27 @@ def run_cell(overrides: Optional[Dict[str, object]] = None, cycles: int = 10,
         message += ": the first step cannot start, the voltage is outside its limits at once"
     return CellRun(capacity=np.array(values, float), cycles=int(cycles), ok=done,
                    message=message, overrides=numbers, termination=termination,
-                   concentration=concentration, started=started)
+                   concentration=concentration, started=started,
+                   energy=_discharge_energy(solution) if details else float("nan"))
 
 
 _NO_RANGE = (float("nan"), float("nan"))
+
+
+def _discharge_energy(solution) -> float:
+    """The energy of the discharge of the last cycle in watt-hours, or not-a-number."""
+    last = None
+    for one in getattr(solution, "cycles", []) or []:
+        if one is not None and getattr(one, "steps", None):
+            last = one.steps[0]
+    if last is None:
+        return float("nan")
+    try:
+        q = np.asarray(last["Discharge capacity [A.h]"].entries, float)
+        v = np.asarray(last["Voltage [V]"].entries, float)
+        return float(np.sum(0.5 * (v[1:] + v[:-1]) * np.diff(q)))
+    except Exception:                                    # a model without these variables
+        return float("nan")
 
 
 def _discharge_details(solution) -> Tuple[str, Tuple[float, float]]:
@@ -754,13 +782,26 @@ SOLID_STALL = {"num_steps_no_progress": 100, "t_no_progress": 1e-6}
 SOLID_FULL = 0.999
 SOLID_CONDUCTIVITY = "Electrolyte conductivity [S.m-1]"
 SOLID_TRANSFERENCE = "Cation transference number"
+#: the two interface resistances of the solid-state cell, as entries of its parameter set.
+#: Each is an area-specific resistance in ohm square metre: the voltage lost at the interface
+#: per unit of current density through it. The first belongs to the flat interface between
+#: the lithium metal and the solid electrolyte, so its area is the area of the cell. The
+#: second belongs to the surface of the particles of the positive electrode, so its area is
+#: the surface of the particles, which is many times the area of the cell
+SOLID_METAL_RESISTANCE = "Lithium metal interface resistance [Ohm.m2]"
+SOLID_PARTICLE_RESISTANCE = "Positive particle interface resistance [Ohm.m2]"
+#: one ohm square centimetre, the unit the literature states these resistances in, in ohm
+#: square metre
+OHM_CM2 = 1e-4
 
 
 def solid_state_parameters(conductivity: float, base: str = DEFAULT_BASE,
                            separator_thickness: float = SOLID_SEPARATOR_THICKNESS,
                            separator_fraction: float = SOLID_SEPARATOR_FRACTION,
                            electrolyte_fraction: Optional[float] = None,
-                           metal_source: str = SOLID_METAL_SOURCE):
+                           metal_source: str = SOLID_METAL_SOURCE,
+                           metal_resistance: float = 0.0,
+                           particle_resistance: float = 0.0):
     """The parameter set of an all-solid-state cell, built from the published set `base`.
 
     The cell is lithium metal | solid electrolyte | composite positive electrode. It is a
@@ -781,11 +822,17 @@ def solid_state_parameters(conductivity: float, base: str = DEFAULT_BASE,
     positive electrode; None keeps the porosity of `base`, which means that the solid
     electrolyte fills the pores completely. The lithium-metal entries come from `metal_source`.
 
-    What the set does not hold: a resistance of the interface between the solid electrolyte and
-    either electrode beyond the exchange-current densities, a loss of contact, and the growth of
-    lithium filaments. The concentration of the electrolyte stays at the value of `base`,
-    because the exchange-current densities of both published sets were fitted with it; it acts
-    only as a constant in them.
+    `metal_resistance` and `particle_resistance` are the resistances of the two interfaces of
+    the solid electrolyte, in ohm square metre (multiply a value in ohm square centimetre by
+    :data:`OHM_CM2`). The first is the resistance of the flat interface with the lithium metal,
+    per area of the cell. The second is the resistance of a layer on the surface of the
+    particles of the positive electrode, per area of that surface. Both are constant: they do
+    not grow with time or with cycling. Zero, the default, is the cell without them.
+
+    What the set does not hold: a loss of contact, the growth of the interface layers and the
+    growth of lithium filaments. The concentration of the electrolyte stays at the value of
+    `base`, because the exchange-current densities of both published sets were fitted with it;
+    it acts only as a constant in them.
     """
     pybamm = _pybamm()
     conductivity = float(conductivity)
@@ -796,6 +843,10 @@ def solid_state_parameters(conductivity: float, base: str = DEFAULT_BASE,
                          f"electrodes is above 0 and at most 1, not {separator_fraction!r}")
     if not float(separator_thickness) > 0:
         raise ValueError(f"a thickness is above zero, not {separator_thickness!r}")
+    for what, value in (("lithium metal", metal_resistance), ("particles", particle_resistance)):
+        if not (np.isfinite(float(value)) and float(value) >= 0):
+            raise ValueError(f"the resistance of the interface with the {what} is zero or "
+                             f"above, not {value!r}")
     p = pybamm.ParameterValues(str(base))
     metal = pybamm.ParameterValues(str(metal_source))
     for name in SOLID_METAL_ENTRIES:
@@ -813,7 +864,50 @@ def solid_state_parameters(conductivity: float, base: str = DEFAULT_BASE,
                 f"electrolyte can fill at most {1.0 - solid:g} of it, not "
                 f"{electrolyte_fraction!r}")
         p.update({"Positive electrode porosity": float(electrolyte_fraction)})
+    p.update({SOLID_METAL_RESISTANCE: float(metal_resistance),
+              SOLID_PARTICLE_RESISTANCE: float(particle_resistance)},
+             check_already_exists=False)
     return p
+
+
+def particle_area_ratio(parameters) -> float:
+    """The surface of the particles of the positive electrode per area of the cell: three
+    times the volume fraction of the active material, divided by the particle radius, times
+    the thickness of the electrode. A resistance on the particle surface acts on the cell about
+    as a resistance this many times smaller on the area of the cell."""
+    return float(3.0 * float(parameters["Positive electrode active material volume fraction"])
+                 / float(parameters["Positive particle radius [m]"])
+                 * float(parameters["Positive electrode thickness [m]"]))
+
+
+def _with_interfaces(parameters) -> Tuple[object, Dict[str, object]]:
+    """The parameter set with the entries the cell model reads for the two interface
+    resistances, and the options of the cell model that switch them on.
+
+    The resistance at the lithium metal is a resistance in series with the whole cell, because
+    that interface is flat and all of the current crosses it: the cell model reads it in ohm,
+    which is the area-specific resistance divided by the area of the cell. The resistance at
+    the particles is a layer of constant thickness on their surface, which the cell model
+    describes by a thickness and a resistivity; the thickness of the published set is kept and
+    the resistivity is set so that their product is the resistance asked for. An interface
+    with a resistance of zero leaves the cell model as it is without that option.
+    """
+    p = parameters.copy()
+    options = dict(SOLID_OPTIONS)
+    metal = float(p[SOLID_METAL_RESISTANCE]) if SOLID_METAL_RESISTANCE in p else 0.0
+    particle = float(p[SOLID_PARTICLE_RESISTANCE]) if SOLID_PARTICLE_RESISTANCE in p else 0.0
+    if metal < 0 or particle < 0:
+        raise ValueError("an interface resistance is zero or above")
+    if metal > 0:
+        area = float(p["Electrode width [m]"]) * float(p["Electrode height [m]"])
+        options["contact resistance"] = "true"
+        p.update({"Contact resistance [Ohm]": metal / area}, check_already_exists=False)
+    if particle > 0:
+        options["SEI"] = ("none", "constant")
+        options["SEI film resistance"] = "distributed"
+        p.update({"SEI resistivity [Ohm.m]": particle / float(p["Initial SEI thickness [m]"])},
+                 check_already_exists=False)
+    return p, options
 
 
 def lithium_at_full_charge(parameters) -> float:
@@ -858,6 +952,10 @@ def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 
     cell, and the run is returned as one the cell model refused. Both happen when the curve of
     the open-circuit voltage is shifted by a volt or more.
 
+    The two interface resistances of the parameter set (:data:`SOLID_METAL_RESISTANCE`,
+    :data:`SOLID_PARTICLE_RESISTANCE`) are read after `overrides`, so either can be changed
+    through `overrides` like any other entry.
+
     The discharge is solved with tight tolerances (:data:`SOLID_TOLERANCE`). When that solver
     fails, the discharge is solved once more with the default solver of the cell model, and
     that run is returned when it completes.
@@ -883,12 +981,15 @@ def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 
                      "sites at the upper voltage limit, which is not a state of an electrode"))
     solver = _pybamm().IDAKLUSolver(rtol=SOLID_TOLERANCE, atol=SOLID_TOLERANCE,
                                     options=dict(SOLID_STALL))
-    common = dict(cycles=1, kind=SOLID_MODEL, options=SOLID_OPTIONS,
-                  cycle=discharge(rate, cutoff), parameters=parameters,
+    changed, options = _with_interfaces(changed)
+    common = dict(cycles=1, kind=SOLID_MODEL, options=options,
+                  cycle=discharge(rate, cutoff), parameters=changed,
                   temperature=temperature, details=True)
-    run = run_cell(overrides, solver=solver, **common)
+    run = run_cell(None, solver=solver, **common)
     if not run.ok and run.started:
-        again = run_cell(overrides, **common)
+        again = run_cell(None, **common)
         if again.ok:
-            return again
+            run = again
+    run.overrides = {k: (float(v) if isinstance(v, (int, float)) else float("nan"))
+                     for k, v in dict(overrides or {}).items()}
     return run

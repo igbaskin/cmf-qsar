@@ -2,7 +2,7 @@
 
 Written by `benchmarks/run_cellmodel_solid.py`. The cell is lithium metal | solid electrolyte | positive electrode with solid electrolyte in its pores, run with the Doyle-Fuller-Newman model of PyBaMM. A solid electrolyte is a single-ion conductor, so the cation transference number is 1 and the conductivity is the only transport parameter of the electrolyte that the cell reads.
 
-**The cell is constructed, not measured.** The positive electrode is the one of the published set Chen2020 (75.6 micrometres thick, 66.5 % active material and 33.5 % solid electrolyte by volume, Bruggeman exponent 1.5). The layer of solid electrolyte between the electrodes is dense and 30 micrometres thick, an assumed design value. The one-hour rate (1C) is 4.87 mA/cm2. The cell has no resistance of the interfaces beyond the exchange-current densities, no loss of contact and no lithium filaments. No published discharge belongs to it.
+**The cell is constructed, not measured.** The positive electrode is the one of the published set Chen2020 (75.6 micrometres thick, 66.5 % active material and 33.5 % solid electrolyte by volume, Bruggeman exponent 1.5). The layer of solid electrolyte between the electrodes is dense and 30 micrometres thick, an assumed design value. The one-hour rate (1C) is 4.87 mA/cm2. Until the last section the cell has no resistance at the interfaces of the solid electrolyte beyond the exchange-current densities. It has no loss of contact and no lithium filaments anywhere. No published discharge belongs to it.
 
 ## The expectations, written before the first run
 
@@ -140,9 +140,69 @@ A shift of the voltage curve changes how much lithium the positive electrode hol
 | LGPS | Positive electrode Bruggeman coefficient (electrolyte) | yes | 5.442 | 5.442 | 5.442 to 5.442 | no, by 1.8e-06 A.h | 0 | 0 | 0 | 0.0 |
 | LGPS | Positive electrode exchange-current density [A.m-2] | no | 5.442 | 5.442 | 5.442 to 5.442 | yes | 0 | 0 | 0 | 0.0 |
 
+## A resistance at each interface of the solid electrolyte
+
+The cells above have no resistance at the interfaces of the solid electrolyte. This stage adds one, at one interface at a time. Both are area-specific resistances in ohm cm2: the voltage lost at the interface per unit of current density through it. At the **lithium metal** the interface is flat, so its area is the area of the cell and the resistance acts in series with the whole cell. At the **particles** of the positive electrode the resistance is a layer on the particle surface, which is 28.9 times the area of the cell. Both resistances are constant: they do not grow with time. The values are scanned from 1 to 3000 ohm cm2. They are not measured values of these three electrolytes and not predictions.
+
+A resistance in series lowers the voltage of the cell and hardly changes the charge it delivers until the voltage limit is reached early. The capacity is therefore the wrong quantity to judge it by, and this stage also reports the energy of the discharge.
+
+These six expectations were written after a first trial of the model at 1C and before the stage was run.
+
+| No. | Expectation | Held | Found |
+|---:|---|---|---|
+| 1 | A resistance of 1e-12 ohm m2 at either interface changes neither the capacity nor the energy: switching the resistance on changes nothing by itself. | no | largest change 6.4e-06 (A.h or W.h) |
+| 2 | At the lithium metal, up to 100 ohm cm2, the mean voltage falls by the current density times the resistance, to 2 mV. | yes | largest difference 0.23 mV over 57 runs |
+| 3 | At the particles, up to 1000 ohm cm2, the mean voltage falls by the current density times the resistance divided by the ratio of the particle surface to the cell area, to 20 %. | yes | largest relative difference 3.3 % over 84 runs; the ratio is 28.9 |
+| 4 | At 1C a resistance of 100 ohm cm2 at the lithium metal loses more than 5 % of the energy and less than 5 % of the capacity, and 1000 ohm cm2 gives no discharge. | yes | energy lost 13.1 to 13.4 %, capacity lost 0.02 to 0.03 %, no discharge at 1000 ohm cm2 in 3 of 3 cells |
+| 5 | At 1C a resistance of 100 ohm cm2 at the particles loses less than 5 % of the energy. | yes | energy lost 0.45 to 0.47 % |
+| 6 | The resistance at the lithium metal that loses 5 % of the energy is 3 to 5 times larger at 0.5C than at 2C: it falls as the current rises. | yes | 4.19 to 4.33 times |
+
+**A resistance at the lithium metal, LLZO:Ta cubic, 1C.** Without a resistance: 5.442 A.h, 19.81 W.h, mean voltage 3.639 V.
+
+| Resistance, ohm cm2 | Capacity, A.h | Energy, W.h | Energy lost, % | Mean voltage, V | Fall of the mean voltage, V | Fall by Ohm's law, V |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 5.442 | 19.78 | 0.1 | 3.634 | 0.005 | 0.005 |
+| 3 | 5.442 | 19.73 | 0.4 | 3.625 | 0.015 | 0.015 |
+| 10 | 5.442 | 19.54 | 1.3 | 3.591 | 0.049 | 0.049 |
+| 30 | 5.442 | 19.01 | 4.0 | 3.493 | 0.146 | 0.146 |
+| 100 | 5.441 | 17.15 | 13.4 | 3.153 | 0.487 | 0.487 |
+| 300 | 0.439 | 1.12 | 94.3 | 2.557 | 1.082 | 1.461 |
+| 1000 | no discharge | 0 | 100.0 | none | none | 4.869 |
+| 3000 | no discharge | 0 | 100.0 | none | none | 14.606 |
+
+**A resistance at the particles, LLZO:Ta cubic, 1C.** Without a resistance: 5.442 A.h, 19.81 W.h, mean voltage 3.639 V.
+
+| Resistance, ohm cm2 | Capacity, A.h | Energy, W.h | Energy lost, % | Mean voltage, V | Fall of the mean voltage, V | Fall by Ohm's law, V |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 5.442 | 19.80 | 0.0 | 3.639 | 0.000 | 0.000 |
+| 3 | 5.442 | 19.80 | 0.0 | 3.639 | 0.001 | 0.001 |
+| 10 | 5.442 | 19.80 | 0.0 | 3.638 | 0.002 | 0.002 |
+| 30 | 5.442 | 19.78 | 0.1 | 3.634 | 0.005 | 0.005 |
+| 100 | 5.442 | 19.71 | 0.5 | 3.622 | 0.017 | 0.017 |
+| 300 | 5.442 | 19.53 | 1.4 | 3.588 | 0.051 | 0.051 |
+| 1000 | 5.442 | 18.88 | 4.7 | 3.469 | 0.171 | 0.169 |
+| 3000 | 5.428 | 17.00 | 14.2 | 3.132 | 0.508 | 0.506 |
+
+**The resistance at which 5 % is lost**, in ohm cm2, for the energy and for the capacity. "Above" means that the largest resistance of the scan still loses less.
+
+| Electrolyte | Interface | Quantity | 0.1C | 0.5C | 1C | 2C |
+|---|---|---|---:|---:|---:|---:|
+| LLZO:Ta cubic | lithium metal | energy | 350 | 66.7 | 34 | 15.4 |
+| LLZO:Ta cubic | lithium metal | capacity | 1080 | 318 | 106 | 33.7 |
+| LLZO:Ta cubic | particles | energy | above 3000 | 1930 | 1040 | 423 |
+| LLZO:Ta cubic | particles | capacity | above 3000 | above 3000 | above 3000 | 1090 |
+| LLTO tetragonal | lithium metal | energy | 350 | 66.9 | 34.1 | 15.5 |
+| LLTO tetragonal | lithium metal | capacity | 1080 | 318 | 106 | 34.1 |
+| LLTO tetragonal | particles | energy | above 3000 | 1940 | 1040 | 430 |
+| LLTO tetragonal | particles | capacity | above 3000 | above 3000 | above 3000 | 1100 |
+| LGPS | lithium metal | energy | 350 | 67.7 | 34.6 | 16.2 |
+| LGPS | lithium metal | capacity | 1080 | 318 | 107 | 41.4 |
+| LGPS | particles | energy | above 3000 | 1970 | 1060 | 455 |
+| LGPS | particles | capacity | above 3000 | above 3000 | above 3000 | 1230 |
+
 ## What this benchmark does not show
 
 - It does not compare the cell with a measured solid-state cell. There is no published parameter set with discharges for one in PyBaMM, and this benchmark does not add one.
-- It does not describe the interfaces. In real solid-state cells the resistance of the interface between the electrolyte and the electrodes, the loss of contact on cycling and the growth of lithium filaments often limit the cell. The scan changes the two exchange-current densities, which is the only part of the interface in this model.
+- The interface resistances are constant and their values are scanned. In real solid-state cells they grow on cycling, contact is lost, and lithium filaments grow; none of this is in the model. Which resistance a given pair of materials has is not predicted here.
 - The Bruggeman exponent of 1.5 is the value of the liquid cell. A pressed mixture of two solids can be much more winding, and the scan shows how strongly the cell responds.
 - The exchange-current densities were fitted for liquid electrolytes. They are inputs here, not predictions.
