@@ -174,6 +174,9 @@ class CellRun:
     #: over the charge. Filled only when the run was asked for details. A resistance in series
     #: lowers the voltage and hardly changes the capacity, so it shows here and not there
     energy: float = float("nan")
+    #: true when the discharge ended because the lithium metal was used up, and not at the
+    #: lower voltage limit (only :func:`run_solid_cell` with `lithium` sets it)
+    lithium_limited: bool = False
 
     @property
     def mean_voltage(self) -> float:
@@ -932,7 +935,8 @@ def lithium_at_full_charge(parameters) -> float:
 
 def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 1.0,
                    parameters=None, conductivity: Optional[float] = None,
-                   temperature: Optional[float] = None, cutoff: float = 2.5) -> CellRun:
+                   temperature: Optional[float] = None, cutoff: float = 2.5,
+                   lithium: Optional[float] = None) -> CellRun:
     """One discharge of the solid-state cell at `rate` times the one-hour rate.
 
     `parameters` is a set from :func:`solid_state_parameters`; without it one is built from
@@ -955,6 +959,14 @@ def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 
     The two interface resistances of the parameter set (:data:`SOLID_METAL_RESISTANCE`,
     :data:`SOLID_PARTICLE_RESISTANCE`) are read after `overrides`, so either can be changed
     through `overrides` like any other entry.
+
+    `lithium` is the lithium in the lithium metal at the start of the discharge, as a charge
+    in ampere-hours (:func:`lithium_after_charge`). A discharge moves lithium from the metal
+    into the positive electrode, so it cannot deliver more charge than that. When the
+    discharge to the voltage limit would need more, it is run again and stopped when the
+    lithium is used up, and the run says so (`lithium_limited`). With no lithium left the run
+    is returned as one that did not start. None, the default, is a lithium metal that is
+    never used up.
 
     The discharge is solved with tight tolerances (:data:`SOLID_TOLERANCE`). When that solver
     fails, the discharge is solved once more with the default solver of the cell model, and
@@ -979,17 +991,33 @@ def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 
                      f"({filled:.4f} of its sites), so nothing can be discharged" if full else
                      f"refused: the positive electrode would hold {filled:.4f} of its lithium "
                      "sites at the upper voltage limit, which is not a state of an electrode"))
-    solver = _pybamm().IDAKLUSolver(rtol=SOLID_TOLERANCE, atol=SOLID_TOLERANCE,
-                                    options=dict(SOLID_STALL))
+    if lithium is not None and not float(lithium) > 0:
+        return CellRun(capacity=np.zeros(0), cycles=1, ok=False, started=False,
+                       lithium_limited=True,
+                       message="no lithium is left in the lithium metal, so nothing can be "
+                               "discharged")
     changed, options = _with_interfaces(changed)
-    common = dict(cycles=1, kind=SOLID_MODEL, options=options,
-                  cycle=discharge(rate, cutoff), parameters=changed,
+    common = dict(cycles=1, kind=SOLID_MODEL, options=options, parameters=changed,
                   temperature=temperature, details=True)
-    run = run_cell(None, solver=solver, **common)
-    if not run.ok and run.started:
-        again = run_cell(None, **common)
-        if again.ok:
-            run = again
+
+    def solve(cycle):
+        solver = _pybamm().IDAKLUSolver(rtol=SOLID_TOLERANCE, atol=SOLID_TOLERANCE,
+                                        options=dict(SOLID_STALL))
+        one = run_cell(None, solver=solver, cycle=cycle, **common)
+        if not one.ok and one.started:
+            again = run_cell(None, cycle=cycle, **common)
+            if again.ok:
+                one = again
+        return one
+
+    run = solve(discharge(rate, cutoff))
+    if lithium is not None and run.ok and run.final > float(lithium):
+        # the lithium is used up first: the same discharge, stopped at that charge
+        current = float(rate) * float(changed["Nominal cell capacity [A.h]"])
+        seconds = float(lithium) / current * HOUR
+        run = solve((f"Discharge at {float(rate):g}C for {seconds:.6f} seconds or until "
+                     f"{float(cutoff):g} V",))
+        run.lithium_limited = bool(run.ok and not run.at_cutoff)
     run.overrides = {k: (float(v) if isinstance(v, (int, float)) else float("nan"))
                      for k, v in dict(overrides or {}).items()}
     return run
@@ -1065,6 +1093,59 @@ def cycles_to_resistance(target: float, start: float, constant: float, rate: flo
     return float(np.ceil(hours / per - 1e-9))
 
 
+def lithium_in_layers(parameters, metal_resistance: float, particle_resistance: float,
+                      layer_resistivity: Optional[float] = None,
+                      layer_lithium: Optional[float] = None) -> float:
+    """The lithium that is bound in the two interface layers, as a charge in ampere-hours.
+
+    A layer with the area-specific resistance R and the resistivity rho has the thickness
+    R / rho. It holds `layer_lithium` moles of lithium per cubic metre, so the lithium in it
+    is proportional to its resistance and to its area: the area of the cell for the layer at
+    the lithium metal, and the surface of the particles (:func:`particle_area_ratio` times
+    the area of the cell) for the layer on the particles.
+
+    `layer_resistivity` (ohm metre) and `layer_lithium` (mol per cubic metre) describe the
+    material of both layers. Without them the values of the parameter set are used, which
+    are those of the layer on graphite in a cell with a liquid electrolyte (its resistivity,
+    and its lithium per mole divided by its molar volume). They are assumed for a solid
+    electrolyte, not measured.
+    """
+    rho = float(parameters["SEI resistivity [Ohm.m]"]) if layer_resistivity is None \
+        else float(layer_resistivity)
+    lithium = (float(parameters["Ratio of lithium moles to SEI moles"])
+               / float(parameters["SEI partial molar volume [m3.mol-1]"])) \
+        if layer_lithium is None else float(layer_lithium)
+    if not rho > 0 or lithium < 0:
+        raise ValueError("the resistivity of a layer is above zero and its lithium "
+                         "concentration is zero or above")
+    area = float(parameters["Electrode width [m]"]) * float(parameters["Electrode height [m]"])
+    volume = area * (float(metal_resistance)
+                     + particle_area_ratio(parameters) * float(particle_resistance)) / rho
+    return float(lithium * volume * FARADAY / HOUR)
+
+
+def lithium_after_charge(parameters, metal_thickness: float = 0.0) -> float:
+    """The lithium in the lithium metal of the new cell when it is fully charged, as a charge
+    in ampere-hours. A discharge cannot deliver more than this.
+
+    It has two parts. The first is the lithium that the charge took out of the positive
+    electrode: the cell is built with a positive electrode in which every lithium site is
+    filled, and the charge empties it down to :func:`lithium_at_full_charge`. The second is
+    the lithium metal that the cell was built with, a foil of `metal_thickness` metres over
+    the area of the cell. A thickness of zero is a cell built without lithium metal.
+    """
+    if float(metal_thickness) < 0:
+        raise ValueError(f"a thickness is zero or above, not {metal_thickness!r}")
+    area = float(parameters["Electrode width [m]"]) * float(parameters["Electrode height [m]"])
+    sites = (float(parameters["Maximum concentration in positive electrode [mol.m-3]"])
+             * float(parameters["Positive electrode active material volume fraction"])
+             * float(parameters["Positive electrode thickness [m]"]) * area)
+    filled = lithium_at_full_charge(parameters)
+    foil = (float(metal_thickness) * area
+            / float(parameters["Lithium metal partial molar volume [m3.mol-1]"]))
+    return float(((1.0 - filled) * sites + foil) * FARADAY / HOUR)
+
+
 @dataclass
 class SolidCycling:
     """The discharges of a solid-state cell whose interface resistances grow with time."""
@@ -1081,8 +1162,14 @@ class SolidCycling:
     capacity: np.ndarray
     energy: np.ndarray
     voltage: np.ndarray
-    #: per cycle: "voltage limit", "no discharge", or the message of a failure
+    #: per cycle: "voltage limit", "lithium used up", "no discharge", or the message of a
+    #: failure
     ended: List[str] = field(default_factory=list)
+    #: the lithium that the growth of the layers has consumed before each cycle, and the
+    #: lithium in the lithium metal at the start of its discharge, both in ampere-hours.
+    #: Not-a-number when the lithium was not followed
+    consumed: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    lithium: np.ndarray = field(default_factory=lambda: np.zeros(0))
 
     def retention(self, of: str = "energy") -> np.ndarray:
         """The energy (or the capacity) of each cycle as a share of the first cycle run."""
@@ -1094,7 +1181,10 @@ class SolidCycling:
 def cycle_solid_cell(parameters, cycles: Sequence[int], rate: float = 1.0,
                      metal_growth: float = 0.0, particle_growth: float = 0.0,
                      exponent: float = PARABOLIC, hours_per_cycle: Optional[float] = None,
-                     temperature: Optional[float] = None, cutoff: float = 2.5) -> SolidCycling:
+                     temperature: Optional[float] = None, cutoff: float = 2.5,
+                     metal_thickness: Optional[float] = None,
+                     layer_resistivity: Optional[float] = None,
+                     layer_lithium: Optional[float] = None) -> SolidCycling:
     """The discharges of the solid-state cell at the cycle numbers `cycles`, with interface
     resistances that grow with time.
 
@@ -1105,11 +1195,21 @@ def cycle_solid_cell(parameters, cycles: Sequence[int], rate: float = 1.0,
     (:func:`cycle_hours` of the rate when not given), and the resistances stay at their value
     at the start of the cycle during its discharge.
 
-    What this is and is not. Nothing but the two resistances changes from cycle to cycle: the
-    cell model loses no lithium and no active material, and every discharge starts from the
-    fully charged cell. A cycle therefore depends only on its own resistances, and only the
-    cycles asked for are run. The charge is not simulated. The growth depends on the time
-    only, not on the current or the voltage.
+    The lithium that the growing layers consume is followed when `metal_thickness` is given:
+    the thickness in metres of the lithium foil that the cell was built with, zero for a cell
+    built without lithium metal. The layers bind lithium in proportion to their resistance
+    (:func:`lithium_in_layers`, with `layer_resistivity` and `layer_lithium`). The lithium
+    that their growth since the new cell has bound is taken from the lithium metal of the
+    charged cell (:func:`lithium_after_charge`), and a discharge ends when that lithium is
+    used up. The layers of the new cell are not counted: their lithium was consumed before
+    the first cycle. With None, the default, the lithium metal is never used up.
+
+    What this is and is not. Nothing but the two resistances and the lithium changes from
+    cycle to cycle: the cell model loses no active material, and every discharge starts from
+    the fully charged cell. A cycle therefore depends only on its own resistances and
+    lithium, and only the cycles asked for are run. The charge is not simulated; it is
+    assumed to return all the lithium that is left to the lithium metal. The growth depends
+    on the time only, not on the current or the voltage.
     """
     numbers = np.asarray(list(cycles), int)
     if numbers.size == 0 or np.any(numbers < 1):
@@ -1124,16 +1224,25 @@ def cycle_solid_cell(parameters, cycles: Sequence[int], rate: float = 1.0,
         if SOLID_PARTICLE_RESISTANCE in parameters else 0.0
     metal = np.atleast_1d(grown_resistance(start_metal, metal_growth, hours, exponent))
     particle = np.atleast_1d(grown_resistance(start_particle, particle_growth, hours, exponent))
+    if metal_thickness is None:
+        consumed = np.full(len(numbers), np.nan)
+        left = np.full(len(numbers), np.nan)
+    else:
+        consumed = np.array([lithium_in_layers(parameters, m - start_metal, q - start_particle,
+                                               layer_resistivity, layer_lithium)
+                             for m, q in zip(metal, particle)], float)
+        left = lithium_after_charge(parameters, metal_thickness) - consumed
     capacity, energy, voltage, ended = [], [], [], []
-    for r_metal, r_particle in zip(metal, particle):
+    for r_metal, r_particle, lithium in zip(metal, particle, left):
         run = run_solid_cell({SOLID_METAL_RESISTANCE: float(r_metal),
                               SOLID_PARTICLE_RESISTANCE: float(r_particle)}, rate=rate,
-                             parameters=parameters, temperature=temperature, cutoff=cutoff)
-        if run.ok and run.at_cutoff:
+                             parameters=parameters, temperature=temperature, cutoff=cutoff,
+                             lithium=None if np.isnan(lithium) else float(lithium))
+        if run.ok and (run.at_cutoff or run.lithium_limited):
             capacity.append(run.final)
             energy.append(run.energy)
             voltage.append(run.mean_voltage)
-            ended.append("voltage limit")
+            ended.append("lithium used up" if run.lithium_limited else "voltage limit")
         elif not run.started:
             capacity.append(0.0)
             energy.append(0.0)
@@ -1147,4 +1256,4 @@ def cycle_solid_cell(parameters, cycles: Sequence[int], rate: float = 1.0,
     return SolidCycling(cycles=numbers, hours=hours, metal_resistance=metal,
                         particle_resistance=particle, capacity=np.array(capacity, float),
                         energy=np.array(energy, float), voltage=np.array(voltage, float),
-                        ended=ended)
+                        ended=ended, consumed=consumed, lithium=np.asarray(left, float))

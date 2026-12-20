@@ -51,6 +51,11 @@ Stages
   parabolic law), from zero. The resistance at which the energy falls to 95 % and to 80 % of
   the energy of the new cell, the number of cycles until then for six growth constants, and
   discharges of the cycled cell that check these numbers.
+* ``lithium``: the lithium that the growing layers consume. A layer holds lithium in
+  proportion to its resistance and its area. That lithium is taken from the lithium metal of
+  the charged cell, and a discharge ends when the lithium metal is used up. The cycle life
+  with this loss, for a cell built without a lithium foil and with foils of 5 and 20
+  micrometres.
 
 Expectations, written before the first run
 ------------------------------------------
@@ -101,6 +106,26 @@ at the one-hour rate unless another is named.
 7. A discharge run at the last cycle of each cycle life has at least the share of the energy,
    and the one run at the next cycle has less.
 
+Expectations on the lithium that the layers consume, written after a trial of the model at the
+one-hour rate (the layer on the particles with a constant of 10, up to 1000 cycles) and before
+the stage ``lithium`` was run
+----------------------------------------------------------------------------------------------
+1. A layer that holds no lithium gives the cell of the stage ``growth``: the energy of the
+   cycles 1, 100 and 1000 is the same to 1e-9 W.h.
+2. A discharge that ends because the lithium is used up delivers the lithium that was there,
+   to 1e-6 A.h.
+3. The layer at the lithium metal never limits by its lithium: at the resistance that leaves
+   80 % of the energy it has consumed less than 5 % of the spare lithium at every rate, and
+   the cycle life with a constant of 10 at the one-hour rate is the one of the resistance
+   alone.
+4. Without a lithium foil the layer on the particles uses up the spare lithium before its
+   resistance has cost 5 % of the energy at 0.5C and at 1C, and not at 2C.
+5. At the one-hour rate, without a foil and with a constant of 30 on the particles, the cell
+   keeps 80 % of its energy for 1000 to 3000 cycles, less than half of what the resistance
+   alone allows.
+6. A foil of 20 micrometres gives back the cycle life of the resistance alone, to one cycle.
+7. A foil of 5 micrometres gives a cycle life between the two.
+
 Usage
 -----
     python benchmarks/run_cellmodel.py            # once: the parameter set of MS9
@@ -134,7 +159,8 @@ RESULTS = os.path.join(HERE, "results", "cellmodel_solid")
 #: the parameter set of ``run_cellmodel.py`` and the conductivities of ``run_conductivity.py``
 PARAMETERS = RC.RESULTS
 CONDUCTIVITIES = os.path.join(HERE, "results", "conductivity", "conductivity.json")
-STAGES = ("reference", "scan", "conductivity", "channels", "interfaces", "growth", "finish")
+STAGES = ("reference", "scan", "conductivity", "channels", "interfaces", "growth", "lithium",
+          "finish")
 
 #: the discharge rates, in multiples of the one-hour rate, and the one the text names first
 RATES = (0.1, 0.5, 1.0, 2.0)
@@ -192,6 +218,15 @@ GROWTH_MOST = 10000
 #: was corrected to a linear axis afterwards. The number is kept here because the corrected
 #: reading can no longer show it
 FIRST_READING_GAP = 0.161
+
+#: the stage on the lithium that the layers consume: the thickness of the lithium foil that
+#: the cell is built with (micrometres; zero is a cell built without lithium metal), the
+#: growth constants of the layer on the particles, the two constants whose discharges the
+#: table shows, and the cycles of those discharges
+LITHIUM_FOILS = (0.0, 5.0, 20.0)
+LITHIUM_CONSTANTS = (3.0, 10.0, 30.0, 100.0)
+LITHIUM_SHOWN = (10.0, 30.0)
+LITHIUM_CYCLES = (1, 10, 100, 300, 1000, 3000)
 
 CONDUCTIVITY = "Electrolyte conductivity [S.m-1]"
 METAL_EXCHANGE = "Exchange-current density for lithium metal electrode [A.m-2]"
@@ -974,13 +1009,195 @@ def growth_expectations(growth: dict, inter: dict) -> List[dict]:
     return out
 
 
-def _life(n) -> str:
-    """A number of cycles for the table."""
+def _life(n, searched: bool = False) -> str:
+    """A number of cycles for the table. An infinite number is a cycle life beyond the range
+    of resistance that was searched; with `searched` it is one beyond the last cycle that
+    was run."""
     if n is None:
         return "failed"
     if not np.isfinite(n):
-        return "no limit found"
+        return f"above {GROWTH_MOST}" if searched else "no limit found"
     return f"above {GROWTH_MOST}" if n > GROWTH_MOST else f"{int(n)}"
+
+
+# --------------------------------------------------------------------------- #
+# Stage 7: the lithium that the growing layers consume
+# --------------------------------------------------------------------------- #
+def last_cycle_with(share_kept, most: int = GROWTH_MOST) -> float:
+    """The last cycle for which `share_kept(cycle)` is true, when it is true for the first
+    cycles and false for all later ones. Found by halving the interval of cycle numbers.
+    Zero when it is false for cycle 1, and infinite when it is still true at cycle `most`."""
+    if not share_kept(1):
+        return 0.0
+    if share_kept(int(most)):
+        return float("inf")
+    good, bad = 1, int(most)
+    while bad - good > 1:
+        mid = (good + bad) // 2
+        if share_kept(mid):
+            good = mid
+        else:
+            bad = mid
+    return float(good)
+
+
+def stage_lithium(results: str) -> dict:
+    from cmfqsar import cellmodel as CM
+    growth = read(results, "growth.json")
+    if growth is None:
+        raise SystemExit("the stage growth has to be run first")
+    t0 = time.time()
+    first = next(c for c in electrolytes() if c["key"] == growth["first"])
+    p = CM.solid_state_parameters(first["measured"])
+    grow = {"lithium metal": "metal_growth", "particles": "particle_growth"}
+    per_ohm_cm2 = {"lithium metal": CM.lithium_in_layers(p, CM.OHM_CM2, 0.0),
+                   "particles": CM.lithium_in_layers(p, 0.0, CM.OHM_CM2)}
+    charged = CM.lithium_after_charge(p, 0.0)
+    per_micrometre = CM.lithium_after_charge(p, 1e-6) - charged
+
+    def cycling(which, constant, cycles, rate=FOCUS, **more):
+        c = CM.cycle_solid_cell(p, cycles, rate=rate, temperature=TEMPERATURE,
+                                **{grow[which]: constant * CM.OHM_CM2}, **more)
+        resistance = c.metal_resistance if which == "lithium metal" else c.particle_resistance
+        return {"cycles": [int(n) for n in c.cycles], "hours": c.hours.tolist(),
+                "resistance": (resistance / CM.OHM_CM2).tolist(),
+                "consumed": c.consumed.tolist(), "lithium": c.lithium.tolist(),
+                "capacity": c.capacity.tolist(), "energy": c.energy.tolist(),
+                "voltage": c.voltage.tolist(), "ended": list(c.ended)}
+
+    # what the lithium balance is made of, per rate
+    balance = []
+    for rate in GROWTH_RATES:
+        rows = {r["interface"]: r for r in growth["rows"]
+                if r["key"] == first["key"] and np.isclose(r["rate"], rate)}
+        base = rows["particles"]["base"]
+        reserve = charged - base["capacity"]
+        entry = {"rate": float(rate), "capacity": base["capacity"], "energy": base["energy"],
+                 "reserve": float(reserve), "interfaces": {}}
+        for which in grow:
+            entry["interfaces"][which] = {
+                "used_up_at": float(reserve / per_ohm_cm2[which]),
+                "thresholds": rows[which]["thresholds"],
+                "consumed_at_end": float(per_ohm_cm2[which]
+                                         * rows[which]["thresholds"][f"{END_SHARE:g}"][0])}
+        balance.append(entry)
+        log(f"  {rate:g}C: {reserve:.3f} A.h more lithium than a discharge needs; used up at "
+            + " and ".join(f"{entry['interfaces'][w]['used_up_at']:.4g} ohm cm2 ({w})"
+                           for w in grow))
+    # the audit: a layer without lithium is the cell of the stage growth
+    plain = cycling("particles", LITHIUM_SHOWN[0], GROWTH_AUDIT)
+    empty = cycling("particles", LITHIUM_SHOWN[0], GROWTH_AUDIT, metal_thickness=0.0,
+                    layer_lithium=0.0)
+    series = [{"interface": "particles", "constant": float(k), "foil": 0.0,
+               **cycling("particles", k, LITHIUM_CYCLES, metal_thickness=0.0)}
+              for k in LITHIUM_SHOWN]
+    # the cycle life with the lithium followed
+    lives, limited = [], []
+
+    def life(which, constant, rate, foil):
+        new = next(b for b in balance if np.isclose(b["rate"], rate))["energy"]
+
+        def kept(n):
+            c = cycling(which, constant, [int(n)], rate=rate, metal_thickness=foil * 1e-6)
+            if c["ended"][0] == "lithium used up":
+                limited.append(abs(c["capacity"][0] - c["lithium"][0]))
+            if not np.isfinite(c["energy"][0]):
+                raise SystemExit(f"cycle {n} failed: {c['ended'][0]}")
+            return c["energy"][0] >= END_SHARE * new
+
+        found = last_cycle_with(kept)
+        row = next(r for r in growth["rows"] if r["key"] == first["key"]
+                   and r["interface"] == which and np.isclose(r["rate"], rate))
+        alone = life_in_cycles(row["thresholds"][f"{END_SHARE:g}"], constant, rate)
+        lives.append({"interface": which, "constant": float(constant), "rate": float(rate),
+                      "foil": float(foil), "life": found, "resistance_alone": alone})
+        return found
+
+    for rate in GROWTH_RATES:
+        for foil in LITHIUM_FOILS:
+            found = [life("particles", k, rate, foil) for k in LITHIUM_CONSTANTS]
+            log(f"  particles, {rate:g}C, foil of {foil:g} micrometres: "
+                + ", ".join(_life(n, True) for n in found) + " cycles")
+    life("lithium metal", 10.0, FOCUS, 0.0)
+    out = {"first": first["key"], "charged": float(charged),
+           "per_micrometre": float(per_micrometre), "per_ohm_cm2": per_ohm_cm2,
+           "layer": {"resistivity": float(p["SEI resistivity [Ohm.m]"]),
+                     "lithium": float(p["Ratio of lithium moles to SEI moles"])
+                     / float(p["SEI partial molar volume [m3.mol-1]"])},
+           "area_ratio": CM.particle_area_ratio(p), "balance": balance,
+           "audit": {"plain": plain["energy"], "empty": empty["energy"],
+                     "cycles": list(GROWTH_AUDIT)},
+           "series": series, "lives": lives, "foils": list(LITHIUM_FOILS),
+           "constants": list(LITHIUM_CONSTANTS),
+           "limited": {"runs": len(limited), "largest": float(max(limited)) if limited else 0.0},
+           "share": END_SHARE, "most": GROWTH_MOST, "seconds": round(time.time() - t0, 1)}
+    write(results, "lithium.json", out)
+    return out
+
+
+def lithium_expectations(lit: dict) -> List[dict]:
+    """The seven expectations on the lithium that the layers consume."""
+    def life(which, constant, rate, foil):
+        return next(x for x in lit["lives"] if x["interface"] == which
+                    and np.isclose(x["constant"], constant) and np.isclose(x["rate"], rate)
+                    and np.isclose(x["foil"], foil))
+
+    out = []
+    gap = float(np.max(np.abs(np.asarray(lit["audit"]["plain"]) - np.asarray(lit["audit"]["empty"]))))
+    out.append({"held": bool(gap < 1e-9),
+                "text": "A layer that holds no lithium gives the cell of the section above: "
+                        "the energy of the cycles "
+                        + ", ".join(str(n) for n in lit["audit"]["cycles"])
+                        + " is the same to 1e-9 W.h.",
+                "found": f"largest difference {gap:.1e} W.h"})
+    out.append({"held": bool(lit["limited"]["runs"] > 0 and lit["limited"]["largest"] < 1e-6),
+                "text": "A discharge that ends because the lithium is used up delivers the "
+                        "lithium that was there, to 1e-6 A.h.",
+                "found": f"largest difference {lit['limited']['largest']:.1e} A.h over "
+                         f"{lit['limited']['runs']} discharges"})
+    shares = [b["interfaces"]["lithium metal"]["consumed_at_end"] / b["reserve"]
+              for b in lit["balance"]]
+    metal = life("lithium metal", 10.0, FOCUS, 0.0)
+    out.append({"held": bool(max(shares) < 0.05 and metal["life"] == metal["resistance_alone"]),
+                "text": "The layer at the lithium metal never limits by its lithium: at the "
+                        "resistance that leaves 80 % of the energy it has consumed less than "
+                        "5 % of the lithium that the cell has to spare, and the cycle life "
+                        "with a constant of 10 is the one of the resistance alone.",
+                "found": f"{100 * min(shares):.1f} to {100 * max(shares):.1f} % of the spare "
+                         f"lithium; {_life(metal['life'])} cycles against "
+                         f"{_life(metal['resistance_alone'])}"})
+    order = {}
+    for b in lit["balance"]:
+        q = b["interfaces"]["particles"]
+        order[b["rate"]] = q["used_up_at"] < q["thresholds"][f"{LIMIT_SHARE:g}"][0]
+    out.append({"held": bool(order[0.5] and order[1.0] and not order[2.0]),
+                "text": "Without a lithium foil the layer on the particles uses up the spare "
+                        "lithium before its resistance has cost 5 % of the energy at 0.5C and "
+                        "at 1C, and not at 2C.",
+                "found": "; ".join(
+                    f"{b['rate']:g}C: lithium at {b['interfaces']['particles']['used_up_at']:.0f}"
+                    f" ohm cm2, 5 % at "
+                    f"{b['interfaces']['particles']['thresholds'][f'{LIMIT_SHARE:g}'][0]:.0f}"
+                    for b in lit["balance"])})
+    bare = life("particles", 30.0, FOCUS, 0.0)
+    out.append({"held": bool(1000 <= bare["life"] <= 3000
+                             and bare["life"] < 0.5 * bare["resistance_alone"]),
+                "text": f"At {FOCUS:g}C, without a foil and with a constant of 30 on the "
+                        "particles, the cell keeps 80 % of its energy for 1000 to 3000 "
+                        "cycles, less than half of what the resistance alone allows.",
+                "found": f"{_life(bare['life'])} cycles against "
+                         f"{_life(bare['resistance_alone'])}"})
+    thick = life("particles", 30.0, FOCUS, 20.0)
+    out.append({"held": bool(abs(thick["life"] - thick["resistance_alone"]) <= 1),
+                "text": "A foil of 20 micrometres gives back the cycle life of the resistance "
+                        "alone, to one cycle.",
+                "found": f"{_life(thick['life'])} cycles against "
+                         f"{_life(thick['resistance_alone'])}"})
+    thin = life("particles", 30.0, FOCUS, 5.0)
+    out.append({"held": bool(bare["life"] < thin["life"] < thick["life"]),
+                "text": "A foil of 5 micrometres gives a cycle life between the two.",
+                "found": f"{_life(thin['life'])} cycles"})
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -1058,7 +1275,7 @@ def expectations(ref: dict, scan: dict, cond: dict) -> List[dict]:
 def summarise(results: str = RESULTS) -> dict:
     parts = {name: read(results, f"{name}.json")
              for name in ("reference", "scan", "conductivity", "channels", "interfaces",
-                          "growth")}
+                          "growth", "lithium")}
     missing = [k for k, v in parts.items() if v is None]
     if missing:
         raise SystemExit(f"the stages {', '.join(missing)} have not been run")
@@ -1066,6 +1283,7 @@ def summarise(results: str = RESULTS) -> dict:
     out["expectations"] = expectations(parts["reference"], parts["scan"], parts["conductivity"])
     out["interface_expectations"] = interface_expectations(parts["interfaces"])
     out["growth_expectations"] = growth_expectations(parts["growth"], parts["interfaces"])
+    out["lithium_expectations"] = lithium_expectations(parts["lithium"])
     write(results, "cellmodel_solid.json", out)
     return out
 
@@ -1418,6 +1636,90 @@ def table_lines(res: dict) -> List[str]:
                   + " | ".join(_life(life_in_cycles(r["thresholds"][f"{share:g}"], c, rate))
                                for c in growth["constants"]) + " |")
     w("")
+    w("## The lithium that the growing layers consume")
+    w("")
+    lit = res["lithium"]
+    w("A layer that grows at an interface is made of reaction products that hold lithium. "
+      "That lithium no longer takes part in the discharge. This section follows it. A layer "
+      "with the resistance R (per area) and the resistivity rho has the thickness R / rho, so "
+      "the lithium in it is proportional to its resistance and to its area.")
+    w("")
+    w(f"- The material of both layers: resistivity {lit['layer']['resistivity']:g} ohm m and "
+      f"{lit['layer']['lithium']:.0f} mol of lithium per cubic metre. These are the values of "
+      "the layer on graphite in the published set of the cell with a liquid electrolyte. For "
+      "a solid electrolyte they are assumed, not measured. A layer with a resistance of 100 "
+      f"ohm cm2 is then {1e9 * 1e-2 / lit['layer']['resistivity']:.0f} nanometres thick.")
+    w(f"- Per 100 ohm cm2 the layer at the lithium metal holds "
+      f"{100 * lit['per_ohm_cm2']['lithium metal']:.4f} A.h, and the layer on the particles "
+      f"{100 * lit['per_ohm_cm2']['particles']:.4f} A.h, because the surface of the particles "
+      f"is {lit['area_ratio']:.1f} times the area of the cell.")
+    w(f"- The lithium of the cell. The cell is built with a positive electrode in which every "
+      "lithium site is filled. After the first charge to the upper voltage limit the lithium "
+      f"metal holds {_n(lit['charged'])} A.h. A lithium foil that the cell is built with adds "
+      f"{_n(lit['per_micrometre'])} A.h per micrometre of its thickness.")
+    w("- A discharge moves lithium from the metal into the positive electrode. It ends at the "
+      "lower voltage limit, or earlier when the lithium metal is used up. The lithium that "
+      "the layers have consumed since the new cell is taken from the lithium metal.")
+    w("")
+    w("These seven expectations were written after a trial of the model at 1C and before the "
+      "stage was run.")
+    w("")
+    w("| No. | Expectation | Held | Found |")
+    w("|---:|---|---|---|")
+    for i, e in enumerate(res["lithium_expectations"], 1):
+        w(f"| {i} | {e['text']} | {'yes' if e['held'] else 'no'} | {e['found']} |")
+    w("")
+    w(f"**What limits first, {names[lit['first']]}, a cell built without a lithium foil.** "
+      "The spare lithium is what the lithium metal of the charged cell holds beyond the "
+      "capacity of the discharge. All resistances are in ohm cm2.")
+    w("")
+    w("| Rate | Capacity, A.h | Spare lithium, A.h | Interface | Resistance at which the "
+      "spare lithium is used up | Resistance that loses 5 % of the energy | Resistance that "
+      "loses 20 % of the energy |")
+    w("|---:|---:|---:|---|---:|---:|---:|")
+    for b in lit["balance"]:
+        for which, q in b["interfaces"].items():
+            w(f"| {b['rate']:g}C | {_n(b['capacity'])} | {_n(b['reserve'])} | {which} | "
+              f"{float(f'{q['used_up_at']:.3g}'):g} | "
+              + " | ".join(f"{float(f'{q['thresholds'][f'{s:g}'][0]:.3g}'):g}"
+                           for s in (LIMIT_SHARE, END_SHARE)) + " |")
+    w("")
+    w(f"**Discharges of the cycled cell, {names[lit['first']]}, {FOCUS:g}C, no lithium foil, "
+      "the layer on the particles grows.**")
+    w("")
+    w("| Growth constant, ohm cm2 per square root of an hour | Cycle | Resistance, ohm cm2 "
+      "| Lithium consumed, A.h | Lithium in the metal, A.h | Capacity, A.h | Energy kept, % "
+      "| The discharge ends at |")
+    w("|---:|---:|---:|---:|---:|---:|---:|---|")
+    for s in lit["series"]:
+        for k, n in enumerate(s["cycles"]):
+            w(f"| {s['constant']:g} | {n} | {_n(s['resistance'][k], 1)} | "
+              f"{_n(s['consumed'][k])} | {_n(max(s['lithium'][k], 0.0))} | "
+              f"{_n(s['capacity'][k])} | {_n(100 * s['energy'][k] / s['energy'][0], 1)} | "
+              f"{'the voltage limit' if s['ended'][k] == 'voltage limit' else s['ended'][k]} |")
+    w("")
+    w(f"**The cycle life with the lithium followed, {names[lit['first']]}, the layer on the "
+      f"particles grows:** the number of cycles before the energy falls below "
+      f"{100 * lit['share']:g} % of the new cell. \"Resistance alone\" is the cycle life of "
+      "the section above, where the layer consumes no lithium.")
+    w("")
+    w("| Rate | Lithium foil, micrometres | "
+      + " | ".join(f"constant {c:g}" for c in lit["constants"]) + " |")
+    w("|---:|---|" + "---:|" * len(lit["constants"]))
+    rates = sorted({x["rate"] for x in lit["lives"] if x["interface"] == "particles"})
+    for rate in rates:
+        mine = [x for x in lit["lives"] if x["interface"] == "particles"
+                and np.isclose(x["rate"], rate)]
+        for foil in lit["foils"]:
+            row = sorted((x for x in mine if np.isclose(x["foil"], foil)),
+                         key=lambda x: x["constant"])
+            w(f"| {rate:g}C | {foil:g} | "
+              + " | ".join(_life(x["life"], True) for x in row) + " |")
+        row = sorted((x for x in mine if np.isclose(x["foil"], lit["foils"][0])),
+                     key=lambda x: x["constant"])
+        w(f"| {rate:g}C | resistance alone | "
+          + " | ".join(_life(x["resistance_alone"]) for x in row) + " |")
+    w("")
     w("## What this benchmark does not show")
     w("")
     w("- It does not compare the cell with a measured solid-state cell. There is no published "
@@ -1425,7 +1727,11 @@ def table_lines(res: dict) -> List[str]:
     w("- The interface resistances and their growth constants are scanned. Which resistance "
       "a given pair of materials has, and how fast it grows, is not predicted here. The "
       "growth follows a stated law of the time only; it does not depend on the current or "
-      "the voltage, and it consumes no lithium.")
+      "the voltage.")
+    w("- The material of the layers is assumed. The lithium that a layer consumes is "
+      "proportional to its lithium concentration divided by its resistivity, and so is every "
+      "number of the last section. The layer on the particles takes no active material out "
+      "of use, and the first charge of a real cell loses lithium that is not counted here.")
     w("- Loss of contact and the growth of lithium filaments are not in the model.")
     w("- The Bruggeman exponent of 1.5 is the value of the liquid cell. A pressed mixture of "
       "two solids can be much more winding, and the scan shows how strongly the cell responds.")
@@ -1455,7 +1761,8 @@ def run(results: str = RESULTS, stages: Sequence[str] = STAGES, draws: int = DRA
             ("conductivity", lambda: stage_conductivity(results)),
             ("channels", lambda: stage_channels(results, draws)),
             ("interfaces", lambda: stage_interfaces(results)),
-            ("growth", lambda: stage_growth(results)))
+            ("growth", lambda: stage_growth(results)),
+            ("lithium", lambda: stage_lithium(results)))
     for name, stage in todo:
         if name not in stages:
             continue
@@ -1488,7 +1795,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         for title, key in (("expectation", "expectations"),
                            ("expectation on the interfaces", "interface_expectations"),
-                           ("expectation on the growth", "growth_expectations")):
+                           ("expectation on the growth", "growth_expectations"),
+                           ("expectation on the lithium", "lithium_expectations")):
             for i, e in enumerate(done[key], 1):
                 log(f"{title} {i}: {'held' if e['held'] else 'did NOT hold'} ({e['found']})")
     log(f"the table: {report(args.results)}")

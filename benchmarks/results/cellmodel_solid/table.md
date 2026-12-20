@@ -281,10 +281,77 @@ These seven expectations were written from the results of the section above, bef
 | particles | 80 | 1C | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 | 9243 |
 | particles | 80 | 2C | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 | 3409 |
 
+## The lithium that the growing layers consume
+
+A layer that grows at an interface is made of reaction products that hold lithium. That lithium no longer takes part in the discharge. This section follows it. A layer with the resistance R (per area) and the resistivity rho has the thickness R / rho, so the lithium in it is proportional to its resistance and to its area.
+
+- The material of both layers: resistivity 200000 ohm m and 20866 mol of lithium per cubic metre. These are the values of the layer on graphite in the published set of the cell with a liquid electrolyte. For a solid electrolyte they are assumed, not measured. A layer with a resistance of 100 ohm cm2 is then 50 nanometres thick.
+- Per 100 ohm cm2 the layer at the lithium metal holds 0.0029 A.h, and the layer on the particles 0.0830 A.h, because the surface of the particles is 28.9 times the area of the cell.
+- The lithium of the cell. The cell is built with a positive electrode in which every lithium site is filled. After the first charge to the upper voltage limit the lithium metal holds 6.072 A.h. A lithium foil that the cell is built with adds 0.212 A.h per micrometre of its thickness.
+- A discharge moves lithium from the metal into the positive electrode. It ends at the lower voltage limit, or earlier when the lithium metal is used up. The lithium that the layers have consumed since the new cell is taken from the lithium metal.
+
+These seven expectations were written after a trial of the model at 1C and before the stage was run.
+
+| No. | Expectation | Held | Found |
+|---:|---|---|---|
+| 1 | A layer that holds no lithium gives the cell of the section above: the energy of the cycles 1, 100, 1000 is the same to 1e-9 W.h. | yes | largest difference 0.0e+00 W.h |
+| 2 | A discharge that ends because the lithium is used up delivers the lithium that was there, to 1e-6 A.h. | yes | largest difference 1.1e-09 A.h over 139 discharges |
+| 3 | The layer at the lithium metal never limits by its lithium: at the resistance that leaves 80 % of the energy it has consumed less than 5 % of the lithium that the cell has to spare, and the cycle life with a constant of 10 is the one of the resistance alone. | yes | 0.1 to 2.8 % of the spare lithium; 110 cycles against 110 |
+| 4 | Without a lithium foil the layer on the particles uses up the spare lithium before its resistance has cost 5 % of the energy at 0.5C and at 1C, and not at 2C. | yes | 0.5C: lithium at 380 ohm cm2, 5 % at 2194; 1C: lithium at 759 ohm cm2, 5 % at 1065; 2C: lithium at 1514 ohm cm2, 5 % at 503 |
+| 5 | At 1C, without a foil and with a constant of 30 on the particles, the cell keeps 80 % of its energy for 1000 to 3000 cycles, less than half of what the resistance alone allows. | yes | 1609 cycles against 9243 |
+| 6 | A foil of 20 micrometres gives back the cycle life of the resistance alone, to one cycle. | yes | 9243 cycles against 9243 |
+| 7 | A foil of 5 micrometres gives a cycle life between the two. | yes | 3954 cycles |
+
+**What limits first, LLZO:Ta cubic, a cell built without a lithium foil.** The spare lithium is what the lithium metal of the charged cell holds beyond the capacity of the discharge. All resistances are in ohm cm2.
+
+| Rate | Capacity, A.h | Spare lithium, A.h | Interface | Resistance at which the spare lithium is used up | Resistance that loses 5 % of the energy | Resistance that loses 20 % of the energy |
+|---:|---:|---:|---|---:|---:|---:|
+| 0.5C | 5.757 | 0.315 | lithium metal | 11000 | 76.4 | 305 |
+| 0.5C | 5.757 | 0.315 | particles | 380 | 2190 | 8650 |
+| 1C | 5.442 | 0.630 | lithium metal | 21900 | 37.3 | 148 |
+| 1C | 5.442 | 0.630 | particles | 759 | 1060 | 4080 |
+| 2C | 4.816 | 1.256 | lithium metal | 43700 | 17.9 | 63.9 |
+| 2C | 4.816 | 1.256 | particles | 1510 | 503 | 1750 |
+
+**Discharges of the cycled cell, LLZO:Ta cubic, 1C, no lithium foil, the layer on the particles grows.**
+
+| Growth constant, ohm cm2 per square root of an hour | Cycle | Resistance, ohm cm2 | Lithium consumed, A.h | Lithium in the metal, A.h | Capacity, A.h | Energy kept, % | The discharge ends at |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 1 | 0.0 | 0.000 | 6.072 | 5.442 | 100.0 | the voltage limit |
+| 10 | 10 | 42.4 | 0.035 | 6.037 | 5.442 | 99.8 | the voltage limit |
+| 10 | 100 | 140.7 | 0.117 | 5.955 | 5.442 | 99.3 | the voltage limit |
+| 10 | 300 | 244.5 | 0.203 | 5.869 | 5.442 | 98.9 | the voltage limit |
+| 10 | 1000 | 447.0 | 0.371 | 5.701 | 5.442 | 97.9 | the voltage limit |
+| 10 | 3000 | 774.5 | 0.643 | 5.430 | 5.430 | 96.2 | lithium used up |
+| 30 | 1 | 0.0 | 0.000 | 6.072 | 5.442 | 100.0 | the voltage limit |
+| 30 | 10 | 127.3 | 0.106 | 5.967 | 5.442 | 99.4 | the voltage limit |
+| 30 | 100 | 422.1 | 0.350 | 5.722 | 5.442 | 98.0 | the voltage limit |
+| 30 | 300 | 733.6 | 0.609 | 5.464 | 5.442 | 96.6 | the voltage limit |
+| 30 | 1000 | 1341.0 | 1.113 | 4.960 | 4.960 | 86.2 | lithium used up |
+| 30 | 3000 | 2323.4 | 1.928 | 4.144 | 4.144 | 69.6 | lithium used up |
+
+**The cycle life with the lithium followed, LLZO:Ta cubic, the layer on the particles grows:** the number of cycles before the energy falls below 80 % of the new cell. "Resistance alone" is the cycle life of the section above, where the layer consumes no lithium.
+
+| Rate | Lithium foil, micrometres | constant 3 | constant 10 | constant 30 | constant 100 |
+|---:|---|---:|---:|---:|---:|
+| 0.5C | 0 | above 10000 | 6786 | 754 | 68 |
+| 0.5C | 5 | above 10000 | above 10000 | 2118 | 191 |
+| 0.5C | 20 | above 10000 | above 10000 | above 10000 | 914 |
+| 0.5C | resistance alone | above 10000 | above 10000 | above 10000 | 1869 |
+| 1C | 0 | above 10000 | above 10000 | 1609 | 145 |
+| 1C | 5 | above 10000 | above 10000 | 3954 | 356 |
+| 1C | 20 | above 10000 | above 10000 | 9243 | 832 |
+| 1C | resistance alone | above 10000 | above 10000 | 9243 | 832 |
+| 2C | 0 | above 10000 | above 10000 | 3409 | 307 |
+| 2C | 5 | above 10000 | above 10000 | 3409 | 307 |
+| 2C | 20 | above 10000 | above 10000 | 3409 | 307 |
+| 2C | resistance alone | above 10000 | above 10000 | 3409 | 307 |
+
 ## What this benchmark does not show
 
 - It does not compare the cell with a measured solid-state cell. There is no published parameter set with discharges for one in PyBaMM, and this benchmark does not add one.
-- The interface resistances and their growth constants are scanned. Which resistance a given pair of materials has, and how fast it grows, is not predicted here. The growth follows a stated law of the time only; it does not depend on the current or the voltage, and it consumes no lithium.
+- The interface resistances and their growth constants are scanned. Which resistance a given pair of materials has, and how fast it grows, is not predicted here. The growth follows a stated law of the time only; it does not depend on the current or the voltage.
+- The material of the layers is assumed. The lithium that a layer consumes is proportional to its lithium concentration divided by its resistivity, and so is every number of the last section. The layer on the particles takes no active material out of use, and the first charge of a real cell loses lithium that is not counted here.
 - Loss of contact and the growth of lithium filaments are not in the model.
 - The Bruggeman exponent of 1.5 is the value of the liquid cell. A pressed mixture of two solids can be much more winding, and the scan shows how strongly the cell responds.
 - The exchange-current densities were fitted for liquid electrolytes. They are inputs here, not predictions.

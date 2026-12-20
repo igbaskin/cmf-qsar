@@ -4150,9 +4150,14 @@ cell:
   metal and at about 1080 ohm cm² on the particle surface, which is 28.9 times the cell area.
   Either resistance can grow on cycling with the square root of the time. With a growth
   constant of 10 ohm cm² per square root of an hour at the lithium metal, the cell keeps 80 %
-  of its energy for 110 cycles at 1C; with a constant of 3, for 1221 cycles. The resistances
-  and the growth constants are scanned, not predicted. Loss of contact and lithium filaments
-  are not in the model.
+  of its energy for 110 cycles at 1C; with a constant of 3, for 1221 cycles. The growing
+  layers also consume lithium, in proportion to their resistance and their area. The layer at
+  the lithium metal limits the cell by its resistance only. The layer on the particles uses up
+  the spare lithium first at 0.5C and 1C: with a constant of 30 a cell built without a lithium
+  foil keeps 80 % of its energy for 1609 cycles at 1C, where the resistance alone allows
+  9243, and a foil of 20 micrometres gives the full life back. The resistances, the growth
+  constants and the material of the layers are assumed, not predicted. Loss of contact and
+  lithium filaments are not in the model.
 - The same scheme runs with a kernel on continuous fields in every predicted channel
   ([run_cellmodel_fields.py](benchmarks/run_cellmodel_fields.py)): fields of a hop for the
   barriers, periodic fields of the cell for the voltage, fields of sampled solvation shells
@@ -4274,7 +4279,7 @@ cell:
 
 ```bash
 python benchmarks/run_cellmodel.py             # 50 minutes after run_nebdft.py; needs pybamm
-python benchmarks/run_cellmodel_solid.py       # 12 minutes after run_cellmodel.py and run_conductivity.py
+python benchmarks/run_cellmodel_solid.py       # 14 minutes after run_cellmodel.py and run_conductivity.py
 ```
 
 **A transport coefficient from a simulated electrolyte**

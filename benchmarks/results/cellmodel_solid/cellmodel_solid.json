@@ -7353,6 +7353,619 @@
   "most": 10000,
   "seconds": 311.5
  },
+ "lithium": {
+  "first": "cod_1545083",
+  "charged": 6.07221366813549,
+  "per_micrometre": 0.21173170104111083,
+  "per_ohm_cm2": {
+   "lithium metal": 2.8716871294047417e-05,
+   "particles": 0.0008297195330097353
+  },
+  "layer": {
+   "resistivity": 200000.0,
+   "lithium": 20865.936358894105
+  },
+  "area_ratio": 28.89310344827586,
+  "balance": [
+   {
+    "rate": 0.5,
+    "capacity": 5.757049779826046,
+    "energy": 21.43891686580934,
+    "reserve": 0.31516388830944386,
+    "interfaces": {
+     "lithium metal": {
+      "used_up_at": 10974.868574027863,
+      "thresholds": {
+       "0.95": [
+        76.43425305768935,
+        "found"
+       ],
+       "0.8": [
+        305.445501900909,
+        "found"
+       ]
+      },
+      "consumed_at_end": 0.008771439165434118
+     },
+     "particles": {
+      "used_up_at": 379.8438819033394,
+      "thresholds": {
+       "0.95": [
+        2193.867954443356,
+        "found"
+       ],
+       "0.8": [
+        8645.140354555711,
+        "found"
+       ]
+      },
+      "consumed_at_end": 7.173041817785583
+     }
+    }
+   },
+   {
+    "rate": 1.0,
+    "capacity": 5.44217227913142,
+    "energy": 19.805878766433427,
+    "reserve": 0.6300413890040693,
+    "interfaces": {
+     "lithium metal": {
+      "used_up_at": 21939.764348028664,
+      "thresholds": {
+       "0.95": [
+        37.341931817434286,
+        "found"
+       ],
+       "0.8": [
+        148.18964307964688,
+        "found"
+       ]
+      },
+      "consumed_at_end": 0.004255542907429044
+     },
+     "particles": {
+      "used_up_at": 759.342601853242,
+      "thresholds": {
+       "0.95": [
+        1064.939594778613,
+        "found"
+       ],
+       "0.8": [
+        4078.7176393818045,
+        "found"
+       ]
+      },
+      "consumed_at_end": 3.384191695026441
+     }
+    }
+   },
+   {
+    "rate": 2.0,
+    "capacity": 4.816205822584638,
+    "energy": 16.769247621406528,
+    "reserve": 1.2560078455508519,
+    "interfaces": {
+     "lithium metal": {
+      "used_up_at": 43737.62840282687,
+      "thresholds": {
+       "0.95": [
+        17.853259099958677,
+        "found"
+       ],
+       "0.8": [
+        63.88765412054616,
+        "found"
+       ]
+      },
+      "consumed_at_end": 0.0018346535406583422
+     },
+     "particles": {
+      "used_up_at": 1513.773986969781,
+      "thresholds": {
+       "0.95": [
+        502.9910516033461,
+        "found"
+       ],
+       "0.8": [
+        1751.3948295099447,
+        "found"
+       ]
+      },
+      "consumed_at_end": 1.4531665000566563
+     }
+    }
+   }
+  ],
+  "audit": {
+   "plain": [
+    19.805878766433427,
+    19.674837423036582,
+    19.38959141804617
+   ],
+   "empty": [
+    19.805878766433427,
+    19.674837423036582,
+    19.38959141804617
+   ],
+   "cycles": [
+    1,
+    100,
+    1000
+   ]
+  },
+  "series": [
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "foil": 0.0,
+    "cycles": [
+     1,
+     10,
+     100,
+     300,
+     1000,
+     3000
+    ],
+    "hours": [
+     0.0,
+     18.0,
+     198.0,
+     598.0,
+     1998.0,
+     5998.0
+    ],
+    "resistance": [
+     0.0,
+     42.426406871192846,
+     140.71247279470288,
+     244.54038521274967,
+     446.98993277254016,
+     774.4675590365293
+    ],
+    "consumed": [
+     0.0,
+     0.035202018496447156,
+     0.116751887215866,
+     0.20289993422074348,
+     0.37087627828008507,
+     0.6425908614149788
+    ],
+    "lithium": [
+     6.07221366813549,
+     6.037011649639043,
+     5.955461780919624,
+     5.869313733914746,
+     5.7013373898554045,
+     5.429622806720511
+    ],
+    "capacity": [
+     5.44217227913142,
+     5.442159220894915,
+     5.442128270946206,
+     5.4420944629123165,
+     5.4420249692725715,
+     5.429622806944477
+    ],
+    "energy": [
+     19.805878766433427,
+     19.76638511438584,
+     19.674837423036582,
+     19.578114021810137,
+     19.38959141804617,
+     19.04893776557023
+    ],
+    "voltage": [
+     3.639333293872585,
+     3.632085044203362,
+     3.6152836617384208,
+     3.5975329269336096,
+     3.5629368713899803,
+     3.508335374826899
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "lithium used up"
+    ]
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "foil": 0.0,
+    "cycles": [
+     1,
+     10,
+     100,
+     300,
+     1000,
+     3000
+    ],
+    "hours": [
+     0.0,
+     18.0,
+     198.0,
+     598.0,
+     1998.0,
+     5998.0
+    ],
+    "resistance": [
+     0.0,
+     127.27922061357853,
+     422.1374183841086,
+     733.6211556382491,
+     1340.9697983176204,
+     2323.402677109588
+    ],
+    "consumed": [
+     0.0,
+     0.10560605548934149,
+     0.35025566164759786,
+     0.6086998026622304,
+     1.1126288348402553,
+     1.9277725842449365
+    ],
+    "lithium": [
+     6.07221366813549,
+     5.966607612646148,
+     5.721958006487892,
+     5.463513865473259,
+     4.959584833295234,
+     4.144441083890554
+    ],
+    "capacity": [
+     5.44217227913142,
+     5.442132560213796,
+     5.442033770023258,
+     5.441917335570826,
+     4.95958483333334,
+     4.144441083333336
+    ],
+    "energy": [
+     19.805878766433427,
+     19.687353853916942,
+     19.412722341641285,
+     19.12305080650712,
+     17.07893645764053,
+     13.77849831424903
+    ],
+    "voltage": [
+     3.639333293872585,
+     3.617580725219144,
+     3.5671815284524264,
+     3.514028168254272,
+     3.443622204595252,
+     3.324573335029077
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "lithium used up",
+     "lithium used up"
+    ]
+   }
+  ],
+  "lives": [
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 0.5,
+    "foil": 0.0,
+    "life": Infinity,
+    "resistance_alone": 2076069.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 0.5,
+    "foil": 0.0,
+    "life": 6786.0,
+    "resistance_alone": 186847.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 0.5,
+    "foil": 0.0,
+    "life": 754.0,
+    "resistance_alone": 20761.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 0.5,
+    "foil": 0.0,
+    "life": 68.0,
+    "resistance_alone": 1869.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 0.5,
+    "foil": 5.0,
+    "life": Infinity,
+    "resistance_alone": 2076069.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 0.5,
+    "foil": 5.0,
+    "life": Infinity,
+    "resistance_alone": 186847.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 0.5,
+    "foil": 5.0,
+    "life": 2118.0,
+    "resistance_alone": 20761.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 0.5,
+    "foil": 5.0,
+    "life": 191.0,
+    "resistance_alone": 1869.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 0.5,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 2076069.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 0.5,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 186847.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 0.5,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 20761.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 0.5,
+    "foil": 20.0,
+    "life": 914.0,
+    "resistance_alone": 1869.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 1.0,
+    "foil": 0.0,
+    "life": Infinity,
+    "resistance_alone": 924219.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 1.0,
+    "foil": 0.0,
+    "life": Infinity,
+    "resistance_alone": 83180.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 1.0,
+    "foil": 0.0,
+    "life": 1609.0,
+    "resistance_alone": 9243.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 1.0,
+    "foil": 0.0,
+    "life": 145.0,
+    "resistance_alone": 832.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 1.0,
+    "foil": 5.0,
+    "life": Infinity,
+    "resistance_alone": 924219.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 1.0,
+    "foil": 5.0,
+    "life": Infinity,
+    "resistance_alone": 83180.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 1.0,
+    "foil": 5.0,
+    "life": 3954.0,
+    "resistance_alone": 9243.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 1.0,
+    "foil": 5.0,
+    "life": 356.0,
+    "resistance_alone": 832.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 1.0,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 924219.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 1.0,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 83180.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 1.0,
+    "foil": 20.0,
+    "life": 9243.0,
+    "resistance_alone": 9243.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 1.0,
+    "foil": 20.0,
+    "life": 832.0,
+    "resistance_alone": 832.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 2.0,
+    "foil": 0.0,
+    "life": Infinity,
+    "resistance_alone": 340821.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 2.0,
+    "foil": 0.0,
+    "life": Infinity,
+    "resistance_alone": 30674.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 2.0,
+    "foil": 0.0,
+    "life": 3409.0,
+    "resistance_alone": 3409.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 2.0,
+    "foil": 0.0,
+    "life": 307.0,
+    "resistance_alone": 307.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 2.0,
+    "foil": 5.0,
+    "life": Infinity,
+    "resistance_alone": 340821.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 2.0,
+    "foil": 5.0,
+    "life": Infinity,
+    "resistance_alone": 30674.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 2.0,
+    "foil": 5.0,
+    "life": 3409.0,
+    "resistance_alone": 3409.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 2.0,
+    "foil": 5.0,
+    "life": 307.0,
+    "resistance_alone": 307.0
+   },
+   {
+    "interface": "particles",
+    "constant": 3.0,
+    "rate": 2.0,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 340821.0
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "rate": 2.0,
+    "foil": 20.0,
+    "life": Infinity,
+    "resistance_alone": 30674.0
+   },
+   {
+    "interface": "particles",
+    "constant": 30.0,
+    "rate": 2.0,
+    "foil": 20.0,
+    "life": 3409.0,
+    "resistance_alone": 3409.0
+   },
+   {
+    "interface": "particles",
+    "constant": 100.0,
+    "rate": 2.0,
+    "foil": 20.0,
+    "life": 307.0,
+    "resistance_alone": 307.0
+   },
+   {
+    "interface": "lithium metal",
+    "constant": 10.0,
+    "rate": 1.0,
+    "foil": 0.0,
+    "life": 110.0,
+    "resistance_alone": 110.0
+   }
+  ],
+  "foils": [
+   0.0,
+   5.0,
+   20.0
+  ],
+  "constants": [
+   3.0,
+   10.0,
+   30.0,
+   100.0
+  ],
+  "limited": {
+   "runs": 139,
+   "largest": 1.1361827034761518e-09
+  },
+  "share": 0.8,
+  "most": 10000,
+  "seconds": 108.3
+ },
  "expectations": [
   {
    "held": true,
@@ -7453,6 +8066,43 @@
    "held": true,
    "text": "A discharge run at the last cycle of each cycle life has at least the share of the energy, and the one run at the next cycle has less.",
    "found": "11 of 11 cycle lives"
+  }
+ ],
+ "lithium_expectations": [
+  {
+   "held": true,
+   "text": "A layer that holds no lithium gives the cell of the section above: the energy of the cycles 1, 100, 1000 is the same to 1e-9 W.h.",
+   "found": "largest difference 0.0e+00 W.h"
+  },
+  {
+   "held": true,
+   "text": "A discharge that ends because the lithium is used up delivers the lithium that was there, to 1e-6 A.h.",
+   "found": "largest difference 1.1e-09 A.h over 139 discharges"
+  },
+  {
+   "held": true,
+   "text": "The layer at the lithium metal never limits by its lithium: at the resistance that leaves 80 % of the energy it has consumed less than 5 % of the lithium that the cell has to spare, and the cycle life with a constant of 10 is the one of the resistance alone.",
+   "found": "0.1 to 2.8 % of the spare lithium; 110 cycles against 110"
+  },
+  {
+   "held": true,
+   "text": "Without a lithium foil the layer on the particles uses up the spare lithium before its resistance has cost 5 % of the energy at 0.5C and at 1C, and not at 2C.",
+   "found": "0.5C: lithium at 380 ohm cm2, 5 % at 2194; 1C: lithium at 759 ohm cm2, 5 % at 1065; 2C: lithium at 1514 ohm cm2, 5 % at 503"
+  },
+  {
+   "held": true,
+   "text": "At 1C, without a foil and with a constant of 30 on the particles, the cell keeps 80 % of its energy for 1000 to 3000 cycles, less than half of what the resistance alone allows.",
+   "found": "1609 cycles against 9243"
+  },
+  {
+   "held": true,
+   "text": "A foil of 20 micrometres gives back the cycle life of the resistance alone, to one cycle.",
+   "found": "9243 cycles against 9243"
+  },
+  {
+   "held": true,
+   "text": "A foil of 5 micrometres gives a cycle life between the two.",
+   "found": "3954 cycles"
   }
  ]
 }

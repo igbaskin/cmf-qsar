@@ -10351,8 +10351,25 @@ would discard the typed fields and the global kernel that are the method's own.
   place of 37 ohm cm2 at 1C), so the cycle life expected at 500 to 650 is 698. The reading is
   now linear in the resistance (0.7 % from the halving), and the tables and texts were
   corrected. Not done: growth constants that are measured or predicted, a dependence of the
-  growth on the current or the voltage, the lithium that the layers consume, loss of contact,
-  filaments.
+  growth on the current or the voltage, loss of contact, filaments.
+  **The lithium that the growing layers consume, 20 December 2026** (`lithium_in_layers`,
+  `lithium_after_charge`, `run_solid_cell(..., lithium)`, `cycle_solid_cell(...,
+  metal_thickness, layer_resistivity, layer_lithium)`; stage `lithium`). A layer of
+  resistance R and resistivity rho is R / rho thick and holds lithium in proportion to its
+  resistance and its area. The material is assumed: 200,000 ohm m and 20,866 mol/m3, the
+  layer on graphite of the published liquid set; 100 ohm cm2 is 50 nm, 0.0029 A.h at the
+  lithium metal and 0.083 A.h on the particles. The lithium comes from the lithium metal of
+  the charged cell: 6.072 A.h from a positive electrode built full, plus 0.212 A.h per
+  micrometre of foil. A discharge ends at the voltage limit or when the metal is used up
+  (the same discharge, stopped at that charge). Seven expectations written after a trial at
+  1C; all held. The layer at the lithium metal never limits by its lithium (at most 2.8 % of
+  the spare lithium at the resistance for 80 % of the energy). The layer on the particles
+  uses up the spare lithium before its resistance costs 5 % at 0.5C and 1C (380 against 2190
+  and 759 against 1060 ohm cm2) and not at 2C (1510 against 503). Cycle life to 80 % with a
+  constant of 30 at 1C: 1609 without a foil, 3954 with 5 micrometres, 9243 with 20, which is
+  the life of the resistance alone. Not done: a measured composition and resistivity of the
+  layers, the lithium lost in the first charge, the active material that a layer on the
+  particles takes out of use.
   **Built and measured 13 November 2026** (`cmfqsar/interfaces.py`, `cmfqsar/cellmodel.py`,
   `benchmarks/run_cellmodel.py`, `benchmarks/results/cellmodel/`). The writer, the sampler and
   the report are as described; the cell model is PyBaMM's single-particle model with electrolyte

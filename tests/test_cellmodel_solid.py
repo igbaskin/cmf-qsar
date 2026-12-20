@@ -205,6 +205,75 @@ def test_a_cell_whose_interface_grows_loses_voltage_with_the_root_of_the_time():
         CM.cycle_solid_cell(p, [0, 1])
 
 
+def test_the_lithium_in_the_layers_and_in_the_metal_of_the_charged_cell():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(0.2)
+    area = p["Electrode width [m]"] * p["Electrode height [m]"]
+    # 100 ohm cm2 at 2e5 ohm m is 50 nm; 2 mol of lithium per 9.585e-5 m3
+    by_hand = 2.0 / 9.585e-5 * area * 50e-9 * CM.FARADAY / 3600.0
+    assert CM.lithium_in_layers(p, 100 * CM.OHM_CM2, 0.0) == pytest.approx(by_hand, rel=1e-9)
+    # the layer on the particles has their surface, and the two layers add
+    on_particles = CM.lithium_in_layers(p, 0.0, 100 * CM.OHM_CM2)
+    assert on_particles == pytest.approx(by_hand * CM.particle_area_ratio(p))
+    assert CM.lithium_in_layers(p, 1e-2, 1e-2) == pytest.approx(by_hand + on_particles)
+    # ten times the resistivity is a tenth of the thickness; twice the lithium is twice
+    assert CM.lithium_in_layers(p, 1e-2, 0.0, layer_resistivity=2e6) == pytest.approx(by_hand / 10)
+    assert CM.lithium_in_layers(p, 1e-2, 0.0, layer_lithium=2 * 2.0 / 9.585e-5) == \
+        pytest.approx(2 * by_hand)
+    with pytest.raises(ValueError):
+        CM.lithium_in_layers(p, 1e-2, 0.0, layer_resistivity=0.0)
+    # the charged cell: what the charge took out of a full positive electrode
+    sites = 63104.0 * 0.665 * 75.6e-6 * area * CM.FARADAY / 3600.0
+    charged = CM.lithium_after_charge(p)
+    assert charged == pytest.approx((1.0 - CM.lithium_at_full_charge(p)) * sites)
+    assert 6.0 < charged < 6.2
+    # one micrometre of lithium foil: its volume over the molar volume of lithium
+    foil = CM.lithium_after_charge(p, 1e-6) - charged
+    assert foil == pytest.approx(1e-6 * area / 1.3e-5 * CM.FARADAY / 3600.0)
+    with pytest.raises(ValueError):
+        CM.lithium_after_charge(p, -1e-6)
+
+
+def test_a_discharge_ends_when_the_lithium_metal_is_used_up():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(1.2)
+    full = CM.run_solid_cell(parameters=p)
+    enough = CM.run_solid_cell(parameters=p, lithium=full.final + 0.1)
+    assert not enough.lithium_limited and enough.final == pytest.approx(full.final, rel=1e-9)
+    short = CM.run_solid_cell(parameters=p, lithium=4.0)
+    assert short.ok and short.lithium_limited and not short.at_cutoff
+    assert short.final == pytest.approx(4.0, abs=1e-6)
+    assert 0.0 < short.energy < full.energy
+    assert short.mean_voltage > full.mean_voltage           # the low end of the curve is cut
+    none = CM.run_solid_cell(parameters=p, lithium=0.0)
+    assert not none.ok and not none.started and "no lithium" in none.message
+
+
+def test_a_layer_on_the_particles_that_grows_uses_up_the_lithium():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(1.2)
+    grow = dict(particle_growth=30 * CM.OHM_CM2)
+    plain = CM.cycle_solid_cell(p, [1, 3000], **grow)
+    assert np.all(np.isnan(plain.lithium)) and plain.ended == ["voltage limit"] * 2
+    c = CM.cycle_solid_cell(p, [1, 3000], metal_thickness=0.0, **grow)
+    assert c.consumed[0] == 0.0 and c.lithium[0] == pytest.approx(CM.lithium_after_charge(p))
+    assert c.consumed[1] == pytest.approx(
+        CM.lithium_in_layers(p, 0.0, c.particle_resistance[1]))
+    assert c.lithium[1] == pytest.approx(c.lithium[0] - c.consumed[1])
+    assert c.ended == ["voltage limit", "lithium used up"]
+    assert c.capacity[1] == pytest.approx(c.lithium[1], abs=1e-6)
+    assert c.energy[1] < plain.energy[1]
+    # a layer without lithium is the cell that does not follow the lithium
+    empty = CM.cycle_solid_cell(p, [1, 3000], metal_thickness=0.0, layer_lithium=0.0, **grow)
+    assert np.allclose(empty.energy, plain.energy, rtol=1e-12)
+    # a lithium foil of 20 micrometres covers the loss
+    foil = CM.cycle_solid_cell(p, [3000], metal_thickness=20e-6, **grow)
+    assert foil.ended == ["voltage limit"] and foil.energy[0] == pytest.approx(plain.energy[1])
+    # the layers of the new cell are not counted
+    old = CM.solid_state_parameters(1.2, particle_resistance=500 * CM.OHM_CM2)
+    assert CM.cycle_solid_cell(old, [1], metal_thickness=0.0).consumed[0] == 0.0
+
+
 def test_an_electrolyte_that_conducts_too_little_gives_no_discharge_and_not_a_failure():
     pytest.importorskip("pybamm")
     run = CM.run_solid_cell(conductivity=1e-4)
@@ -300,6 +369,23 @@ def test_the_cycle_life_follows_from_the_resistance_and_the_growth_constant():
     assert S._life(float("inf")) == "no limit found"
     assert S._life(S.GROWTH_MOST + 1.0) == f"above {S.GROWTH_MOST}"
     assert S.GROWTH_SHARES == (0.95, 0.80) and 1.0 in S.GROWTH_CONSTANTS
+
+
+def test_the_last_cycle_that_keeps_a_share_is_found_by_halving():
+    asked = []
+
+    def kept(n):
+        asked.append(n)
+        return n <= 137
+
+    assert S.last_cycle_with(kept, most=10000) == 137
+    assert len(asked) < 20                                  # 2 ends and at most 14 halvings
+    assert S.last_cycle_with(lambda n: False) == 0.0
+    assert S.last_cycle_with(lambda n: True, most=50) == float("inf")
+    assert S.last_cycle_with(lambda n: n <= 1, most=50) == 1
+    assert S.last_cycle_with(lambda n: n <= 49, most=50) == 49
+    assert S._life(float("inf"), True) == f"above {S.GROWTH_MOST}"
+    assert S.LITHIUM_FOILS[0] == 0.0 and set(S.LITHIUM_SHOWN) <= set(S.LITHIUM_CONSTANTS)
 
 
 def test_the_discharge_of_a_run_has_its_energy_and_a_dead_cell_has_none():
@@ -435,7 +521,7 @@ def test_one_parameter_is_drawn_and_the_cell_is_run_per_draw(monkeypatch):
 
 def test_a_stage_whose_file_is_there_is_not_run_again(tmp_path, monkeypatch):
     calls = []
-    for name in ("reference", "scan", "conductivity", "interfaces", "growth"):
+    for name in ("reference", "scan", "conductivity", "interfaces", "growth", "lithium"):
         monkeypatch.setattr(S, f"stage_{name}", lambda results, _n=name: calls.append(_n))
     monkeypatch.setattr(S, "stage_channels", lambda results, draws: calls.append("channels"))
     (tmp_path / "scan.json").write_text("{}", encoding="utf-8")
@@ -468,6 +554,11 @@ def test_the_stored_result_gives_its_table_and_its_six_expectations():
     # the reading of the scan: wrong by 16 % at first, and close after the correction
     assert not res["growth_expectations"][2]["held"]
     assert res["growth_expectations"][2]["after_correction"] < 0.02
+    assert len(res["lithium_expectations"]) == 7
+    again = S.lithium_expectations(res["lithium"])
+    assert [e["held"] for e in again] == [e["held"] for e in res["lithium_expectations"]]
+    # the two audits of the lithium balance
+    assert res["lithium_expectations"][0]["held"] and res["lithium_expectations"][1]["held"]
     text = "\n".join(S.table_lines(res))
     for heading in ("## The expectations, written before the first run",
                     "## The cells at their measured conductivities",
@@ -476,6 +567,7 @@ def test_the_stored_result_gives_its_table_and_its_six_expectations():
                     "## The parameters of the positive electrode, drawn from their deviations",
                     "## A resistance at each interface of the solid electrolyte",
                     "## The interface resistances grow on cycling",
+                    "## The lithium that the growing layers consume",
                     "## What this benchmark does not show"):
         assert heading in text
     assert "constructed, not measured" in text

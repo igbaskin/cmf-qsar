@@ -656,12 +656,13 @@ def registry() -> List[Benchmark]:
                   "its capacity depends on most, what the conductivity that plan item MS8 "
                   "predicts gives and how accurate it has to be, the parameters of the "
                   "positive electrode drawn from their deviations, how large a constant "
-                  "resistance at each interface of the solid electrolyte may be, and the "
-                  "cycle life when that resistance grows with the square root of the time "
-                  "(needs pybamm and the results of run_cellmodel.py and run_conductivity.py)",
+                  "resistance at each interface of the solid electrolyte may be, the cycle "
+                  "life when that resistance grows with the square root of the time, and the "
+                  "cycle life when the growing layer also consumes lithium (needs pybamm and "
+                  "the results of run_cellmodel.py and run_conductivity.py)",
                   "run_cellmodel_solid.py", "cellmodel_solid",
                   compute=[[]], needs="pybamm",
-                  minutes="12",
+                  minutes="14",
                   report=lambda: _mod("run_cellmodel_solid").report(),
                   tables=["cellmodel_solid/table.md"]),
         Benchmark("cell_cheap",

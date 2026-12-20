@@ -20699,8 +20699,8 @@ print(c.retention())                     # 1, 0.981, 0.967, 0.940 of the first e
 
 What is cycled, and what is not. One cycle is a charge and a discharge at the same rate, so
 it lasts 2 hours divided by the rate. The resistance during a cycle is its value at the start
-of the cycle. Nothing else changes from cycle to cycle: the cell model loses no lithium and no
-active material, the charge is not simulated, and every discharge starts from the fully
+of the cycle. Nothing else changes from cycle to cycle in this stage: the cell model loses no
+lithium (the next paragraph adds that) and no active material, the charge is not simulated, and every discharge starts from the fully
 charged cell. The growth depends on the time only, not on the current or the voltage. A cycle
 therefore depends only on its own resistance, so only the cycles asked for are run, and the
 cycle life follows from one number: the resistance at which the energy falls to a share of
@@ -20734,6 +20734,77 @@ The reading was then corrected (see above), and the difference is now 0.7 % at m
 cycle life with a constant of 1 at the lithium metal at 1C was expected between 500 and 650
 cycles from the first reading (34 ohm cm²) and is 698.
 
+*The lithium that the growing layers consume.* A layer that grows at an interface is made
+of reaction products that hold lithium, and that lithium no longer takes part in the
+discharge. A layer with the resistance R per area and the resistivity ρ has the thickness
+R / ρ, so the lithium in it is proportional to its resistance and to its area
+(`lithium_in_layers`). The material of the layers is assumed: a resistivity of 200,000 ohm m
+and 20,866 mol of lithium per cubic metre, which are the values of the layer on graphite in
+the published set of the liquid cell. A layer of 100 ohm cm² is then 50 nanometres thick. At
+the lithium metal it holds 0.0029 A.h, and on the particles 0.083 A.h, because their surface
+is 28.9 times larger.
+
+The lithium is taken from the lithium metal of the charged cell (`lithium_after_charge`). The
+cell is built with a positive electrode in which every lithium site is filled, so after the
+first charge the lithium metal holds 6.072 A.h. A lithium foil that the cell is built with
+adds 0.212 A.h per micrometre. A discharge ends at the lower voltage limit, or earlier when
+the lithium metal is used up. `cycle_solid_cell` follows this when it is given the thickness
+of the foil:
+
+```python
+c = CM.cycle_solid_cell(p, [1, 300, 1000, 3000], rate=1.0,
+                        particle_growth=30 * CM.OHM_CM2, metal_thickness=0.0)
+print(c.consumed)   # 0, 0.609, 1.113, 1.928 A.h
+print(c.capacity)   # 5.442, 5.442, 4.960, 4.144 A.h
+print(c.ended)      # voltage limit, voltage limit, lithium used up, lithium used up
+```
+
+Which loss comes first depends on the interface and on the rate. For the garnet cell built
+without a lithium foil:
+
+| Rate | Spare lithium, A.h | Interface | Resistance at which the spare lithium is used up, ohm cm² | Resistance that loses 5 % of the energy, ohm cm² |
+|---:|---:|---|---:|---:|
+| 0.5C | 0.315 | lithium metal | 11000 | 76 |
+| 0.5C | 0.315 | particles | 380 | 2190 |
+| 1C | 0.630 | lithium metal | 21900 | 37 |
+| 1C | 0.630 | particles | 759 | 1060 |
+| 2C | 1.256 | lithium metal | 43700 | 18 |
+| 2C | 1.256 | particles | 1510 | 503 |
+
+The spare lithium is what the lithium metal of the charged cell holds beyond the capacity of
+the discharge. The layer at the lithium metal limits the cell by its resistance and never by
+its lithium: its area is small. The layer on the particles is the opposite at 0.5C and 1C: it
+uses up the spare lithium before its resistance has cost 5 % of the energy. At 2C the cell
+delivers less charge, more lithium is spare, and the resistance comes first again.
+
+The cycle life to 80 % of the energy, with the layer on the particles growing:
+
+| Rate | Lithium foil | constant 10 | constant 30 | constant 100 |
+|---:|---|---:|---:|---:|
+| 0.5C | none | 6786 | 754 | 68 |
+| 0.5C | 5 micrometres | above 10000 | 2118 | 191 |
+| 0.5C | 20 micrometres | above 10000 | above 10000 | 914 |
+| 0.5C | resistance alone | above 10000 | above 10000 | 1869 |
+| 1C | none | above 10000 | 1609 | 145 |
+| 1C | 5 micrometres | above 10000 | 3954 | 356 |
+| 1C | 20 micrometres | above 10000 | 9243 | 832 |
+| 1C | resistance alone | above 10000 | 9243 | 832 |
+| 2C | none or any foil | above 10000 | 3409 | 307 |
+
+"Resistance alone" is the cycle life of the paragraph before, where the layer consumes no
+lithium. At 1C a cell without a foil lasts 1609 cycles where the resistance alone allows
+9243, and a foil of 20 micrometres gives the full life back. At 0.5C that foil is not enough
+for the fastest growth. Seven expectations were written after a trial at 1C and before the
+stage was run, and all seven held. Two of them are audits: a layer without lithium gives the
+cell of the paragraph before exactly, and each of 139 discharges that the lithium ended
+delivered the lithium that was there to 1.1e-9 A.h.
+
+Every number here is proportional to the lithium concentration of the layer divided by its
+resistivity, and both are assumed. A layer that conducts ten times better at the same
+resistance is ten times thicker and holds ten times the lithium. The model also leaves out
+the lithium that the first charge of a real cell loses, and the active material that a layer
+on the particles takes out of use.
+
 A shifted voltage curve needs care in this cell. The cell is charged to the same voltage limit,
 so a curve shifted up by a volt leaves the positive electrode full of lithium, and nothing can
 be discharged. `run_solid_cell` does not run such a cell, because the solver may never return
@@ -20746,18 +20817,18 @@ order of what must be predicted well is the same in it: first the voltage and th
 coefficient of the positive electrode, then the tortuosity of the solid electrolyte inside it
 at high rate. The conductivity of the solid electrolyte matters only within about one decade
 above the point where the cell stops working, and the prediction of MS8 is far from that
-accuracy. The interface resistances and their growth constants are inputs with assumed
-values: the scan says how large each may be, and nothing here predicts them. What the model
-leaves out often limits real solid-state cells: the loss of contact on cycling, the lithium
-that the growing layers consume, and the growth of lithium filaments. A measured solid-state cell with a published parameter set is the reference this target still
+accuracy. The interface resistances, their growth constants and the material of the layers
+are inputs with assumed values: the scan says how large each may be, and nothing here predicts
+them. What the model leaves out often limits real solid-state cells: the loss of contact on
+cycling and the growth of lithium filaments. A measured solid-state cell with a published parameter set is the reference this target still
 lacks.
 
 ```bash
-python benchmarks/run_cellmodel_solid.py     # 12 minutes, after run_cellmodel.py and run_conductivity.py
+python benchmarks/run_cellmodel_solid.py     # 14 minutes, after run_cellmodel.py and run_conductivity.py
 ```
 
-The stages are `reference`, `scan`, `conductivity`, `channels`, `interfaces`, `growth` and
-`finish`. The table is in
+The stages are `reference`, `scan`, `conductivity`, `channels`, `interfaces`, `growth`,
+`lithium` and `finish`. The table is in
 `benchmarks/results/cellmodel_solid/table.md`.
 
 ### The electrolyte at faster discharge and in the cold
