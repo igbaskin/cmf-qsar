@@ -4136,6 +4136,17 @@ cell:
   because this program's deviation on a voltage is about one volt.
 - The deviations move the level of the capacity curve, not its slope: over 100 cycles the cell
   loses 0.18 to 0.20 % whatever the drawn value.
+- The same scheme has a second target, an all-solid-state cell
+  ([run_cellmodel_solid.py](benchmarks/run_cellmodel_solid.py)): lithium metal, a solid
+  electrolyte that is a single-ion conductor (cation transference number 1), and the positive
+  electrode of the published set. The cell is constructed, not measured. With the measured
+  conductivities of a garnet, a perovskite and a sulfide (0.084, 0.1 and 1.2 S/m) and a dense
+  layer of 30 micrometres, the conductivity does not limit the cell up to 2C, but the oxides
+  are within 0.8 decades of losing 5 % at 1C. The conductivity that MS8 predicts gives no
+  discharge for the two oxides, and its interval reaches from no discharge to the full
+  capacity. The largest inputs are the voltage and the diffusion coefficient of the positive
+  electrode, as in the liquid cell. Interface resistance, loss of contact and lithium
+  filaments are not in the model.
 - The same scheme runs with a kernel on continuous fields in every predicted channel
   ([run_cellmodel_fields.py](benchmarks/run_cellmodel_fields.py)): fields of a hop for the
   barriers, periodic fields of the cell for the voltage, fields of sampled solvation shells
@@ -4257,6 +4268,7 @@ cell:
 
 ```bash
 python benchmarks/run_cellmodel.py             # 50 minutes after run_nebdft.py; needs pybamm
+python benchmarks/run_cellmodel_solid.py       # 6 minutes after run_cellmodel.py and run_conductivity.py
 ```
 
 **A transport coefficient from a simulated electrolyte**

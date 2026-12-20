@@ -648,6 +648,20 @@ def registry() -> List[Benchmark]:
                   minutes="20",
                   report=lambda: _mod("run_cellmodel_fields").report(),
                   tables=["cellmodel_fields/table.md"]),
+        Benchmark("cellmodel_solid",
+                  "an all-solid-state cell as the target of the same scheme: lithium metal, "
+                  "a solid electrolyte that is a single-ion conductor, and the positive "
+                  "electrode of the published set, constructed and not measured; the cell "
+                  "with the measured conductivities of three solid electrolytes, which inputs "
+                  "its capacity depends on most, what the conductivity that plan item MS8 "
+                  "predicts gives and how accurate it has to be, and the parameters of the "
+                  "positive electrode drawn from their deviations (needs pybamm and the "
+                  "results of run_cellmodel.py and run_conductivity.py)",
+                  "run_cellmodel_solid.py", "cellmodel_solid",
+                  compute=[[]], needs="pybamm",
+                  minutes="6",
+                  report=lambda: _mod("run_cellmodel_solid").report(),
+                  tables=["cellmodel_solid/table.md"]),
         Benchmark("cell_cheap",
                   "what limits a battery cell, and what measured discharges can tell: the "
                   "ranking of 12 inputs of the cell by the change of the capacity, repeated "

@@ -32,6 +32,9 @@ parameters and their deviations. Three things happen here.
   BT9 to BT11, the three parameters of the electrolyte this program does not predict.)
   :func:`nernst_einstein_diffusivity` is the reference such a prediction has to beat for the
   diffusion coefficient: the value an ideal solution would have, from the conductivity alone.
+* :func:`solid_state_parameters` builds a second target for all of the above: a cell with a
+  lithium-metal negative electrode and a solid electrolyte, which is a single-ion conductor.
+  :func:`run_solid_cell` runs one discharge of it.
 
 PyBaMM is an optional dependency, as pymatgen is. Nothing in :mod:`cmfqsar.interfaces` needs it,
 and every function here imports it when it is called, so the module can be imported without it.
@@ -163,6 +166,10 @@ class CellRun:
     #: the lowest and the highest concentration of the electrolyte, in mol/m3, anywhere in the
     #: cell during the discharge of the last cycle; filled only when the run was asked for details
     concentration: Tuple[float, float] = (float("nan"), float("nan"))
+    #: false when the cell model could not start the first step, because the voltage was outside
+    #: its limits at the first instant. Such a cell delivers nothing, which is different from a
+    #: run that the solver gave up on
+    started: bool = True
 
     @property
     def at_cutoff(self) -> bool:
@@ -189,7 +196,7 @@ def run_cell(overrides: Optional[Dict[str, object]] = None, cycles: int = 10,
              options: Optional[Dict[str, object]] = None,
              cycle: Sequence[str] = DEFAULT_CYCLE, initial_soc: float = 1.0,
              parameters=None, temperature: Optional[float] = None,
-             details: bool = False) -> CellRun:
+             details: bool = False, solver=None) -> CellRun:
     """One run of the cell model, with the entries in `overrides` put in place of the published
     ones. Returns the discharge capacity of every cycle.
 
@@ -201,7 +208,7 @@ def run_cell(overrides: Optional[Dict[str, object]] = None, cycles: int = 10,
     `details` also records why the discharge of the last cycle ended and the lowest and highest
     concentration of the electrolyte during it, which say whether the capacity is that of an
     ordinary discharge and whether the electrolyte's functions were read inside the range they
-    were measured in.
+    were measured in. `solver` is a solver of the cell model to use in place of its default one.
     """
     pybamm = _pybamm()
     p = (published_parameters(base) if parameters is None else parameters).copy()
@@ -218,8 +225,9 @@ def run_cell(overrides: Optional[Dict[str, object]] = None, cycles: int = 10,
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
+            extra = {} if solver is None else {"solver": solver}
             sim = pybamm.Simulation(build_model(kind, options), parameter_values=p,
-                                    experiment=experiment)
+                                    experiment=experiment, **extra)
             solution = sim.solve(initial_soc=float(initial_soc))
     except Exception as exc:
         return CellRun(capacity=np.zeros(0), cycles=int(cycles), ok=False,
@@ -234,9 +242,14 @@ def run_cell(overrides: Optional[Dict[str, object]] = None, cycles: int = 10,
             continue
     done = len(values) == int(cycles)
     termination, concentration = _discharge_details(solution) if details else ("", _NO_RANGE)
+    # the cell model returns an empty solution when the first step cannot start
+    started = type(solution).__name__ != "EmptySolution"
+    message = "" if done else f"reached {len(values)} of {cycles} cycles"
+    if not started:
+        message += ": the first step cannot start, the voltage is outside its limits at once"
     return CellRun(capacity=np.array(values, float), cycles=int(cycles), ok=done,
-                   message="" if done else f"reached {len(values)} of {cycles} cycles",
-                   overrides=numbers, termination=termination, concentration=concentration)
+                   message=message, overrides=numbers, termination=termination,
+                   concentration=concentration, started=started)
 
 
 _NO_RANGE = (float("nan"), float("nan"))
@@ -701,3 +714,181 @@ class ActivationEnergy:
         def shifted(*a, _f=published, _s=float(value), _t=float(self.reference)):
             return _f(*a) * pybamm.exp(_s / GAS_CONSTANT * (1.0 / _t - 1.0 / a[-1]))
         return shifted
+
+
+# --------------------------------------------------------------------------- #
+# A cell with a solid electrolyte
+# --------------------------------------------------------------------------- #
+#: the options that make the cell model a cell with a lithium-metal negative electrode: the
+#: negative electrode is then a plane where lithium is plated and stripped, with no particles
+SOLID_OPTIONS = {"working electrode": "positive"}
+#: the reduction of the cell model the solid-state cell is run with. The full model is the one
+#: to use: the single-particle models approximate the electrolyte, and the question here is
+#: when the solid electrolyte limits the cell
+SOLID_MODEL = "DFN"
+#: the published set the two entries of the lithium-metal electrode are taken from: a cell of
+#: lithium metal against a layered oxide, by Xu and co-workers (2019), which PyBaMM ships
+SOLID_METAL_SOURCE = "Xu2019"
+SOLID_METAL_ENTRIES = ("Exchange-current density for lithium metal electrode [A.m-2]",
+                       "Lithium metal partial molar volume [m3.mol-1]")
+#: the thickness of the solid-electrolyte layer between the electrodes, in metre. An assumed
+#: design value: laboratory pellets are several hundred micrometres thick, and the layers that
+#: cell designs aim at are a few tens of micrometres
+SOLID_SEPARATOR_THICKNESS = 30e-6
+#: the volume fraction of solid electrolyte in the layer between the electrodes: a dense layer
+SOLID_SEPARATOR_FRACTION = 1.0
+#: the names of the two entries of a single-ion conductor
+#: the relative and the absolute tolerance of the solver for the solid-state cell. With the
+#: default tolerances about 2 in 100 discharges fail near their end, and the capacity of the
+#: others scatters by about 0.2 per cent; with these none failed and the capacity agrees with
+#: a second solver to five digits
+SOLID_TOLERANCE = 1e-8
+#: the solver gives up when it has taken this many steps and advanced by less than this many
+#: seconds. Without it one cell in several hundred never returns: a cell whose voltage is far
+#: outside its limits at the start, which the solver follows with ever smaller steps
+SOLID_STALL = {"num_steps_no_progress": 100, "t_no_progress": 1e-6}
+#: the positive electrode counts as full of lithium from this share of its sites on. A cell
+#: that is this full at its upper voltage limit can deliver less than 0.2 per cent of the
+#: capacity of the unchanged cell, and it is not run: the solver follows such a cell with ever
+#: smaller steps and may never return
+SOLID_FULL = 0.999
+SOLID_CONDUCTIVITY = "Electrolyte conductivity [S.m-1]"
+SOLID_TRANSFERENCE = "Cation transference number"
+
+
+def solid_state_parameters(conductivity: float, base: str = DEFAULT_BASE,
+                           separator_thickness: float = SOLID_SEPARATOR_THICKNESS,
+                           separator_fraction: float = SOLID_SEPARATOR_FRACTION,
+                           electrolyte_fraction: Optional[float] = None,
+                           metal_source: str = SOLID_METAL_SOURCE):
+    """The parameter set of an all-solid-state cell, built from the published set `base`.
+
+    The cell is lithium metal | solid electrolyte | composite positive electrode. It is a
+    constructed cell and not a measured one: the positive electrode is the one of `base` with
+    its pores filled by the solid electrolyte, and no published discharge belongs to it.
+
+    A solid electrolyte is a single-ion conductor: only the lithium ions move, and the anions
+    are part of the lattice. In the cell model this is an electrolyte with a cation transference
+    number of 1. The concentration of lithium in it then stays uniform at all times, the
+    electrolyte obeys Ohm's law, and of the four transport parameters of a liquid electrolyte
+    only the conductivity is left. The salt diffusion coefficient and the thermodynamic factor
+    remain in the set and have no effect.
+
+    `conductivity` is the conductivity of the solid electrolyte in S/m, one number at the
+    temperature of the cell. `separator_thickness` (metre) and `separator_fraction` (the volume
+    fraction of solid electrolyte, 1 for a dense layer) describe the layer between the
+    electrodes. `electrolyte_fraction` is the volume fraction of solid electrolyte in the
+    positive electrode; None keeps the porosity of `base`, which means that the solid
+    electrolyte fills the pores completely. The lithium-metal entries come from `metal_source`.
+
+    What the set does not hold: a resistance of the interface between the solid electrolyte and
+    either electrode beyond the exchange-current densities, a loss of contact, and the growth of
+    lithium filaments. The concentration of the electrolyte stays at the value of `base`,
+    because the exchange-current densities of both published sets were fitted with it; it acts
+    only as a constant in them.
+    """
+    pybamm = _pybamm()
+    conductivity = float(conductivity)
+    if not (np.isfinite(conductivity) and conductivity > 0):
+        raise ValueError(f"a conductivity is a number above zero, not {conductivity!r}")
+    if not 0.0 < float(separator_fraction) <= 1.0:
+        raise ValueError("the volume fraction of solid electrolyte in the layer between the "
+                         f"electrodes is above 0 and at most 1, not {separator_fraction!r}")
+    if not float(separator_thickness) > 0:
+        raise ValueError(f"a thickness is above zero, not {separator_thickness!r}")
+    p = pybamm.ParameterValues(str(base))
+    metal = pybamm.ParameterValues(str(metal_source))
+    for name in SOLID_METAL_ENTRIES:
+        if name not in metal:
+            raise KeyError(f"the parameter set {metal_source} holds no entry called {name!r}")
+        p.update({name: metal[name]}, check_already_exists=False)
+    p.update({SOLID_TRANSFERENCE: 1.0, SOLID_CONDUCTIVITY: conductivity,
+              "Separator thickness [m]": float(separator_thickness),
+              "Separator porosity": float(separator_fraction)})
+    if electrolyte_fraction is not None:
+        solid = float(p["Positive electrode active material volume fraction"])
+        if not 0.0 < float(electrolyte_fraction) <= 1.0 - solid:
+            raise ValueError(
+                f"the active material fills {solid:g} of the positive electrode, so the solid "
+                f"electrolyte can fill at most {1.0 - solid:g} of it, not "
+                f"{electrolyte_fraction!r}")
+        p.update({"Positive electrode porosity": float(electrolyte_fraction)})
+    return p
+
+
+def lithium_at_full_charge(parameters) -> float:
+    """The share of the lithium sites of the positive electrode that are filled when the
+    solid-state cell is fully charged, which is where a discharge starts.
+
+    The cell is charged to its upper voltage limit, so this share follows from the curve of
+    the open-circuit voltage: about 0.3 for the published curve. A curve that is shifted up
+    moves it towards 1, where nothing is left to discharge; a curve that is shifted far down
+    moves it below 0, which is not a state of an electrode. Not-a-number when the cell model
+    cannot find it.
+    """
+    pybamm = _pybamm()
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            found = pybamm.lithium_ion.get_initial_stoichiometry_half_cell(1.0, parameters)
+        return float(found["x"] if isinstance(found, dict) else found)
+    except Exception:
+        return float("nan")
+
+
+def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 1.0,
+                   parameters=None, conductivity: Optional[float] = None,
+                   temperature: Optional[float] = None, cutoff: float = 2.5) -> CellRun:
+    """One discharge of the solid-state cell at `rate` times the one-hour rate.
+
+    `parameters` is a set from :func:`solid_state_parameters`; without it one is built from
+    `conductivity`. `overrides` replaces entries as in :func:`run_cell`. The one-hour rate is
+    the current that the nominal capacity of the published set states, so it is the same
+    current as in the cell with the liquid electrolyte. The run carries its details: why the
+    discharge ended, and the range of the lithium concentration in the electrolyte, which has
+    to be one value.
+
+    A solid electrolyte that conducts too little gives no discharge at all: the voltage is
+    below the lower limit at the first instant. The cell model then reports that it reached no
+    cycle, and the run is returned as one that did not complete, as :func:`run_cell` does.
+
+    Two cells are not run. A positive electrode that is full of lithium at the upper voltage
+    limit (:data:`SOLID_FULL`) has nothing to discharge, and the run is returned as one that
+    did not start. A positive electrode that would hold less than no lithium there is not a
+    cell, and the run is returned as one the cell model refused. Both happen when the curve of
+    the open-circuit voltage is shifted by a volt or more.
+
+    The discharge is solved with tight tolerances (:data:`SOLID_TOLERANCE`). When that solver
+    fails, the discharge is solved once more with the default solver of the cell model, and
+    that run is returned when it completes.
+    """
+    if parameters is None:
+        if conductivity is None:
+            raise ValueError("give either a parameter set or the conductivity of the solid "
+                             "electrolyte")
+        parameters = solid_state_parameters(conductivity)
+    changed = parameters.copy()
+    for name, value in dict(overrides or {}).items():
+        if name not in changed:
+            raise KeyError(f"the parameter set holds no entry called {name!r}")
+        changed[name] = value
+    filled = lithium_at_full_charge(changed)
+    if np.isfinite(filled) and (filled >= SOLID_FULL or filled <= 0.0):
+        full = filled >= SOLID_FULL
+        return CellRun(
+            capacity=np.zeros(0), cycles=1, ok=False, started=not full,
+            message=(f"the positive electrode is full of lithium at the upper voltage limit "
+                     f"({filled:.4f} of its sites), so nothing can be discharged" if full else
+                     f"refused: the positive electrode would hold {filled:.4f} of its lithium "
+                     "sites at the upper voltage limit, which is not a state of an electrode"))
+    solver = _pybamm().IDAKLUSolver(rtol=SOLID_TOLERANCE, atol=SOLID_TOLERANCE,
+                                    options=dict(SOLID_STALL))
+    common = dict(cycles=1, kind=SOLID_MODEL, options=SOLID_OPTIONS,
+                  cycle=discharge(rate, cutoff), parameters=parameters,
+                  temperature=temperature, details=True)
+    run = run_cell(overrides, solver=solver, **common)
+    if not run.ok and run.started:
+        again = run_cell(overrides, **common)
+        if again.ok:
+            return again
+    return run

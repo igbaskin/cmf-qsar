@@ -1,0 +1,272 @@
+{
+ "rows": [
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    0.5773095174782923,
+    6.054194325852445
+   ],
+   "median": 0.5773145322692395,
+   "variance": 2.6546571286687213,
+   "key": "cod_1545083",
+   "name": "Positive particle diffusivity [m2.s-1]",
+   "reference": 5.44217227913142,
+   "predicted": true,
+   "value": 4.806986657935387e-22,
+   "units": "m2.s-1",
+   "at_the_value": 0.5773106187222761,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 0.21802609874621195
+  },
+  {
+   "draws": 100,
+   "failed": 0.02,
+   "refused": 0.02,
+   "no_discharge": 0.33,
+   "interval": [
+    0.0,
+    7.98392940343642
+   ],
+   "median": 2.868025202550408,
+   "variance": 9.521211453271846,
+   "key": "cod_1545083",
+   "name": "Positive electrode OCP [V]",
+   "reference": 5.44217227913142,
+   "predicted": true,
+   "value": 0.2768278378301474,
+   "units": "V",
+   "at_the_value": 3.43352369740591,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 0.7819739001607476
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    5.441942823452869,
+    5.442133838226867
+   ],
+   "median": 5.442066887279749,
+   "variance": 3.1386327949035876e-09,
+   "key": "cod_1545083",
+   "name": "Positive electrode Bruggeman coefficient (electrolyte)",
+   "reference": 5.44217227913142,
+   "predicted": true,
+   "value": 1.9063144484056422,
+   "units": "exponent",
+   "at_the_value": 5.4420709024657095,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": false,
+   "share": 2.5777485773197345e-10
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    5.442017670133588,
+    5.442346953644767
+   ],
+   "median": 5.442179912137746,
+   "variance": 1.0170084483416585e-08,
+   "key": "cod_1545083",
+   "name": "Positive electrode exchange-current density [A.m-2]",
+   "reference": 5.44217227913142,
+   "predicted": false,
+   "value": 1.0,
+   "units": "factor",
+   "at_the_value": 5.44217227913142,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 8.352656242844716e-10
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    0.577312095020591,
+    6.0542247201464034
+   ],
+   "median": 0.5773171098472862,
+   "variance": 2.6546853855216614,
+   "key": "cod_1000437",
+   "name": "Positive particle diffusivity [m2.s-1]",
+   "reference": 5.442202818901343,
+   "predicted": true,
+   "value": 4.806986657935387e-22,
+   "units": "m2.s-1",
+   "at_the_value": 0.5773131962721194,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 0.21589911464495667
+  },
+  {
+   "draws": 100,
+   "failed": 0.02,
+   "refused": 0.02,
+   "no_discharge": 0.33,
+   "interval": [
+    0.0,
+    8.014082055501694
+   ],
+   "median": 2.8680407106478647,
+   "variance": 9.64126769151091,
+   "key": "cod_1000437",
+   "name": "Positive electrode OCP [V]",
+   "reference": 5.442202818901343,
+   "predicted": true,
+   "value": 0.2768278378301474,
+   "units": "V",
+   "at_the_value": 3.433543106045551,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 0.784100884422956
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    5.442026288981125,
+    5.442172475847296
+   ],
+   "median": 5.44212035032114,
+   "variance": 1.8453174248921394e-09,
+   "key": "cod_1000437",
+   "name": "Positive electrode Bruggeman coefficient (electrolyte)",
+   "reference": 5.442202818901343,
+   "predicted": true,
+   "value": 1.9063144484056422,
+   "units": "exponent",
+   "at_the_value": 5.44212345023472,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": false,
+   "share": 1.5007518421804843e-10
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    5.4420526096039135,
+    5.4423728441191255
+   ],
+   "median": 5.442210245640159,
+   "variance": 9.61558504193737e-09,
+   "key": "cod_1000437",
+   "name": "Positive electrode exchange-current density [A.m-2]",
+   "reference": 5.442202818901343,
+   "predicted": false,
+   "value": 1.0,
+   "units": "factor",
+   "at_the_value": 5.442202818901343,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 7.820121769117364e-10
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    0.5773232004411982,
+    6.0543406043841275
+   ],
+   "median": 0.5773282154523928,
+   "variance": 2.6547988307137196,
+   "key": "cod_7215190",
+   "name": "Positive particle diffusivity [m2.s-1]",
+   "reference": 5.442327919638919,
+   "predicted": true,
+   "value": 4.806986657935387e-22,
+   "units": "m2.s-1",
+   "at_the_value": 0.5773243017326345,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 0.20692292063778042
+  },
+  {
+   "draws": 100,
+   "failed": 0.02,
+   "refused": 0.02,
+   "no_discharge": 0.33,
+   "interval": [
+    0.0,
+    8.088138096065851
+   ],
+   "median": 2.86809733303198,
+   "variance": 10.175093676925176,
+   "key": "cod_7215190",
+   "name": "Positive electrode OCP [V]",
+   "reference": 5.442327919638919,
+   "predicted": true,
+   "value": 0.2768278378301474,
+   "units": "V",
+   "at_the_value": 3.4336203102019494,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 0.7930770787729836
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    5.442318672899093,
+    5.442326140163078
+   ],
+   "median": 5.442323290942607,
+   "variance": 4.881749950341238e-12,
+   "key": "cod_7215190",
+   "name": "Positive electrode Bruggeman coefficient (electrolyte)",
+   "reference": 5.442327919638919,
+   "predicted": true,
+   "value": 1.9063144484056422,
+   "units": "exponent",
+   "at_the_value": 5.442323452122772,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": false,
+   "share": 3.804981175452678e-13
+  },
+  {
+   "draws": 100,
+   "failed": 0.0,
+   "refused": 0.0,
+   "no_discharge": 0.0,
+   "interval": [
+    5.442195002958908,
+    5.442478894104541
+   ],
+   "median": 5.442334516055195,
+   "variance": 7.554952824813523e-09,
+   "key": "cod_7215190",
+   "name": "Positive electrode exchange-current density [A.m-2]",
+   "reference": 5.442327919638919,
+   "predicted": false,
+   "value": 1.0,
+   "units": "factor",
+   "at_the_value": 5.442327919638919,
+   "at_the_value_ended": "voltage limit",
+   "holds_the_reference": true,
+   "share": 5.88855504117721e-10
+  }
+ ],
+ "rate": 1.0,
+ "draws": 100,
+ "seed": 0,
+ "seconds": 234.8
+}

@@ -1,0 +1,157 @@
+{
+ "rates": [
+  0.1,
+  0.5,
+  1.0,
+  2.0
+ ],
+ "temperature": 298.15,
+ "cells": [
+  {
+   "key": "cod_1545083",
+   "conductivity": 0.084,
+   "capacity": [
+    6.009002753908039,
+    5.757049779826046,
+    5.44217227913142,
+    4.816205822584638
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ]
+  },
+  {
+   "key": "cod_1000437",
+   "conductivity": 0.1,
+   "capacity": [
+    6.009004347288612,
+    5.757062112647443,
+    5.442202818901343,
+    4.816290217970065
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ]
+  },
+  {
+   "key": "cod_7215190",
+   "conductivity": 1.2,
+   "capacity": [
+    6.009012364817303,
+    5.757116030928308,
+    5.442327919638919,
+    4.816596014070844
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ]
+  },
+  {
+   "key": "ample",
+   "conductivity": 120.0,
+   "capacity": [
+    6.009013133421118,
+    5.757120453743003,
+    5.442337411316816,
+    4.8166167040353605
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ]
+  }
+ ],
+ "liquid": [
+  6.009010395534309,
+  5.757104207691042,
+  5.442301439629404,
+  4.816529068135932
+ ],
+ "ample": 120.0,
+ "electrolytes": [
+  {
+   "key": "cod_1545083",
+   "compound": "LLZO:Ta cubic (Li6.5La3Zr1.5Ta0.5O12)",
+   "measured": 0.084,
+   "what": "total (bulk and grain boundary not separated)",
+   "source": "N. Hamao, K. Kataoka, N. Kijima, J. Akimoto, J. Ceram. Soc. Jpn. 124, 678 (2016), doi:10.2109/jcersj2.16019; the same composition as a single crystal: 1.27e-3 S/cm (cited in K. Kataoka, J. Akimoto, J. Ceram. Soc. Jpn. 127, 521 (2019))",
+   "point": 6.198444202487522e-13,
+   "interval": [
+    8.290039148590361e-24,
+    63.30466093838623
+   ],
+   "median": 6.698157531721766e-12,
+   "bond_valence": 0.17659872916109984,
+   "others": 0.34641016151377557
+  },
+  {
+   "key": "cod_1000437",
+   "compound": "LLTO tetragonal (La0.56Li0.33TiO3)",
+   "measured": 0.1,
+   "what": "not stated in the abstract",
+   "source": "S. Stramare, V. Thangadurai, W. Weppner, Chem. Mater. 15, 3974 (2003), doi:10.1021/cm0300516",
+   "point": 1.4610205640108756e-08,
+   "interval": [
+    1.4175906566026544e-20,
+    25773.95486826473
+   ],
+   "median": 2.6190018959662084e-06,
+   "bond_valence": 3.6745123798309513e-10,
+   "others": 0.31749015732775077
+  },
+  {
+   "key": "cod_7215190",
+   "compound": "LGPS (Li10GeP2S12)",
+   "measured": 1.2,
+   "what": "total",
+   "source": "N. Kamaya et al., Nat. Mater. 10, 682 (2011), doi:10.1038/nmat3066",
+   "point": 0.8208899420458219,
+   "interval": [
+    0.00025933474336522485,
+    54095.72727571418
+   ],
+   "median": 3.202850413055057,
+   "bond_valence": 0.00014932203347886632,
+   "others": 0.09165151389911684
+  }
+ ],
+ "audit": [
+  {
+   "name": "Electrolyte diffusivity [m2.s-1]",
+   "factor": 10.0,
+   "change": -2.709565904979172e-10
+  },
+  {
+   "name": "Thermodynamic factor",
+   "factor": 3.0,
+   "change": 0.0
+  }
+ ],
+ "audit_rate": 2.0,
+ "audit_conductivity": 0.084,
+ "largest_concentration_range": 7.919347802367602e-10,
+ "design": {
+  "separator_thickness": 3e-05,
+  "separator_fraction": 1.0,
+  "positive_thickness": 7.56e-05,
+  "electrolyte_fraction": 0.335,
+  "active_fraction": 0.665,
+  "bruggeman": 1.5,
+  "nominal_capacity": 5.0,
+  "area": 0.10270000000000001,
+  "current_density_1c": 48.6854917234664,
+  "concentration": 1000.0
+ },
+ "seconds": 4.9
+}

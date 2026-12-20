@@ -20557,6 +20557,110 @@ All five parameters are drawn at once, 200 times, and the cell model is run once
 python benchmarks/run_cellmodel_fields.py     # 20 minutes, after run_cellmodel.py; needs pybamm
 ```
 
+### The same scheme with a solid-state cell as the target
+
+The cell above has a liquid electrolyte. `benchmarks/run_cellmodel_solid.py` passes the same
+predictions to a cell with a solid electrolyte: lithium metal, a layer of solid electrolyte,
+and a positive electrode whose pores are filled with the solid electrolyte. The cell model is
+the same Doyle–Fuller–Newman model, built with a lithium-metal negative electrode.
+
+A solid electrolyte is a *single-ion conductor*: only the lithium ions move, and the anions are
+part of the lattice. In the cell model this is an electrolyte with a cation transference number
+of 1. Its lithium concentration then stays uniform, it obeys Ohm's law, and of the four
+transport parameters of a liquid electrolyte only the conductivity is left.
+`cmfqsar.cellmodel.solid_state_parameters` builds the parameter set and `run_solid_cell` runs
+one discharge:
+
+```python
+from cmfqsar import cellmodel as CM
+p = CM.solid_state_parameters(1.2)          # conductivity of the solid electrolyte, S/m
+run = CM.run_solid_cell(rate=1.0, parameters=p)
+print(run.final, run.concentration)         # capacity in A.h; the concentration is one value
+```
+
+**The cell is constructed, not measured.** The positive electrode is the one of the published
+set Chen2020 (75.6 micrometres thick, 33.5 % solid electrolyte by volume, Bruggeman exponent
+1.5). The layer between the electrodes is dense and 30 micrometres thick, which is an assumed
+design value. The cell has no resistance of the interfaces beyond the exchange-current
+densities, no loss of contact and no lithium filaments, and no published discharge belongs to
+it. Every statement below is about what the cell model does with its inputs. None is a
+comparison with a measured solid-state cell.
+
+The solid electrolytes are the three with a measured conductivity in the conductivity benchmark
+of plan item MS8: the garnet Li6.5La3Zr1.5Ta0.5O12 (0.084 S/m), the perovskite La0.56Li0.33TiO3
+(0.1 S/m) and the sulfide Li10GeP2S12 (1.2 S/m). Six expectations were written before the first
+run. Four held and two did not.
+
+*The audit held.* The lithium concentration in the electrolyte has a relative range of 8e-10
+over all runs, and a factor of 10 on the salt diffusion coefficient or of 3 on the
+thermodynamic factor changes the capacity by less than 3e-10 A.h.
+
+*The conductivity does not limit this cell.* The three cells give the same capacity at every
+rate (6.009, 5.757, 5.442 and 4.816 A.h at 0.1C, 0.5C, 1C and 2C), equal to a cell that
+conducts 100 times better and to the same cell with the liquid electrolyte. The expectation
+that the two oxides lose more than 5 % at 2C did not hold. The reason is the design: a dense
+layer of 30 micrometres has a small resistance even at 0.084 S/m.
+
+*The cell is close to the edge.* The capacity changes by 5 % when the conductivity is too low
+by 0.76 decades (garnet) or 0.80 decades (perovskite) at 1C, and by 0.42 or 0.53 decades at 2C.
+For the sulfide it is 1.84 decades at 1C. Two decades below the measured value, the two oxide
+cells give no discharge at all: the voltage is below its lower limit at the first instant. A
+larger conductivity changes nothing.
+
+*Which inputs matter.* With every input multiplied and divided by 2 (the voltage shifted by
+0.05 V), the two largest inputs are those of the positive electrode: the open-circuit voltage
+(9.7 to 12.0 % of the capacity) and the diffusion coefficient in the particles (1.0 % at 0.1C,
+22.5 % at 2C). The Bruggeman exponent of the solid electrolyte in the positive electrode is
+third, and only at 2C in the oxide cells (30.8 % for the garnet, 19.6 % for the perovskite). An
+exponent of 3 in place of 1.5 is a large change, but a pressed mixture of two solids can be
+that winding. The thickness of the layer, the electronic conductivity and both
+exchange-current densities change the capacity by less than 0.05 %. The expectation that the
+conductivity or the Bruggeman exponent is the largest input for both oxide cells at 2C held for
+the garnet and not for the perovskite.
+
+*The predicted conductivity of MS8 cannot be used.* Its 95 % interval holds the cell of the
+measured conductivity for 3 of 3 electrolytes, but the lower end of every interval gives no
+discharge and the upper end gives the full capacity, so the interval says nothing. The point
+prediction gives no discharge for the two oxides (it is 11 and 7 decades too low) and the full
+capacity for the sulfide. The mean of the other measured conductivities gives the full capacity
+for all three at 1C. The table of MS8 relates the width of its interval to the standard
+deviation of the predicted hop barrier. The tolerance of the oxide cells at 1C asks for a width
+of 1.5 to 1.6 decades, which is below the smallest value MS8 tried (0.025 eV gives 1.6
+decades). The sulfide cell asks for 0.075 eV. The forest has 0.50 eV on these conductors.
+
+*The parameters of the positive electrode behave as in the liquid cell.* Each was drawn 100
+times from its deviation at 1C. The predicted diffusion coefficient gives 0.577 A.h in place of
+5.442, and its interval is 0.577 to 6.054 A.h. The predicted voltage shift gives 3.434 A.h; 33
+% of its draws give no discharge and 2 % are refused by the cell model. The Bruggeman exponent
+(1.91 predicted) and the factor of 10 on the exchange-current density change the capacity by
+less than 0.001 A.h. The voltage has 78 to 79 % of the variance and the diffusion coefficient
+the rest. This is the verdict of the liquid cell: the two parameters of the positive electrode
+have a bias that a narrower interval would not remove.
+
+A shifted voltage curve needs care in this cell. The cell is charged to the same voltage limit,
+so a curve shifted up by a volt leaves the positive electrode full of lithium, and nothing can
+be discharged. `run_solid_cell` does not run such a cell, because the solver may never return
+from it; it returns a run that did not start. A curve shifted down leaves the electrode emptier
+than the published curve does, and the cell then delivers more than the unchanged cell (up to 8
+A.h). That is outside the range in which the curve was measured.
+
+What this adds to the scheme, and what it does not. The scheme now has a second target, and the
+order of what must be predicted well is the same in it: first the voltage and the diffusion
+coefficient of the positive electrode, then the tortuosity of the solid electrolyte inside it
+at high rate. The conductivity of the solid electrolyte matters only within about one decade
+above the point where the cell stops working, and the prediction of MS8 is far from that
+accuracy. What the model leaves out is what often limits real solid-state cells: the resistance
+of the interfaces, the loss of contact on cycling and the growth of lithium filaments. A
+measured solid-state cell with a published parameter set is the reference this target still
+lacks.
+
+```bash
+python benchmarks/run_cellmodel_solid.py     # 6 minutes, after run_cellmodel.py and run_conductivity.py
+```
+
+The stages are `reference`, `scan`, `conductivity`, `channels` and `finish`. The table is in
+`benchmarks/results/cellmodel_solid/table.md`.
+
 ### The electrolyte at faster discharge and in the cold
 
 At the one-hour rate the cell hardly responds to its electrolyte: the whole interval of the

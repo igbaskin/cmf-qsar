@@ -1,0 +1,2491 @@
+{
+ "conditions": [
+  {
+   "key": "cod_1545083",
+   "rate": 0.1,
+   "reference": 6.009002753908039,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.008992726616002,
+       6.0090077890841425
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.24248711305964277,
+       4.1239304942116135
+      ],
+      "capacity": [
+       6.008969101536511,
+       6.009010490753027
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.0090072438209425,
+       6.008965359192865
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       6.009005101660344,
+       6.008998317570555
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009003798677366,
+       6.009000659208144
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.946058695227177,
+       6.04047535547416
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.008958418532842,
+       6.009044215183079
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       6.008844938967959,
+       6.009127705492184
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009000622424201,
+       6.009003818160343
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       6.008983714493578,
+       6.009004668716912
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009001842292674,
+       6.009003211034461
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       6.241301953087806,
+       5.425728603882709
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1545083",
+   "rate": 0.5,
+   "reference": 5.757049779826046,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.756963758039734,
+       5.757087018237878
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.24248711305964277,
+       4.1239304942116135
+      ],
+      "capacity": [
+       5.756722932774807,
+       5.7571047193002425
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757084237148141,
+       5.7566496448280295
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       5.75706858133461,
+       5.757010683037193
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757056240510108,
+       5.757036726330638
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.44233534291442,
+       5.91440983106367
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.756995129020282,
+       5.757101484330777
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.7568558906567375,
+       5.757210271532377
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757036914751984,
+       5.7570563070916325
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.756958182898639,
+       5.757061533349386
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757045395341438,
+       5.75705193016812
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.989334232756078,
+       5.173789912929675
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1545083",
+   "rate": 1.0,
+   "reference": 5.44217227913142,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.441940082784199,
+       5.442262484884204
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.24248711305964277,
+       4.1239304942116135
+      ],
+      "capacity": [
+       5.440678747309461,
+       5.442303022520277
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442256651271098,
+       5.4154231868204805
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       5.442219072672902,
+       5.442069655807694
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442187382323189,
+       5.442141424428731
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.8165466815385845,
+       5.756884972755152
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442108518774075,
+       5.442232473972767
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.441944310995519,
+       5.442359873189745
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442144430229384,
+       5.442187167319749
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.442016827501207,
+       5.442199253439714
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442162926531071,
+       5.44217682071516
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.674441930139836,
+       4.858932181550695
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1545083",
+   "rate": 2.0,
+   "reference": 4.816205822584638,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.815239830528534,
+       4.816443423544893
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.24248711305964277,
+       4.1239304942116135
+      ],
+      "capacity": [
+       3.7111123901173477,
+       4.816539908661394
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816430289469911,
+       3.331180995022893
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       4.816334267403966,
+       4.815873548857831
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.8162461732569275,
+       4.816120723217693
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       3.730181085584494,
+       5.4418140789198945
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816119772437017,
+       4.816285722450689
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       4.815889741841779,
+       4.816452621537579
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816145890132018,
+       4.816242355193109
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       4.8159364722687625,
+       4.816273592301157
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816182681820684,
+       4.816216927853358
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.047612017786866,
+       4.236234300925004
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 0.1,
+   "reference": 6.009004347288612,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.0089959789755945,
+       6.009008617319138
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.3149703941743561,
+       3.1749015732775074
+      ],
+      "capacity": [
+       6.008985719505849,
+       6.009010254714715
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009008166048568,
+       6.008974185895793
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       6.009006341667419,
+       6.009000622423112
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009005223125542,
+       6.009002592087135
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.946060436091008,
+       6.0404767345567745
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.008960164692963,
+       6.009045683134556
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       6.0088470556977525,
+       6.009129008804201
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009002220527919,
+       6.0090054092787355
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       6.008985349509747,
+       6.009006257893256
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009003446083051,
+       6.009004800167521
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       6.241303681174244,
+       5.425730064264382
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 0.5,
+   "reference": 5.757062112647443,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.756992978433202,
+       5.757092623103208
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.3149703941743561,
+       3.1749015732775074
+      ],
+      "capacity": [
+       5.75689746343754,
+       5.757103239431874
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757090265115098,
+       5.756756498546551
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       5.7570774139964485,
+       5.757030635993278
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.7570674729398466,
+       5.757051299946737
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.4423475830673835,
+       5.914421898002367
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757008162661621,
+       5.75711315828579
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.756870754102534,
+       5.757220574147031
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757049412463025,
+       5.757068556242475
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.756971698425104,
+       5.75707371557355
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757057657846694,
+       5.757064297310493
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.989347565132395,
+       5.173801325435141
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 1.0,
+   "reference": 5.442202818901343,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442023065080416,
+       5.442275507727929
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.3149703941743561,
+       3.1749015732775074
+      ],
+      "capacity": [
+       5.441730558429111,
+       5.442299702751978
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442270541304874,
+       5.440916928118435
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       5.442240173625916,
+       5.442122487327209
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442215158396864,
+       5.44217770390832
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816575879874963,
+       5.756916220368763
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442140812684692,
+       5.442261396355394
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.441981543457026,
+       5.442385426796805
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442175771321708,
+       5.442217283527225
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.442052001233074,
+       5.442229027701784
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.4421933364303685,
+       5.442207418948241
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.674475141003571,
+       4.858960352478397
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 2.0,
+   "reference": 4.816290217970065,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.815696112239884,
+       4.8164750735672595
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.3149703941743561,
+       3.1749015732775074
+      ],
+      "capacity": [
+       4.739544251392428,
+       4.816532256805168
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816463976122431,
+       3.8702267300146778
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       4.816388425706186,
+       4.816054174056645
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816321716553095,
+       4.816224515404412
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       3.7302531503615475,
+       5.441905852503384
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816210427563243,
+       4.816364630798657
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       4.815999862112863,
+       4.8165209261916715
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.8162347769727205,
+       4.816324084524159
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       4.8160428716688175,
+       4.816353117676866
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816267424977902,
+       4.816301120541258
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.0477062034029885,
+       4.236310198193993
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 0.1,
+   "reference": 6.009012364817303,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009011597592771,
+       6.009012751919566
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.07637626158259736,
+       13.093073414159537
+      ],
+      "capacity": [
+       6.009003584126975,
+       6.009013081622307
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.0090127175419985,
+       6.009009836762217
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       6.009012551510387,
+       6.009012011358439
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009012437048351,
+       6.009012220328579
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.946068835326013,
+       6.040484131524839
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.008968859223461,
+       6.009053070247314
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       6.008857292556259,
+       6.0091353175569555
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.0090102627477275,
+       6.009013414418498
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       6.00899358473582,
+       6.009014253212625
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       6.009011571248188,
+       6.009012767604416
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       6.241312398119425,
+       5.425737376007782
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 0.5,
+   "reference": 5.757116030928308,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757111492488268,
+       5.757118273484197
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.07637626158259736,
+       13.093073414159537
+      ],
+      "capacity": [
+       5.757056263827905,
+       5.757120159407161
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757118068187329,
+       5.757100275998801
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       5.757117113863663,
+       5.75711395116963
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757116453303564,
+       5.757115185638343
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442401408733126,
+       5.91447485558272
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757065185786296,
+       5.757164086895525
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.756935682453623,
+       5.7572650382767865
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757104053452364,
+       5.75712210725352
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.757030756610869,
+       5.757126972102731
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.757111228938477,
+       5.757118391310123
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.989405833545036,
+       5.173851164257294
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 1.0,
+   "reference": 5.442327919638919,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442318033886376,
+       5.442332748951103
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.07637626158259736,
+       13.093073414159537
+      ],
+      "capacity": [
+       5.442188415129948,
+       5.442336784091153
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442332301536637,
+       5.442292773550976
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       5.4423302535089935,
+       5.4423234020431215
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.44232883218259,
+       5.442326086470014
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816697887541096,
+       5.757042536723276
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.44227289391065,
+       5.442379980812292
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.442132648572062,
+       5.442490041359333
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442304011385214,
+       5.44234071041578
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       5.442194978660084,
+       5.4423510999548546
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       5.442317364221087,
+       5.4423330281483935
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.674610618982375,
+       4.859076033028339
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 2.0,
+   "reference": 4.816596014070844,
+   "inputs": {
+    "conductivity": {
+     "label": "conductivity of the solid electrolyte",
+     "source": "MS8, the distance of the mean of the other measured conductivities",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816574058305763,
+       4.816606602450424
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.07637626158259736,
+       13.093073414159537
+      ],
+      "capacity": [
+       4.816250974286707,
+       4.816615360809514
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "bruggeman_positive": {
+     "label": "Bruggeman exponent of the solid electrolyte in the positive electrode",
+     "source": "MS9, 1.91 against 1.5",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816605610368459,
+       4.816515629918209
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.7853403141361257,
+       1.2733333333333332
+      ],
+      "capacity": [
+       4.816601140041452,
+       4.816586030183638
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "separator_thickness": {
+     "label": "thickness of the solid-electrolyte layer",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816598026683692,
+       4.816591977330838
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "particle_positive": {
+     "label": "diffusion coefficient in the particles of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       3.7305232536191144,
+       5.442225597829998
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_positive": {
+     "label": "exchange-current density, positive electrode",
+     "source": "MS9, a stated spread of a factor of 10",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816535393852304,
+       4.8166533452458875
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       4.816380267910775,
+       4.816774794406249
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "exchange_metal": {
+     "label": "exchange-current density, lithium metal",
+     "source": "the same factor of 10, assumed here",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.8165542400807935,
+       4.816621712506849
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     },
+     "b": {
+      "levels": [
+       0.1,
+       10.0
+      ],
+      "capacity": [
+       4.816412584434414,
+       4.816643831237957
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "electronic_positive": {
+     "label": "electronic conductivity of the positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       0.5,
+       2.0
+      ],
+      "capacity": [
+       4.816572367644317,
+       4.816607283600436
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    },
+    "ocp_positive": {
+     "label": "open-circuit voltage, positive electrode",
+     "source": "",
+     "a": {
+      "levels": [
+       -0.05,
+       0.05
+      ],
+      "capacity": [
+       5.048041177666612,
+       4.236589758367529
+      ],
+      "ended": [
+       "voltage limit",
+       "voltage limit"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "factor": 2.0,
+ "shift": 0.05,
+ "seconds": 52.4
+}

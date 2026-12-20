@@ -309,8 +309,8 @@ machines at all.
 and `probetokens` 1.7 h each, `cmc` and `device_hops` 1.6 h each, `boiling`, `densityfield`, `fieldae`, `increments`, `polymer_chain`, `rowlength`, `threebody`
 and `topomer_mittal` 1.5 h each, and thirty-one more between 32 and 75 minutes. Five need ORCA,
 which no runner has (`am_eu`, `anisotropic`, `cdft_kernels`, `charge_transfer`, `corrosion_qm`).
-Five need xtb (`densityfield`, `interphase`, `mlip`, `shells`, `xtb`). Five need PyBaMM, which `requirements-lock.txt` does not pin
-(`ageing`, `cellgate`, `cellmodel`, `cellmodel_fields`, `diffusion`). Two need files the repository does not carry and
+Five need xtb (`densityfield`, `interphase`, `mlip`, `shells`, `xtb`). Six need PyBaMM, which `requirements-lock.txt` does not pin
+(`ageing`, `cellgate`, `cellmodel`, `cellmodel_fields`, `cellmodel_solid`, `diffusion`). Two need files the repository does not carry and
 are started with `--data-root` (`local_scale`, `sutherland`). One needs grids from VASP and ORCA
 calculations that the repository does not carry (`gridfields`). One needs the UMA potential and a
 GPU, in the WSL environment of `examples/corrosion_fe110` (`slab_adsorption`). One needs PyTorch with CUDA and DGL in a

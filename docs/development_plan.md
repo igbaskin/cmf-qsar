@@ -10298,6 +10298,28 @@ would discard the typed fields and the global kernel that are the method's own.
   shows that the materials kernel adds something a Gaussian process on the parameters alone does
   not. Under rule 5 the benchmark script is `benchmarks/run_cellmodel.py`, with PyBaMM an optional
   dependency as pymatgen is.
+  **A solid-state cell as a second target, 20 December 2026** (`cmfqsar/cellmodel.py`:
+  `solid_state_parameters`, `run_solid_cell`; `benchmarks/run_cellmodel_solid.py`,
+  `benchmarks/results/cellmodel_solid/`). The cell is lithium metal, a solid electrolyte and
+  the positive electrode of Chen2020, in the same cell model with a lithium-metal negative
+  electrode. The solid electrolyte is a single-ion conductor: transference number 1, so the
+  conductivity is its only transport parameter. The cell is constructed and not measured.
+  Six expectations written first; four held. The audit held (the concentration is uniform to
+  8e-10; salt diffusion and the thermodynamic factor change nothing). With the measured
+  conductivities of the three conductors of MS8 (0.084, 0.1, 1.2 S/m) and a dense layer of 30
+  micrometres the conductivity does not limit the cell up to 2C, so the expectation that the
+  oxides lose 5 % at 2C did not hold; the oxide cells tolerate 0.76 and 0.80 decades too little
+  conductivity at 1C and give no discharge two decades down. The point of MS8 gives no
+  discharge for both oxides, and its interval reaches from no discharge to the full capacity.
+  The largest inputs are the voltage and the particle diffusion coefficient of the positive
+  electrode, then the Bruggeman exponent of the solid electrolyte at 2C (30.8 and 19.6 % for
+  a factor of 2); the expectation on the largest input held for the garnet only. The drawn
+  parameters of the positive electrode give the verdict of the liquid cell (diffusion 0.577
+  of 5.442 A.h, voltage 3.434). Two traps: the default solver tolerances fail in about 2 of
+  100 discharges, so the solid cell uses 1e-8; a voltage curve shifted up by a volt leaves the
+  electrode full and the solver never returns, so that cell is not run. Not done: a measured
+  solid-state cell as the reference, a resistance of the interfaces, loss of contact,
+  filaments, and a Bruggeman exponent for a pressed mixture of two solids.
   **Built and measured 13 November 2026** (`cmfqsar/interfaces.py`, `cmfqsar/cellmodel.py`,
   `benchmarks/run_cellmodel.py`, `benchmarks/results/cellmodel/`). The writer, the sampler and
   the report are as described; the cell model is PyBaMM's single-particle model with electrolyte

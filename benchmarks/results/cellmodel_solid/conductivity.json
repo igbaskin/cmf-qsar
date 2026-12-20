@@ -1,0 +1,1481 @@
+{
+ "rows": [
+  {
+   "key": "cod_1545083",
+   "rate": 0.1,
+   "reference": 6.009002753908039,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.13974962762947832,
+    0.8640023693089287,
+    1.9812152210165368,
+    3.8515621515810525,
+    5.67280043112096,
+    6.008320712255316,
+    6.00873694163986,
+    6.008884857119409,
+    6.008950068553866,
+    6.0089802799116185,
+    6.008994986495823,
+    6.009002753908039,
+    6.009007149431784,
+    6.009009706108055,
+    6.009011186799994,
+    6.009012034904378,
+    6.009012516807047,
+    6.009012789399082,
+    6.0090129431420785,
+    6.009013029756574
+   ],
+   "ended": [
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.01890772869959092,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 1.7233606378645705,
+   "no_discharge_below": 8.400000000000001e-05,
+   "named": {
+    "point": {
+     "conductivity": 6.198444202487522e-13,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 6.698157531721766e-12,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 0.17659872916109984,
+     "capacity": 6.009008040161608,
+     "ended": "voltage limit"
+    },
+    "others": {
+     "conductivity": 0.34641016151377557,
+     "capacity": 6.009010490753027,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     8.290039148590361e-24,
+     63.30466093838623
+    ],
+    "capacity": [
+     0.0,
+     6.009013126372847
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1545083",
+   "rate": 0.5,
+   "reference": 5.757049779826046,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.11656932195376744,
+    0.9166283788764534,
+    2.2018688963488837,
+    4.153098203462178,
+    5.672097067423369,
+    5.756481269651026,
+    5.756843109337233,
+    5.756984176572262,
+    5.757049779826046,
+    5.757082583582254,
+    5.757099750925126,
+    5.757109010251379,
+    5.757114094633808,
+    5.757116915076311,
+    5.757118488869474,
+    5.757119370010121,
+    5.7571198642801775
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.09259900748194824,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 1.0333936682578402,
+   "no_discharge_below": 0.0004723667131598933,
+   "named": {
+    "point": {
+     "conductivity": 6.198444202487522e-13,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 6.698157531721766e-12,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 0.17659872916109984,
+     "capacity": 5.757088734110134,
+     "ended": "voltage limit"
+    },
+    "others": {
+     "conductivity": 0.34641016151377557,
+     "capacity": 5.7571047193002425,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     8.290039148590361e-24,
+     63.30466093838623
+    ],
+    "capacity": [
+     0.0,
+     5.7571204140995444
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1545083",
+   "rate": 1.0,
+   "reference": 5.44217227913142,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.02075624396905382,
+    0.4892782481671382,
+    1.6753859499891994,
+    3.548809724489775,
+    5.24084392949557,
+    5.441525726120567,
+    5.441998564061994,
+    5.44217227913142,
+    5.442252069096218,
+    5.442291826331221,
+    5.442312567639664,
+    5.442323718931455,
+    5.442329826736447,
+    5.442333210804641,
+    5.442335098215435,
+    5.4423361545994
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.17359696756142912,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 0.7604578654662123,
+   "no_discharge_below": 0.00084,
+   "named": {
+    "point": {
+     "conductivity": 6.198444202487522e-13,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 6.698157531721766e-12,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 0.17659872916109984,
+     "capacity": 5.442266489344958,
+     "ended": "voltage limit"
+    },
+    "others": {
+     "conductivity": 0.34641016151377557,
+     "capacity": 5.442303022520277,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     8.290039148590361e-24,
+     63.30466093838623
+    ],
+    "capacity": [
+     0.0,
+     5.442337327387173
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1545083",
+   "rate": 2.0,
+   "reference": 4.816205822584638,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0022223625076181097,
+    0.1875785442689353,
+    0.9619644561507371,
+    2.653983316428422,
+    4.462913043869212,
+    4.815584940569073,
+    4.816205822584638,
+    4.816417668748818,
+    4.81651386651423,
+    4.816561746083452,
+    4.81658675767352,
+    4.81660021969665,
+    4.816607612245085,
+    4.816611701621425,
+    4.816613989722637
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.3799582954074575,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 0.42026406935259597,
+   "no_discharge_below": 0.0014937547044326953,
+   "named": {
+    "point": {
+     "conductivity": 6.198444202487522e-13,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 6.698157531721766e-12,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 0.17659872916109984,
+     "capacity": 4.816453221438093,
+     "ended": "voltage limit"
+    },
+    "others": {
+     "conductivity": 0.34641016151377557,
+     "capacity": 4.816539908661394,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     8.290039148590361e-24,
+     63.30466093838623
+    ],
+    "capacity": [
+     0.0,
+     4.816616522224892
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 0.1,
+   "reference": 6.009004347288612,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.38233058804436487,
+    1.1524204935456055,
+    2.451386817680586,
+    4.498860382002794,
+    5.944037109475657,
+    6.008507097737549,
+    6.008795929004184,
+    6.008910231886465,
+    6.008961716937619,
+    6.008985833617059,
+    6.008997846889185,
+    6.009004347288612,
+    6.0090080741547425,
+    6.009010243448785,
+    6.0090114955483696,
+    6.009012210665496,
+    6.0090126163335125,
+    6.009012845557419,
+    6.009012974800768,
+    6.009013047581266
+   ],
+   "ended": [
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.016190638728002023,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 1.7907360177954252,
+   "no_discharge_below": 0.0001,
+   "named": {
+    "point": {
+     "conductivity": 1.4610205640108756e-08,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 2.6190018959662084e-06,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 3.6745123798309513e-10,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.31749015732775077,
+     "capacity": 6.009010254714715,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     1.4175906566026544e-20,
+     25773.95486826473
+    ],
+    "capacity": [
+     0.0,
+     6.009013141178199
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 0.5,
+   "reference": 5.757062112647443,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.32294179119104965,
+    1.2283871216024014,
+    2.739529050142204,
+    4.740874492880624,
+    5.754353445007999,
+    5.756635913417264,
+    5.756898577370639,
+    5.757009244984589,
+    5.757062112647443,
+    5.757088965132938,
+    5.757103168481538,
+    5.757110879322946,
+    5.7571151289311295,
+    5.757117491450205,
+    5.757118811323695,
+    5.75711955084672,
+    5.757119965777046
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.08504758254042868,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 1.0703380266048907,
+   "no_discharge_below": 0.0005623413251903491,
+   "named": {
+    "point": {
+     "conductivity": 1.4610205640108756e-08,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 2.6190018959662084e-06,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 3.6745123798309513e-10,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.31749015732775077,
+     "capacity": 5.757103239431874,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     1.4175906566026544e-20,
+     25773.95486826473
+    ],
+    "capacity": [
+     0.0,
+     5.75712049778316
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 1.0,
+   "reference": 5.442202818901343,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.08559771257627624,
+    0.782676450032497,
+    2.1846061518929236,
+    4.146854861342926,
+    5.4232332514656605,
+    5.441734384667841,
+    5.442067311659796,
+    5.442202818901343,
+    5.442267027407212,
+    5.442299543463611,
+    5.442316685896725,
+    5.44232596536123,
+    5.442331068973687,
+    5.442333901948602,
+    5.44233548434338,
+    5.442336370704945
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.15864200710612697,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 0.7995818041633098,
+   "no_discharge_below": 0.001,
+   "named": {
+    "point": {
+     "conductivity": 1.4610205640108756e-08,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 2.6190018959662084e-06,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 3.6745123798309513e-10,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.31749015732775077,
+     "capacity": 5.442299702751978,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     1.4175906566026544e-20,
+     25773.95486826473
+    ],
+    "capacity": [
+     0.0,
+     5.442337505658805
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_1000437",
+   "rate": 2.0,
+   "reference": 4.816290217970065,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.017424234997710862,
+    0.3293333140398879,
+    1.381432938050057,
+    3.251118244711866,
+    4.743498898345732,
+    4.815870649116142,
+    4.816290217970065,
+    4.816454530041268,
+    4.816531869202625,
+    4.816571069240152,
+    4.8165916943647815,
+    4.81660292522539,
+    4.816609105545399,
+    4.816612533812507,
+    4.816614463464367
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.29638291226875974,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 0.5281468388887652,
+   "no_discharge_below": 0.001778279410038923,
+   "named": {
+    "point": {
+     "conductivity": 1.4610205640108756e-08,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "median": {
+     "conductivity": 2.6190018959662084e-06,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "bond_valence": {
+     "conductivity": 3.6745123798309513e-10,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.31749015732775077,
+     "capacity": 4.816532256805168,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     1.4175906566026544e-20,
+     25773.95486826473
+    ],
+    "capacity": [
+     0.0,
+     4.816616930225318
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 0.1,
+   "reference": 6.009012364817303,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    5.092589586533993,
+    6.007644033526338,
+    6.0086335696839965,
+    6.008842792976474,
+    6.008931015121168,
+    6.008971346138032,
+    6.008990519000258,
+    6.009000324816644,
+    6.009005752243989,
+    6.009008892284189,
+    6.0090107173490885,
+    6.009011766937372,
+    6.009012364817303,
+    6.009012703509883,
+    6.009012894758943,
+    6.009013002515418,
+    6.009013063176189,
+    6.009013097331914,
+    6.009013116511934,
+    6.009013127385005,
+    6.009013133421118
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.001473290506560621,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 2.831711609602287,
+   "no_discharge_below": 0.0,
+   "named": {
+    "point": {
+     "conductivity": 0.8208899420458219,
+     "capacity": 6.009012009387385,
+     "ended": "voltage limit"
+    },
+    "median": {
+     "conductivity": 3.202850413055057,
+     "capacity": 6.009012849317626,
+     "ended": "voltage limit"
+    },
+    "bond_valence": {
+     "conductivity": 0.00014932203347886632,
+     "capacity": 0.1393873939459507,
+     "ended": "voltage limit"
+    },
+    "others": {
+     "conductivity": 0.09165151389911684,
+     "capacity": 6.009003584102693,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     0.00025933474336522485,
+     54095.72727571418
+    ],
+    "capacity": [
+     0.8247734735852379,
+     6.009013141200727
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 0.5,
+   "reference": 5.757116030928308,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.553715547742589,
+    1.6342742835077035,
+    3.368069937281886,
+    5.268416623050788,
+    5.756143034336218,
+    5.7567480763734915,
+    5.756943338368918,
+    5.757030151337539,
+    5.7570725817933415,
+    5.757094448959195,
+    5.757106128101135,
+    5.7571125049307605,
+    5.757116030928308,
+    5.75711799480854,
+    5.757119093150444,
+    5.757119708913685,
+    5.757120054574058,
+    5.757120248718473,
+    5.757120357858912,
+    5.757120419263389,
+    5.757120453743003
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.007127691728722364,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 2.1470510917166807,
+   "no_discharge_below": 0.0,
+   "named": {
+    "point": {
+     "conductivity": 0.8208899420458219,
+     "capacity": 5.757113943830807,
+     "ended": "voltage limit"
+    },
+    "median": {
+     "conductivity": 3.202850413055057,
+     "capacity": 5.757118832736098,
+     "ended": "voltage limit"
+    },
+    "bond_valence": {
+     "conductivity": 0.00014932203347886632,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.09165151389911684,
+     "capacity": 5.7570562638187965,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     0.00025933474336522485,
+     54095.72727571418
+    ],
+    "capacity": [
+     0.0,
+     5.757120497948106
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 1.0,
+   "reference": 5.442327919638919,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.24469201633271206,
+    1.136257891867263,
+    2.7823174036571303,
+    4.726363741771092,
+    5.44098297316784,
+    5.4418790542175755,
+    5.4421223492964295,
+    5.442228237967388,
+    5.442279715300584,
+    5.442306169668854,
+    5.4423202508554684,
+    5.442327919638919,
+    5.4423321501556385,
+    5.442334505238054,
+    5.442335822513066,
+    5.442336558798174,
+    5.4423369746676284,
+    5.442337207103041,
+    5.442337337965416,
+    5.442337411316816
+   ],
+   "ended": [
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.014297964762444798,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 1.8447257775940462,
+   "no_discharge_below": 0.0012,
+   "named": {
+    "point": {
+     "conductivity": 0.8208899420458219,
+     "capacity": 5.442323389275508,
+     "ended": "voltage limit"
+    },
+    "median": {
+     "conductivity": 3.202850413055057,
+     "capacity": 5.442333947868949,
+     "ended": "voltage limit"
+    },
+    "bond_valence": {
+     "conductivity": 0.00014932203347886632,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.09165151389911684,
+     "capacity": 5.442188415117677,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     0.00025933474336522485,
+     54095.72727571418
+    ],
+    "capacity": [
+     0.0,
+     5.442337505288263
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  },
+  {
+   "key": "cod_7215190",
+   "rate": 2.0,
+   "reference": 4.816596014070844,
+   "decades": [
+    -3.0,
+    -2.75,
+    -2.5,
+    -2.25,
+    -2.0,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1.0,
+    -0.75,
+    -0.5,
+    -0.25,
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+   ],
+   "capacity": [
+    0.0,
+    0.0,
+    0.059408723231849765,
+    0.5693651422666419,
+    1.91803197337345,
+    3.8619472172336144,
+    4.814165649433851,
+    4.81605674725451,
+    4.816357217172635,
+    4.816485163614537,
+    4.816547143791106,
+    4.816579052305368,
+    4.816596014070844,
+    4.816605313234919,
+    4.816610408197503,
+    4.816613270766296,
+    4.816614856360674,
+    4.816615758304132,
+    4.816616262812032,
+    4.816616555049676,
+    4.8166167040353605
+   ],
+   "ended": [
+    "no discharge",
+    "no discharge",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ],
+   "tolerated_factor": [
+    0.027378488442170223,
+    100.0
+   ],
+   "tolerated_ends": [
+    "crossed",
+    "open"
+   ],
+   "decades_too_low": 1.5625905328034067,
+   "no_discharge_below": 0.002133935292046707,
+   "named": {
+    "point": {
+     "conductivity": 0.8208899420458219,
+     "capacity": 4.8165860126265905,
+     "ended": "voltage limit"
+    },
+    "median": {
+     "conductivity": 3.202850413055057,
+     "capacity": 4.8166092064793125,
+     "ended": "voltage limit"
+    },
+    "bond_valence": {
+     "conductivity": 0.00014932203347886632,
+     "capacity": 0.0,
+     "ended": "no discharge"
+    },
+    "others": {
+     "conductivity": 0.09165151389911684,
+     "capacity": 4.816250981400171,
+     "ended": "voltage limit"
+    }
+   },
+   "interval": {
+    "conductivity": [
+     0.00025933474336522485,
+     54095.72727571418
+    ],
+    "capacity": [
+     0.0,
+     4.8166168915715115
+    ],
+    "ended": [
+     "no discharge",
+     "voltage limit"
+    ],
+    "holds_the_reference": true
+   }
+  }
+ ],
+ "limit": 0.05,
+ "interval_width_against_barrier_sd": [
+  {
+   "barrier_sd": 0.5028249936376714,
+   "width": 20.24605455151608
+  },
+  {
+   "barrier_sd": 0.2514124968188357,
+   "width": 10.727680496043154
+  },
+  {
+   "barrier_sd": 0.12570624840941785,
+   "width": 5.8293937844488175
+  },
+  {
+   "barrier_sd": 0.05028249936376714,
+   "width": 2.588107722898223
+  },
+  {
+   "barrier_sd": 0.02514124968188357,
+   "width": 1.6012299382240598
+  }
+ ],
+ "width_attempt_frequency_only": 0.9653858052408637,
+ "seconds": 75.5
+}
