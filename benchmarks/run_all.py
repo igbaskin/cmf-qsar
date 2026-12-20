@@ -189,11 +189,11 @@ def _r(path):
 # replaces had lost the seven benchmarks added to the registry after they were written, and
 # nothing said so.
 REPRODUCE_MINUTES = 30        # the longest a benchmark may register and still join the run
-REPRODUCE_N_GROUPS = 9        # so that a group fits twice over in the time a job is given
+REPRODUCE_N_GROUPS = 10       # so that a group fits twice over in the time a job is given
 REPRODUCE_ALSO = ("hops",)    # longer than the rule allows, and in the run for a reason:
                               # the barriers of a lithium hop are the one measurement this
                               # program has compared with published numbers on the same
-                              # labels, its 110 minutes still fit a group, and it was in the
+                              # labels, its 135 minutes still fit a group, and it was in the
                               # run before the rule was written down
 
 
