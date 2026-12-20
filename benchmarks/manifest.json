@@ -1,6 +1,6 @@
 {
- "commit": "b6ea8b6aaa1f3f1cdc083036982205d6e1d122a6",
- "created": "2026-12-20T21:29:11",
+ "commit": "8539de98e977584f8b4c5cecb8b7766bf67f2a7b",
+ "created": "2026-12-20T22:01:20",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3700,12 +3700,13 @@
   "benchmarks/results/cellmodel_fields/sample_positive_electrode_ocp_v.json": "c06ffa355e06ac0b9bbae4788eeb0ae2400d78264695ec656912464cc6cee452",
   "benchmarks/results/cellmodel_fields/sample_positive_particle_diffusivity_m2_s-1.json": "cf333cc57ed97b305c2f49f0ff2a63b22b828ec47045877092206f3bf9159f5f",
   "benchmarks/results/cellmodel_fields/table.md": "72867ebd17af459e84efe220a4ab3c41cb080b846f7e600d77b0e7aff55c8c59",
-  "benchmarks/results/cellmodel_solid/cellmodel_solid.json": "d80a2e9440a5c75e05d537cea9abc66c2b7a7c56d8dcb66e74b700800a1ff24b",
+  "benchmarks/results/cellmodel_solid/cellmodel_solid.json": "6b574e78b1a8352be6fdb3d138cf6dc4bb9b67a5c91f8816b69769fb2f4839b6",
   "benchmarks/results/cellmodel_solid/channels.json": "5a04cff19ee7a3a3ffd55d1f00ef63c9fcb45aa0edb7fe8687a76618b301fb96",
   "benchmarks/results/cellmodel_solid/conductivity.json": "e351dbac80c630b6abb04ab9e415ce4b64c064a09e883f81c58348682dd0fa50",
+  "benchmarks/results/cellmodel_solid/interfaces.json": "7b8a31f95628cd6aa1976f829836fae951c6f0c656ea8c78e82c7363da48a9d8",
   "benchmarks/results/cellmodel_solid/reference.json": "9e4aa15d132d2d8f6da86c067c650b744c7e7c612957d0638d9d1ca3bc2fdda7",
   "benchmarks/results/cellmodel_solid/scan.json": "afdc0830735d146f8c5e7b34ebaaed09c85b8cc8396e16023209d87c3cfb7e9e",
-  "benchmarks/results/cellmodel_solid/table.md": "2a0f52b9a794a1cd167f5839cf18c2c6845f94cee1809af95a49813a69212be0",
+  "benchmarks/results/cellmodel_solid/table.md": "399eabef7e9aaef84e9395f21d9ffcfce7f91aa3d6426e4c661a122bea6f2890",
   "benchmarks/results/charge_transfer/binding.json": "a2126dc0f767373ba99a534f0ae2016ba0cc19532a66304eb3739d3023a03150",
   "benchmarks/results/charge_transfer/regression.json": "2785772977ecc11827cd0a65891be0054ffdd293b5164c251bb89b2ff3d194e8",
   "benchmarks/results/charge_transfer/summary.json": "7da0cdfdd865d8afb92051d6cb6ecbdc5ae37197fde8618ec9fbfb1031ae7a4f",
