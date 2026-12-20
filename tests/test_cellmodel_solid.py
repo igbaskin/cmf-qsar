@@ -153,6 +153,58 @@ def test_a_resistance_at_the_particles_acts_through_the_particle_surface():
         fall + current * 1e-3, abs=2e-3)
 
 
+def test_the_growth_law_and_its_inverse():
+    # the parabolic law: four times the time, twice the growth
+    assert CM.grown_resistance(2.0, 3.0, 0.0) == 2.0
+    assert CM.grown_resistance(2.0, 3.0, 4.0) == pytest.approx(8.0)
+    assert CM.grown_resistance(2.0, 3.0, 16.0) == pytest.approx(14.0)
+    assert CM.grown_resistance(0.0, 3.0, 4.0, exponent=1.0) == pytest.approx(12.0)   # linear
+    assert np.allclose(CM.grown_resistance(0.0, 1.0, [1.0, 9.0]), [1.0, 3.0])
+    assert CM.hours_to_resistance(14.0, 2.0, 3.0) == pytest.approx(16.0)
+    assert CM.hours_to_resistance(1.0, 2.0, 3.0) == 0.0             # there from the start
+    assert CM.hours_to_resistance(5.0, 2.0, 0.0) == float("inf")    # it does not grow
+    for bad in (dict(start=-1.0, constant=1.0, hours=1.0), dict(start=0.0, constant=-1.0, hours=1.0),
+                dict(start=0.0, constant=1.0, hours=-1.0),
+                dict(start=0.0, constant=1.0, hours=1.0, exponent=0.0)):
+        with pytest.raises(ValueError):
+            CM.grown_resistance(**bad)
+    assert CM.cycle_hours(1.0) == 2.0 and CM.cycle_hours(2.0) == 1.0
+    # cycle n starts after n - 1 cycles. The resistance reaches 10 after 100 hours, which is
+    # the start of cycle 51 at two hours per cycle: cycle 50 is the last one below it
+    assert CM.cycles_to_resistance(10.0, 0.0, 1.0, rate=1.0) == 50
+    assert CM.grown_resistance(0.0, 1.0, 49 * 2.0) < 10.0 <= CM.grown_resistance(0.0, 1.0, 50 * 2.0)
+    assert CM.cycles_to_resistance(10.0, 0.0, 1.0, rate=2.0) == 100
+    assert CM.cycles_to_resistance(10.5, 0.0, 1.0, rate=1.0) == 56      # 110.25 hours
+    assert CM.cycles_to_resistance(10.0, 12.0, 1.0) == 0.0
+    assert CM.cycles_to_resistance(10.0, 0.0, 0.0) == float("inf")
+
+
+def test_a_cell_whose_interface_grows_loses_voltage_with_the_root_of_the_time():
+    pytest.importorskip("pybamm")
+    p = CM.solid_state_parameters(1.2, metal_resistance=5 * CM.OHM_CM2)
+    c = CM.cycle_solid_cell(p, [1, 101, 401], metal_growth=1 * CM.OHM_CM2)
+    assert list(c.hours) == [0.0, 200.0, 800.0]
+    assert np.allclose(c.metal_resistance / CM.OHM_CM2, [5.0, 5.0 + 200 ** 0.5, 5.0 + 800 ** 0.5])
+    assert np.allclose(c.particle_resistance, 0.0)
+    assert c.ended == ["voltage limit"] * 3
+    assert (c.voltage[0] - c.voltage[2]) / (c.voltage[0] - c.voltage[1]) == pytest.approx(2.0,
+                                                                                         abs=0.01)
+    assert c.energy[0] > c.energy[1] > c.energy[2]
+    assert c.retention()[0] == 1.0 and 0.9 < c.retention()[2] < 1.0
+    assert np.allclose(c.retention("capacity"), 1.0, atol=1e-3)
+    # the first cycle is the cell of the parameter set
+    assert c.energy[0] == pytest.approx(CM.run_solid_cell(parameters=p).energy, rel=1e-9)
+    # without growth every cycle is that cell
+    still = CM.cycle_solid_cell(p, [1, 500])
+    assert still.energy[0] == still.energy[1]
+    # an interface that has grown very far gives no discharge
+    dead = CM.cycle_solid_cell(p, [1, 1000], metal_growth=30 * CM.OHM_CM2)
+    assert dead.ended[1] == "no discharge" and dead.energy[1] == 0.0
+    assert dead.retention()[1] == 0.0
+    with pytest.raises(ValueError, match="from 1"):
+        CM.cycle_solid_cell(p, [0, 1])
+
+
 def test_an_electrolyte_that_conducts_too_little_gives_no_discharge_and_not_a_failure():
     pytest.importorskip("pybamm")
     run = CM.run_solid_cell(conductivity=1e-4)
@@ -205,9 +257,9 @@ def test_a_conductivity_below_one_that_gave_no_discharge_is_not_run(monkeypatch)
 
 def test_the_resistance_that_loses_a_share_is_read_between_two_points():
     grid = (1.0, 10.0, 100.0, 1000.0)
-    # 2 %, 4 %, 8 % lost: 5 % is a quarter of the way from 10 to 100 on the logarithmic axis
+    # 2 %, 4 %, 8 % lost: 5 % is a quarter of the way from 10 to 100
     value, how = S.resistance_for_loss(grid, [98.0, 96.0, 92.0, 0.0], 100.0, 0.05)
-    assert how == "crossed" and value == pytest.approx(10.0 ** 1.25)
+    assert how == "crossed" and value == pytest.approx(32.5)
     # lost at the first point already: read from no resistance and no loss
     value, how = S.resistance_for_loss(grid, [90.0, 80.0, 70.0, 60.0], 100.0, 0.05)
     assert how == "crossed" and value == pytest.approx(0.5)
@@ -219,6 +271,35 @@ def test_the_resistance_that_loses_a_share_is_read_between_two_points():
     # a cell with no discharge has lost everything
     value, how = S.resistance_for_loss(grid, [99.0, 99.0, 0.0, 0.0], 100.0, 0.05)
     assert how == "crossed" and 10.0 < value < 100.0
+
+
+def test_the_resistance_at_a_share_of_the_energy_is_found_by_halving():
+    # the energy falls in proportion to the resistance and is gone at 400
+    def energy(r):
+        return max(0.0, 20.0 * (1.0 - r / 400.0))
+
+    value, how = S.resistance_at_share(energy, 20.0, 0.95)
+    assert how == "found" and value == pytest.approx(20.0, rel=1e-5)
+    assert energy(value) < 0.95 * 20.0 <= energy(value * (1 - 1e-5))   # the upper end
+    value, how = S.resistance_at_share(energy, 20.0, 0.80)
+    assert how == "found" and value == pytest.approx(80.0, rel=1e-5)
+    assert S.resistance_at_share(energy, 20.0, 0.95, low=1.0, high=10.0) == (10.0, "open")
+    assert S.resistance_at_share(energy, 20.0, 0.95, low=50.0, high=100.0) == (50.0, "at once")
+    value, how = S.resistance_at_share(lambda r: float("nan"), 20.0, 0.95)
+    assert how == "failed" and np.isnan(value)
+
+
+def test_the_cycle_life_follows_from_the_resistance_and_the_growth_constant():
+    # 10 ohm cm2 with a constant of 1: 100 hours, 50 cycles at 1C and 100 at 2C
+    assert S.life_in_cycles((10.0, "found"), 1.0, 1.0) == 50
+    assert S.life_in_cycles((10.0, "found"), 1.0, 2.0) == 100
+    assert S.life_in_cycles((10.0, "found"), 10.0, 1.0) == 1        # reached within one hour
+    assert S.life_in_cycles((1e5, "open"), 1.0, 1.0) == float("inf")
+    assert S.life_in_cycles((float("nan"), "failed"), 1.0, 1.0) is None
+    assert S._life(50.0) == "50" and S._life(None) == "failed"
+    assert S._life(float("inf")) == "no limit found"
+    assert S._life(S.GROWTH_MOST + 1.0) == f"above {S.GROWTH_MOST}"
+    assert S.GROWTH_SHARES == (0.95, 0.80) and 1.0 in S.GROWTH_CONSTANTS
 
 
 def test_the_discharge_of_a_run_has_its_energy_and_a_dead_cell_has_none():
@@ -354,7 +435,7 @@ def test_one_parameter_is_drawn_and_the_cell_is_run_per_draw(monkeypatch):
 
 def test_a_stage_whose_file_is_there_is_not_run_again(tmp_path, monkeypatch):
     calls = []
-    for name in ("reference", "scan", "conductivity", "interfaces"):
+    for name in ("reference", "scan", "conductivity", "interfaces", "growth"):
         monkeypatch.setattr(S, f"stage_{name}", lambda results, _n=name: calls.append(_n))
     monkeypatch.setattr(S, "stage_channels", lambda results, draws: calls.append("channels"))
     (tmp_path / "scan.json").write_text("{}", encoding="utf-8")
@@ -379,6 +460,14 @@ def test_the_stored_result_gives_its_table_and_its_six_expectations():
     assert [e["held"] for e in again] == [e["held"] for e in res["interface_expectations"]]
     # Ohm's law at the lithium metal and through the particle surface
     assert res["interface_expectations"][1]["held"] and res["interface_expectations"][2]["held"]
+    assert len(res["growth_expectations"]) == 7
+    again = S.growth_expectations(res["growth"], res["interfaces"])
+    assert [e["held"] for e in again] == [e["held"] for e in res["growth_expectations"]]
+    # the discharges at the end of each cycle life confirm it
+    assert res["growth_expectations"][6]["held"]
+    # the reading of the scan: wrong by 16 % at first, and close after the correction
+    assert not res["growth_expectations"][2]["held"]
+    assert res["growth_expectations"][2]["after_correction"] < 0.02
     text = "\n".join(S.table_lines(res))
     for heading in ("## The expectations, written before the first run",
                     "## The cells at their measured conductivities",
@@ -386,6 +475,7 @@ def test_the_stored_result_gives_its_table_and_its_six_expectations():
                     "## The conductivity that is predicted, and the one that the cell needs",
                     "## The parameters of the positive electrode, drawn from their deviations",
                     "## A resistance at each interface of the solid electrolyte",
+                    "## The interface resistances grow on cycling",
                     "## What this benchmark does not show"):
         assert heading in text
     assert "constructed, not measured" in text

@@ -993,3 +993,158 @@ def run_solid_cell(overrides: Optional[Dict[str, object]] = None, rate: float = 
     run.overrides = {k: (float(v) if isinstance(v, (int, float)) else float("nan"))
                      for k, v in dict(overrides or {}).items()}
     return run
+
+
+# --------------------------------------------------------------------------- #
+# The growth of the interface resistances on cycling
+# --------------------------------------------------------------------------- #
+#: the exponent of the growth law. One half is the parabolic law: the layer at the interface
+#: grows by a reaction whose reactants have to diffuse through the layer that is already
+#: there, so its thickness, and with it its resistance, rises with the square root of the
+#: time. One is the linear law, for a reaction that the layer does not slow down
+PARABOLIC = 0.5
+#: one hour in seconds; the growth constants are stated per hour to the power of the exponent
+HOUR = 3600.0
+
+
+def grown_resistance(start: float, constant: float, hours, exponent: float = PARABOLIC):
+    """The resistance of an interface after `hours`: ``start + constant * hours ** exponent``.
+
+    `start` is the resistance of the new cell and `constant` the growth constant, in the unit
+    of the resistance per hour to the power of `exponent`. With the default exponent of one
+    half this is the parabolic law (:data:`PARABOLIC`). `hours` may be an array. The law is a
+    description that is stated and not derived here: the constant is an input.
+    """
+    if float(constant) < 0 or float(start) < 0:
+        raise ValueError("a resistance and a growth constant are zero or above")
+    if not float(exponent) > 0:
+        raise ValueError(f"the exponent of the growth law is above zero, not {exponent!r}")
+    t = np.asarray(hours, float)
+    if np.any(t < 0):
+        raise ValueError("a time is zero or above")
+    out = float(start) + float(constant) * t ** float(exponent)
+    return float(out) if out.ndim == 0 else out
+
+
+def hours_to_resistance(target: float, start: float, constant: float,
+                        exponent: float = PARABOLIC) -> float:
+    """The time in hours after which an interface that grows by :func:`grown_resistance` has
+    the resistance `target`. Zero when it has it from the start, and infinite when it does
+    not grow."""
+    if float(target) <= float(start):
+        return 0.0
+    if float(constant) <= 0:
+        return float("inf")
+    return float(((float(target) - float(start)) / float(constant)) ** (1.0 / float(exponent)))
+
+
+def cycle_hours(rate: float) -> float:
+    """The length of one cycle in hours when the cell is charged and discharged at `rate`
+    times the one-hour rate: two hours divided by the rate. It is the nominal length; a
+    discharge that ends early is shorter, and a rest or a hold at constant voltage is longer."""
+    if not float(rate) > 0:
+        raise ValueError(f"a rate is above zero, not {rate!r}")
+    return 2.0 / float(rate)
+
+
+def cycles_to_resistance(target: float, start: float, constant: float, rate: float = 1.0,
+                         exponent: float = PARABOLIC, hours_per_cycle: Optional[float] = None
+                         ) -> float:
+    """The number of cycles that an interface completes below the resistance `target`.
+
+    Cycle number n starts after n - 1 cycles, and its resistance is the one at its start.
+    The answer is the last cycle whose resistance is still below `target`; zero when the new
+    cell is already at it, and infinite when the interface does not grow.
+    """
+    if float(target) <= float(start):
+        return 0.0
+    hours = hours_to_resistance(target, start, constant, exponent)
+    if not np.isfinite(hours):
+        return float("inf")
+    per = cycle_hours(rate) if hours_per_cycle is None else float(hours_per_cycle)
+    return float(np.ceil(hours / per - 1e-9))
+
+
+@dataclass
+class SolidCycling:
+    """The discharges of a solid-state cell whose interface resistances grow with time."""
+    #: the cycle numbers that were run, from 1
+    cycles: np.ndarray
+    #: the time at the start of each of these cycles, in hours
+    hours: np.ndarray
+    #: the two resistances during each cycle, in ohm square metre
+    metal_resistance: np.ndarray
+    particle_resistance: np.ndarray
+    #: the capacity (A.h), the energy (W.h) and the mean voltage (V) of each discharge. A cell
+    #: that gives no discharge has a capacity and an energy of zero and no mean voltage; a
+    #: discharge that failed in the solver has not-a-number in all three
+    capacity: np.ndarray
+    energy: np.ndarray
+    voltage: np.ndarray
+    #: per cycle: "voltage limit", "no discharge", or the message of a failure
+    ended: List[str] = field(default_factory=list)
+
+    def retention(self, of: str = "energy") -> np.ndarray:
+        """The energy (or the capacity) of each cycle as a share of the first cycle run."""
+        values = np.asarray(getattr(self, of), float)
+        return values / values[0] if len(values) and values[0] > 0 else np.full(len(values),
+                                                                                 np.nan)
+
+
+def cycle_solid_cell(parameters, cycles: Sequence[int], rate: float = 1.0,
+                     metal_growth: float = 0.0, particle_growth: float = 0.0,
+                     exponent: float = PARABOLIC, hours_per_cycle: Optional[float] = None,
+                     temperature: Optional[float] = None, cutoff: float = 2.5) -> SolidCycling:
+    """The discharges of the solid-state cell at the cycle numbers `cycles`, with interface
+    resistances that grow with time.
+
+    `parameters` is a set from :func:`solid_state_parameters`; its two interface resistances
+    are those of the new cell. `metal_growth` and `particle_growth` are the growth constants
+    of :func:`grown_resistance`, in ohm square metre per hour to the power of `exponent`.
+    Cycle number n starts after n - 1 cycles of `hours_per_cycle` hours each
+    (:func:`cycle_hours` of the rate when not given), and the resistances stay at their value
+    at the start of the cycle during its discharge.
+
+    What this is and is not. Nothing but the two resistances changes from cycle to cycle: the
+    cell model loses no lithium and no active material, and every discharge starts from the
+    fully charged cell. A cycle therefore depends only on its own resistances, and only the
+    cycles asked for are run. The charge is not simulated. The growth depends on the time
+    only, not on the current or the voltage.
+    """
+    numbers = np.asarray(list(cycles), int)
+    if numbers.size == 0 or np.any(numbers < 1):
+        raise ValueError("cycle numbers are whole numbers from 1")
+    per = cycle_hours(rate) if hours_per_cycle is None else float(hours_per_cycle)
+    if not per > 0:
+        raise ValueError(f"the length of a cycle is above zero, not {hours_per_cycle!r}")
+    hours = (numbers - 1) * per
+    start_metal = float(parameters[SOLID_METAL_RESISTANCE]) \
+        if SOLID_METAL_RESISTANCE in parameters else 0.0
+    start_particle = float(parameters[SOLID_PARTICLE_RESISTANCE]) \
+        if SOLID_PARTICLE_RESISTANCE in parameters else 0.0
+    metal = np.atleast_1d(grown_resistance(start_metal, metal_growth, hours, exponent))
+    particle = np.atleast_1d(grown_resistance(start_particle, particle_growth, hours, exponent))
+    capacity, energy, voltage, ended = [], [], [], []
+    for r_metal, r_particle in zip(metal, particle):
+        run = run_solid_cell({SOLID_METAL_RESISTANCE: float(r_metal),
+                              SOLID_PARTICLE_RESISTANCE: float(r_particle)}, rate=rate,
+                             parameters=parameters, temperature=temperature, cutoff=cutoff)
+        if run.ok and run.at_cutoff:
+            capacity.append(run.final)
+            energy.append(run.energy)
+            voltage.append(run.mean_voltage)
+            ended.append("voltage limit")
+        elif not run.started:
+            capacity.append(0.0)
+            energy.append(0.0)
+            voltage.append(float("nan"))
+            ended.append("no discharge")
+        else:
+            capacity.append(float("nan"))
+            energy.append(float("nan"))
+            voltage.append(float("nan"))
+            ended.append(run.message or run.termination or "failed")
+    return SolidCycling(cycles=numbers, hours=hours, metal_resistance=metal,
+                        particle_resistance=particle, capacity=np.array(capacity, float),
+                        energy=np.array(energy, float), voltage=np.array(voltage, float),
+                        ended=ended)

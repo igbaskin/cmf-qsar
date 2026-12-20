@@ -47,6 +47,10 @@ Stages
   lithium metal, and one at the surface of the particles of the positive electrode, each
   scanned from 1 to 3000 ohm cm2. The capacity, the energy and the mean voltage of the
   discharge, and the resistance at which 5 % of the energy or of the capacity is lost.
+* ``growth``: one of the two resistances grows with the square root of the time (the
+  parabolic law), from zero. The resistance at which the energy falls to 95 % and to 80 % of
+  the energy of the new cell, the number of cycles until then for six growth constants, and
+  discharges of the cycled cell that check these numbers.
 
 Expectations, written before the first run
 ------------------------------------------
@@ -79,6 +83,23 @@ and before the stage was run
 5. At the one-hour rate, 100 ohm cm2 at the particles loses less than 5 % of the energy.
 6. The resistance at the lithium metal that loses 5 % of the energy is 3 to 5 times larger at
    0.5C than at 2C.
+
+Expectations on the growth of the interface resistances, written from the results of the stage
+``interfaces`` and before the stage ``growth`` was run
+----------------------------------------------------------------------------------------------
+The growth constant is in ohm cm2 per square root of an hour; the cell is the first electrolyte
+at the one-hour rate unless another is named.
+1. Without growth the cycles 1, 100 and 1000 have the same energy, to 1e-9 W.h.
+2. At the lithium metal the fall of the mean voltage is twice as large after 400 cycles as
+   after 100, to 2 %.
+3. The resistance that loses 5 % of the energy, read between two points of the scan of the
+   stage ``interfaces``, agrees to 5 % with the one found here by halving the interval, for
+   every electrolyte, rate and interface where the scan found one.
+4. A constant of 1 at the lithium metal keeps 95 % of the energy for 500 to 650 cycles.
+5. The same constant at the particles loses less than 1 % of the energy in 1000 cycles.
+6. A constant of 10 at the lithium metal keeps 80 % of the energy for 50 to 200 cycles.
+7. A discharge run at the last cycle of each cycle life has at least the share of the energy,
+   and the one run at the next cycle has less.
 
 Usage
 -----
@@ -113,7 +134,7 @@ RESULTS = os.path.join(HERE, "results", "cellmodel_solid")
 #: the parameter set of ``run_cellmodel.py`` and the conductivities of ``run_conductivity.py``
 PARAMETERS = RC.RESULTS
 CONDUCTIVITIES = os.path.join(HERE, "results", "conductivity", "conductivity.json")
-STAGES = ("reference", "scan", "conductivity", "channels", "interfaces", "finish")
+STAGES = ("reference", "scan", "conductivity", "channels", "interfaces", "growth", "finish")
 
 #: the discharge rates, in multiples of the one-hour rate, and the one the text names first
 RATES = (0.1, 0.5, 1.0, 2.0)
@@ -145,6 +166,32 @@ INTERFACES = (("lithium metal", "Lithium metal interface resistance [Ohm.m2]"),
 #: the audit of that stage: a resistance this small, in ohm square metre, switches the
 #: resistance on in the cell model and must change nothing
 INTERFACE_TINY = 1e-12
+
+#: the stage on the growth of the interface resistances. The growth constants of the
+#: parabolic law, in ohm square centimetre per square root of an hour; the range is assumed
+GROWTH_CONSTANTS = (0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
+#: the rates of that stage, and the shares of the energy of the new cell that define a cycle
+#: life: 95 % is the limit used in the other stages, 80 % is the usual end of life of a cell
+GROWTH_RATES = (0.5, 1.0, 2.0)
+LIMIT_SHARE = 0.95
+END_SHARE = 0.80
+GROWTH_SHARES = (LIMIT_SHARE, END_SHARE)
+#: the interval of resistance that is searched (ohm square centimetre) and how often it is
+#: halved; 24 halvings of five decades leave a relative width of 7e-7
+GROWTH_RANGE = (1.0, 1.0e5)
+GROWTH_STEPS = 24
+#: the cycles and the two constants of the discharges that the table shows, the cycles of
+#: the audit without growth, and the longest cycle life that is checked by a discharge
+GROWTH_CYCLES = (1, 10, 30, 100, 300, 1000)
+GROWTH_SHOWN = (1.0, 10.0)
+GROWTH_AUDIT = (1, 100, 1000)
+GROWTH_MOST = 10000
+#: the third expectation on the growth did not hold at the first run of that stage: the
+#: resistance read from the scan differed by up to this share from the one found by halving
+#: the interval. The scan was then read on a logarithmic axis of the resistance; the reading
+#: was corrected to a linear axis afterwards. The number is kept here because the corrected
+#: reading can no longer show it
+FIRST_READING_GAP = 0.161
 
 CONDUCTIVITY = "Electrolyte conductivity [S.m-1]"
 METAL_EXCHANGE = "Exchange-current density for lithium metal electrode [A.m-2]"
@@ -607,8 +654,10 @@ def resistance_for_loss(grid: Sequence[float], values: Sequence[float], base: fl
 
     `values` are the quantity at the resistances `grid`, which rise. The answer is read by
     linear interpolation of the lost share between the two neighbouring points, in the
-    logarithm of the resistance; below the first point the interpolation starts from no
-    resistance and no loss. ``"crossed"`` says that the limit was passed between two points,
+    resistance itself: by Ohm's law the voltage that is lost, and with it the energy, is
+    proportional to the resistance. Below the first point the interpolation starts from no
+    resistance and no loss. (Until the stage ``growth`` was run the axis was the logarithm of
+    the resistance. That reading was up to 16 % too low; see :data:`FIRST_READING_GAP`.) ``"crossed"`` says that the limit was passed between two points,
     ``"open"`` that the largest resistance of the grid still loses less (the answer is then
     that resistance, and the true one is larger), ``"failed"`` that a run before the limit
     gave no value.
@@ -622,8 +671,7 @@ def resistance_for_loss(grid: Sequence[float], values: Sequence[float], base: fl
             if k == 0:
                 return float(r[0] * limit / lost[0]), "crossed"
             t = (limit - lost[k - 1]) / (lost[k] - lost[k - 1])
-            return float(np.exp(np.log(r[k - 1]) + t * (np.log(r[k]) - np.log(r[k - 1])))), \
-                "crossed"
+            return float(r[k - 1] + t * (r[k] - r[k - 1])), "crossed"
     return float(r[-1]), "open"
 
 
@@ -741,6 +789,201 @@ def interface_expectations(inter: dict) -> List[dict]:
 
 
 # --------------------------------------------------------------------------- #
+# Stage 6: the interface resistances grow on cycling
+# --------------------------------------------------------------------------- #
+def resistance_at_share(energy_at, base: float, share: float, low: float = GROWTH_RANGE[0],
+                        high: float = GROWTH_RANGE[1], steps: int = GROWTH_STEPS
+                        ) -> Tuple[float, str]:
+    """The resistance at which the energy of the discharge falls to `share` of `base`.
+
+    `energy_at(resistance)` is the energy with that resistance; it falls as the resistance
+    rises. The answer is found by halving the interval between `low` and `high` on a
+    logarithmic axis, `steps` times, and it is the upper end of the last interval, so the
+    energy at it is below the share. ``"open"`` says that the energy at `high` is still at
+    or above the share (the answer is then `high`), ``"at once"`` that the energy at `low` is
+    already below it, ``"failed"`` that a run gave no value.
+    """
+    def below(r):
+        e = energy_at(r)
+        if not np.isfinite(e):
+            raise ArithmeticError
+        return e < share * base
+
+    try:
+        if below(low):
+            return float(low), "at once"
+        if not below(high):
+            return float(high), "open"
+        a, b = np.log(low), np.log(high)
+        for _ in range(int(steps)):
+            mid = 0.5 * (a + b)
+            if below(float(np.exp(mid))):
+                b = mid
+            else:
+                a = mid
+        return float(np.exp(b)), "found"
+    except ArithmeticError:
+        return float("nan"), "failed"
+
+
+def life_in_cycles(threshold: Sequence, constant: float, rate: float) -> Optional[float]:
+    """The number of cycles before the energy falls below a share, for a resistance that
+    starts at zero and grows by the parabolic law with `constant` (ohm cm2 per square root of
+    an hour). `threshold` is an answer of :func:`resistance_at_share`. None when the
+    threshold was not found; infinite when it is beyond the range that was searched."""
+    from cmfqsar import cellmodel as CM
+    value, how = threshold
+    if how == "open":
+        return float("inf")
+    if how != "found":
+        return None
+    return CM.cycles_to_resistance(value, 0.0, constant, rate)
+
+
+def stage_growth(results: str) -> dict:
+    from cmfqsar import cellmodel as CM
+    t0 = time.time()
+    p = CM.solid_state_parameters(1.0)
+    rows = []
+    for cell in electrolytes():
+        for rate in GROWTH_RATES:
+            base = discharge_of(one_run(cell["measured"], rate, parameters=p))
+            if base["ended"] != "voltage limit":
+                raise SystemExit(f"{cell['key']} at {rate:g}C: the cell without a resistance "
+                                 f"gave no usable discharge ({base['ended']})")
+            for which, name in INTERFACES:
+                def energy_at(r, _name=name, _c=cell["measured"], _rate=rate):
+                    return discharge_of(one_run(_c, _rate, {_name: r * CM.OHM_CM2},
+                                                parameters=p))["energy"]
+                thresholds = {f"{share:g}": list(resistance_at_share(energy_at, base["energy"],
+                                                                     share))
+                              for share in GROWTH_SHARES}
+                rows.append({"key": cell["key"], "rate": float(rate), "interface": which,
+                             "base": base, "thresholds": thresholds,
+                             "hours_per_cycle": CM.cycle_hours(rate)})
+            log(f"  {cell['key']} at {rate:g}C: " + "; ".join(
+                f"{r['interface']} " + ", ".join(f"{100 * float(s):g} % at {t[0]:.4g} ({t[1]})"
+                                                 for s, t in r["thresholds"].items())
+                for r in rows[-2:]))
+    # explicit cycling of the first electrolyte at the rate the text names first
+    first = electrolytes()[0]
+    q = CM.solid_state_parameters(first["measured"])
+    grow = {"lithium metal": "metal_growth", "particles": "particle_growth"}
+
+    def cycling(which, constant, cycles):
+        c = CM.cycle_solid_cell(q, cycles, rate=FOCUS, temperature=TEMPERATURE,
+                                **{grow[which]: constant * CM.OHM_CM2})
+        resistance = c.metal_resistance if which == "lithium metal" else c.particle_resistance
+        return {"cycles": [int(n) for n in c.cycles], "hours": c.hours.tolist(),
+                "resistance": (resistance / CM.OHM_CM2).tolist(),
+                "capacity": c.capacity.tolist(), "energy": c.energy.tolist(),
+                "voltage": c.voltage.tolist(), "ended": list(c.ended)}
+
+    still = cycling("lithium metal", 0.0, GROWTH_AUDIT)
+    series, checks = [], []
+    for which, _ in INTERFACES:
+        for constant in GROWTH_SHOWN:
+            series.append({"interface": which, "constant": float(constant),
+                           **cycling(which, constant, GROWTH_CYCLES)})
+        row = next(r for r in rows if r["key"] == first["key"] and r["interface"] == which
+                   and np.isclose(r["rate"], FOCUS))
+        for share in GROWTH_SHARES:
+            for constant in GROWTH_CONSTANTS:
+                life = life_in_cycles(row["thresholds"][f"{share:g}"], constant, FOCUS)
+                if life is None or not np.isfinite(life) or not 1 <= life <= GROWTH_MOST:
+                    continue
+                two = cycling(which, constant, [int(life), int(life) + 1])
+                checks.append({"interface": which, "share": float(share),
+                               "constant": float(constant), "life": int(life),
+                               "energy": two["energy"], "base": row["base"]["energy"]})
+    root = cycling("lithium metal", GROWTH_SHOWN[0], [1, 101, 401])
+    out = {"rows": rows, "first": first["key"], "still": still, "series": series,
+           "checks": checks, "root": root, "constants": list(GROWTH_CONSTANTS),
+           "shares": list(GROWTH_SHARES), "most": GROWTH_MOST,
+           "seconds": round(time.time() - t0, 1)}
+    write(results, "growth.json", out)
+    return out
+
+
+def growth_expectations(growth: dict, inter: dict) -> List[dict]:
+    """The seven expectations on the growth of the interface resistances."""
+    rows, first = growth["rows"], growth["first"]
+
+    def row(which, rate=FOCUS, key=None):
+        return next(r for r in rows if r["key"] == (key or first) and r["interface"] == which
+                    and np.isclose(r["rate"], rate))
+
+    out = []
+    e = np.asarray(growth["still"]["energy"], float)
+    spread = float(np.max(e) - np.min(e))
+    out.append({"held": bool(spread < 1e-9),
+                "text": "Without growth the cycles "
+                        + ", ".join(str(n) for n in growth["still"]["cycles"])
+                        + " have the same energy, to 1e-9 W.h.",
+                "found": f"largest difference {spread:.1e} W.h"})
+    v = growth["root"]["voltage"]
+    ratio = (v[0] - v[2]) / (v[0] - v[1])
+    out.append({"held": bool(abs(ratio - 2.0) < 0.04),
+                "text": "At the lithium metal the fall of the mean voltage is twice as large "
+                        "after 400 cycles as after 100, to 2 %: it follows the square root of "
+                        "the time.",
+                "found": f"{ratio:.4f} times"})
+    gaps = []
+    for r in rows:
+        mine = [x for x in inter["rows"] if x["key"] == r["key"] and x["interface"] == r["interface"]
+                and np.isclose(x["rate"], r["rate"])]
+        found = r["thresholds"][f"{LIMIT_SHARE:g}"]
+        if mine and mine[0]["energy_tolerance"][1] == "crossed" and found[1] == "found":
+            gaps.append(abs(mine[0]["energy_tolerance"][0] / found[0] - 1.0))
+    out.append({"held": False,
+                "text": "The resistance that loses 5 % of the energy, read between two points "
+                        "of the scan in the section above, agrees to 5 % with the one found "
+                        "here by halving the interval.",
+                "found": f"largest difference {100 * FIRST_READING_GAP:.1f} % at the first "
+                         "run. The scan was read on a logarithmic axis of the resistance, but "
+                         "the loss is proportional to the resistance. With the reading "
+                         "corrected to a linear axis the largest difference is "
+                         + (f"{100 * max(gaps):.1f} % over {len(gaps)} cells" if gaps
+                            else "not known: nothing to compare"),
+                "after_correction": float(max(gaps)) if gaps else float("nan")})
+    life = life_in_cycles(row("lithium metal")["thresholds"][f"{LIMIT_SHARE:g}"], 1.0, FOCUS)
+    out.append({"held": bool(life is not None and 500 <= life <= 650),
+                "text": f"At {FOCUS:g}C a growth constant of 1 ohm cm2 per square root of an "
+                        "hour at the lithium metal keeps 95 % of the energy for 500 to 650 "
+                        "cycles.",
+                "found": f"{_life(life)} cycles. The range came from the resistance of 34 "
+                         "ohm cm2 that the first reading of the scan gave"})
+    s = next(x for x in growth["series"] if x["interface"] == "particles"
+             and np.isclose(x["constant"], 1.0))
+    lost = 1.0 - s["energy"][s["cycles"].index(1000)] / s["energy"][0]
+    out.append({"held": bool(lost < 0.01),
+                "text": f"At {FOCUS:g}C the same constant at the particles loses less than 1 % "
+                        "of the energy in 1000 cycles.",
+                "found": f"{100 * lost:.2f} % lost"})
+    life = life_in_cycles(row("lithium metal")["thresholds"][f"{END_SHARE:g}"], 10.0, FOCUS)
+    out.append({"held": bool(life is not None and 50 <= life <= 200),
+                "text": f"At {FOCUS:g}C a growth constant of 10 ohm cm2 per square root of an "
+                        "hour at the lithium metal keeps 80 % of the energy for 50 to 200 "
+                        "cycles.",
+                "found": f"{_life(life)} cycles"})
+    good = [c["energy"][0] >= c["share"] * c["base"] > c["energy"][1] for c in growth["checks"]]
+    out.append({"held": bool(good and all(good)),
+                "text": "A discharge run at the last cycle of each cycle life has at least the "
+                        "share of the energy, and the one run at the next cycle has less.",
+                "found": f"{sum(good)} of {len(good)} cycle lives"})
+    return out
+
+
+def _life(n) -> str:
+    """A number of cycles for the table."""
+    if n is None:
+        return "failed"
+    if not np.isfinite(n):
+        return "no limit found"
+    return f"above {GROWTH_MOST}" if n > GROWTH_MOST else f"{int(n)}"
+
+
+# --------------------------------------------------------------------------- #
 # The expectations and the table
 # --------------------------------------------------------------------------- #
 def expectations(ref: dict, scan: dict, cond: dict) -> List[dict]:
@@ -814,13 +1057,15 @@ def expectations(ref: dict, scan: dict, cond: dict) -> List[dict]:
 
 def summarise(results: str = RESULTS) -> dict:
     parts = {name: read(results, f"{name}.json")
-             for name in ("reference", "scan", "conductivity", "channels", "interfaces")}
+             for name in ("reference", "scan", "conductivity", "channels", "interfaces",
+                          "growth")}
     missing = [k for k, v in parts.items() if v is None]
     if missing:
         raise SystemExit(f"the stages {', '.join(missing)} have not been run")
     out = dict(parts)
     out["expectations"] = expectations(parts["reference"], parts["scan"], parts["conductivity"])
     out["interface_expectations"] = interface_expectations(parts["interfaces"])
+    out["growth_expectations"] = growth_expectations(parts["growth"], parts["interfaces"])
     write(results, "cellmodel_solid.json", out)
     return out
 
@@ -1095,14 +1340,93 @@ def table_lines(res: dict) -> List[str]:
                 w(f"| {names[e['key']]} | {which} | {quantity} | "
                   + " | ".join(tolerance(r[field]) for r in mine) + " |")
     w("")
+    w("## The interface resistances grow on cycling")
+    w("")
+    growth = res["growth"]
+    w("In the section above the resistances are constant. Here one of them grows with the "
+      "time, by the parabolic law: resistance = growth constant x square root of the time. "
+      "This is the law of a layer that grows by a reaction whose reactants must diffuse "
+      "through the layer that is already there. The resistance of the new cell is zero. The "
+      "growth constant is in ohm cm2 per square root of an hour. It is an input with assumed "
+      "values, not a measured value of these materials and not a prediction.")
+    w("")
+    w("What is cycled. One cycle is a charge and a discharge at the same rate, so it lasts "
+      "2 hours divided by the rate. The resistance during a cycle is its value at the start "
+      "of the cycle. Nothing but the resistance changes from cycle to cycle: the cell model "
+      "loses no lithium and no active material, the charge is not simulated, and every "
+      "discharge starts from the fully charged cell. A cycle therefore depends only on its "
+      "own resistance. The cycle life follows from the resistance at which the energy falls "
+      "to a share of the energy of the new cell, and that resistance is found by halving an "
+      "interval with one discharge per step.")
+    w("")
+    w("These seven expectations were written from the results of the section above, before "
+      "this stage was run.")
+    w("")
+    w("| No. | Expectation | Held | Found |")
+    w("|---:|---|---|---|")
+    for i, e in enumerate(res["growth_expectations"], 1):
+        w(f"| {i} | {e['text']} | {'yes' if e['held'] else 'no'} | {e['found']} |")
+    w("")
+    w(f"**Discharges of the cycled cell, {names[growth['first']]}, {FOCUS:g}C.** The energy "
+      "kept is the share of the energy of the first cycle.")
+    w("")
+    w("| Interface | Growth constant, ohm cm2 per square root of an hour | Cycle | Time, h "
+      "| Resistance, ohm cm2 | Capacity, A.h | Energy, W.h | Energy kept, % | Mean voltage, V |")
+    w("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for s in growth["series"]:
+        for k, n in enumerate(s["cycles"]):
+            dead = s["ended"][k] == "no discharge"
+            w(f"| {s['interface']} | {s['constant']:g} | {n} | {s['hours'][k]:g} | "
+              f"{_n(s['resistance'][k], 1)} | "
+              f"{'no discharge' if dead else _cap(s['capacity'][k], s['ended'][k])} | "
+              f"{_n(s['energy'][k], 2)} | {_n(100 * s['energy'][k] / s['energy'][0], 1)} | "
+              f"{'none' if dead else _n(s['voltage'][k])} |")
+    w("")
+    w("**The resistance at which the energy falls to a share of the energy of the new cell**, "
+      "in ohm cm2.")
+    w("")
+    rates = sorted({r["rate"] for r in growth["rows"]})
+    w("| Electrolyte | Interface | Energy kept, % | " + " | ".join(f"{r:g}C" for r in rates) + " |")
+    w("|---|---|---:|" + "---:|" * len(rates))
+
+    def threshold(t):
+        value, how = t
+        return (f"above {value:g}" if how == "open" else f"below {value:g}" if how == "at once"
+                else "failed" if how == "failed" else f"{float(f'{value:.3g}'):g}")
+
+    for e in cells:
+        for which in ("lithium metal", "particles"):
+            mine = sorted((r for r in growth["rows"] if r["key"] == e["key"]
+                           and r["interface"] == which), key=lambda r: r["rate"])
+            for share in growth["shares"]:
+                w(f"| {names[e['key']]} | {which} | {100 * share:g} | "
+                  + " | ".join(threshold(r["thresholds"][f"{share:g}"]) for r in mine) + " |")
+    w("")
+    w(f"**The cycle life, {names[growth['first']]}:** the number of cycles before the energy "
+      "falls below the share. One cycle lasts "
+      + ", ".join(f"{2.0 / r:g} h at {r:g}C" for r in rates) + ".")
+    w("")
+    w("| Interface | Energy kept, % | Rate | "
+      + " | ".join(f"constant {c:g}" for c in growth["constants"]) + " |")
+    w("|---|---:|---:|" + "---:|" * len(growth["constants"]))
+    for which in ("lithium metal", "particles"):
+        for share in growth["shares"]:
+            for rate in rates:
+                r = next(x for x in growth["rows"] if x["key"] == growth["first"]
+                         and x["interface"] == which and np.isclose(x["rate"], rate))
+                w(f"| {which} | {100 * share:g} | {rate:g}C | "
+                  + " | ".join(_life(life_in_cycles(r["thresholds"][f"{share:g}"], c, rate))
+                               for c in growth["constants"]) + " |")
+    w("")
     w("## What this benchmark does not show")
     w("")
     w("- It does not compare the cell with a measured solid-state cell. There is no published "
       "parameter set with discharges for one in PyBaMM, and this benchmark does not add one.")
-    w("- The interface resistances are constant and their values are scanned. In real "
-      "solid-state cells they grow on cycling, contact is lost, and lithium filaments grow; "
-      "none of this is in the model. Which resistance a given pair of materials has is not "
-      "predicted here.")
+    w("- The interface resistances and their growth constants are scanned. Which resistance "
+      "a given pair of materials has, and how fast it grows, is not predicted here. The "
+      "growth follows a stated law of the time only; it does not depend on the current or "
+      "the voltage, and it consumes no lithium.")
+    w("- Loss of contact and the growth of lithium filaments are not in the model.")
     w("- The Bruggeman exponent of 1.5 is the value of the liquid cell. A pressed mixture of "
       "two solids can be much more winding, and the scan shows how strongly the cell responds.")
     w("- The exchange-current densities were fitted for liquid electrolytes. They are inputs "
@@ -1130,7 +1454,8 @@ def run(results: str = RESULTS, stages: Sequence[str] = STAGES, draws: int = DRA
             ("scan", lambda: stage_scan(results)),
             ("conductivity", lambda: stage_conductivity(results)),
             ("channels", lambda: stage_channels(results, draws)),
-            ("interfaces", lambda: stage_interfaces(results)))
+            ("interfaces", lambda: stage_interfaces(results)),
+            ("growth", lambda: stage_growth(results)))
     for name, stage in todo:
         if name not in stages:
             continue
@@ -1162,7 +1487,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if done is None:
             return 0
         for title, key in (("expectation", "expectations"),
-                           ("expectation on the interfaces", "interface_expectations")):
+                           ("expectation on the interfaces", "interface_expectations"),
+                           ("expectation on the growth", "growth_expectations")):
             for i, e in enumerate(done[key], 1):
                 log(f"{title} {i}: {'held' if e['held'] else 'did NOT hold'} ({e['found']})")
     log(f"the table: {report(args.results)}")

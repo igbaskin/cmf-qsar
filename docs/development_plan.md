@@ -10329,12 +10329,30 @@ would discard the typed fields and the global kernel that are the method's own.
   not the capacity. Each resistance scanned from 1 to 3000 ohm cm2; six expectations written
   after a trial at 1C, five held. The voltage falls by Ohm's law at the lithium metal (to
   0.23 mV) and by Ohm's law divided by the ratio of particle surface to cell area, 28.9, at
-  the particles (to 3.3 %). 5 % of the energy is lost at 350, 67, 34 and 15 ohm cm2 at the
-  lithium metal (0.1C to 2C) and at about 1950, 1050 and 440 ohm cm2 at the particles (0.5C to
-  2C); 1000 ohm cm2 at the lithium metal gives no discharge at 1C. Not held: the audit, a
+  the particles (to 3.3 %). 5 % of the energy is lost at 390, 76, 37 and 18 ohm cm2 at the
+  lithium metal (0.1C to 2C) and at about 2200, 1080 and 520 ohm cm2 at the particles (0.5C to
+  2C; the first version of these numbers was 9 to 16 % lower, see the next paragraph); 1000 ohm cm2 at the lithium metal gives no discharge at 1C. Not held: the audit, a
   resistance of 1e-12 ohm m2 changes the energy by up to 6.4e-6 W.h (limit 1e-6), which is
-  3e-7 of the energy. Not done: a predicted or measured value of either resistance, and its
-  growth on cycling.
+  3e-7 of the energy. Not done: a predicted or measured value of either resistance.
+  **The growth of the interface resistances on cycling, 20 December 2026**
+  (`grown_resistance`, `hours_to_resistance`, `cycles_to_resistance`, `cycle_solid_cell`;
+  stage `growth`). The parabolic law: the resistance rises with the square root of the time,
+  with one growth constant in ohm cm2 per square root of an hour. A cycle lasts 2 hours
+  divided by the rate, and its resistance is the value at its start. Nothing else changes
+  from cycle to cycle (no loss of lithium or active material, the charge is not simulated),
+  so a cycle depends only on its resistance and the cycle life follows from the resistance at
+  which the energy falls to 95 % or 80 % of the new cell, found by halving an interval (24
+  steps). Garnet cell, 80 % of the energy: 148 ohm cm2 at the lithium metal at 1C, which is
+  1221 cycles with a constant of 3 and 110 with a constant of 10; 4080 ohm cm2 at the
+  particles, 9243 cycles with a constant of 30. Seven expectations written from the scan
+  before the run; five held, among them discharges at the last cycle of 11 cycle lives and at
+  the next one. Two did not hold, for one reason: the scan of the previous stage had been read
+  on a logarithmic axis of the resistance, which gave values up to 16.1 % too low (34 in
+  place of 37 ohm cm2 at 1C), so the cycle life expected at 500 to 650 is 698. The reading is
+  now linear in the resistance (0.7 % from the halving), and the tables and texts were
+  corrected. Not done: growth constants that are measured or predicted, a dependence of the
+  growth on the current or the voltage, the lithium that the layers consume, loss of contact,
+  filaments.
   **Built and measured 13 November 2026** (`cmfqsar/interfaces.py`, `cmfqsar/cellmodel.py`,
   `benchmarks/run_cellmodel.py`, `benchmarks/results/cellmodel/`). The writer, the sampler and
   the report are as described; the cell model is PyBaMM's single-particle model with electrolyte

@@ -4474,11 +4474,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00048685491723466403,
     "energy_tolerance": [
-     349.86184208265206,
+     389.39496399526905,
      "crossed"
     ],
     "capacity_tolerance": [
-     1078.0945319851867,
+     1136.8911697533804,
      "crossed"
     ]
    },
@@ -4634,11 +4634,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00243427458617332,
     "energy_tolerance": [
-     66.67447586536426,
+     76.43272481969962,
      "crossed"
     ],
     "capacity_tolerance": [
-     318.4279149906945,
+     334.65988066872507,
      "crossed"
     ]
    },
@@ -4714,7 +4714,7 @@
     ],
     "ohmic_volt_per_ohm_cm2": 8.42510597911759e-05,
     "energy_tolerance": [
-     1927.489317310674,
+     2194.631246996658,
      "crossed"
     ],
     "capacity_tolerance": [
@@ -4794,11 +4794,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00486854917234664,
     "energy_tolerance": [
-     34.035936985351114,
+     37.33851197641295,
      "crossed"
     ],
     "capacity_tolerance": [
-     106.12462750403134,
+     110.82164277181604,
      "crossed"
     ]
    },
@@ -4874,7 +4874,7 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.0001685021195823518,
     "energy_tolerance": [
-     1035.8766797418357,
+     1064.1684097609507,
      "crossed"
     ],
     "capacity_tolerance": [
@@ -4954,11 +4954,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00973709834469328,
     "energy_tolerance": [
-     15.391641692634511,
+     17.850622577255663,
      "crossed"
     ],
     "capacity_tolerance": [
-     33.65962243318342,
+     36.69210406437918,
      "crossed"
     ]
    },
@@ -5034,11 +5034,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.0003370042391647036,
     "energy_tolerance": [
-     422.8288513708768,
+     499.53067894504994,
      "crossed"
     ],
     "capacity_tolerance": [
-     1090.7152590038006,
+     1158.0788470181026,
      "crossed"
     ]
    },
@@ -5114,11 +5114,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00048685491723466403,
     "energy_tolerance": [
-     349.95419431771666,
+     389.54841681794335,
      "crossed"
     ],
     "capacity_tolerance": [
-     1078.2879315312646,
+     1137.2177163780216,
      "crossed"
     ]
    },
@@ -5274,11 +5274,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00243427458617332,
     "energy_tolerance": [
-     66.85186683358917,
+     76.58720620827002,
      "crossed"
     ],
     "capacity_tolerance": [
-     318.43655894751566,
+     334.6756632096453,
      "crossed"
     ]
    },
@@ -5354,7 +5354,7 @@
     ],
     "ohmic_volt_per_ohm_cm2": 8.42510597911759e-05,
     "energy_tolerance": [
-     1935.8850593566744,
+     2202.54365209355,
      "crossed"
     ],
     "capacity_tolerance": [
@@ -5434,11 +5434,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00486854917234664,
     "energy_tolerance": [
-     34.12712580608358,
+     37.494074192237825,
      "crossed"
     ],
     "capacity_tolerance": [
-     106.2049184159427,
+     110.95932298156774,
      "crossed"
     ]
    },
@@ -5514,7 +5514,7 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.0001685021195823518,
     "energy_tolerance": [
-     1040.6378091718473,
+     1072.5165804822645,
      "crossed"
     ],
     "capacity_tolerance": [
@@ -5594,11 +5594,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00973709834469328,
     "energy_tolerance": [
-     15.526424173510499,
+     18.009345414388644,
      "crossed"
     ],
     "capacity_tolerance": [
-     34.10289023370492,
+     37.452770470659495,
      "crossed"
     ]
    },
@@ -5674,11 +5674,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.0003370042391647036,
     "energy_tolerance": [
-     430.4837355554517,
+     509.9623403360448,
      "crossed"
     ],
     "capacity_tolerance": [
-     1103.7273721689126,
+     1179.668428758101,
      "crossed"
     ]
    },
@@ -5754,11 +5754,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00048685491723466403,
     "energy_tolerance": [
-     350.39825130553527,
+     390.2856985543703,
      "crossed"
     ],
     "capacity_tolerance": [
-     1079.2121361244872,
+     1138.7773869212542,
      "crossed"
     ]
    },
@@ -5914,11 +5914,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00243427458617332,
     "energy_tolerance": [
-     67.70761018805938,
+     77.32672030720013,
      "crossed"
     ],
     "capacity_tolerance": [
-     318.46251782205024,
+     334.723057562644,
      "crossed"
     ]
    },
@@ -5994,7 +5994,7 @@
     ],
     "ohmic_volt_per_ohm_cm2": 8.42510597911759e-05,
     "energy_tolerance": [
-     1969.754199937928,
+     2234.118296969017,
      "crossed"
     ],
     "capacity_tolerance": [
@@ -6074,11 +6074,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00486854917234664,
     "energy_tolerance": [
-     34.56514626146782,
+     38.235561558811156,
      "crossed"
     ],
     "capacity_tolerance": [
-     106.76580974326986,
+     111.91822747108066,
      "crossed"
     ]
    },
@@ -6154,7 +6154,7 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.0001685021195823518,
     "energy_tolerance": [
-     1059.193205003264,
+     1104.691148200784,
      "crossed"
     ],
     "capacity_tolerance": [
@@ -6234,11 +6234,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.00973709834469328,
     "energy_tolerance": [
-     16.176270481343654,
+     18.75577845353748,
      "crossed"
     ],
     "capacity_tolerance": [
-     41.35399823011571,
+     48.66156847192397,
      "crossed"
     ]
    },
@@ -6314,11 +6314,11 @@
     ],
     "ohmic_volt_per_ohm_cm2": 0.0003370042391647036,
     "energy_tolerance": [
-     454.71645102233356,
+     541.8028835715738,
      "crossed"
     ],
     "capacity_tolerance": [
-     1234.5828645913928,
+     1383.635161803461,
      "crossed"
     ]
    }
@@ -6497,7 +6497,861 @@
   "limit": 0.05,
   "area_ratio": 28.89310344827586,
   "current_density_1c": 48.6854917234664,
-  "seconds": 56.5
+  "seconds": 52.5
+ },
+ "growth": {
+  "rows": [
+   {
+    "key": "cod_1545083",
+    "rate": 0.5,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 5.757049779826046,
+     "energy": 21.43891686580934,
+     "voltage": 3.723941547446049,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      76.43425305768935,
+      "found"
+     ],
+     "0.8": [
+      305.445501900909,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 4.0
+   },
+   {
+    "key": "cod_1545083",
+    "rate": 0.5,
+    "interface": "particles",
+    "base": {
+     "capacity": 5.757049779826046,
+     "energy": 21.43891686580934,
+     "voltage": 3.723941547446049,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      2193.867954443356,
+      "found"
+     ],
+     "0.8": [
+      8645.140354555711,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 4.0
+   },
+   {
+    "key": "cod_1545083",
+    "rate": 1.0,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 5.44217227913142,
+     "energy": 19.805878766433427,
+     "voltage": 3.639333293872585,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      37.341931817434286,
+      "found"
+     ],
+     "0.8": [
+      148.18964307964688,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 2.0
+   },
+   {
+    "key": "cod_1545083",
+    "rate": 1.0,
+    "interface": "particles",
+    "base": {
+     "capacity": 5.44217227913142,
+     "energy": 19.805878766433427,
+     "voltage": 3.639333293872585,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      1064.939594778613,
+      "found"
+     ],
+     "0.8": [
+      4078.7176393818045,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 2.0
+   },
+   {
+    "key": "cod_1545083",
+    "rate": 2.0,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 4.816205822584638,
+     "energy": 16.769247621406528,
+     "voltage": 3.481837828186346,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      17.853259099958677,
+      "found"
+     ],
+     "0.8": [
+      63.88765412054616,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 1.0
+   },
+   {
+    "key": "cod_1545083",
+    "rate": 2.0,
+    "interface": "particles",
+    "base": {
+     "capacity": 4.816205822584638,
+     "energy": 16.769247621406528,
+     "voltage": 3.481837828186346,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      502.9910516033461,
+      "found"
+     ],
+     "0.8": [
+      1751.3948295099447,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 1.0
+   },
+   {
+    "key": "cod_1000437",
+    "rate": 0.5,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 5.757062112647443,
+     "energy": 21.4820721847071,
+     "voltage": 3.7314296362226242,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      76.5886672322902,
+      "found"
+     ],
+     "0.8": [
+      306.0852534866335,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 4.0
+   },
+   {
+    "key": "cod_1000437",
+    "rate": 0.5,
+    "interface": "particles",
+    "base": {
+     "capacity": 5.757062112647443,
+     "energy": 21.4820721847071,
+     "voltage": 3.7314296362226242,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      2201.9854526687445,
+      "found"
+     ],
+     "0.8": [
+      8711.936012553126,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 4.0
+   },
+   {
+    "key": "cod_1000437",
+    "rate": 1.0,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 5.442202818901343,
+     "energy": 19.88776282871552,
+     "voltage": 3.6543589958910068,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      37.49718194198693,
+      "found"
+     ],
+     "0.8": [
+      149.40523621759647,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 2.0
+   },
+   {
+    "key": "cod_1000437",
+    "rate": 1.0,
+    "interface": "particles",
+    "base": {
+     "capacity": 5.442202818901343,
+     "energy": 19.88776282871552,
+     "voltage": 3.6543589958910068,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      1072.8562589737671,
+      "found"
+     ],
+     "0.8": [
+      4154.200155930853,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 2.0
+   },
+   {
+    "key": "cod_1000437",
+    "rate": 2.0,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 4.816290217970065,
+     "energy": 16.915813416611964,
+     "voltage": 3.512208079466922,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      18.011310705794763,
+      "found"
+     ],
+     "0.8": [
+      66.87995692924954,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 1.0
+   },
+   {
+    "key": "cod_1000437",
+    "rate": 2.0,
+    "interface": "particles",
+    "base": {
+     "capacity": 4.816290217970065,
+     "energy": 16.915813416611964,
+     "voltage": 3.512208079466922,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      510.45309013198937,
+      "found"
+     ],
+     "0.8": [
+      1835.470437640623,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 1.0
+   },
+   {
+    "key": "cod_7215190",
+    "rate": 0.5,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 5.757116030928308,
+     "energy": 21.68875649535905,
+     "voltage": 3.7672953574051626,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      77.32801059368181,
+      "found"
+     ],
+     "0.8": [
+      309.10068430171253,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 4.0
+   },
+   {
+    "key": "cod_7215190",
+    "rate": 0.5,
+    "interface": "particles",
+    "base": {
+     "capacity": 5.757116030928308,
+     "energy": 21.68875649535905,
+     "voltage": 3.7672953574051626,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      2234.1558451235624,
+      "found"
+     ],
+     "0.8": [
+      8930.06947967629,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 4.0
+   },
+   {
+    "key": "cod_7215190",
+    "rate": 1.0,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 5.442327919638919,
+     "energy": 20.278865526906575,
+     "voltage": 3.7261381207349245,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      38.23785165615749,
+      "found"
+     ],
+     "0.8": [
+      152.8030558256676,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 2.0
+   },
+   {
+    "key": "cod_7215190",
+    "rate": 1.0,
+    "interface": "particles",
+    "base": {
+     "capacity": 5.442327919638919,
+     "energy": 20.278865526906575,
+     "voltage": 3.7261381207349245,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      1104.7177590310923,
+      "found"
+     ],
+     "0.8": [
+      4413.42800314771,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 2.0
+   },
+   {
+    "key": "cod_7215190",
+    "rate": 2.0,
+    "interface": "lithium metal",
+    "base": {
+     "capacity": 4.816596014070844,
+     "energy": 17.610635096234265,
+     "voltage": 3.6562408482645985,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      18.75666018796617,
+      "found"
+     ],
+     "0.8": [
+      74.89268800560947,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 1.0
+   },
+   {
+    "key": "cod_7215190",
+    "rate": 2.0,
+    "interface": "particles",
+    "base": {
+     "capacity": 4.816596014070844,
+     "energy": 17.610635096234265,
+     "voltage": 3.6562408482645985,
+     "ended": "voltage limit"
+    },
+    "thresholds": {
+     "0.95": [
+      541.844437110112,
+      "found"
+     ],
+     "0.8": [
+      2160.1020326190683,
+      "found"
+     ]
+    },
+    "hours_per_cycle": 1.0
+   }
+  ],
+  "first": "cod_1545083",
+  "still": {
+   "cycles": [
+    1,
+    100,
+    1000
+   ],
+   "hours": [
+    0.0,
+    198.0,
+    1998.0
+   ],
+   "resistance": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "capacity": [
+    5.44217227913142,
+    5.44217227913142,
+    5.44217227913142
+   ],
+   "energy": [
+    19.805878766433427,
+    19.805878766433427,
+    19.805878766433427
+   ],
+   "voltage": [
+    3.639333293872585,
+    3.639333293872585,
+    3.639333293872585
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ]
+  },
+  "series": [
+   {
+    "interface": "lithium metal",
+    "constant": 1.0,
+    "cycles": [
+     1,
+     10,
+     30,
+     100,
+     300,
+     1000
+    ],
+    "hours": [
+     0.0,
+     18.0,
+     58.0,
+     198.0,
+     598.0,
+     1998.0
+    ],
+    "resistance": [
+     0.0,
+     4.242640687119285,
+     7.615773105863908,
+     14.071247279470288,
+     24.454038521274967,
+     44.69899327725402
+    ],
+    "capacity": [
+     5.44217227913142,
+     5.442135527395896,
+     5.442105403409325,
+     5.44204538629904,
+     5.441941718993505,
+     5.441708944904107
+    ],
+    "energy": [
+     19.805878766433427,
+     19.69337645237546,
+     19.603929220660284,
+     19.432741313805593,
+     19.157394080979373,
+     18.620446140251538
+    ],
+    "voltage": [
+     3.639333293872585,
+     3.6186854137017224,
+     3.602269299741783,
+     3.5708524891633022,
+     3.520323272503286,
+     3.421801189438599
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit"
+    ]
+   },
+   {
+    "interface": "lithium metal",
+    "constant": 10.0,
+    "cycles": [
+     1,
+     10,
+     30,
+     100,
+     300,
+     1000
+    ],
+    "hours": [
+     0.0,
+     18.0,
+     58.0,
+     198.0,
+     598.0,
+     1998.0
+    ],
+    "resistance": [
+     0.0,
+     42.426406871192846,
+     76.15773105863909,
+     140.71247279470288,
+     244.54038521274967,
+     446.98993277254016
+    ],
+    "capacity": [
+     5.44217227913142,
+     5.44173743224946,
+     5.441227065169372,
+     5.436435835081407,
+     2.0233219410760444,
+     0.0
+    ],
+    "energy": [
+     19.805878766433427,
+     18.680725662375778,
+     17.78583247184033,
+     16.064098537746005,
+     5.407615402174689,
+     0.0
+    ],
+    "voltage": [
+     3.639333293872585,
+     3.432860533047383,
+     3.268717195371574,
+     2.9548952705528357,
+     2.6726421002971024,
+     NaN
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "no discharge"
+    ]
+   },
+   {
+    "interface": "particles",
+    "constant": 1.0,
+    "cycles": [
+     1,
+     10,
+     30,
+     100,
+     300,
+     1000
+    ],
+    "hours": [
+     0.0,
+     18.0,
+     58.0,
+     198.0,
+     598.0,
+     1998.0
+    ],
+    "resistance": [
+     0.0,
+     4.242640687119285,
+     7.615773105863908,
+     14.071247279470288,
+     24.454038521274967,
+     44.69899327725402
+    ],
+    "capacity": [
+     5.44217227913142,
+     5.442170981261335,
+     5.442169948086462,
+     5.442167967905076,
+     5.442164774229201,
+     5.442158516483628
+    ],
+    "energy": [
+     19.805878766433427,
+     19.801932296393396,
+     19.798793000800814,
+     19.79278477347583,
+     19.783116292486007,
+     19.764267563013323
+    ],
+    "voltage": [
+     3.639333293872585,
+     3.6386089971403086,
+     3.638032841617217,
+     3.636930151770917,
+     3.6351556987335027,
+     3.631696412948978
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit"
+    ]
+   },
+   {
+    "interface": "particles",
+    "constant": 10.0,
+    "cycles": [
+     1,
+     10,
+     30,
+     100,
+     300,
+     1000
+    ],
+    "hours": [
+     0.0,
+     18.0,
+     58.0,
+     198.0,
+     598.0,
+     1998.0
+    ],
+    "resistance": [
+     0.0,
+     42.426406871192846,
+     76.15773105863909,
+     140.71247279470288,
+     244.54038521274967,
+     446.98993277254016
+    ],
+    "capacity": [
+     5.44217227913142,
+     5.442159220894915,
+     5.442148710838313,
+     5.442128270946206,
+     5.4420944629123165,
+     5.4420249692725715
+    ],
+    "energy": [
+     19.805878766433427,
+     19.76638511438584,
+     19.734970219525866,
+     19.674837423036582,
+     19.578114021810137,
+     19.38959141804617
+    ],
+    "voltage": [
+     3.639333293872585,
+     3.632085044203362,
+     3.6263195418057355,
+     3.6152836617384208,
+     3.5975329269336096,
+     3.5629368713899803
+    ],
+    "ended": [
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit",
+     "voltage limit"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "interface": "lithium metal",
+    "share": 0.95,
+    "constant": 0.3,
+    "life": 7747,
+    "energy": [
+     18.815634482342055,
+     18.81557055629628
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.95,
+    "constant": 1.0,
+    "life": 698,
+    "energy": [
+     18.81573393105743,
+     18.815023801968437
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.95,
+    "constant": 3.0,
+    "life": 78,
+    "energy": [
+     18.8185795527689,
+     18.81218835813343
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.95,
+    "constant": 10.0,
+    "life": 7,
+    "energy": [
+     18.88722064679697,
+     18.81360506772201
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.95,
+    "constant": 30.0,
+    "life": 1,
+    "energy": [
+     19.805878766433427,
+     18.680725662375778
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.8,
+    "constant": 3.0,
+    "life": 1221,
+    "energy": [
+     15.844719849641622,
+     15.842810903319021
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.8,
+    "constant": 10.0,
+    "life": 110,
+    "energy": [
+     15.861602997077444,
+     15.840475024174102
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "lithium metal",
+    "share": 0.8,
+    "constant": 30.0,
+    "life": 13,
+    "energy": [
+     15.88250487278439,
+     15.684187739826399
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "particles",
+    "share": 0.95,
+    "constant": 10.0,
+    "life": 5671,
+    "energy": [
+     18.815626616677864,
+     18.81553950281625
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "particles",
+    "share": 0.95,
+    "constant": 30.0,
+    "life": 631,
+    "energy": [
+     18.815626616677864,
+     18.81484392800806
+    ],
+    "base": 19.805878766433427
+   },
+   {
+    "interface": "particles",
+    "share": 0.8,
+    "constant": 30.0,
+    "life": 9243,
+    "energy": [
+     15.844754695367916,
+     15.844483832776541
+    ],
+    "base": 19.805878766433427
+   }
+  ],
+  "root": {
+   "cycles": [
+    1,
+    101,
+    401
+   ],
+   "hours": [
+    0.0,
+    200.0,
+    800.0
+   ],
+   "resistance": [
+    0.0,
+    14.142135623730951,
+    28.284271247461902
+   ],
+   "capacity": [
+    5.44217227913142,
+    5.4420447092462725,
+    5.441901022465881
+   ],
+   "energy": [
+    19.805878766433427,
+    19.430861444217463,
+    19.055813153648636
+   ],
+   "voltage": [
+    3.639333293872585,
+    3.5705074989927184,
+    3.501683157223962
+   ],
+   "ended": [
+    "voltage limit",
+    "voltage limit",
+    "voltage limit"
+   ]
+  },
+  "constants": [
+   0.1,
+   0.3,
+   1.0,
+   3.0,
+   10.0,
+   30.0
+  ],
+  "shares": [
+   0.95,
+   0.8
+  ],
+  "most": 10000,
+  "seconds": 311.5
  },
  "expectations": [
   {
@@ -6560,7 +7414,45 @@
   {
    "held": true,
    "text": "The resistance at the lithium metal that loses 5 % of the energy is 3 to 5 times larger at 0.5C than at 2C: it falls as the current rises.",
-   "found": "4.19 to 4.33 times"
+   "found": "4.12 to 4.28 times"
+  }
+ ],
+ "growth_expectations": [
+  {
+   "held": true,
+   "text": "Without growth the cycles 1, 100, 1000 have the same energy, to 1e-9 W.h.",
+   "found": "largest difference 0.0e+00 W.h"
+  },
+  {
+   "held": true,
+   "text": "At the lithium metal the fall of the mean voltage is twice as large after 400 cycles as after 100, to 2 %: it follows the square root of the time.",
+   "found": "2.0000 times"
+  },
+  {
+   "held": false,
+   "text": "The resistance that loses 5 % of the energy, read between two points of the scan in the section above, agrees to 5 % with the one found here by halving the interval.",
+   "found": "largest difference 16.1 % at the first run. The scan was read on a logarithmic axis of the resistance, but the loss is proportional to the resistance. With the reading corrected to a linear axis the largest difference is 0.7 % over 18 cells",
+   "after_correction": 0.006879590893845489
+  },
+  {
+   "held": false,
+   "text": "At 1C a growth constant of 1 ohm cm2 per square root of an hour at the lithium metal keeps 95 % of the energy for 500 to 650 cycles.",
+   "found": "698 cycles. The range came from the resistance of 34 ohm cm2 that the first reading of the scan gave"
+  },
+  {
+   "held": true,
+   "text": "At 1C the same constant at the particles loses less than 1 % of the energy in 1000 cycles.",
+   "found": "0.21 % lost"
+  },
+  {
+   "held": true,
+   "text": "At 1C a growth constant of 10 ohm cm2 per square root of an hour at the lithium metal keeps 80 % of the energy for 50 to 200 cycles.",
+   "found": "110 cycles"
+  },
+  {
+   "held": true,
+   "text": "A discharge run at the last cycle of each cycle life has at least the share of the energy, and the one run at the next cycle has less.",
+   "found": "11 of 11 cycle lives"
   }
  ]
 }

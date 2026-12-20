@@ -155,7 +155,7 @@ These six expectations were written after a first trial of the model at 1C and b
 | 3 | At the particles, up to 1000 ohm cm2, the mean voltage falls by the current density times the resistance divided by the ratio of the particle surface to the cell area, to 20 %. | yes | largest relative difference 3.3 % over 84 runs; the ratio is 28.9 |
 | 4 | At 1C a resistance of 100 ohm cm2 at the lithium metal loses more than 5 % of the energy and less than 5 % of the capacity, and 1000 ohm cm2 gives no discharge. | yes | energy lost 13.1 to 13.4 %, capacity lost 0.02 to 0.03 %, no discharge at 1000 ohm cm2 in 3 of 3 cells |
 | 5 | At 1C a resistance of 100 ohm cm2 at the particles loses less than 5 % of the energy. | yes | energy lost 0.45 to 0.47 % |
-| 6 | The resistance at the lithium metal that loses 5 % of the energy is 3 to 5 times larger at 0.5C than at 2C: it falls as the current rises. | yes | 4.19 to 4.33 times |
+| 6 | The resistance at the lithium metal that loses 5 % of the energy is 3 to 5 times larger at 0.5C than at 2C: it falls as the current rises. | yes | 4.12 to 4.28 times |
 
 **A resistance at the lithium metal, LLZO:Ta cubic, 1C.** Without a resistance: 5.442 A.h, 19.81 W.h, mean voltage 3.639 V.
 
@@ -187,22 +187,104 @@ These six expectations were written after a first trial of the model at 1C and b
 
 | Electrolyte | Interface | Quantity | 0.1C | 0.5C | 1C | 2C |
 |---|---|---|---:|---:|---:|---:|
-| LLZO:Ta cubic | lithium metal | energy | 350 | 66.7 | 34 | 15.4 |
-| LLZO:Ta cubic | lithium metal | capacity | 1080 | 318 | 106 | 33.7 |
-| LLZO:Ta cubic | particles | energy | above 3000 | 1930 | 1040 | 423 |
-| LLZO:Ta cubic | particles | capacity | above 3000 | above 3000 | above 3000 | 1090 |
-| LLTO tetragonal | lithium metal | energy | 350 | 66.9 | 34.1 | 15.5 |
-| LLTO tetragonal | lithium metal | capacity | 1080 | 318 | 106 | 34.1 |
-| LLTO tetragonal | particles | energy | above 3000 | 1940 | 1040 | 430 |
-| LLTO tetragonal | particles | capacity | above 3000 | above 3000 | above 3000 | 1100 |
-| LGPS | lithium metal | energy | 350 | 67.7 | 34.6 | 16.2 |
-| LGPS | lithium metal | capacity | 1080 | 318 | 107 | 41.4 |
-| LGPS | particles | energy | above 3000 | 1970 | 1060 | 455 |
-| LGPS | particles | capacity | above 3000 | above 3000 | above 3000 | 1230 |
+| LLZO:Ta cubic | lithium metal | energy | 389 | 76.4 | 37.3 | 17.9 |
+| LLZO:Ta cubic | lithium metal | capacity | 1140 | 335 | 111 | 36.7 |
+| LLZO:Ta cubic | particles | energy | above 3000 | 2190 | 1060 | 500 |
+| LLZO:Ta cubic | particles | capacity | above 3000 | above 3000 | above 3000 | 1160 |
+| LLTO tetragonal | lithium metal | energy | 390 | 76.6 | 37.5 | 18 |
+| LLTO tetragonal | lithium metal | capacity | 1140 | 335 | 111 | 37.5 |
+| LLTO tetragonal | particles | energy | above 3000 | 2200 | 1070 | 510 |
+| LLTO tetragonal | particles | capacity | above 3000 | above 3000 | above 3000 | 1180 |
+| LGPS | lithium metal | energy | 390 | 77.3 | 38.2 | 18.8 |
+| LGPS | lithium metal | capacity | 1140 | 335 | 112 | 48.7 |
+| LGPS | particles | energy | above 3000 | 2230 | 1100 | 542 |
+| LGPS | particles | capacity | above 3000 | above 3000 | above 3000 | 1380 |
+
+## The interface resistances grow on cycling
+
+In the section above the resistances are constant. Here one of them grows with the time, by the parabolic law: resistance = growth constant x square root of the time. This is the law of a layer that grows by a reaction whose reactants must diffuse through the layer that is already there. The resistance of the new cell is zero. The growth constant is in ohm cm2 per square root of an hour. It is an input with assumed values, not a measured value of these materials and not a prediction.
+
+What is cycled. One cycle is a charge and a discharge at the same rate, so it lasts 2 hours divided by the rate. The resistance during a cycle is its value at the start of the cycle. Nothing but the resistance changes from cycle to cycle: the cell model loses no lithium and no active material, the charge is not simulated, and every discharge starts from the fully charged cell. A cycle therefore depends only on its own resistance. The cycle life follows from the resistance at which the energy falls to a share of the energy of the new cell, and that resistance is found by halving an interval with one discharge per step.
+
+These seven expectations were written from the results of the section above, before this stage was run.
+
+| No. | Expectation | Held | Found |
+|---:|---|---|---|
+| 1 | Without growth the cycles 1, 100, 1000 have the same energy, to 1e-9 W.h. | yes | largest difference 0.0e+00 W.h |
+| 2 | At the lithium metal the fall of the mean voltage is twice as large after 400 cycles as after 100, to 2 %: it follows the square root of the time. | yes | 2.0000 times |
+| 3 | The resistance that loses 5 % of the energy, read between two points of the scan in the section above, agrees to 5 % with the one found here by halving the interval. | no | largest difference 16.1 % at the first run. The scan was read on a logarithmic axis of the resistance, but the loss is proportional to the resistance. With the reading corrected to a linear axis the largest difference is 0.7 % over 18 cells |
+| 4 | At 1C a growth constant of 1 ohm cm2 per square root of an hour at the lithium metal keeps 95 % of the energy for 500 to 650 cycles. | no | 698 cycles. The range came from the resistance of 34 ohm cm2 that the first reading of the scan gave |
+| 5 | At 1C the same constant at the particles loses less than 1 % of the energy in 1000 cycles. | yes | 0.21 % lost |
+| 6 | At 1C a growth constant of 10 ohm cm2 per square root of an hour at the lithium metal keeps 80 % of the energy for 50 to 200 cycles. | yes | 110 cycles |
+| 7 | A discharge run at the last cycle of each cycle life has at least the share of the energy, and the one run at the next cycle has less. | yes | 11 of 11 cycle lives |
+
+**Discharges of the cycled cell, LLZO:Ta cubic, 1C.** The energy kept is the share of the energy of the first cycle.
+
+| Interface | Growth constant, ohm cm2 per square root of an hour | Cycle | Time, h | Resistance, ohm cm2 | Capacity, A.h | Energy, W.h | Energy kept, % | Mean voltage, V |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| lithium metal | 1 | 1 | 0 | 0.0 | 5.442 | 19.81 | 100.0 | 3.639 |
+| lithium metal | 1 | 10 | 18 | 4.2 | 5.442 | 19.69 | 99.4 | 3.619 |
+| lithium metal | 1 | 30 | 58 | 7.6 | 5.442 | 19.60 | 99.0 | 3.602 |
+| lithium metal | 1 | 100 | 198 | 14.1 | 5.442 | 19.43 | 98.1 | 3.571 |
+| lithium metal | 1 | 300 | 598 | 24.5 | 5.442 | 19.16 | 96.7 | 3.520 |
+| lithium metal | 1 | 1000 | 1998 | 44.7 | 5.442 | 18.62 | 94.0 | 3.422 |
+| lithium metal | 10 | 1 | 0 | 0.0 | 5.442 | 19.81 | 100.0 | 3.639 |
+| lithium metal | 10 | 10 | 18 | 42.4 | 5.442 | 18.68 | 94.3 | 3.433 |
+| lithium metal | 10 | 30 | 58 | 76.2 | 5.441 | 17.79 | 89.8 | 3.269 |
+| lithium metal | 10 | 100 | 198 | 140.7 | 5.436 | 16.06 | 81.1 | 2.955 |
+| lithium metal | 10 | 300 | 598 | 244.5 | 2.023 | 5.41 | 27.3 | 2.673 |
+| lithium metal | 10 | 1000 | 1998 | 447.0 | no discharge | 0.00 | 0.0 | none |
+| particles | 1 | 1 | 0 | 0.0 | 5.442 | 19.81 | 100.0 | 3.639 |
+| particles | 1 | 10 | 18 | 4.2 | 5.442 | 19.80 | 100.0 | 3.639 |
+| particles | 1 | 30 | 58 | 7.6 | 5.442 | 19.80 | 100.0 | 3.638 |
+| particles | 1 | 100 | 198 | 14.1 | 5.442 | 19.79 | 99.9 | 3.637 |
+| particles | 1 | 300 | 598 | 24.5 | 5.442 | 19.78 | 99.9 | 3.635 |
+| particles | 1 | 1000 | 1998 | 44.7 | 5.442 | 19.76 | 99.8 | 3.632 |
+| particles | 10 | 1 | 0 | 0.0 | 5.442 | 19.81 | 100.0 | 3.639 |
+| particles | 10 | 10 | 18 | 42.4 | 5.442 | 19.77 | 99.8 | 3.632 |
+| particles | 10 | 30 | 58 | 76.2 | 5.442 | 19.73 | 99.6 | 3.626 |
+| particles | 10 | 100 | 198 | 140.7 | 5.442 | 19.67 | 99.3 | 3.615 |
+| particles | 10 | 300 | 598 | 244.5 | 5.442 | 19.58 | 98.9 | 3.598 |
+| particles | 10 | 1000 | 1998 | 447.0 | 5.442 | 19.39 | 97.9 | 3.563 |
+
+**The resistance at which the energy falls to a share of the energy of the new cell**, in ohm cm2.
+
+| Electrolyte | Interface | Energy kept, % | 0.5C | 1C | 2C |
+|---|---|---:|---:|---:|---:|
+| LLZO:Ta cubic | lithium metal | 95 | 76.4 | 37.3 | 17.9 |
+| LLZO:Ta cubic | lithium metal | 80 | 305 | 148 | 63.9 |
+| LLZO:Ta cubic | particles | 95 | 2190 | 1060 | 503 |
+| LLZO:Ta cubic | particles | 80 | 8650 | 4080 | 1750 |
+| LLTO tetragonal | lithium metal | 95 | 76.6 | 37.5 | 18 |
+| LLTO tetragonal | lithium metal | 80 | 306 | 149 | 66.9 |
+| LLTO tetragonal | particles | 95 | 2200 | 1070 | 510 |
+| LLTO tetragonal | particles | 80 | 8710 | 4150 | 1840 |
+| LGPS | lithium metal | 95 | 77.3 | 38.2 | 18.8 |
+| LGPS | lithium metal | 80 | 309 | 153 | 74.9 |
+| LGPS | particles | 95 | 2230 | 1100 | 542 |
+| LGPS | particles | 80 | 8930 | 4410 | 2160 |
+
+**The cycle life, LLZO:Ta cubic:** the number of cycles before the energy falls below the share. One cycle lasts 4 h at 0.5C, 2 h at 1C, 1 h at 2C.
+
+| Interface | Energy kept, % | Rate | constant 0.1 | constant 0.3 | constant 1 | constant 3 | constant 10 | constant 30 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| lithium metal | 95 | 0.5C | above 10000 | above 10000 | 1461 | 163 | 15 | 2 |
+| lithium metal | 95 | 1C | above 10000 | 7747 | 698 | 78 | 7 | 1 |
+| lithium metal | 95 | 2C | above 10000 | 3542 | 319 | 36 | 4 | 1 |
+| lithium metal | 80 | 0.5C | above 10000 | above 10000 | above 10000 | 2592 | 234 | 26 |
+| lithium metal | 80 | 1C | above 10000 | above 10000 | above 10000 | 1221 | 110 | 13 |
+| lithium metal | 80 | 2C | above 10000 | above 10000 | 4082 | 454 | 41 | 5 |
+| particles | 95 | 0.5C | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 | 1337 |
+| particles | 95 | 1C | above 10000 | above 10000 | above 10000 | above 10000 | 5671 | 631 |
+| particles | 95 | 2C | above 10000 | above 10000 | above 10000 | above 10000 | 2530 | 282 |
+| particles | 80 | 0.5C | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 |
+| particles | 80 | 1C | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 | 9243 |
+| particles | 80 | 2C | above 10000 | above 10000 | above 10000 | above 10000 | above 10000 | 3409 |
 
 ## What this benchmark does not show
 
 - It does not compare the cell with a measured solid-state cell. There is no published parameter set with discharges for one in PyBaMM, and this benchmark does not add one.
-- The interface resistances are constant and their values are scanned. In real solid-state cells they grow on cycling, contact is lost, and lithium filaments grow; none of this is in the model. Which resistance a given pair of materials has is not predicted here.
+- The interface resistances and their growth constants are scanned. Which resistance a given pair of materials has, and how fast it grows, is not predicted here. The growth follows a stated law of the time only; it does not depend on the current or the voltage, and it consumes no lithium.
+- Loss of contact and the growth of lithium filaments are not in the model.
 - The Bruggeman exponent of 1.5 is the value of the liquid cell. A pressed mixture of two solids can be much more winding, and the scan shows how strongly the cell responds.
 - The exchange-current densities were fitted for liquid electrolytes. They are inputs here, not predictions.

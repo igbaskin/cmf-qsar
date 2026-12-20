@@ -4146,10 +4146,13 @@ cell:
   discharge for the two oxides, and its interval reaches from no discharge to the full
   capacity. The largest inputs are the voltage and the diffusion coefficient of the positive
   electrode, as in the liquid cell. A constant resistance at each interface of the solid
-  electrolyte is an input: at 1C the cell loses 5 % of its energy at 34 ohm cm² at the lithium
-  metal and at about 1050 ohm cm² on the particle surface, which is 28.9 times the cell area.
-  These resistances are scanned, not predicted. Their growth, loss of contact and lithium
-  filaments are not in the model.
+  electrolyte is an input: at 1C the cell loses 5 % of its energy at 37 ohm cm² at the lithium
+  metal and at about 1080 ohm cm² on the particle surface, which is 28.9 times the cell area.
+  Either resistance can grow on cycling with the square root of the time. With a growth
+  constant of 10 ohm cm² per square root of an hour at the lithium metal, the cell keeps 80 %
+  of its energy for 110 cycles at 1C; with a constant of 3, for 1221 cycles. The resistances
+  and the growth constants are scanned, not predicted. Loss of contact and lithium filaments
+  are not in the model.
 - The same scheme runs with a kernel on continuous fields in every predicted channel
   ([run_cellmodel_fields.py](benchmarks/run_cellmodel_fields.py)): fields of a hop for the
   barriers, periodic fields of the cell for the voltage, fields of sampled solvation shells
@@ -4271,7 +4274,7 @@ cell:
 
 ```bash
 python benchmarks/run_cellmodel.py             # 50 minutes after run_nebdft.py; needs pybamm
-python benchmarks/run_cellmodel_solid.py       # 7 minutes after run_cellmodel.py and run_conductivity.py
+python benchmarks/run_cellmodel_solid.py       # 12 minutes after run_cellmodel.py and run_conductivity.py
 ```
 
 **A transport coefficient from a simulated electrolyte**

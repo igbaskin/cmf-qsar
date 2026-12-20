@@ -72,11 +72,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00048685491723466403,
    "energy_tolerance": [
-    349.86184208265206,
+    389.39496399526905,
     "crossed"
    ],
    "capacity_tolerance": [
-    1078.0945319851867,
+    1136.8911697533804,
     "crossed"
    ]
   },
@@ -232,11 +232,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00243427458617332,
    "energy_tolerance": [
-    66.67447586536426,
+    76.43272481969962,
     "crossed"
    ],
    "capacity_tolerance": [
-    318.4279149906945,
+    334.65988066872507,
     "crossed"
    ]
   },
@@ -312,7 +312,7 @@
    ],
    "ohmic_volt_per_ohm_cm2": 8.42510597911759e-05,
    "energy_tolerance": [
-    1927.489317310674,
+    2194.631246996658,
     "crossed"
    ],
    "capacity_tolerance": [
@@ -392,11 +392,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00486854917234664,
    "energy_tolerance": [
-    34.035936985351114,
+    37.33851197641295,
     "crossed"
    ],
    "capacity_tolerance": [
-    106.12462750403134,
+    110.82164277181604,
     "crossed"
    ]
   },
@@ -472,7 +472,7 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.0001685021195823518,
    "energy_tolerance": [
-    1035.8766797418357,
+    1064.1684097609507,
     "crossed"
    ],
    "capacity_tolerance": [
@@ -552,11 +552,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00973709834469328,
    "energy_tolerance": [
-    15.391641692634511,
+    17.850622577255663,
     "crossed"
    ],
    "capacity_tolerance": [
-    33.65962243318342,
+    36.69210406437918,
     "crossed"
    ]
   },
@@ -632,11 +632,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.0003370042391647036,
    "energy_tolerance": [
-    422.8288513708768,
+    499.53067894504994,
     "crossed"
    ],
    "capacity_tolerance": [
-    1090.7152590038006,
+    1158.0788470181026,
     "crossed"
    ]
   },
@@ -712,11 +712,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00048685491723466403,
    "energy_tolerance": [
-    349.95419431771666,
+    389.54841681794335,
     "crossed"
    ],
    "capacity_tolerance": [
-    1078.2879315312646,
+    1137.2177163780216,
     "crossed"
    ]
   },
@@ -872,11 +872,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00243427458617332,
    "energy_tolerance": [
-    66.85186683358917,
+    76.58720620827002,
     "crossed"
    ],
    "capacity_tolerance": [
-    318.43655894751566,
+    334.6756632096453,
     "crossed"
    ]
   },
@@ -952,7 +952,7 @@
    ],
    "ohmic_volt_per_ohm_cm2": 8.42510597911759e-05,
    "energy_tolerance": [
-    1935.8850593566744,
+    2202.54365209355,
     "crossed"
    ],
    "capacity_tolerance": [
@@ -1032,11 +1032,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00486854917234664,
    "energy_tolerance": [
-    34.12712580608358,
+    37.494074192237825,
     "crossed"
    ],
    "capacity_tolerance": [
-    106.2049184159427,
+    110.95932298156774,
     "crossed"
    ]
   },
@@ -1112,7 +1112,7 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.0001685021195823518,
    "energy_tolerance": [
-    1040.6378091718473,
+    1072.5165804822645,
     "crossed"
    ],
    "capacity_tolerance": [
@@ -1192,11 +1192,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00973709834469328,
    "energy_tolerance": [
-    15.526424173510499,
+    18.009345414388644,
     "crossed"
    ],
    "capacity_tolerance": [
-    34.10289023370492,
+    37.452770470659495,
     "crossed"
    ]
   },
@@ -1272,11 +1272,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.0003370042391647036,
    "energy_tolerance": [
-    430.4837355554517,
+    509.9623403360448,
     "crossed"
    ],
    "capacity_tolerance": [
-    1103.7273721689126,
+    1179.668428758101,
     "crossed"
    ]
   },
@@ -1352,11 +1352,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00048685491723466403,
    "energy_tolerance": [
-    350.39825130553527,
+    390.2856985543703,
     "crossed"
    ],
    "capacity_tolerance": [
-    1079.2121361244872,
+    1138.7773869212542,
     "crossed"
    ]
   },
@@ -1512,11 +1512,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00243427458617332,
    "energy_tolerance": [
-    67.70761018805938,
+    77.32672030720013,
     "crossed"
    ],
    "capacity_tolerance": [
-    318.46251782205024,
+    334.723057562644,
     "crossed"
    ]
   },
@@ -1592,7 +1592,7 @@
    ],
    "ohmic_volt_per_ohm_cm2": 8.42510597911759e-05,
    "energy_tolerance": [
-    1969.754199937928,
+    2234.118296969017,
     "crossed"
    ],
    "capacity_tolerance": [
@@ -1672,11 +1672,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00486854917234664,
    "energy_tolerance": [
-    34.56514626146782,
+    38.235561558811156,
     "crossed"
    ],
    "capacity_tolerance": [
-    106.76580974326986,
+    111.91822747108066,
     "crossed"
    ]
   },
@@ -1752,7 +1752,7 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.0001685021195823518,
    "energy_tolerance": [
-    1059.193205003264,
+    1104.691148200784,
     "crossed"
    ],
    "capacity_tolerance": [
@@ -1832,11 +1832,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.00973709834469328,
    "energy_tolerance": [
-    16.176270481343654,
+    18.75577845353748,
     "crossed"
    ],
    "capacity_tolerance": [
-    41.35399823011571,
+    48.66156847192397,
     "crossed"
    ]
   },
@@ -1912,11 +1912,11 @@
    ],
    "ohmic_volt_per_ohm_cm2": 0.0003370042391647036,
    "energy_tolerance": [
-    454.71645102233356,
+    541.8028835715738,
     "crossed"
    ],
    "capacity_tolerance": [
-    1234.5828645913928,
+    1383.635161803461,
     "crossed"
    ]
   }
@@ -2095,5 +2095,5 @@
  "limit": 0.05,
  "area_ratio": 28.89310344827586,
  "current_density_1c": 48.6854917234664,
- "seconds": 56.5
+ "seconds": 52.5
 }
