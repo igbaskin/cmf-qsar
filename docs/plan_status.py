@@ -75,7 +75,10 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "18.0 measured, so the gate on it is not met; a route without simulation "
                       "(20 December 2026): from a measured conductivity and the ratio of a "
                       "similar electrolyte the coefficient is within 0.79 to 1.26 of the "
-                      "measured one at 298 K on two electrolytes, and fails at 263 K"),
+                      "measured one at 298 K on two electrolytes, and fails at 263 K; a model "
+                      "of the conductivity on CALiSol-23 (21 December 2026) is not precise "
+                      "enough to replace a measured conductivity (a factor 1.37 for a new "
+                      "composition, 1.6 for a new solvent; fields equal counts)"),
     "BT13": ("partly", "part (a) measured (22 November 2026) and gate (a) not met: on the "
                        "potentials of 2,106 reductions and 2,486 oxidations from the LIBE set, "
                        "with whole families held out the fields are behind the orbital energy "

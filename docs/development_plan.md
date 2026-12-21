@@ -6531,6 +6531,15 @@ concentration was driven, and the stage counts only discharges that ended at the
   the cold. The ideal solution is 2 to 5 times too low. CALiSol-23 conductivities of the first
   electrolyte from two other papers agree with the diffusion study to 4.1 %. Not done: other salts
   and solvent classes, a model of the conductivity on CALiSol-23, the other measured papers.
+  **The conductivity model, 21 December 2026** (`benchmarks/run_calisol.py`,
+  `benchmarks/results/calisol/`). 10,500 points of CALiSol-23, 178 compositions; gradient-boosted
+  trees with fixed settings; mean absolute error of ln(conductivity) per group; usable was fixed as
+  0.2. New composition: no knowledge of the solvents 0.590, shares 0.372, 16 counts 0.312, 8 field
+  numbers 0.326, both 0.326. New solvent (14 solvents): 0.740, 0.552, 0.473, 0.479, 0.512. No model
+  is usable. Counts beat shares (-0.060, interval -0.107 to -0.015); fields equal counts (+0.006,
+  -0.088 to +0.094). Random split of the points: 0.219. Expectations 3, 4 and 5 held; 1, 2 and 6
+  failed. So the route needs a measured conductivity of the electrolyte itself. Not done: unit
+  conversion, tuning, a kernel model.
 
 * **BT10. The cation transference number.** Two different quantities carry this name. The cell
   model reads the one counted against the motion of the solvent, which includes the correlated

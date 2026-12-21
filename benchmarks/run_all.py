@@ -783,6 +783,17 @@ def registry() -> List[Benchmark]:
                   minutes="1",
                   report=lambda: _mod("run_measured_route").report(),
                   tables=["measured_route/table.md"]),
+        Benchmark("calisol",
+                  "a model of the measured conductivity of lithium electrolytes on the public "
+                  "set CALiSol-23, with whole solvent compositions and whole solvents held "
+                  "out: the solvent shares, counts of the solvent molecules and their "
+                  "molecular fields, each averaged over the mixture, in gradient-boosted trees "
+                  "(the set is not in the repository: prepare_calisol.py downloads 2.9 MB)",
+                  "run_calisol.py", "calisol", compute=[[]],
+                  prepare=["prepare_calisol.py --fetch"],
+                  minutes="3",
+                  report=lambda: _mod("run_calisol").report(),
+                  tables=["calisol/table.md"]),
         Benchmark("labelmodel",
                   "gate (b) of plan item BT9: a model of the simulated label of an "
                   "electrolyte, read on solvent mixtures it has not seen, from the sampled "

@@ -23441,12 +23441,61 @@ tolerated); the ideal solution changes it by -1.7 % to -65.8 %. At 263 K and 1C 
 solvents. For such an electrolyte at room temperature, a measured conductivity and the ratio of a
 similar electrolyte give a diffusion coefficient that the cell tolerates, without a simulation. It
 says nothing about another salt or another class of solvent, and it does not serve cold cells. A
-model of the conductivity on CALiSol-23 (the part that molecular fields could add) is not built.
+model of the conductivity on CALiSol-23 is the subject of the next section.
 More electrolytes with a measured diffusion coefficient are in single papers and were not read.
 
 ```bash
 python benchmarks/prepare_calisol.py --fetch     # 2.9 MB, once
 python benchmarks/run_measured_route.py          # needs pybamm
+```
+
+### A model of the measured conductivity
+
+The route above needs the conductivity of the electrolyte. For an electrolyte that nobody has
+measured, it has to be predicted. `benchmarks/run_calisol.py` (3 minutes;
+`benchmarks/results/calisol/table.md`) asks how well the public set CALiSol-23 allows this. Of its
+points, 10,500 have a temperature from 243 to 333 K and a concentration from 0.2 to 2.5. They hold
+only 178 solvent compositions, and 26 of the 38 solvents come from one paper each, so whole groups
+are held out: a whole composition (5 folds, 3 repeats), or every point that contains one solvent
+(14 solvents have enough points for this). The target is the natural logarithm of the conductivity.
+The error is the mean absolute error, first over the points of a group and then over the groups;
+0.2 is a factor 1.22, and this was fixed as "usable for the route" before any model was fitted.
+
+All models are gradient-boosted trees with the same fixed settings. All know the temperature, the
+concentration and the salt. They differ in what they know of the solvents: nothing; the 38 shares;
+16 counts of the solvent molecules, averaged with the shares (molecular weight, acceptors, rings,
+the numbers of C, O, N, S, F, Cl, P and Si atoms and others); or 8 numbers from the molecular fields
+of the solvents, averaged with the shares (the first principal components of the rotation-invariant
+autocorrelation of five fields).
+
+| what the model knows of the solvents | error, new composition | error, new solvent |
+|---|---|---|
+| nothing | 0.590 | 0.740 |
+| the 38 shares | 0.372 | 0.552 |
+| 16 counts | 0.312 | 0.473 |
+| 8 numbers from the fields | 0.326 | 0.479 |
+| fields and counts | 0.326 | 0.512 |
+
+No model is usable. The best error for a new composition of known solvents is 0.31 (a factor 1.37)
+and for a new solvent 0.47 (a factor 1.6). A description of the molecules helps: the counts are
+better than the shares for a new composition by 0.060 (95 % interval 0.015 to 0.107) and better
+than no knowledge for a new solvent by 0.267. The fields equal the counts: the difference for a new
+solvent is +0.006 (-0.088 to +0.094), and the two together are not better than the counts alone.
+Even with the single points split at random, the model with the shares has 0.219, so part of the
+error is the scatter between papers and the mixed units of the file. Of the six expectations, three
+held (no model is usable for a new solvent; counts and fields beat no knowledge; fields do not beat
+counts) and three failed: the shares were expected to be usable for a new composition and are not,
+the counts and the fields were not expected to beat the shares there and do, and the random split
+was expected to give less than half of the error of a new composition and gives 0.59 of it.
+
+**What this means for the route.** A conductivity predicted from this set is not precise enough to
+replace a measured one, also for a new mixture of known solvents. The route without simulation
+therefore needs a measured conductivity of the electrolyte itself, which is a simple measurement.
+Limits: the two units of concentration and the three kinds of solvent share were not converted;
+the trees were not tuned; a kernel model was not tried; one conformer per solvent.
+
+```bash
+python benchmarks/run_calisol.py
 ```
 
 ### A pilot for the thermodynamic factor

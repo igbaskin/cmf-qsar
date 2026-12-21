@@ -4355,6 +4355,11 @@ for it:
   capacity of the reference cell changes by at most 1.9 % up to 2.5C. At 263 K it fails (0.12 to
   8.1 of the measured coefficient). The measured conductivities of the public set CALiSol-23
   agree with those of the diffusion study to 4 %.
+- A model of the measured conductivity on CALiSol-23 ([run_calisol.py](benchmarks/run_calisol.py)),
+  with whole solvent compositions or whole solvents held out. No model is precise enough for the
+  route (a factor 1.22 was asked): the best error is a factor 1.37 for a new composition and 1.6 for
+  a new solvent. Counts of the solvent molecules are better than the solvent shares; the molecular
+  fields equal the counts. So the route needs a measured conductivity of the electrolyte itself.
 - A free pilot for item BT10 reads the cation transference number from the Onsager coefficients
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns
