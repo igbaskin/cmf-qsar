@@ -4360,6 +4360,15 @@ for it:
   route (a factor 1.22 was asked): the best error is a factor 1.37 for a new composition and 1.6 for
   a new solvent. Counts of the solvent molecules are better than the solvent shares; the molecular
   fields equal the counts. So the route needs a measured conductivity of the electrolyte itself.
+- A theory of ionic solutions for item BT14 ([msa.py](cmfqsar/msa.py),
+  [run_msa_transport.py](benchmarks/run_msa_transport.py)): the mean spherical approximation, which
+  treats the ions as charged hard spheres, with ion pairs and a viscosity factor. It computes the
+  conductivity, the salt diffusion coefficient, the transference number and the thermodynamic
+  factor from seven quantities. With the ion quantities of the other electrolyte and two of them
+  fitted to the measured conductivity, the diffusion coefficient at 298 K is 0.78 to 0.90 of the
+  measured one for one electrolyte and 0.88 to 1.85 for the other, so the gate is not met, and it
+  fails at 263 K. The transference number and the thermodynamic factor are not predicted. The
+  theory is not better than the ratio of a similar electrolyte above.
 - A free pilot for item BT10 reads the cation transference number from the Onsager coefficients
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns

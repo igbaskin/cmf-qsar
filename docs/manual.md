@@ -23498,6 +23498,94 @@ the trees were not tuned; a kernel model was not tried; one conformer per solven
 python benchmarks/run_calisol.py
 ```
 
+### A theory of ionic solutions: the mean spherical approximation
+
+Plan item BT14 asks whether a theory can give the diffusion coefficient, the transference number
+and the thermodynamic factor without a simulation and without a measurement of them.
+
+**The theory.** The mean spherical approximation (MSA) describes the ions as charged hard spheres
+of one diameter in a continuous solvent. The Debye-Hueckel theory treats the ions as points, and
+it holds below about 0.01 mol/L. The MSA keeps its form and adds the size of the ions: the Debye
+screening parameter kappa is replaced by 2 Gamma, with 2 Gamma sigma = sqrt(1 + 2 kappa sigma) - 1
+for the diameter sigma. `cmfqsar/msa.py` holds the equations for a salt of two singly charged
+ions. Three parts are published: the electrophoretic term (the flow that the cloud of opposite
+ions drags along), the relaxation term (the pull of the deformed cloud on its ion) and the
+activity coefficient. Three parts are added here and are not part of the published theory:
+
+- Ion pairs. A fraction of the salt forms neutral pairs, by mass action with one constant. A
+  pair carries no current and diffuses as one sphere with the volume of both ions.
+- A viscosity factor. The viscosity of the solution is that of the solvent times exp(B c), and
+  all mobilities are divided by it.
+- Diffusion and transference. The electrophoretic term is applied to the forces that act in
+  diffusion. With D1 and D2 the diffusion coefficients of the free cation and anion and g the
+  electrophoretic term, the transference number is (D1 - g) / (D1 + D2 - 2 g).
+
+One electrolyte at one temperature has seven quantities: the two diffusion coefficients of the
+ions at infinite dilution, the ion diameter, the pairing constant, the viscosity coefficient B,
+the Bjerrum length of the solvent (the distance at which two unit charges interact with the
+thermal energy; it is set by the permittivity) and the viscosity of the solvent.
+
+```python
+from cmfqsar import msa
+ions = msa.Ions(d_cation=4.5e-10, d_anion=1.05e-9, sigma=0.6e-9, association=0.002,
+                viscosity_b=0.8e-3, bjerrum=msa.bjerrum_length(18.5, 298.15), eta0=1.0e-3)
+msa.properties(1000.0, 298.15, ions)      # 1 mol/L; SI units
+# conductivity, diffusivity, transference, thermodynamic_factor, free_fraction
+found = msa.fit(298.15, {"conductivity": {500.0: 0.75, 1000.0: 0.95, 2000.0: 0.80}}, starts=8)
+```
+
+**The test.** `benchmarks/run_msa_transport.py` (10 s; `benchmarks/results/msa_transport/table.md`)
+uses the two LiPF6 electrolytes of the route without simulation: A in EC:EMC 3:7 and B in
+PC:EC:DMC. The seven quantities are fitted to all measured properties of one electrolyte at
+0.25 to 2 mol/L. They are then taken to the other electrolyte, and two of them are fitted to its
+measured conductivity: the viscosity of the solvent and the coefficient B. The diffusion
+coefficient, the transference number and the thermodynamic factor of the other electrolyte are
+then predictions. The limits are those of the route: 0.67 to 1.6 at 298.15 K and 0.93 to 1.10 at
+263.15 K. The rule and eight expectations were written before the run.
+
+Predicted diffusion coefficient divided by the measured one:
+
+| electrolyte, how the quantities are set | temperature, K | 0.5 mol/L | 1 mol/L | 1.5 mol/L | 2 mol/L | tolerated |
+|---|---|---|---|---|---|---|
+| A, ions of B, two quantities fitted to the conductivity | 298.15 | 0.90 | 0.87 | 0.83 | 0.78 | yes |
+| B, ions of A, two quantities fitted to the conductivity | 298.15 | 0.88 | 1.13 | 1.44 | 1.85 | no |
+| A, ions of B, also the pairing constant fitted | 298.15 | 0.37 | 0.41 | 0.44 | 0.45 | no |
+| A, the measured ratio of B (the route above) | 298.15 | 0.90 | 0.85 | 0.83 | 0.79 | yes |
+| B, the measured ratio of A (the route above) | 298.15 | 1.11 | 1.17 | 1.21 | 1.26 | yes |
+| A, ions of B, two quantities fitted to the conductivity | 263.15 | 0.22 | 0.19 | 0.17 | 0.15 | no |
+| B, ions of A, two quantities fitted to the conductivity | 263.15 | 4.03 | 4.98 | 6.17 | 7.72 | no |
+
+**The gate is not met.** At 298.15 K the theory is tolerated in one direction only, and at
+263.15 K in none. For A it gives the same numbers as the route with the measured ratio; for B it
+is worse. The other two properties are not predicted: the transference number of A is 0.08 to
+0.27 too high at 298.15 K, and the thermodynamic factor is 0.38 to 0.45 of the measured one. In
+the reference cell the predicted coefficient of A changes the capacity by -0.1 to -3.2 % at
+298.15 K up to 2.5C and by -95 % at 263.15 K.
+
+**Why.** Fitted to an electrolyte itself, the theory describes B within 2 % at 298.15 K and A
+within a factor 1.2. All eight starts of a fit find the same values, so the data do fix the seven
+quantities. But the values are not physical. In every fit one or two quantities end at a limit of
+their allowed range. For A the pairing constant goes to its lowest value and the Bjerrum length to
+1 nm, which is a permittivity of 56 where the solvent has about 19: the fit weakens the forces
+between the ions as far as it is allowed. For B the viscosity of the solvent goes to its highest
+value, which removes the electrophoretic term. Quantities that only repeat the measured curves of
+one electrolyte do not carry to another one. Of the eight expectations three held (the theory is
+not closer than the measured ratio; no transfer is tolerated cold; the cell is within 5 % at
+298.15 K and not at 263.15 K). Five did not: the fit was expected to be within 10 % and is not for
+A; it was expected to fail for A at 263.15 K and does not; the transfer was expected to be
+tolerated in both directions at 298.15 K; the pairing constant was expected to change no verdict;
+and the quantities were expected not to be fixed by the data.
+
+Limits: two electrolytes of one salt. The permittivity and the viscosity of the solvents were
+fitted, not taken from measurements. One diameter for both ions; a permittivity that does not fall
+with the salt; the difference between the reference frames of the measured and the computed
+coefficients is left out. The form of the theory with binding of the ions inside it (the
+associative MSA) was not tried.
+
+```bash
+python benchmarks/run_msa_transport.py           # needs pybamm
+```
+
 ### A pilot for the thermodynamic factor
 
 Item BT11 needs the thermodynamic factor of the salt: how far the salt is from an ideal

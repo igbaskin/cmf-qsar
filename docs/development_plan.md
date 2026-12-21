@@ -7479,6 +7479,42 @@ concentration was driven, and the stage counts only discharges that ended at the
   part (b), four cells through the VASP route and one prediction; the ageing run of the
   tolerance stage is to be timed on one condition before all eight are run.
 
+* **BT14. The electrolyte properties from a theory of ionic solutions.** BT9, BT10 and BT11 need
+  the salt diffusion coefficient, the transference number and the thermodynamic factor of an
+  electrolyte. The simulations did not reach them, and they are measured for about ten
+  electrolytes. A theory of ionic solutions computes all three, and the conductivity, from the
+  same few quantities of the ions. The mean spherical approximation (MSA) treats the ions as
+  charged hard spheres in a continuous solvent; it is the Debye-Hueckel theory with the size of
+  the ions. Its transport equations are published (Bernard, Kunz, Blum and Turq 1992; Dufreche
+  and others). The literature search of 22 December 2026 found tests of it on the conductivity
+  of LiPF6 in propylene carbonate only, and none on the other three properties of a carbonate
+  electrolyte. *The model*: `cmfqsar/msa.py`, with the published electrophoretic and relaxation
+  terms and activity coefficient, and three additions that are stated as such: ion pairs by mass
+  action, a viscosity factor exp(B c), and the electrophoretic term applied to diffusion. Seven
+  quantities for one electrolyte at one temperature. *The test*: the two LiPF6 electrolytes of
+  the route without simulation. The seven quantities are fitted to one electrolyte, taken to
+  the other, and two of them (the solvent viscosity and the viscosity coefficient) are fitted to
+  the measured conductivity of the other. *The gate*: the predicted diffusion coefficient is
+  tolerated in both directions, with the limits of BT9: 0.67 to 1.6 at 298 K, 0.93 to 1.10 at
+  263 K. The item does not use a molecular field; it would give the labels on which a field
+  model could be trained. Size: small.
+  **Measured 22 December 2026: gate not met** (`benchmarks/run_msa_transport.py`,
+  `benchmarks/results/msa_transport/`, 10 s). At 298 K the coefficient of A (EC:EMC 3:7) from
+  the ions of B (PC:EC:DMC) is 0.78 to 0.90 of the measured one, and that of B from the ions of
+  A is 0.88 to 1.85. At 263 K: 0.15 to 0.22 and 4.0 to 7.7. With the pairing constant fitted as
+  well it is worse (A: 0.37 to 0.45 at 298 K). The transference number of A is 0.08 to 0.27 too
+  high and the thermodynamic factor is 0.38 to 0.45 of the measured one. The cell: -0.1 to
+  -3.2 % at 298 K up to 2.5C, -95 % at 263 K. For A the result equals the route with the measured
+  ratio of the other electrolyte (0.79 to 0.90); for B it is worse (1.11 to 1.26). Fitted to an
+  electrolyte itself, the theory misses the conductivity and the diffusion coefficient of A by
+  up to a factor 1.2. Every start of a fit finds the same values, but one or two of the seven
+  end at a limit of their allowed range: the Bjerrum length of A at 1 nm (a permittivity of 56,
+  the solvent has about 19), the solvent viscosity of B at the highest value. So the fitted
+  quantities are not physical values, and they do not transfer. Of eight expectations three held
+  (4, 5, 8). Not done: the permittivity and the viscosity of the solvents taken from
+  measurements; ions of two diameters; a permittivity that falls with the salt; the binding
+  (associative) form of the theory; the difference between the reference frames.
+
 **Order.** ~~BT1 and BT3 first, with BT2 as they need it~~: **all three done 3 November 2026**, and
 the benchmark they give says the composition decides an average voltage. ~~BT6 with M4~~ **done the
 same day**, and it does not pay: the difference of the two cells is
@@ -7524,6 +7560,10 @@ BT13 was opened on 14 November 2026 from the question whether CMF has a place in
 interphase films. Its tolerance stage needs an ageing run that the stress stage of MS9 does
 not have, so it comes after BT9 and BT11 and beside BT12; its part (a) can start on the
 existing routes as soon as the LIBE file is parsed.
+BT14 was opened on 22 December 2026 from the question whether a published theory of ionic
+solutions can give the three electrolyte properties of BT9 to BT11 without a simulation. It was
+measured the same day on the two electrolytes of the route without simulation, and its gate is
+not met.
 
 ### Local atomic properties: the extensions a per-atom target asks for (25 October 2026)
 
@@ -12268,7 +12308,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Materials and periodicity | 16 | 16 | -- |
 | H. Nanotechnology | 12 | 12 | -- |
 | H. Electrochemistry | 12 | 12 | -- |
-| H. Battery science | 13 | 9 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
+| H. Battery science | 14 | 10 | BT9 (partly), BT10 (partly), BT11 (partly), BT13 (partly) |
 | H. Local properties | 6 | 6 | -- |
 | H. Supramolecular and host-guest | 8 | 7 | SC8 |
 | H. Physical organic | 10 | 10 | -- |
@@ -12279,7 +12319,7 @@ own text has to stop before it, and five entries state their status in a form of
 | H. Polymers | 6 | 6 | -- |
 | I. Medicinal chemistry | 11 | 10 | MC3 (partly) |
 
-**188 items: 177 finished, 10 partly, 1 open.**
+**189 items: 178 finished, 10 partly, 1 open.**
  Parts A to F and the battery, local-property and
 periodicity work are substantially done; what is left falls into three kinds, and they are not
 equally blocked.

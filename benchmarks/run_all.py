@@ -794,6 +794,17 @@ def registry() -> List[Benchmark]:
                   minutes="3",
                   report=lambda: _mod("run_calisol").report(),
                   tables=["calisol/table.md"]),
+        Benchmark("msa_transport",
+                  "the electrolyte properties from a theory of ionic solutions, the mean "
+                  "spherical approximation with ion pairs: the salt diffusion coefficient, the "
+                  "transference number and the thermodynamic factor of one LiPF6 electrolyte "
+                  "from the ion quantities of another and its own measured conductivity, "
+                  "against the measured functions, what the cell tolerates and the reference "
+                  "cell",
+                  "run_msa_transport.py", "msa_transport", compute=[[]], needs="pybamm",
+                  minutes="1",
+                  report=lambda: _mod("run_msa_transport").report(),
+                  tables=["msa_transport/table.md"]),
         Benchmark("labelmodel",
                   "gate (b) of plan item BT9: a model of the simulated label of an "
                   "electrolyte, read on solvent mixtures it has not seen, from the sampled "
