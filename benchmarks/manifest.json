@@ -1,6 +1,6 @@
 {
- "commit": "d1adb5ee1df582b18f60d8854f9b0800d262cc8c",
- "created": "2026-12-21T22:24:49",
+ "commit": "afa6df3a850dd24d2f4bcf02fb23534cfbfa488b",
+ "created": "2026-12-22T00:43:04",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -3607,6 +3607,8 @@
   "benchmarks/results/calibration_transfer/scatter.json": "098e09171e6d118e56aca655b7844a42cbf1fff5eac7eae2c95e855316729ebd",
   "benchmarks/results/calibration_transfer/table.md": "b70073f94ecfe8b80a989b454eb99ff73b65d99583f5ed20ed0affdcb7703e31",
   "benchmarks/results/calibration_transfer/transfer.json": "8778fd3a933fbfca537edddddf51f70e4647ca0a08655e47a1acf3562b31f978",
+  "benchmarks/results/calisol/calisol.json": "6f492a8d2c13619908bc8af7d826278761c82e81e76cb4b3ae85582dab21a7e1",
+  "benchmarks/results/calisol/table.md": "16682057424074acb900671716e98ffa649fc907bd5bbcc41647dccf048c37e7",
   "benchmarks/results/cases/cdk8/cdk8.json": "769bc51b8336995a282281ecaa461e9c6ec4faa9344ce71f0f1bdfb121e2d288",
   "benchmarks/results/cases/cdk8/cdk8_pharmacophore.csv": "4981d50e71019be143901a8dde0c1f44149af7c395f2a55c6c5bcf996d75f105",
   "benchmarks/results/cases/cdk8/cdk8_pharmacophore.json": "2ac2405da95a865d1c8e52cb81767f681bf397b791bc935f069fc9cf8de37efb",
@@ -5332,6 +5334,8 @@
   "benchmarks/results/mofuptake/table.md": "3bc4fac475c4732929025e6c9cf3e74eecb2f87496ca3ffe9ab3ad36858baf20",
   "benchmarks/results/molcrystals/melting.json": "0cfe01db1e01e53cc33bae9121553da512860f11c519ce9f960e2a9ed6781a2d",
   "benchmarks/results/molcrystals/table.md": "5172f3e581fe008d7960aeaa9090a3da052f020d01b507ff1e089f4465c58df3",
+  "benchmarks/results/msa_transport/msa_transport.json": "a9c1212bedb0b780f3426588ff23cb4782aedd1f32e44dda90b6629ed58f52af",
+  "benchmarks/results/msa_transport/table.md": "59f60cc9cbf269598c836fa52629f50cbf5f0a8a7136c4b4fcc80c93e9f02ed6",
   "benchmarks/results/multitask/0_c1ccccc1__activity__dG_ads.json": "8b6483f20cb49e09a5b7d704c5932cb48d14174cd04d679c17927df505fe8209",
   "benchmarks/results/multitask/0_c1ccccc1__mwila_hcl_adj__mwila_h2so4_adj.json": "71fdd64b1d548885653a9c778781a2cf7b3e48157c5745d67845faf6879d704c",
   "benchmarks/results/multitask/11_c1c_nH_c_nH_1__activity__dG_ads.json": "fc5d7afed200fdd27fe269e8d8406e42bd0c938d7aeebe1c4152bde87fc8ab50",
