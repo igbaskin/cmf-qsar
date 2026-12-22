@@ -2414,6 +2414,18 @@ def registry() -> List[Benchmark]:
                   report=lambda: _mod("run_enantiomer_ensembles").report(
                       _r("enantiomer_ensembles")),
                   tables=["enantiomer_ensembles/table.md"]),
+        Benchmark("enantiomer_potency",
+                  "do handedness channels improve the potency itself on the same enantiomer "
+                  "pairs: the change of q2 against the two-point kernel for the centre channels "
+                  "at every centre, at the stereocentres alone, the handedness channels of the "
+                  "whole shape and the last two side by side, with whole scaffolds and whole "
+                  "pairs held out and five sets of folds",
+                  "run_enantiomer_potency.py", "enantiomer_potency", compute=[[]],
+                  minutes="12",
+                  prepare=["../examples/make_enantiomer_examples.py"],
+                  report=lambda: _mod("run_enantiomer_potency").report(
+                      _r("enantiomer_potency")),
+                  tables=["enantiomer_potency/table.md"]),
         Benchmark("eudismic",
                   "how large is the difference between two enantiomers: on the same pairs, the "
                   "error in log units of the predicted difference between the two potencies and "

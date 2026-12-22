@@ -682,6 +682,20 @@ that gain comes from the shape channels themselves and not from the ensemble.
 python benchmarks/run_enantiomer_ensembles.py   # 45 minutes
 ```
 
+**The potency itself, with every handedness block: no gain**
+([run_enantiomer_potency.py](benchmarks/run_enantiomer_potency.py)). The first measurement added
+the centre channels of every centre. Here the potency is fitted with four blocks and five sets
+of folds. With whole scaffolds held out the mean change of q2 over the 51 targets is -0.052
+for the centres at every centre, -0.039 for the centres at the stereocentres, -0.030 for the
+shape channels and -0.027 for the last two side by side. No interval is above zero. The
+two-point kernel alone has a median q2 of +0.032 there, so there is little to improve. The same
+models still name the better enantiomer in 59 to 60 % of the pairs that differ by a log unit
+or more. The first part of the gate of MC3 stays not met.
+
+```bash
+python benchmarks/run_enantiomer_potency.py     # 12 minutes
+```
+
 **And by how much? Not yet a number**
 ([run_eudismic.py](benchmarks/run_eudismic.py)), the part of item MC3 left open. Naming the better
 enantiomer is an ordering; a chemist needs the quantity. The **eudismic ratio** of a pair is the

@@ -12805,11 +12805,70 @@ expected to be the same under both fold rules.
 **What this does not show.** The conformations are not optimised and all count the same; a
 weight by energy was not tried. A mean over a set is not a choice: a model that selects one
 conformation for each member, as a receptor does, was not built. The two-point kernel is that
-of the stored conformation in every row. And the potency itself was not fitted with the shape
-channels beside the centre channels.
+of the stored conformation in every row. The potency itself with the shape channels is the
+subject of the next section.
 
 ```bash
 python benchmarks/run_enantiomer_ensembles.py    # needs the series of make_enantiomer_examples.py
+```
+
+### Do handedness channels improve the potency itself?
+
+Naming the better member of a pair is one task. Predicting the potency of every molecule is
+another one, and the gate of plan item MC3 asks for it too: on a set that holds enantiomeric
+pairs, the handedness channels should improve the potency. The first measurement said no, with
+the centre channels of every centre and one set of folds. Two later results made a second
+measurement worth doing. The signal sits at the stereocentres alone, so the other centres add
+columns of noise. And the handedness channels of the whole shape are above chance on these
+pairs. `benchmarks/run_enantiomer_potency.py` (12 minutes;
+`benchmarks/results/enantiomer_potency/table.md`) fits the potency with every block.
+
+**The models.** The 51 targets, each fitted on its own, 7,594 molecules in all. Kernel ridge
+regression on the two-point kernel with a handedness block beside it that carries half of the
+squared norm, as before. Ten folds, repeated with five sets of folds; the q2 of a target is the
+mean over the five. q2 is 1 minus the squared error divided by the variance of the potency, so
+0 is the level of predicting the mean.
+
+**The rule, written before the run.** A block gains when the mean change of q2 over the 51
+targets, against the two-point kernel alone, is above zero and its interval is clear of zero,
+with whole scaffolds held out. The interval is a bootstrap over the targets; four blocks are
+compared, so it is the 98.75 % interval.
+
+| Handedness block | Scaffolds held out: median q2 | Mean change of q2 (interval) | Targets where q2 is higher, of 51 | Pairs held out: median q2 | Mean change of q2 (interval) | Targets where q2 is higher, of 51 |
+|---|---|---|---|---|---|---|
+| None (the two-point kernel alone) | +0.032 | | | +0.173 | | |
+| Centre channels at every centre (the first measurement) | -0.043 | -0.052 (-0.101 to -0.012) | 19 | +0.143 | -0.034 (-0.075 to +0.003) | 18 |
+| Centre channels at the stereocentres | +0.003 | -0.039 (-0.093 to +0.009) | 20 | +0.170 | -0.009 (-0.048 to +0.031) | 25 |
+| Shape channels | +0.017 | -0.030 (-0.063 to +0.004) | 20 | +0.148 | -0.026 (-0.061 to +0.010) | 19 |
+| Centre channels at the stereocentres and shape channels | -0.003 | -0.027 (-0.072 to +0.014) | 23 | +0.164 | -0.007 (-0.042 to +0.026) | 24 |
+
+* **No block gains.** Every mean change is below zero under both fold rules. With whole
+  scaffolds held out the centre channels at every centre lower q2 with an interval clear of
+  zero; every other interval holds zero.
+* **Reading the right centres helps, but not enough.** The centres at the stereocentres lose
+  less than the centres at every centre (-0.039 against -0.052), and with whole pairs held out
+  they are level with the two-point kernel (-0.009).
+* **There is little to improve.** The two-point kernel alone has a median q2 of +0.032 for a
+  new scaffold. With one set of folds the first measurement gave -0.018; both say that the
+  potency of a new scaffold is hardly predicted on these sets of 32 to 468 molecules.
+* **The models still read the handedness.** With the centres at the stereocentres they name
+  the better enantiomer in 59.1 % of the pairs that differ by a log unit or more, and in 60.1 %
+  with the shape channels beside them. The error over all molecules is 1.117 log units for
+  the two-point kernel and 1.125 to 1.145 with a block.
+
+So the two parts of the gate separate. The handedness of a pair is read. But the difference
+inside a pair is a small part of the variance of a potency across a series, and a block that
+takes half of the kernel norm costs more in the larger task than it returns. All seven
+expectations written before the run held, and the control reproduces the stored q2 of every
+target exactly.
+
+**What this does not show.** The block always carries half of the squared norm; a smaller
+share, chosen inside the training part, was not tried. The targets are fitted one by one; one
+model over all targets was not built. And the result is for kernel ridge regression on these
+two kinds of channels, not for every way of describing handedness.
+
+```bash
+python benchmarks/run_enantiomer_potency.py      # needs the series of make_enantiomer_examples.py
 ```
 
 ### What the row length is worth, and when the division helps

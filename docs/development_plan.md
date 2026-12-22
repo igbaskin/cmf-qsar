@@ -11937,7 +11937,27 @@ below is measured on those two and reports that limit, as E3's benchmark does.
   to +4.5) and +1.1 (-1.9 to +4.3) to that. So the gain belongs to the shape channels and is
   read inside a series; the ensemble is not shown to add. Of eight expectations five held.
   *Not done:* conformations weighted by energy; a model that chooses one conformation for each
-  member; the potency itself with the shape channels beside the centre channels.
+  member.
+  **The potency itself with every handedness block, measured 22 December 2026: the first part
+  of the gate stays not met** (`benchmarks/run_enantiomer_potency.py`,
+  `benchmarks/results/enantiomer_potency/`, 12 minutes). The measurement of 13 November added
+  the centre channels of every centre and used one set of folds. Two later results left the
+  question open: the signal sits at the stereocentres alone, and the shape channels are above
+  chance. So the potency is fitted with four blocks beside the two-point kernel and five sets
+  of folds. The rule, written before the run: a block gains when the mean change of q2 over
+  the 51 targets is above zero and its 98.75 % interval (a bootstrap over the targets) is clear
+  of zero, with whole scaffolds held out. Mean change: centres at every centre -0.052 (-0.101
+  to -0.012), centres at the stereocentres -0.039 (-0.093 to +0.009), shape -0.030 (-0.063 to
+  +0.004), centres at the stereocentres and shape -0.027 (-0.072 to +0.014); q2 is higher on
+  19, 20, 20 and 23 targets. With whole pairs held out: -0.034, -0.009, -0.026, -0.007, every
+  interval holds zero. The two-point kernel alone has a median q2 of +0.032 for a new scaffold
+  (+0.173 with pairs held out), so the potency of a new scaffold is hardly predicted on these
+  sets, and a block that takes half of the kernel norm costs more than the difference inside a
+  pair can return. The same models name the better enantiomer in 59.1 % and 60.1 % of the pairs
+  that differ by a log unit or more. The control reproduces the stored q2 of every target, and
+  all seven expectations held. *What MC3 now says:* the handedness of a pair is read (second
+  part of the gate, met); it does not improve the potency with any block this program has
+  (first part, not met after two measurements).
 * **MC4. An anti-target panel and the selectivity co-field.** The two-task model gives the
   selectivity of two endpoints as a difference of co-fields, measured on the Am/Eu extractants, and
   E1 extends it to several tasks. Medicinal chemistry asks the same question of hERG, of a
