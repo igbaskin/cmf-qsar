@@ -1,6 +1,6 @@
 {
- "commit": "66753206db081cb5cbfdb8a6c1ecc3af784897b3",
- "created": "2026-12-22T22:53:01",
+ "commit": "da345a22e572ad1d4205cbcdb1311a3ec50d0949",
+ "created": "2026-12-22T23:53:38",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -6629,6 +6629,8 @@
   "benchmarks/results/transfer/THER.json": "38bcfe74095bed6274926a10c724ab7b6da42fd49ac7795b629836b526c608fc",
   "benchmarks/results/transfer/THR.json": "631d3e771bae12eae21bc781e5b86267946d89e3b4ff027f545ab244eae810ce",
   "benchmarks/results/transfer/table.md": "418ef88213b5518b06377291e05c2eee5a325845188a43d95e8bfc4291038fb9",
+  "benchmarks/results/transfer_parts/table.md": "033de0620f458a6c724ed6f92591ab8a03a272de036624b1ae2823e290ca1fe7",
+  "benchmarks/results/transfer_parts/transfer_parts.json": "bc3314c22d7f302d5e9d0add85766c7d551e21d7a83efe5346c18491a3275a9f",
   "benchmarks/results/transformer3d/ACE_0.json": "584a6118360b242f152046782b57daf7b93419575c26aa6fda5f6850927acbd6",
   "benchmarks/results/transformer3d/ACE_1.json": "0a4bcc708fb7cf0147a91c4b866520d04b36a2f77030cee30532326da0aec64b",
   "benchmarks/results/transformer3d/ACE_2.json": "cefc7c17a12950282cb5ca6b9ac06996bc2f9c2e3f375311637044c6880742e5",
