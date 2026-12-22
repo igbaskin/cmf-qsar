@@ -805,6 +805,16 @@ def registry() -> List[Benchmark]:
                   minutes="1",
                   report=lambda: _mod("run_msa_transport").report(),
                   tables=["msa_transport/table.md"]),
+        Benchmark("msa_solvent",
+                  "the same theory of ionic solutions with the Bjerrum length and the viscosity "
+                  "of the solvent set from measurements instead of fitted: five ion quantities "
+                  "fitted to one LiPF6 electrolyte, the ions placed in the solvent of the other, "
+                  "one quantity fitted to its measured conductivity (reads the result of "
+                  "msa_transport for the comparison)",
+                  "run_msa_solvent.py", "msa_solvent", compute=[[]], needs="pybamm",
+                  minutes="1",
+                  report=lambda: _mod("run_msa_solvent").report(),
+                  tables=["msa_solvent/table.md"]),
         Benchmark("labelmodel",
                   "gate (b) of plan item BT9: a model of the simulated label of an "
                   "electrolyte, read on solvent mixtures it has not seen, from the sampled "

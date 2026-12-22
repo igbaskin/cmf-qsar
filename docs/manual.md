@@ -23566,7 +23566,7 @@ the reference cell the predicted coefficient of A changes the capacity by -0.1 t
 within a factor 1.2. All eight starts of a fit find the same values, so the data do fix the seven
 quantities. But the values are not physical. In every fit one or two quantities end at a limit of
 their allowed range. For A the pairing constant goes to its lowest value and the Bjerrum length to
-1 nm, which is a permittivity of 56 where the solvent has about 19: the fit weakens the forces
+1 nm, which is a permittivity of 56 where 18.7 is measured for the solvent: the fit weakens the forces
 between the ions as far as it is allowed. For B the viscosity of the solvent goes to its highest
 value, which removes the electrophoretic term. Quantities that only repeat the measured curves of
 one electrolyte do not carry to another one. Of the eight expectations three held (the theory is
@@ -23576,14 +23576,55 @@ A; it was expected to fail for A at 263.15 K and does not; the transfer was expe
 tolerated in both directions at 298.15 K; the pairing constant was expected to change no verdict;
 and the quantities were expected not to be fixed by the data.
 
-Limits: two electrolytes of one salt. The permittivity and the viscosity of the solvents were
-fitted, not taken from measurements. One diameter for both ions; a permittivity that does not fall
-with the salt; the difference between the reference frames of the measured and the computed
-coefficients is left out. The form of the theory with binding of the ions inside it (the
-associative MSA) was not tried.
+**With the solvent quantities from measurements.** The fits above moved the Bjerrum length and
+the viscosity of the solvent to the limits of their ranges. Two readings were open: the theory
+fails, or the fitted solvent values spoil it. `benchmarks/run_msa_solvent.py` (13 s;
+`benchmarks/results/msa_solvent/table.md`) sets these two quantities and does not fit them.
+
+| Electrolyte | Relative permittivity of the solvent | Viscosity of the solvent at 10, 20, 30 and 40 C, mPa s |
+|---|---|---|
+| A | 18.7, measured at 21 C (Self, Hahn and Persson 2024); used at every temperature | 1.30, 1.11, 0.97, 0.87, measured (Logan and co-workers 2018) |
+| B | 25, an estimate; the test is repeated with 20 and 33 | 1.11, 0.95, 0.83, 0.73, measured for EC:DMC 30:70, the nearest blend in the same paper |
+
+No measured value was found for the solvent of B. The viscosity at 263.15 K is an extrapolation
+of the four points by 20 K. Five ion quantities are fitted to one electrolyte. The ions are then
+placed in the solvent of the other electrolyte: its Bjerrum length, and the ion diffusion
+coefficients multiplied by the ratio of the two solvent viscosities. One quantity, the viscosity
+coefficient, is fitted to the measured conductivity of the other electrolyte. The rule and nine
+expectations were written into the script before the first fit.
+
+| Electrolyte | Temperature, K | Solvent quantities fitted (the table above) | Solvent quantities from measurements | Tolerated range |
+|---|---|---|---|---|
+| A from the ions of B | 298.15 | 0.78 to 0.90 | 0.42 to 0.45 | 0.67 to 1.6 |
+| B from the ions of A | 298.15 | 0.88 to 1.85 | 1.17 to 1.89 | 0.67 to 1.6 |
+| A from the ions of B | 263.15 | 0.15 to 0.22 | 0.19 to 0.20 | 0.93 to 1.10 |
+| B from the ions of A | 263.15 | 4.0 to 7.7 | 3.9 to 65 | 0.93 to 1.10 |
+
+(Predicted diffusion coefficient divided by the measured one, at 0.5 to 2 mol/L.)
+
+The prediction is worse, not better. No direction is tolerated at either temperature. The
+verdicts are the same with the permittivity 20 and 33 for B, and with the pairing constant
+fitted to the conductivity as well. The thermodynamic factor of A from the ions of B is 0.13 to
+0.21 of the measured one. The reference cell with the predicted coefficient of A loses 0.7 and
+3.9 % of its capacity at 1 and 1.5C, 30 and 50 % at 2 and 2.5C, and 93 % at 263.15 K. Fitted to
+A itself, the five quantities are about twice as far from the data as the seven at 298.15 K
+(the conductivity and the thermodynamic factor miss by up to a factor 1.36) and 15 times as far
+at 263.15 K. So the fitted solvent values were not the cause of the failure. They compensated a
+part of what the theory lacks. A likely reason: with the physical values, the forces between
+the ions in a solvent of permittivity 19 are too strong for this theory at 0.5 to 2 mol/L. Of the nine
+expectations six held. Three did not: the fit of A was expected to be more than twice as far
+from the data at 298.15 K and is 1.9 times as far; a fitted quantity of A was expected at a
+limit in three of four fits and is in two; the cell was expected to stay within 5 % at 298.15 K.
+
+Limits: two electrolytes of one salt. The solvent of B has no measured values, and the
+permittivity of A is measured at one temperature. One diameter for both ions; a permittivity
+that does not fall with the salt; the difference between the reference frames of the measured
+and the computed coefficients is left out. The form of the theory with binding of the ions
+inside it (the associative MSA) was not tried.
 
 ```bash
 python benchmarks/run_msa_transport.py           # needs pybamm
+python benchmarks/run_msa_solvent.py             # needs pybamm and the result of the line above
 ```
 
 ### A pilot for the thermodynamic factor

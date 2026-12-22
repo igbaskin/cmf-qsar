@@ -7511,9 +7511,23 @@ concentration was driven, and the stage counts only discharges that ended at the
   end at a limit of their allowed range: the Bjerrum length of A at 1 nm (a permittivity of 56,
   the solvent has about 19), the solvent viscosity of B at the highest value. So the fitted
   quantities are not physical values, and they do not transfer. Of eight expectations three held
-  (4, 5, 8). Not done: the permittivity and the viscosity of the solvents taken from
-  measurements; ions of two diameters; a permittivity that falls with the salt; the binding
-  (associative) form of the theory; the difference between the reference frames.
+  (4, 5, 8). Not done: ions of two diameters; a permittivity that falls with the salt; the
+  binding (associative) form of the theory; the difference between the reference frames.
+  **The solvent quantities from measurements, 22 December 2026: worse, gate not met**
+  (`benchmarks/run_msa_solvent.py`, `benchmarks/results/msa_solvent/`, 13 s). The Bjerrum
+  length and the viscosity of the solvent are set and not fitted. For A: permittivity 18.7,
+  measured at 21 C (Self, Hahn and Persson 2024) and used at every temperature; viscosity 1.30
+  to 0.87 mPa s at 10 to 40 C (Logan and co-workers 2018). For B no measured value was found:
+  the viscosity of EC:DMC 30:70 from the same paper, and an estimated permittivity of 25,
+  repeated with 20 and 33. Five ion quantities are fitted to one electrolyte, the ions are
+  placed in the solvent of the other, and one quantity (the viscosity coefficient) is fitted to
+  its conductivity. At 298 K the coefficient of A is 0.42 to 0.45 of the measured one and that
+  of B is 1.17 to 1.89; at 263 K 0.19 to 0.20 and 3.9 to 65. The verdicts are the same for the
+  three permittivities of B and with the pairing constant fitted as well. The thermodynamic
+  factor of A is 0.13 to 0.21 of the measured one. The cell: -0.7 to -50 % at 298 K, -93 % at
+  263 K. Fitted to A itself, the five quantities are about twice as far from the data as the
+  seven at 298 K and 15 times at 263 K. So the fitted solvent values were not the cause: they
+  compensated a part of what the theory lacks. Of nine expectations six held (3 to 8).
 
 **Order.** ~~BT1 and BT3 first, with BT2 as they need it~~: **all three done 3 November 2026**, and
 the benchmark they give says the composition decides an average voltage. ~~BT6 with M4~~ **done the

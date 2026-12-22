@@ -4368,7 +4368,10 @@ for it:
   fitted to the measured conductivity, the diffusion coefficient at 298 K is 0.78 to 0.90 of the
   measured one for one electrolyte and 0.88 to 1.85 for the other, so the gate is not met, and it
   fails at 263 K. The transference number and the thermodynamic factor are not predicted. The
-  theory is not better than the ratio of a similar electrolyte above.
+  theory is not better than the ratio of a similar electrolyte above. With the permittivity and
+  the viscosity of the solvents set from measurements instead of fitted
+  ([run_msa_solvent.py](benchmarks/run_msa_solvent.py)) the prediction is worse: 0.42 to 0.45
+  and 1.17 to 1.89 at 298 K. The fitted solvent values were not the cause of the failure.
 - A free pilot for item BT10 reads the cation transference number from the Onsager coefficients
   in the stored boxes ([run_onsager.py](benchmarks/run_onsager.py)). One start of 4 ns scatters by
   0.136 in the number, far above the 0.05 that the pilot asked for, so a label needs about 30 ns

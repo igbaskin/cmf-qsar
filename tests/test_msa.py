@@ -3,6 +3,8 @@ import os
 import sys
 
 import numpy as np
+from dataclasses import replace
+
 import pytest
 
 from cmfqsar import msa as M
@@ -86,3 +88,19 @@ def test_transfer_fits_only_the_named_quantities():
     assert got.d_cation == pytest.approx(7.2e-10, rel=0.02)
     assert R.factor([0.8, 1.1]) == pytest.approx(1.25)
     assert not R.inside([0.5, 1.0], R.ROOM_LIMITS)
+
+
+def test_ions_are_placed_in_a_solvent_with_set_values():
+    R = pytest.importorskip("run_msa_solvent")
+    for which in "AB":                      # the line passes near the four measured points
+        for kelvin, value in zip(R.VISCOSITY_AT, R.VISCOSITY[which]):
+            assert R.viscosity(which, kelvin) == pytest.approx(value, rel=0.02)
+    assert R.viscosity("A", 263.15) > R.viscosity("A", 283.15)
+    source = M.Ions(3.6e-10, 9.0e-10, 0.55e-9, 0.003, 0.6e-3, LB, 1.2e-3)
+    target = replace(source.scaled(2.0), bjerrum=0.8 * LB, viscosity_b=0.9e-3)
+    kappa = {c: M.properties(c, T, target)["conductivity"] for c in (250.0, 1000.0, 2000.0)}
+    cost, got = R.transfer(source, 0.8 * LB, 0.6e-3, T, kappa, with_association=False)
+    assert cost < 1e-6
+    assert got.bjerrum == 0.8 * LB and got.eta0 == pytest.approx(0.6e-3)
+    assert got.d_cation == pytest.approx(7.2e-10) and got.sigma == source.sigma
+    assert got.viscosity_b == pytest.approx(0.9e-3, rel=0.02)

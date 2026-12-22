@@ -83,13 +83,14 @@ The theory does not pass.  Expectations 4, 5 and 8 held; 1, 2, 3, 6 and 7 did no
     1.2 at 298.15 K, and describes A at 263.15 K better than expected (within a factor 1.19).
     All eight starts find the same values, so the data fix the seven quantities.  But in every
     fit one or two of them end at a limit of their allowed range: for A the pairing constant at
-    the lowest value and the Bjerrum length at 1 nm (a permittivity of 56; the solvent has about
-    19), for B the solvent viscosity at the highest value, which removes the electrophoretic
+    the lowest value and the Bjerrum length at 1 nm (a permittivity of 56; 18.7 is measured
+    for the solvent), for B the solvent viscosity at the highest value, which removes the electrophoretic
     term.  The fitted quantities are not physical values.
   * The cell with "two": -0.1 to -3.2 % at 298.15 K up to 2.5 C, -95 % at 263.15 K.
 The first run had a fault in the fitting tool: four of the eight random starts of each fit lay
 where the theory has no value and did not move.  The starts are now drawn where it has one.  No
 number of the table changed.
+run_msa_solvent.py repeats the test with the two solvent quantities set from measurements.
 
 Usage
 -----
