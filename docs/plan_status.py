@@ -147,7 +147,10 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "of the cells with 8, 70 % with 16; half asked; the gain levels off "
                       "from 16 to 48 standards), by the cosine it hurts"),
     "SP6": ("partly", "half (a), synthesised mixtures, built and measured 11 November 2026; "
-                      "half (b), measured mixtures, waits for a data set"),
+                      "half (b), measured mixtures: on the tablet set (23 December 2026) a "
+                      "Gaussian layer is 3.4 and 4.3 % below PLS on the two instruments and "
+                      "the gate is met, but the layer adds nothing clear to the linear "
+                      "kernel; a set with every composition known is still missing"),
     "NT12": ("done", "all three sets measured: the MOF uptake set is item NT10, the "
                      "metal-cluster energies 5 December 2026 (2,963 DFT clusters of six "
                      "metals), and the nanotube set 10 December 2026 (437 measured optical "

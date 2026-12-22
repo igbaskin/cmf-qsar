@@ -3804,6 +3804,20 @@ floor is a least-squares fit with the known pure spectra.
 python benchmarks/run_mixtures.py     # 11 minutes
 ```
 
+A part of the second half of SP6 ([run_tablet_nonlinear.py](benchmarks/run_tablet_nonlinear.py)):
+a nonlinear (Gaussian) layer on 655 measured tablets, against PLS and the linear kernel, for the
+amount of the active ingredient.
+
+- From 600 to 1600 nm the Gaussian layer has an error 3.4 % and 4.3 % below PLS on the two
+  instruments, and both intervals are below zero. The gate of this half is met.
+- The gain is not shown to come from the nonlinear layer: the linear kernel is already 1.8 % and
+  2.7 % below PLS, and the layer adds 1.6 % and 1.7 % with an interval that holds zero.
+- A planted bend of the spectra (stray light) lowered the errors and did not work as a control.
+
+```bash
+python benchmarks/run_tablet_nonlinear.py     # 25 minutes; needs prepare_calibration_transfer.py --fetch
+```
+
 ### Two instruments: a model fitted on one reads the spectra of another
 
 Plan item SP5 ([run_calibration_transfer.py](benchmarks/run_calibration_transfer.py)). A model

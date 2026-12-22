@@ -1915,6 +1915,18 @@ def registry() -> List[Benchmark]:
                   minutes="11",
                   report=lambda: _mod("run_mixtures").report(),
                   tables=["mixtures/table.md"]),
+        Benchmark("tablet_nonlinear",
+                  "a nonlinear layer on measured mixtures: the amount of the active ingredient "
+                  "of 655 tablets on two near-infrared spectrometers from PLS, kernel ridge on "
+                  "the linear kernel and kernel ridge with a Gaussian layer, ten repeats of "
+                  "five folds with intervals corrected for repeated folds, two ranges and a "
+                  "planted bend of the spectra (the set is not in the repository: "
+                  "prepare_calibration_transfer.py downloads 6.5 MB into benchmarks/cache)",
+                  "run_tablet_nonlinear.py", "tablet_nonlinear", compute=[[]],
+                  prepare=["prepare_calibration_transfer.py"],
+                  minutes="25",
+                  report=lambda: _mod("run_tablet_nonlinear").report(),
+                  tables=["tablet_nonlinear/table.md"]),
         Benchmark("calibration_transfer",
                   "a model fitted on one instrument reads the spectra of another: 80 corn "
                   "samples on three near-infrared spectrometers and 655 tablets on two; what "

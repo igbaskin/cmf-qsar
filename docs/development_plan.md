@@ -11236,6 +11236,17 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   kernel has an error 2 % below PLS on the same rows (4.04 and 4.10 against 4.13 and 4.20 mg,
   the interval over the splits below zero), which is the expected outcome of the linear
   case. A nonlinear calibration was not looked for.
+  *The nonlinear layer on the tablets, 23 December 2026* (`benchmarks/run_tablet_nonlinear.py`,
+  `benchmarks/results/tablet_nonlinear/`). PLS, kernel ridge on the linear kernel and kernel
+  ridge with a Gaussian layer, ten repeats of five folds over the 655 tablets, intervals with the
+  corrected variance for repeated folds; rule and five expectations written before the first
+  fit. Assay, 600 to 1600 nm: the Gaussian layer is 3.4 % (0.4 to 6.3) and 4.3 % (1.0 to 7.7)
+  below PLS on the two instruments, so *the gate of (b) is met on this set*. The gain is small
+  and is not shown to come from a bent calibration: the linear kernel is already 1.8 % and
+  2.7 % below PLS, the layer adds 1.6 % and 1.7 % with an interval that holds zero, and a long
+  length is chosen in three quarters of the folds. With the whole range the gain holds on one
+  instrument only. A planted bend (stray light, share 0.0001) lowered the errors and did not
+  work as a control. Expectations: one held, two failed, two held in part.
   *Open:* the rest of half (b): a set of measured mixtures with every composition known; band shifts with the composition; a case in which every band of a component is
   saturated.
 

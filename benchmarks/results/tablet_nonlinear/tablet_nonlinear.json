@@ -1,0 +1,581 @@
+{
+ "tablets": 655,
+ "repeats": 10,
+ "folds": 5,
+ "instruments": [
+  "1",
+  "2"
+ ],
+ "stray": 0.0001,
+ "cases": {
+  "1": {
+   "600 to 1600 nm": {
+    "assay": {
+     "rmse": {
+      "PLS": 3.8734119568298575,
+      "linear": 3.803750862508965,
+      "Gaussian": 3.7434204037321304
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.017984426933484617,
+       "low": -0.04309549826431444,
+       "high": 0.00712664439734521,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.015575533779838724,
+       "low": -0.03604439411934633,
+       "high": 0.004893326559668881,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.03355996071332334,
+       "low": -0.06345893313213373,
+       "high": -0.0036609882945129422,
+       "verdict": "gain"
+      }
+     },
+     "components": 10.68,
+     "long_length_share": 0.74,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 4.527545460969139,
+      "linear": 4.452778345824014,
+      "Gaussian": 4.234765923350094
+     }
+    },
+    "weight": {
+     "rmse": {
+      "PLS": 2.7866961411386266,
+      "linear": 2.6672720427209247,
+      "Gaussian": 2.592657277431793
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.0428550844330331,
+       "low": -0.07279857045782094,
+       "high": -0.01291159840824525,
+       "verdict": "gain"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.02677535027505515,
+       "low": -0.13990434059067464,
+       "high": 0.08635364004056433,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.06963043470808823,
+       "low": -0.1857805244842099,
+       "high": 0.04651965506803342,
+       "verdict": "equal"
+      }
+     },
+     "components": 18.52,
+     "long_length_share": 0.34,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 3.333238618428918,
+      "linear": 3.3345254725158524,
+      "Gaussian": 3.286245487940159
+     }
+    },
+    "hardness": {
+     "rmse": {
+      "PLS": 0.9505637732545671,
+      "linear": 0.9296724983177388,
+      "Gaussian": 0.930188752339255
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.02197777311174002,
+       "low": -0.03864954087752164,
+       "high": -0.005306005345958396,
+       "verdict": "gain"
+      },
+      "Gaussian minus linear": {
+       "mean": 0.0005431029837676648,
+       "low": -0.0375737097705867,
+       "high": 0.03865991573812204,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.02143467012797235,
+       "low": -0.06422961395909171,
+       "high": 0.021360273703147005,
+       "verdict": "equal"
+      }
+     },
+     "components": 10.22,
+     "long_length_share": 0.76,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.18
+     },
+     "original_split": {
+      "PLS": 0.9283765445660354,
+      "linear": 0.9543482309994445,
+      "Gaussian": 0.8982012395447734
+     }
+    }
+   },
+   "600 to 1898 nm": {
+    "assay": {
+     "rmse": {
+      "PLS": 4.130260513055527,
+      "linear": 4.053700745557016,
+      "Gaussian": 4.056191404166629
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.01853630473344447,
+       "low": -0.04287402951125148,
+       "high": 0.0058014200443625395,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": 0.0006030270007763003,
+       "low": -0.02276839276760394,
+       "high": 0.023974446769156544,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.01793327773266817,
+       "low": -0.04847208729269728,
+       "high": 0.012605531827360936,
+       "verdict": "equal"
+      }
+     },
+     "components": 18.0,
+     "long_length_share": 1.0,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 4.822915034703218,
+      "linear": 5.020660005260221,
+      "Gaussian": 4.750710743645898
+     }
+    },
+    "weight": {
+     "rmse": {
+      "PLS": 3.3092708640119683,
+      "linear": 3.208340123479751,
+      "Gaussian": 2.998617235356054
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.03049938934580142,
+       "low": -0.05729263880970695,
+       "high": -0.0037061398818958972,
+       "verdict": "gain"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.06337434943884906,
+       "low": -0.11365922745349885,
+       "high": -0.013089471424199271,
+       "verdict": "gain"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.09387373878465047,
+       "low": -0.14965480985018734,
+       "high": -0.03809266771911359,
+       "verdict": "gain"
+      }
+     },
+     "components": 19.9,
+     "long_length_share": 0.52,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 5.179483324576028,
+      "linear": 4.7216009802381995,
+      "Gaussian": 4.02600824943164
+     }
+    },
+    "hardness": {
+     "rmse": {
+      "PLS": 1.0091012016236833,
+      "linear": 1.000443091302213,
+      "Gaussian": 0.9777500717025973
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.00858002181301431,
+       "low": -0.029659441725714414,
+       "high": 0.012499398099685794,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.02248834860477979,
+       "low": -0.05572281862223627,
+       "high": 0.010746121412676685,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.031068370417794106,
+       "low": -0.07265505266988218,
+       "high": 0.01051831183429396,
+       "verdict": "equal"
+      }
+     },
+     "components": 5.84,
+     "long_length_share": 0.24,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 0.9440557989540851,
+      "linear": 0.9555009945582837,
+      "Gaussian": 0.945419969513507
+     }
+    }
+   },
+   "600 to 1600 nm, stray light planted": {
+    "assay": {
+     "rmse": {
+      "PLS": 3.7464810958597963,
+      "linear": 3.7218802014048022,
+      "Gaussian": 3.722902842197675
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.006566400263484618,
+       "low": -0.019625142517367283,
+       "high": 0.006492341990398047,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": 0.00027296035044801245,
+       "low": -0.009909666762790497,
+       "high": 0.01045558746368652,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.006293439913036603,
+       "low": -0.022399442578762422,
+       "high": 0.009812562752689217,
+       "verdict": "equal"
+      }
+     },
+     "components": 10.0,
+     "long_length_share": 0.84,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 4.589181655850468,
+      "linear": 4.395540731442148,
+      "Gaussian": 4.434369538659898
+     }
+    }
+   }
+  },
+  "2": {
+   "600 to 1600 nm": {
+    "assay": {
+     "rmse": {
+      "PLS": 3.937246172073305,
+      "linear": 3.832323475648405,
+      "Gaussian": 3.7665926834238372
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.026648751904087588,
+       "low": -0.04742584716851243,
+       "high": -0.005871656639662746,
+       "verdict": "gain"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.016694610738539364,
+       "low": -0.0398807727924896,
+       "high": 0.006491551315410873,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.04334336264262695,
+       "low": -0.07710769420599695,
+       "high": -0.009579031079256943,
+       "verdict": "gain"
+      }
+     },
+     "components": 10.5,
+     "long_length_share": 0.76,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.02
+     },
+     "original_split": {
+      "PLS": 5.460163767044637,
+      "linear": 5.10549179738514,
+      "Gaussian": 4.477666515880075
+     }
+    },
+    "weight": {
+     "rmse": {
+      "PLS": 2.917381951676339,
+      "linear": 2.7079930362541167,
+      "Gaussian": 2.59609744069864
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.07177288366437812,
+       "low": -0.10086628195222228,
+       "high": -0.04267948537653397,
+       "verdict": "gain"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.038354798037734374,
+       "low": -0.08373956848845837,
+       "high": 0.007029972412989617,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.11012768170211251,
+       "low": -0.15882947067421194,
+       "high": -0.06142589273001308,
+       "verdict": "gain"
+      }
+     },
+     "components": 19.04,
+     "long_length_share": 0.32,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 3.6489040035002893,
+      "linear": 3.6562274601857,
+      "Gaussian": 3.344727754548945
+     }
+    },
+    "hardness": {
+     "rmse": {
+      "PLS": 0.9746693913104169,
+      "linear": 0.9631050563788811,
+      "Gaussian": 0.960238156543341
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.011864879552632624,
+       "low": -0.02698755166886544,
+       "high": 0.0032577925636001932,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.0029414074773453404,
+       "low": -0.039126807195085586,
+       "high": 0.0332439922403949,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.014806287029977962,
+       "low": -0.05437355752680044,
+       "high": 0.02476098346684451,
+       "verdict": "equal"
+      }
+     },
+     "components": 7.56,
+     "long_length_share": 0.5,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.06
+     },
+     "original_split": {
+      "PLS": 0.9527439629825959,
+      "linear": 0.9485486130944697,
+      "Gaussian": 0.9198958637330337
+     }
+    }
+   },
+   "600 to 1898 nm": {
+    "assay": {
+     "rmse": {
+      "PLS": 4.278529503274769,
+      "linear": 4.152989756539239,
+      "Gaussian": 3.9906140772056027
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.029341797605799504,
+       "low": -0.07101343059140636,
+       "high": 0.012329835379807356,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.03795128190873853,
+       "low": -0.08052192270221906,
+       "high": 0.004619358884741999,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.06729307951453804,
+       "low": -0.12244449328364151,
+       "high": -0.012141665745434564,
+       "verdict": "gain"
+      }
+     },
+     "components": 14.02,
+     "long_length_share": 0.52,
+     "slope_share": {
+      "PLS": 0.02,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 5.157295574361231,
+      "linear": 5.909664533293311,
+      "Gaussian": 5.085619624277013
+     }
+    },
+    "weight": {
+     "rmse": {
+      "PLS": 3.3869569188255633,
+      "linear": 3.0595223880080726,
+      "Gaussian": 3.070949219269341
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.09667513897136601,
+       "low": -0.1406104002532694,
+       "high": -0.05273987768946262,
+       "verdict": "gain"
+      },
+      "Gaussian minus linear": {
+       "mean": 0.0033737752014958984,
+       "low": -0.04072557097175618,
+       "high": 0.047473121374747976,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.09330136376987014,
+       "low": -0.1402193387254285,
+       "high": -0.046383388814311775,
+       "verdict": "gain"
+      }
+     },
+     "components": 26.98,
+     "long_length_share": 0.38,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 5.524598758345086,
+      "linear": 5.395563014359413,
+      "Gaussian": 4.254537326979755
+     }
+    },
+    "hardness": {
+     "rmse": {
+      "PLS": 1.0186179516751228,
+      "linear": 0.9974158245017785,
+      "Gaussian": 0.9840252595632702
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.02081460192064859,
+       "low": -0.04223752772448798,
+       "high": 0.0006083238831907957,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": -0.013145816757389319,
+       "low": -0.042054514299178836,
+       "high": 0.0157628807844002,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.03396041867803791,
+       "low": -0.06612389937039795,
+       "high": -0.001796937985677878,
+       "verdict": "gain"
+      }
+     },
+     "components": 6.44,
+     "long_length_share": 0.08,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 0.9696802028282869,
+      "linear": 0.965908664902726,
+      "Gaussian": 0.9018186407027172
+     }
+    }
+   },
+   "600 to 1600 nm, stray light planted": {
+    "assay": {
+     "rmse": {
+      "PLS": 3.7726801569693724,
+      "linear": 3.7528336012133297,
+      "Gaussian": 3.753762173502512
+     },
+     "pairs": {
+      "linear minus PLS": {
+       "mean": -0.005260598548058773,
+       "low": -0.02406512482392795,
+       "high": 0.013543927727810403,
+       "verdict": "equal"
+      },
+      "Gaussian minus linear": {
+       "mean": 0.00024613066852923555,
+       "low": -0.009838897261536715,
+       "high": 0.010331158598595187,
+       "verdict": "equal"
+      },
+      "Gaussian minus PLS": {
+       "mean": -0.0050144678795295385,
+       "low": -0.02615429764652892,
+       "high": 0.016125361887469845,
+       "verdict": "equal"
+      }
+     },
+     "components": 9.14,
+     "long_length_share": 0.92,
+     "slope_share": {
+      "PLS": 0.0,
+      "linear": 0.0,
+      "Gaussian": 0.0
+     },
+     "original_split": {
+      "PLS": 4.667347807805953,
+      "linear": 4.321853827245377,
+      "Gaussian": 4.379746090991137
+     }
+    }
+   }
+  }
+ },
+ "gate": {
+  "per_range": {
+   "600 to 1600 nm": true,
+   "600 to 1898 nm": false
+  },
+  "met": true
+ }
+}

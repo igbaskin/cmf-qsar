@@ -18821,6 +18821,77 @@ the bands of a component do not move or widen with the composition, which they d
 solutions, and that is the other place where the plan expects the nonlinear layer to matter.
 Four components are few, and all of them are known to be present.
 
+### Measured mixtures: a nonlinear layer on the tablet set
+
+This is a part of the second half of plan item SP6 (`benchmarks/run_tablet_nonlinear.py`,
+`benchmarks/results/tablet_nonlinear/`). The plan allows the kernel one gain over PLS: a
+calibration curve that is not linear. The synthesised mixtures above did not show it. The
+tablets of the next section are measured mixtures: 655 tablets, each measured in transmission
+on two near-infrared spectrometers, with the amount of the active ingredient (the assay, in
+mg). The absorbance of a tablet is 2.3 to 7.4. At such values a detector is expected to leave
+its linear range.
+
+Three models read the same rows: PLS with 1 to 30 components; kernel ridge regression on the
+linear kernel; and kernel ridge regression on a Gaussian function of the distance of two rows,
+which is the nonlinear layer. Each model chooses its settings by cross-validation inside the
+training tablets. The test is ten repeats of five folds. A difference of two models is given in
+per cent of the error of PLS. Its 95 % interval uses the corrected variance for repeated folds
+of Nadeau and Bengio (2003), because folds that share training tablets are not independent. A
+gain is an interval that is below zero. The gate, written into the script before the first fit:
+the Gaussian layer gains over PLS for the assay on both instruments in the same range.
+
+| Instrument | Range | Error of PLS, mg | Error of the linear kernel, mg | Error of the Gaussian layer, mg | Linear kernel minus PLS | Gaussian layer minus linear kernel | Gaussian layer minus PLS |
+|---|---|---|---|---|---|---|---|
+| 1 | 600 to 1600 nm | 3.873 | 3.804 | 3.743 | -1.8 % (-4.3 to +0.7) | -1.6 % (-3.6 to +0.5) | -3.4 % (-6.3 to -0.4) |
+| 2 | 600 to 1600 nm | 3.937 | 3.832 | 3.767 | -2.7 % (-4.7 to -0.6) | -1.7 % (-4.0 to +0.6) | -4.3 % (-7.7 to -1.0) |
+| 1 | 600 to 1898 nm | 4.130 | 4.054 | 4.056 | -1.9 % (-4.3 to +0.6) | +0.1 % (-2.3 to +2.4) | -1.8 % (-4.8 to +1.3) |
+| 2 | 600 to 1898 nm | 4.279 | 4.153 | 3.991 | -2.9 % (-7.1 to +1.2) | -3.8 % (-8.1 to +0.5) | -6.7 % (-12.2 to -1.2) |
+| 1 | 600 to 1600 nm, stray light planted | 3.746 | 3.722 | 3.723 | -0.7 % (-2.0 to +0.6) | +0.0 % (-1.0 to +1.0) | -0.6 % (-2.2 to +1.0) |
+| 2 | 600 to 1600 nm, stray light planted | 3.773 | 3.753 | 3.754 | -0.5 % (-2.4 to +1.4) | +0.0 % (-1.0 to +1.0) | -0.5 % (-2.6 to +1.6) |
+
+**The gate is met, and the gain is small.** From 600 to 1600 nm the Gaussian layer has an
+error 3.4 % and 4.3 % below PLS, and both intervals are below zero. This is the first case in
+this manual in which a kernel model of a spectrum is better than PLS by more than the interval.
+
+**The gain is not shown to come from the nonlinear layer.** It has two parts. The linear kernel
+is already 1.8 % and 2.7 % below PLS: kernel ridge shrinks every direction of the spectra
+smoothly, and PLS keeps or drops whole components. The Gaussian layer adds 1.6 % and 1.7 % to
+the linear kernel, and the interval of that part holds zero on both instruments. The length
+that the cross-validation chooses is long (64 or 256 times the median squared distance) in
+74 % and 76 % of the folds, and a long length makes the layer nearly linear. So the tablets
+show a small gain of the kernel models over PLS, and they do not show a bent calibration curve.
+
+**The whole range.** With the points above 1600 nm every error is higher. The Gaussian layer
+gains over PLS on instrument 2 only, which the rule does not count.
+
+**The planted case did not work as a control.** Stray light of a share 0.0001 of the incident
+light was added to the spectra, which bends every absorbance above about 3. The errors became
+lower, not higher, and the three models became equal. The reason: the bend flattens the highest
+absorbances, and these are the noisiest points. It removes more noise than it adds curvature.
+So this case does not show whether the procedure can see a bent calibration. The synthesised
+mixtures above, with a share of 0.02, gave the same answer of no gain.
+
+**Weight and hardness (described only).** For the weight of a tablet the linear kernel gains
+over PLS in all four cases (3.0 to 9.7 %). The Gaussian layer gains over the linear kernel in
+one of the eight cases of weight and hardness.
+
+Of the five expectations written before the run, one held in full (a long length is chosen in
+more than half of the folds). Two failed: the linear kernel was expected to equal PLS, and the
+gate was expected not to be met. Two held in one part and failed in the other.
+
+On the split of the original study (155 tablets to fit, 460 to test; one split, so no interval)
+the errors of PLS, the linear kernel and the Gaussian layer are 4.53, 4.45 and 4.24 mg on
+instrument 1 and 5.46, 5.11 and 4.48 mg on instrument 2.
+
+Limits: one set and one property of interest. Only one component of a tablet has a known
+amount. No tablet was left out as an outlier. The planted control failed, so the sensitivity
+of the test to a bent curve is not known.
+
+```bash
+python benchmarks/prepare_calibration_transfer.py --fetch   # the set, once
+python benchmarks/run_tablet_nonlinear.py                   # 25 minutes
+```
+
 ## Two instruments: a model fitted on one instrument reads the spectra of another
 
 This section is plan item SP5 (`benchmarks/run_calibration_transfer.py`,
