@@ -1,6 +1,6 @@
 {
- "commit": "afa6df3a850dd24d2f4bcf02fb23534cfbfa488b",
- "created": "2026-12-22T00:43:04",
+ "commit": "5eddd5a5bcaa19f5a2354ec764f7905ab46d83ef",
+ "created": "2026-12-22T08:06:01",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -5334,6 +5334,8 @@
   "benchmarks/results/mofuptake/table.md": "3bc4fac475c4732929025e6c9cf3e74eecb2f87496ca3ffe9ab3ad36858baf20",
   "benchmarks/results/molcrystals/melting.json": "0cfe01db1e01e53cc33bae9121553da512860f11c519ce9f960e2a9ed6781a2d",
   "benchmarks/results/molcrystals/table.md": "5172f3e581fe008d7960aeaa9090a3da052f020d01b507ff1e089f4465c58df3",
+  "benchmarks/results/msa_solvent/msa_solvent.json": "c351e9d3d675efc1f858f6c9de6c72fb7b6900be39c9d485d55e0ad3856a0c9e",
+  "benchmarks/results/msa_solvent/table.md": "fcfeb28f10fafa01697e92d84e717ecd8c5389e8a6c4e5fc036c926f9b9f3173",
   "benchmarks/results/msa_transport/msa_transport.json": "a9c1212bedb0b780f3426588ff23cb4782aedd1f32e44dda90b6629ed58f52af",
   "benchmarks/results/msa_transport/table.md": "59f60cc9cbf269598c836fa52629f50cbf5f0a8a7136c4b4fcc80c93e9f02ed6",
   "benchmarks/results/multitask/0_c1ccccc1__activity__dG_ads.json": "8b6483f20cb49e09a5b7d704c5932cb48d14174cd04d679c17927df505fe8209",
