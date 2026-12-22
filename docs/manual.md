@@ -12862,13 +12862,76 @@ takes half of the kernel norm costs more in the larger task than it returns. All
 expectations written before the run held, and the control reproduces the stored q2 of every
 target exactly.
 
-**What this does not show.** The block always carries half of the squared norm; a smaller
-share, chosen inside the training part, was not tried. The targets are fitted one by one; one
-model over all targets was not built. And the result is for kernel ridge regression on these
-two kinds of channels, not for every way of describing handedness.
+**What this does not show.** The block always carries half of the squared norm here; the next
+section offers the share to the model instead. The targets are fitted one by one; one model
+over all targets was not built. And the result is for kernel ridge regression on these two
+kinds of channels, not for every way of describing handedness.
 
 ```bash
 python benchmarks/run_enantiomer_potency.py      # needs the series of make_enantiomer_examples.py
+```
+
+### How large should the handedness block be?
+
+In both runs above the handedness block carried half of the squared norm of the description.
+Half is a large share for channels that describe one difference inside a pair, and a block that
+is too large can lower q2 even when its columns hold real information. That was the last limit
+of the result, so the share is now offered to the model as a choice.
+`benchmarks/run_enantiomer_share.py` (110 minutes;
+`benchmarks/results/enantiomer_share/table.md`) fits the same 51 targets with the share of the
+squared norm set to 0, 0.1, 0.25 or 0.5, chosen inside the training part of every fold together
+with the distance grid and the regularisation. Share 0 drops the block and is the two-point
+kernel alone; share 0.5 is the fixed value of the earlier runs, so the grid contains both
+earlier measurements as its end points.
+
+**The rule, written before the run.** A block gains when the mean change of q2 over the 51
+targets is above zero and its 98.33 % interval is clear of zero, with whole scaffolds held out
+(three blocks are compared). When no block gains and every interval holds zero, the size of the
+block stops being a limit: the model was free to pick among four sizes and gained nothing.
+
+| Handedness block | Size of the block | Scaffolds held out: mean change of q2 (interval) | Targets where q2 is higher, of 51 | Pairs held out: mean change of q2 (interval) | Better enantiomer named, pairs that differ by at least one log unit, % |
+|---|---|---|---|---|---|
+| Centre channels at the stereocentres | fixed at one half | -0.039 (-0.090 to +0.006) | 20 | -0.009 (-0.046 to +0.029) | 59.1 |
+| Centre channels at the stereocentres | chosen in training | -0.003 (-0.026 to +0.022) | 16 | +0.003 (-0.015 to +0.022) | 57.3 |
+| Shape channels | fixed at one half | -0.030 (-0.062 to +0.002) | 20 | -0.026 (-0.060 to +0.009) | 55.3 |
+| Shape channels | chosen in training | -0.013 (-0.036 to +0.004) | 9 | -0.004 (-0.014 to +0.008) | 52.9 |
+| Both, side by side | fixed at one half | -0.027 (-0.071 to +0.012) | 23 | -0.007 (-0.041 to +0.025) | 60.1 |
+| Both, side by side | chosen in training | -0.014 (-0.053 to +0.010) | 15 | +0.001 (-0.011 to +0.014) | 57.3 |
+
+The rows for the fixed half are the earlier measurement on the same targets, folds and fold
+seeds, read from its result file and not fitted again. Their intervals differ from the table of
+the previous section in the last digit only, because four blocks were compared there and three
+here.
+
+* **Which size the model chose.** Share 0, which drops the block, was chosen in 48.0 % of the
+  folds for the centres at the stereocentres, in 57.5 % for the shape channels and in 52.2 %
+  for the two side by side. Share 0.5 was still chosen in 21 to 23 % of the folds, so the model
+  does not refuse the block everywhere; it refuses it on about half of the folds.
+* **No block gains.** With the share chosen, every interval of the mean change holds zero under
+  both fold rules. The size of the block is therefore no longer a limit of the result.
+* **Choosing the size removes most of the loss.** The mean change for a new scaffold moves from
+  -0.039, -0.030 and -0.027 towards zero, and with whole pairs held out the models are level
+  with the two-point kernel (+0.003, -0.004 and +0.001). The error over all molecules is 1.117
+  to 1.119 log units against 1.117 for the two-point kernel alone.
+* **Less handedness is read, as expected.** Because the block is dropped in about half of the
+  folds, the better enantiomer is named less often than with the fixed half: 57.3 % against
+  59.1 % for the centres at the stereocentres, 52.9 % against 55.3 % for the shape channels and
+  57.3 % against 60.1 % for the two side by side.
+
+So the model treats the handedness block as something it can take or leave. It keeps a part of
+it in about half of the folds, and q2 ends where the two-point kernel already was. All seven
+expectations written before the run held, and the control reproduces the stored q2 of the
+two-point kernel of every target exactly. With this the first part of the gate of plan item MC3
+is closed as not met: four sizes of block, two kinds of channels, two fold rules and five sets
+of folds give no gain in the potency itself.
+
+**What this does not show.** The share is chosen for a whole target, not per fold group or per
+molecule, and the four values are a grid and not a continuous choice. The targets are still
+fitted one by one. And a block that gains nothing in q2 can still be worth having when the
+question is which enantiomer is better, which is the second part of the gate and is met.
+
+```bash
+python benchmarks/run_enantiomer_share.py        # needs the series of make_enantiomer_examples.py
 ```
 
 ### What the row length is worth, and when the division helps

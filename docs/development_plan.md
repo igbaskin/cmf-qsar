@@ -11955,9 +11955,30 @@ below is measured on those two and reports that limit, as E3's benchmark does.
   sets, and a block that takes half of the kernel norm costs more than the difference inside a
   pair can return. The same models name the better enantiomer in 59.1 % and 60.1 % of the pairs
   that differ by a log unit or more. The control reproduces the stored q2 of every target, and
-  all seven expectations held. *What MC3 now says:* the handedness of a pair is read (second
-  part of the gate, met); it does not improve the potency with any block this program has
-  (first part, not met after two measurements).
+  all seven expectations held.
+  **The size of the block chosen inside the training part, measured 22 December 2026: still no
+  gain, and the size is no longer a limit** (`benchmarks/run_enantiomer_share.py`,
+  `benchmarks/results/enantiomer_share/`, 110 minutes). The runs above always gave the block
+  half of the squared norm, which was the last limit of the result. Here the share is one of 0,
+  0.1, 0.25 and 0.5, chosen inside the training part of every fold together with the distance
+  grid and the regularisation; share 0 drops the block, share 0.5 is the fixed value of the
+  earlier runs, so the grid holds both earlier measurements as its end points. The rule,
+  written before the run: a block gains when the mean change of q2 over the 51 targets is above
+  zero and its 98.33 % interval is clear of zero, with whole scaffolds held out; when no block
+  gains and every interval holds zero, the size stops being a limit. The model chooses share 0
+  in 48.0 % of the folds for the centres at the stereocentres, 57.5 % for the shape and 52.2 %
+  for the two side by side, and still chooses 0.5 in 21 to 23 %. Mean change with the share
+  chosen: -0.003 (-0.026 to +0.022), -0.013 (-0.036 to +0.004) and -0.014 (-0.053 to +0.010),
+  against -0.039, -0.030 and -0.027 for the fixed half on the same targets and folds. With
+  whole pairs held out: +0.003, -0.004 and +0.001, level with the two-point kernel. The better
+  enantiomer is named less often than with the fixed half (57.3 against 59.1 %, 52.9 against
+  55.3 %, 57.3 against 60.1 %), because the block is dropped in about half of the folds. The
+  control reproduces the stored q2 of the two-point kernel of every target, and all seven
+  expectations held. *Not done:* a share chosen per fold group rather than per target; a
+  continuous share. *What MC3 now says:* the handedness of a pair is read (second part of the
+  gate, met); it does not improve the potency with any block this program has, at any of four
+  sizes, with the size chosen by the model itself (first part, not met after three
+  measurements, and no size of block left untried).
 * **MC4. An anti-target panel and the selectivity co-field.** The two-task model gives the
   selectivity of two endpoints as a difference of co-fields, measured on the Am/Eu extractants, and
   E1 extends it to several tasks. Medicinal chemistry asks the same question of hERG, of a

@@ -696,6 +696,21 @@ or more. The first part of the gate of MC3 stays not met.
 python benchmarks/run_enantiomer_potency.py     # 12 minutes
 ```
 
+**The size of the block, chosen in training: still no gain**
+([run_enantiomer_share.py](benchmarks/run_enantiomer_share.py)). In the runs above the block
+always carried half of the squared norm, which was the last limit of the result. Here the share
+is one of 0, 0.1, 0.25 and 0.5, chosen inside the training part of every fold together with the
+distance grid and the regularisation; share 0 drops the block. The model chooses share 0 in
+48.0 % of the folds for the centres at the stereocentres, in 57.5 % for the shape channels and
+in 52.2 % for the two side by side. The mean change of q2 for a new scaffold moves from -0.039,
+-0.030 and -0.027 to -0.003, -0.013 and -0.014, and every interval holds zero. So choosing the
+size removes most of the loss but produces no gain, and the size of the block is no longer a
+limit of the result.
+
+```bash
+python benchmarks/run_enantiomer_share.py       # 110 minutes
+```
+
 **And by how much? Not yet a number**
 ([run_eudismic.py](benchmarks/run_eudismic.py)), the part of item MC3 left open. Naming the better
 enantiomer is an ordering; a chemist needs the quantity. The **eudismic ratio** of a pair is the

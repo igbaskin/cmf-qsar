@@ -125,7 +125,11 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "0.720 and the interval is clear, so the size is read inside a series; "
                       "conformer ensembles, measured 22 December 2026, do not add for a new "
                       "scaffold, and no handedness block (centres at the stereocentres, shape, "
-                      "both) improves the potency itself with five sets of folds"),
+                      "both) improves the potency itself with five sets of folds, also when the "
+                      "share of the kernel carried by the block is chosen inside the training "
+                      "part among 0, 0.1, 0.25 and 0.5 (22 December 2026): the model drops the "
+                      "block in about half of the folds and every interval holds zero, so no "
+                      "size of block is left untried"),
     "SP4": ("partly", "built 12 November 2026 and measured on fluorescence maps and on "
                       "simulated peak lists; measured on tomato 2D NMR maps 18 December 2026 "
                       "(matches PLS-DA, no gain visible); the markers of the papers against "

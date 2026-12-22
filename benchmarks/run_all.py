@@ -2426,6 +2426,19 @@ def registry() -> List[Benchmark]:
                   report=lambda: _mod("run_enantiomer_potency").report(
                       _r("enantiomer_potency")),
                   tables=["enantiomer_potency/table.md"]),
+        Benchmark("enantiomer_share",
+                  "how much of the kernel the handedness block should carry: the share of "
+                  "the squared norm given to the block is chosen inside the training part "
+                  "among 0, 0.1, 0.25 and 0.5, for the centre channels at the "
+                  "stereocentres, the handedness channels of the whole shape and the two "
+                  "side by side, with the change of q2 of the potency against the "
+                  "two-point kernel and how often each share was chosen",
+                  "run_enantiomer_share.py", "enantiomer_share", compute=[[]],
+                  minutes="110",
+                  prepare=["../examples/make_enantiomer_examples.py"],
+                  report=lambda: _mod("run_enantiomer_share").report(
+                      _r("enantiomer_share")),
+                  tables=["enantiomer_share/table.md"]),
         Benchmark("eudismic",
                   "how large is the difference between two enantiomers: on the same pairs, the "
                   "error in log units of the predicted difference between the two potencies and "
