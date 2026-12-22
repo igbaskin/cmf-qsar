@@ -1,6 +1,6 @@
 {
- "commit": "ff9a8c789117631f368f352d65800745409a36ea",
- "created": "2026-12-22T09:33:26",
+ "commit": "cbac1bb2af529850672e97d59dc8a36bad18de73",
+ "created": "2026-12-22T10:22:30",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4339,6 +4339,8 @@
   "benchmarks/results/efield/table.md": "18e4b16e47ace360a397dda46b6c0ddba3cac060ca22de7a520a9b11082e17cb",
   "benchmarks/results/enantiomer_ensembles/enantiomer_ensembles.json": "cba5eb5624389c4fb506a78526c1c5dcf735ab9494d1fe51bd16d3900a9436aa",
   "benchmarks/results/enantiomer_ensembles/table.md": "06820aea00976d618fb6cc63a72de85d78cbe433999e94483a78398dc33bab5c",
+  "benchmarks/results/enantiomer_potency/enantiomer_potency.json": "ea276f5692d1eba60d70caa489056e2fd93b13785929ef91a242611a53a3ba46",
+  "benchmarks/results/enantiomer_potency/table.md": "82e6c93683fc9ecb38a30a6460d12235560b0eace4de4bef18a69b7cd3cee042",
   "benchmarks/results/enantiomers/enantiomers.json": "8dc40c29189490cba079f73b2086315af09904b429fb19012bec2d04e8a16f6a",
   "benchmarks/results/enantiomers/reference.json": "954696e0b98565cc22d5a858c6172cbe94301c847edb5ebd7b6c05dc7962f720",
   "benchmarks/results/enantiomers/table.md": "61ffd74a15b2e6065c22c38467de9e2eeca4b8f4910a7043db7ce2022f91bc59",
