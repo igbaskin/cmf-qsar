@@ -122,7 +122,9 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "predicted for a new series: a pair as one sample gives 0.754 log units "
                       "against 0.765 for predicting zero and the interval of that margin holds "
                       "zero, while with whole pairs held out instead of whole scaffolds it gives "
-                      "0.720 and the interval is clear, so the size is read inside a series"),
+                      "0.720 and the interval is clear, so the size is read inside a series; "
+                      "conformer ensembles, measured 22 December 2026, do not add for a new "
+                      "scaffold"),
     "SP4": ("partly", "built 12 November 2026 and measured on fluorescence maps and on "
                       "simulated peak lists; measured on tomato 2D NMR maps 18 December 2026 "
                       "(matches PLS-DA, no gain visible); the markers of the papers against "

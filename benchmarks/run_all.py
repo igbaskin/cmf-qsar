@@ -2401,6 +2401,19 @@ def registry() -> List[Benchmark]:
                   prepare=["../examples/make_enantiomer_examples.py"],
                   report=lambda: _mod("run_enantiomers").report(_r("enantiomers")),
                   tables=["enantiomers/table.md"]),
+        Benchmark("enantiomer_ensembles",
+                  "the same enantiomer pairs with each member as a set of conformations and "
+                  "the second member as their reflections: the share of held-out pairs whose "
+                  "better enantiomer is named when the handedness channels at the stereocentres "
+                  "and the handedness channels of the whole shape are read from one "
+                  "conformation or as the mean over the set, and how much each kind of channel "
+                  "changes with the conformation",
+                  "run_enantiomer_ensembles.py", "enantiomer_ensembles", compute=[[]],
+                  minutes="45",
+                  prepare=["../examples/make_enantiomer_examples.py"],
+                  report=lambda: _mod("run_enantiomer_ensembles").report(
+                      _r("enantiomer_ensembles")),
+                  tables=["enantiomer_ensembles/table.md"]),
         Benchmark("eudismic",
                   "how large is the difference between two enantiomers: on the same pairs, the "
                   "error in log units of the predicted difference between the two potencies and "

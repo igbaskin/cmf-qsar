@@ -11918,6 +11918,26 @@ below is measured on those two and reports that limit, as E3's benchmark does.
   series. What is measured is that the direction of the difference is read above chance in both
   fold rules, that its size is read only when a relative of the pair is in the training part, and
   that both statements rest on an exact reference.
+  **Conformer ensembles, measured 22 December 2026: no gain for a new scaffold**
+  (`benchmarks/run_enantiomer_ensembles.py`, `benchmarks/results/enantiomer_ensembles/`,
+  45 minutes). This is the open point "single conformations". Each member is its stored
+  conformation and ten more from distance geometry (not optimised, equal weights); the second
+  member is the reflection of each, so the null stays exactly 50.0 %. Only the handedness block
+  changes. The rule, written before the run: an ensemble variant must be above the channels
+  of one conformation among the 1,144 pairs that differ by a log unit or more, with whole
+  scaffolds held out, and the 98.3 % interval of the difference must be clear of zero. The
+  channels at the stereocentres do not depend on the conformation (median cosine 1.000; 59.0 %
+  against 59.1 %). The handedness channels of the whole shape (item C5) do: two conformations
+  of one molecule agree with a cosine of 0.08, two halves of an ensemble with 0.39. They are
+  above chance on these pairs, which was not expected: 55.2 % (52.3 to 58.0) on one
+  conformation, 56.1 % as an ensemble mean. Side by side with the centre channels: 61.5 %,
+  +2.4 points (-0.9 to +5.6), so the rule is not met; with whole pairs held out 64.9 %, +4.4
+  (+1.1 to +7.8). A variant added after the first run separates the two causes: side by side
+  with the shape of one conformation gives 60.2 % and 63.8 %, and the ensemble adds +1.3 (-1.8
+  to +4.5) and +1.1 (-1.9 to +4.3) to that. So the gain belongs to the shape channels and is
+  read inside a series; the ensemble is not shown to add. Of eight expectations five held.
+  *Not done:* conformations weighted by energy; a model that chooses one conformation for each
+  member; the potency itself with the shape channels beside the centre channels.
 * **MC4. An anti-target panel and the selectivity co-field.** The two-task model gives the
   selectivity of two endpoints as a difference of co-fields, measured on the Am/Eu extractants, and
   E1 extends it to several tasks. Medicinal chemistry asks the same question of hERG, of a

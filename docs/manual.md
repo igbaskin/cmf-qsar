@@ -12595,7 +12595,8 @@ split pairs, a live fit of two targets and this comparison.
 measured in one assay can still hold an error larger than the difference being predicted; the
 130 pairs with equal potencies are a reminder that some reported differences are below the noise
 of the measurement. The structures are single conformations, and the conformation a receptor
-selects may differ between two enantiomers in a way a reflection cannot represent. The share
+selects may differ between two enantiomers in a way a reflection cannot represent; the section
+"Enantiomer pairs with conformer ensembles" below measures what sets of conformations add. The share
 reported is a count of correct orderings, not a model of the difference: a correlation of 0.199
 is not a quantity to design with. The next section asks for the quantity itself. And the chosen
 regularisation runs to the top of its grid on the
@@ -12729,6 +12730,87 @@ single conformations and their exact reflections, so a receptor that selects dif
 conformations of the two enantiomers is outside what this description can represent. And the
 measurement is of one description against exact references, not of the best that any method could
 do with these pairs.
+
+### Enantiomer pairs with conformer ensembles
+
+The two sections above read every member of a pair in one conformation. A flexible molecule
+takes many shapes, and a receptor may bind different shapes of the two enantiomers.
+`benchmarks/run_enantiomer_ensembles.py` (45 minutes;
+`benchmarks/results/enantiomer_ensembles/table.md`) gives each member a set of conformations and
+asks whether the better enantiomer is then named more often.
+
+**The ensembles.** The first member of a pair is its stored conformation and ten more from the
+distance geometry of RDKit, with equal weights and without optimisation. A new conformation is
+kept only when the configuration read from its coordinates is that of the stored one. The second
+member is the reflection of every conformation of the first. Its handedness channels are
+therefore the exact negatives of those of the first member, and a model without handedness
+channels still names exactly 50.0 % of the pairs.
+
+**Two kinds of handedness channels.** The *centre channels* (`cmfqsar/stereo.py`) are read at
+each stereocentre from the directions of three bonds. The *shape channels*
+(`cmfqsar.invariant.chirality`) are the signed volume of three field-weighted vectors of the
+whole molecule, in two radial shells. The table shows how much each kind changes with the
+conformation: the median cosine between the channels of one molecule, over all 3,797 pairs.
+
+| Channels | Two single conformations | Means of two halves of an ensemble (five conformations each) |
+|---|---|---|
+| Centre channels | 1.000 | 1.000 |
+| Shape channels | 0.080 | 0.393 |
+
+The centre channels do not depend on the conformation. The shape channels of two conformations
+of one molecule have almost nothing in common, and a mean over five conformations is still far
+from stable.
+
+**The rule, written before the run.** Everything is as in the first measurement: 51 targets,
+each fitted on its own, the two-point kernel of the stored conformation, and only the
+handedness block changes. The number that is read is the share among the 1,144 pairs that
+differ by at least one log unit, with whole scaffolds held out. Ensembles add when an ensemble
+variant is above the centre channels of one conformation and the interval of the difference is
+clear of zero (a bootstrap over the pairs; three comparisons, so the 98.3 % interval).
+
+| Handedness block | Scaffolds held out: share named, % | Difference to the first row, points | Pairs held out: share named, % | Difference to the first row, points |
+|---|---|---|---|---|
+| Centre channels, one conformation (the result above) | 59.1 | | 60.5 | |
+| Centre channels, ensemble mean | 59.0 | -0.2 (-0.5 to +0.0) | 60.5 | +0.0 (-0.3 to +0.3) |
+| Shape channels, one conformation | 55.2 | | 55.6 | |
+| Shape channels, ensemble mean | 56.1 | -3.0 (-7.3 to +1.5) | 59.2 | -1.4 (-5.7 to +3.1) |
+| Centre channels (one conformation) and shape channels (ensemble mean) | 61.5 | +2.4 (-0.9 to +5.6) | 64.9 | +4.4 (+1.1 to +7.8) |
+| Centre channels and shape channels, both of one conformation (added after the first run) | 60.2 | | 63.8 | |
+| None | 50.0 | | 50.0 | |
+
+* **Ensembles do not add for a new scaffold.** No ensemble variant is above the first row with
+  an interval clear of zero when whole scaffolds are held out.
+* **The centre channels need no ensemble.** They give the same share on one conformation and
+  as a mean. For these channels the open point "single conformations" is closed.
+* **The shape channels read something.** They name the better enantiomer in 55.2 % of the
+  pairs on one conformation (95 % interval 52.3 to 58.0). This was not expected: on the
+  synthetic pairs of the section on handedness they carried nothing that transfers between
+  molecules. They stay below the centre channels.
+* **Side by side they help inside a series.** With whole pairs held out the two blocks
+  together name 64.9 % against 60.5 %, and the interval is clear of zero. With whole scaffolds
+  held out the gain is +2.4 points and its interval holds zero.
+* **That gain is not from the ensemble.** The first run could not say whether it came from the
+  shape channels or from the averaging. One variant was added to separate them, after the
+  result was seen and outside the rule: both blocks of one conformation. It gives 60.2 % and
+  63.8 %. The ensemble adds +1.3 points (-1.8 to +4.5) and +1.1 (-1.9 to +4.3) to that, and
+  both intervals hold zero.
+
+Of the eight expectations five held: the control reproduces the stored 676.5 of 1,144; the
+centre channels do not follow the conformation; two conformations agree poorly in the shape
+channels; the two blocks together are not above the control with scaffolds held out; and the
+model without a handedness block names exactly 50.0 % in every target. Three did not hold: the
+shape channels were expected at chance on one conformation and as a mean, and the verdict was
+expected to be the same under both fold rules.
+
+**What this does not show.** The conformations are not optimised and all count the same; a
+weight by energy was not tried. A mean over a set is not a choice: a model that selects one
+conformation for each member, as a receptor does, was not built. The two-point kernel is that
+of the stored conformation in every row. And the potency itself was not fitted with the shape
+channels beside the centre channels.
+
+```bash
+python benchmarks/run_enantiomer_ensembles.py    # needs the series of make_enantiomer_examples.py
+```
 
 ### What the row length is worth, and when the division helps
 

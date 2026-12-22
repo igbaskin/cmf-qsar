@@ -668,6 +668,20 @@ python examples/make_enantiomer_examples.py     # once: about 314,000 records fr
 python benchmarks/run_enantiomers.py            # 9 minutes
 ```
 
+**With conformer ensembles: no gain for a new scaffold**
+([run_enantiomer_ensembles.py](benchmarks/run_enantiomer_ensembles.py)). Each member of a pair
+is its stored conformation and ten more; the second member is their reflections. The channels
+at the stereocentres do not change with the conformation (59.0 % against 59.1 % of the 1,144
+pairs that differ by a log unit or more). The handedness channels of the whole shape do change,
+and they name the better enantiomer in 55.2 % on one conformation and in 56.1 % as an ensemble
+mean. Side by side with the centre channels they give 61.5 %, which is +2.4 points (-0.9 to
++5.6) with whole scaffolds held out and +4.4 (+1.1 to +7.8) with whole pairs held out. Most of
+that gain comes from the shape channels themselves and not from the ensemble.
+
+```bash
+python benchmarks/run_enantiomer_ensembles.py   # 45 minutes
+```
+
 **And by how much? Not yet a number**
 ([run_eudismic.py](benchmarks/run_eudismic.py)), the part of item MC3 left open. Naming the better
 enantiomer is an ordering; a chemist needs the quantity. The **eudismic ratio** of a pair is the
