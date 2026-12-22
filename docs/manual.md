@@ -23597,10 +23597,13 @@ runs of 20 ns (`long_` and the name of the formulation). They are the 18 formula
 was not yet diffusive after 4 ns (the smaller exponent of the mean squared displacement of the two
 ions below 0.8; 17 of them at 1.4 mol/kg or more). Each run has the composition, the
 concentration, the seed and the settings of its 4 ns box, and its centres are stored every 2 ps.
-The notebook uses this option by default. At the speed measured on the T4 a box takes about 1.5
+The notebook used this option by default when these runs were made. At the speed measured on the T4 a box takes about 1.5
 hours and 1.7 compute units, so the 18 boxes take about 27 hours and 31 units, in three sessions
 of at most 10 hours. The table of `run_diffusion.py` does not yet compare these runs with the 4 ns
-boxes; the box folders can be analysed with `--stage analyse`.
+boxes; the box folders can be analysed with `--stage analyse`. The option `--runs ctemp` selects
+the six boxes of the reference electrolyte at 273, 298 and 323 K with the charge factors 0.6 and
+0.8 (22 December 2026; the notebook uses this option by default now). The runner takes the list
+from the end: the three boxes of the factor 0.6 come first and the box of 40 ns comes last.
 
 ```bash
 python benchmarks/colab/make_bundle.py                 # the zip file to copy to Google Drive
@@ -24380,6 +24383,24 @@ python benchmarks/run_onsager.py --stage report    # the table
   1.3. The search of that stage stops at 6 kJ/mol, so 273 K at 1C is not decided. A label
   made at 298 K therefore cannot be carried to the cold cells with the activation energy of
   this simulation.
+* **Prepared and not yet run: the temperature dependence at other factors on the charges
+  (22 December 2026).** The factor 0.7 on the charges of the ions was chosen at 298 K. Six new
+  boxes ask whether another factor repairs the activation energy: the box of the series at
+  273, 298 and 323 K with the factors 0.6 and 0.8, 20 ns each, and 40 ns for the factor 0.8
+  at 273 K, which is the slowest box. The factor 0.7 is read from the boxes of the pilot. The
+  rule was written into `run_diffusion.py` before any of the six boxes was simulated. Each
+  activation energy is read as in the pilot, and only if the three boxes of a factor are
+  diffusive. *The factor changes the activation energy* if the values at 0.6 and at 0.8 differ
+  by more than 1.96 standard errors of their difference. *A factor repairs the temperature
+  dependence* if the gate of the pilot is met at one of the three factors. If it is met at
+  none and the difference to the measured activation energy changes its sign between two
+  neighbouring factors, a factor between them may repair it, and that needs a run of its own.
+  Otherwise no factor from 0.6 to 0.8 repairs it. The expectations: all six boxes are
+  diffusive; the activation energy rises with the factor; the factor changes it by the rule;
+  no factor repairs it; and at 298 K the ratio to the measured coefficient is above 1.2 at 0.6
+  and below 0.8 at 0.8. The boxes are run on Google Colab with `--runs ctemp` (see *Boxes on
+  another machine* above): about 12 hours on a T4 and 14 compute units. The table of
+  `run_diffusion.py` gains the section when the box folders are in the cache.
 
 ```bash
 python benchmarks/run_diffusion.py --stage simulate   # in the simulation environment; hours

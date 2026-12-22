@@ -67,7 +67,7 @@ Expectations (written before the first fit)
 5. The inner cross-validation chooses a long length (64 or 256 medians) for the Gaussian layer
    in more than half of the folds of the assay, which makes the layer nearly linear.
 
-Result of the run (23 December 2026)
+Result of the run (22 December 2026)
 -----------------------------------
 Assay, 600 to 1600 nm, errors in mg (PLS, linear kernel, Gaussian layer): instrument 1: 3.873,
 3.804, 3.743; instrument 2: 3.937, 3.832, 3.767.  Gaussian layer minus PLS: -3.4 % (-6.3 to

@@ -214,11 +214,21 @@ def test_the_tn_list_is_the_six_boxes_of_the_transference_number():
     assert todo[0] == "tn_c3p0" and "tn_c1p1" in todo[:4]
 
 
-def test_the_notebook_starts_with_the_tn_run_and_its_names_are_known():
+def test_the_ctemp_list_is_the_six_boxes_at_other_charge_factors():
+    names = C.names_for("ctemp")
+    assert names == list(R.CHARGE_TEMPERATURE_NAMES) and len(names) == 6
+    assert not set(names) & set(R.REST_NAMES + R.FORMULATION_NAMES + R.LONG_FORMULATION_NAMES
+                                + R.TRANSFERENCE_NAMES)
+    # the order is reversed: the factor 0.6 first, and the box of 40 ns last
+    todo, _ = C.plan(names, "no_such_store")
+    assert todo[:3] == ["ctemp_s0p6_t273", "ctemp_s0p6_t298", "ctemp_s0p6_t323"]
+    assert todo[-1] == "ctemp_s0p8_t273"
+
+
+def test_the_notebook_starts_with_the_ctemp_run_and_its_names_are_known():
     with open(NOTEBOOK, encoding="utf-8") as fh:
         nb = json.load(fh)
     first = "".join([c for c in nb["cells"] if c["cell_type"] == "code"][0]["source"])
-    assert 'RUNS = "tn"' in first
-    # the box of every run name that the notebook text names is registered
+    assert 'RUNS = "ctemp"' in first
     text = "".join(nb["cells"][0]["source"])
-    assert "--stage long" in text and "30 ns" in text
+    assert "--stage analyse" in text and "40 ns" in text and '"ctemp"' in text

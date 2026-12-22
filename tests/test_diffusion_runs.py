@@ -788,6 +788,80 @@ def test_the_temperature_runs_are_registered_with_their_temperature_and_length()
     assert sorted(R.TEMPERATURES.values()) == [253.15, 273.15, 323.15]
 
 
+def _factor_rows(energies, meas_ea=20.0, exponents=None):
+    """Made-up analysed boxes of the three charge factors: `energies` maps a factor to the
+    activation energy of its three boxes."""
+    exponents = exponents or {}
+    rows = []
+    for scale, ea in energies.items():
+        for key, kelvin in R.CHARGE_TEMPERATURE_KELVIN.items():
+            row = _pilot_row("t273", kelvin, _arrhenius_value(ea, kelvin),
+                             _arrhenius_value(meas_ea, kelvin),
+                             exponent=exponents.get((scale, key), 0.95))
+            row["run"] = R.CHARGE_TEMPERATURE_RUNS[scale][key]
+            rows.append(row)
+    return rows
+
+
+def test_the_boxes_at_other_charge_factors_are_registered():
+    names = R.CHARGE_TEMPERATURE_NAMES
+    assert len(names) == 6 and len(set(names)) == 6 and all(n in R.RUNS for n in names)
+    assert R.CHARGE_TEMPERATURE_RUNS[0.7] == {"t273": "temp_t273", "t298": "conc_c1p1_long",
+                                             "t323": "temp_t323"}
+    for scale in R.CHARGE_TEMPERATURE_FACTORS:
+        for key, kelvin in R.CHARGE_TEMPERATURE_KELVIN.items():
+            s = R.RUNS[R.CHARGE_TEMPERATURE_RUNS[scale][key]]["settings"]
+            assert s["ion_charge_scale"] == scale and s["temperature"] == kelvin
+            assert s["n_solvent"] == 1000 and s["sample_ps"] == 2.0
+            long = scale == 0.8 and key == "t273"
+            assert s["production_ps"] == (40000.0 if long else 20000.0)
+    # each box has a folder of its own
+    assert len({R.run_dir(n, "x") for n in names}) == 6
+
+
+def test_nothing_is_read_before_a_box_of_the_new_factors_exists():
+    assert R.charge_temperature_study(_factor_rows({0.7: 31.6})) is None
+
+
+def test_the_factor_changes_the_activation_energy_and_does_not_repair_it():
+    study = R.charge_temperature_study(_factor_rows({0.6: 27.0, 0.7: 31.6, 0.8: 36.0}))
+    by = {f["factor"]: f for f in study["factors"]}
+    assert all(f["read"] for f in study["factors"])
+    assert by[0.6]["simulated"]["activation_energy_kj"] == pytest.approx(27.0, abs=1e-6)
+    assert by[0.8]["difference_kj"] == pytest.approx(16.0, abs=1e-6)
+    assert study["changes"]["verdict"] and study["changes"]["difference_kj"] == pytest.approx(9.0)
+    assert study["repair"] == "no factor from 0.6 to 0.8 repairs it"
+    assert all(f["verdict"] == "not met" for f in study["factors"])
+    text = "\n".join(R.charge_temperature_lines(study))
+    assert "no factor from 0.6 to 0.8 repairs it" in text and "| 0.6 | 27.0 |" in text
+
+
+def test_a_factor_that_meets_the_gate_or_a_change_of_sign_is_reported():
+    met = R.charge_temperature_study(_factor_rows({0.6: 20.2, 0.7: 31.6, 0.8: 36.0}))
+    assert met["repair"] == "a measured factor meets the gate"
+    sign = R.charge_temperature_study(_factor_rows({0.6: 12.0, 0.7: 31.6, 0.8: 36.0}))
+    assert sign["repair"] == "a factor between two measured ones may meet the gate"
+
+
+def test_a_factor_with_a_box_that_is_not_diffusive_is_not_read():
+    rows = _factor_rows({0.6: 27.0, 0.7: 31.6, 0.8: 36.0}, exponents={(0.8, "t273"): 0.7})
+    study = R.charge_temperature_study(rows)
+    by = {f["factor"]: f for f in study["factors"]}
+    assert not by[0.8]["read"] and by[0.8]["verdict"] == "not read" and by[0.6]["read"]
+    assert study["changes"] is None and study["repair"] == "not read"
+    assert "not read" in "\n".join(R.charge_temperature_lines(study))
+    # a factor with one box missing is not read either
+    part = [r for r in rows if r["run"] != "ctemp_s0p6_t323"]
+    by = {f["factor"]: f for f in R.charge_temperature_study(part)["factors"]}
+    assert not by[0.6]["read"] and by[0.6]["boxes"] == 2
+
+
+def test_the_boxes_of_the_new_factors_stay_out_of_the_first_table():
+    rows = _factor_rows({0.6: 27.0, 0.8: 36.0})
+    names = {r["run"] for r in rows}
+    assert names == set(R.CHARGE_TEMPERATURE_NAMES)
+
+
 def test_the_arrhenius_fit_finds_a_known_activation_energy():
     t = np.array([253.15, 273.15, 298.15, 323.15])
     v = _arrhenius_value(22.5, t)

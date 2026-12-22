@@ -31,7 +31,8 @@ Usage
 ``run_diffusion.py``), ``rest`` (the 40 other formulations, ``REST_NAMES``), ``all`` (both),
 ``long`` (the 18 boxes that were not yet diffusive at 4 ns, run again for 20 ns:
 ``LONG_FORMULATION_NAMES``), ``tn`` (the six boxes of the concentration series run for 30 ns for the
-transference number of plan item BT10: ``TRANSFERENCE_NAMES``) or run names separated by commas. The result is read by copying the box
+transference number of plan item BT10: ``TRANSFERENCE_NAMES``), ``ctemp`` (the six boxes of item BT9 at three temperatures with the
+charge factors 0.6 and 0.8: ``CHARGE_TEMPERATURE_NAMES``) or run names separated by commas. The result is read by copying the box
 folders from the store into ``benchmarks/cache/transport`` and running
 ``python benchmarks/run_diffusion.py --stage analyse``.
 
@@ -86,13 +87,15 @@ def names_for(spec: str) -> List[str]:
         return list(R.LONG_FORMULATION_NAMES)
     if spec == "tn":
         return list(R.TRANSFERENCE_NAMES)
+    if spec == "ctemp":
+        return list(R.CHARGE_TEMPERATURE_NAMES)
     if spec == "all":
         return list(R.FORMULATION_NAMES) + list(R.REST_NAMES)
     names = [n for n in spec.split(",") if n]
     unknown = [n for n in names if n not in R.RUNS]
     if unknown:
         raise SystemExit(f"unknown run name(s): {', '.join(unknown)}. Use `transfer`, `rest`, `all`, "
-                         f"`long`, `tn` or names from RUNS in benchmarks/run_diffusion.py, separated by commas")
+                         f"`long`, `tn`, `ctemp` or names from RUNS in benchmarks/run_diffusion.py, separated by commas")
     return names
 
 

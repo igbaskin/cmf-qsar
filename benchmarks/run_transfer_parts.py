@@ -84,7 +84,7 @@ Expectations (written before the first fit)
    cells: the line is fitted at the absorbance of glass (0.04 to 0.44) and used at the
    absorbance of corn (up to 0.88).
 
-Result of the run (24 December 2026)
+Result of the run (22 December 2026)
 -----------------------------------
 Part A.  The formula holds in every cell of both sets (24 of 24 and 2 of 2).  Mean error of
 the corn cells for m = 2, 5, 10, 20, 40: measured 0.807, 0.656, 0.592, 0.557, 0.539; formula

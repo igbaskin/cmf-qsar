@@ -104,6 +104,39 @@ the reference is the measured coefficient at the concentration of the box.
   keeps the capacity within 5 % is found for 273, 263 and 253 K at 1C and 1.5C (stage
   ``temperature_cell``). As for gate (a), the gate is not changed after this is seen.
 
+The temperature dependence at other factors on the charges (22 December 2026; the rule was
+fixed before any of the six boxes was simulated)
+--------------------------------------------------------------------------------------------
+The temperature pilot found an activation energy of 31.6 kJ/mol against 18.0 measured, with the
+charges of the ions multiplied by 0.7. That factor was chosen at 298 K. This part asks whether
+another factor repairs the temperature dependence. The box of the series is run at 273.15,
+298.15 and 323.15 K with the factors 0.6 and 0.8 (``ctemp_s0p6_t273`` and so on,
+:data:`CHARGE_TEMPERATURE_NAMES`). Every box is run for 20 ns, except the box with the factor
+0.8 at 273.15 K, which is run for 40 ns: it is the slowest of the six and may not be diffusive
+after 20 ns. The factor 0.7 is read from the boxes that exist (``temp_t273``,
+``conc_c1p1_long``, ``temp_t323``). 253 K is left out, because the box at 0.7 was not diffusive
+there.
+
+* For each factor the activation energy is read exactly as in the temperature pilot
+  (:func:`temperature_study`): the same quantity, the same limit of 0.8 on the exponent, the
+  same weights, the same tolerance of 2.6 kJ/mol and the same three verdicts. A factor is read
+  only if its three boxes are diffusive.
+* **The factor changes the activation energy** if the activation energies at 0.6 and at 0.8
+  differ by more than 1.96 standard errors of their difference.
+* **A factor repairs the temperature dependence** if the gate of the pilot is met at one of the
+  three factors. If it is met at none, and the difference to the measured activation energy
+  changes its sign between two neighbouring factors, a factor between them may repair it, and
+  that needs a run of its own. Otherwise no factor from 0.6 to 0.8 repairs it.
+* *Described and not judged:* the ratio of the coefficient to the measured one at 298 K for each
+  factor, and the activation energies of the cation and the anion alone.
+
+Expectations: (1) all six boxes are diffusive. (2) The activation energy rises with the factor:
+stronger charges bind the cation more strongly, and a bound cation needs more energy to move.
+(3) The factor changes the activation energy by the rule. (4) No factor repairs it: at 0.6 the
+activation energy is still more than 2.6 kJ/mol above the measured one. (5) At 298 K the ratio
+to the measured coefficient is above 1.2 at 0.6 and below 0.8 at 0.8, so a factor that lowered
+the activation energy enough would be wrong at room temperature.
+
 The 20 ns re-runs of the 18 short boxes (11 December 2026; the rule was fixed before any of the
 18 boxes was analysed)
 --------------------------------------------------------------------------------------------
@@ -261,6 +294,31 @@ for _key, _kelvin in TEMPERATURES.items():
         "molality": MOLALITY,
         "settings": dict(SERIES_SETTINGS, temperature=_kelvin, production_ps=20000.0,
                          sample_ps=2.0)}
+#: the temperature dependence at other factors on the charges (22 December 2026): the box of the
+#: series at three temperatures with the factors 0.6 and 0.8. The factor 0.7 has its boxes
+#: already. The box with 0.8 at 273.15 K is run twice as long, because it is the slowest.
+CHARGE_TEMPERATURE_FACTORS = (0.6, 0.8)
+CHARGE_TEMPERATURE_KELVIN: Dict[str, float] = {"t273": 273.15, "t298": 298.15, "t323": 323.15}
+CHARGE_TEMPERATURE_RUNS: Dict[float, Dict[str, str]] = {
+    0.7: {"t273": "temp_t273", "t298": "conc_c1p1_long", "t323": "temp_t323"}}
+for _scale in CHARGE_TEMPERATURE_FACTORS:
+    CHARGE_TEMPERATURE_RUNS[_scale] = {}
+    for _key, _kelvin in CHARGE_TEMPERATURE_KELVIN.items():
+        _name = f"ctemp_s{str(_scale).replace('.', 'p')}_{_key}"
+        _ns = 40 if (_scale == 0.8 and _key == "t273") else 20
+        CHARGE_TEMPERATURE_RUNS[_scale][_key] = _name
+        RUNS[_name] = {
+            "label": f"{MOLALITY:g} mol/kg at {_kelvin:g} K, charges multiplied by {_scale:g}, "
+                     f"{_ns} ns",
+            "molality": MOLALITY,
+            "settings": dict(SERIES_SETTINGS, ion_charge_scale=_scale, temperature=_kelvin,
+                             production_ps=_ns * 1000.0, sample_ps=2.0)}
+#: the six new boxes, in the order of the list of a runner. A runner that takes the list from
+#: the end runs the factor 0.6 first, the direction in which the activation energy can fall,
+#: and the long box last.
+CHARGE_TEMPERATURE_NAMES: List[str] = (
+    [CHARGE_TEMPERATURE_RUNS[0.8][k] for k in ("t273", "t298", "t323")]
+    + [CHARGE_TEMPERATURE_RUNS[0.6][k] for k in ("t323", "t298", "t273")])
 #: rule 2 on other solvents. CALiSol-23 holds the measured conductivity of 62 formulations of
 #: LiPF6 in 22 solvent compositions. One formulation of each composition is simulated with the
 #: settings of the series: the one whose molality is nearest to that of the reference cell, so
@@ -1167,7 +1225,8 @@ def salt_relative_error(d_cation: float, se_cation: float, d_anion: float, se_an
     return float(factor * np.sqrt((wa * se_cation / a) ** 2 + (wb * se_anion / b) ** 2))
 
 
-def temperature_study(rows: Sequence[dict]) -> Optional[dict]:
+def temperature_study(rows: Sequence[dict],
+                      runs: Optional[Dict[str, str]] = None) -> Optional[dict]:
     """The temperature pilot: the salt coefficient with the measured thermodynamic factor at each
     temperature, its ratio to the measured coefficient, and the apparent activation energy over
     the temperatures at which the box was diffusive, against that of the measured function over
@@ -1178,7 +1237,7 @@ def temperature_study(rows: Sequence[dict]) -> Optional[dict]:
     otherwise it is not decided. With fewer than three diffusive temperatures nothing is read."""
     by_run = {r["run"]: r for r in rows}
     points = []
-    for key, name in TEMPERATURE_RUNS.items():
+    for key, name in (TEMPERATURE_RUNS if runs is None else runs).items():
         r = by_run.get(name)
         if r is None:
             continue
@@ -1226,6 +1285,108 @@ def temperature_study(rows: Sequence[dict]) -> Optional[dict]:
         out["verdict"] = "not met"
     else:
         out["verdict"] = "not decided"
+    return out
+
+
+def charge_temperature_study(rows: Sequence[dict]) -> Optional[dict]:
+    """The activation energy at each factor on the charges of the ions, each read as in the
+    temperature pilot, and the two readings of the module text: whether the factor changes the
+    activation energy, and whether a factor repairs the temperature dependence. None when no
+    box of the two new factors has been analysed."""
+    have = {r["run"] for r in rows}
+    if not have & set(CHARGE_TEMPERATURE_NAMES):
+        return None
+    factors = []
+    for scale in sorted(CHARGE_TEMPERATURE_RUNS):
+        study = temperature_study(rows, CHARGE_TEMPERATURE_RUNS[scale])
+        if study is None:
+            continue
+        entry = {"factor": float(scale), "points": study["points"],
+                 "verdict": study["verdict"], "tolerance_kj": study["tolerance_kj"],
+                 "boxes": len(study["points"]),
+                 "complete": len(study["points"]) == len(CHARGE_TEMPERATURE_KELVIN)}
+        at_room = [p for p in study["points"] if p["key"] == "t298"]
+        entry["ratio_at_298"] = at_room[0]["ratio"] if at_room else None
+        if "simulated" in study and entry["complete"] \
+                and len(study["used"]) == len(CHARGE_TEMPERATURE_KELVIN):
+            entry.update({"read": True, "simulated": study["simulated"],
+                          "measured": study["measured"], "cation": study["cation"],
+                          "anion": study["anion"], "difference_kj": study["difference_kj"],
+                          "interval_kj": study["interval_kj"]})
+        else:
+            entry.update({"read": False, "verdict": "not read"})
+        factors.append(entry)
+    out = {"factors": factors, "changes": None, "repair": "not read"}
+    read = {f["factor"]: f for f in factors if f["read"]}
+    low, high = min(CHARGE_TEMPERATURE_FACTORS), max(CHARGE_TEMPERATURE_FACTORS)
+    if low in read and high in read:
+        a, b = read[low]["simulated"], read[high]["simulated"]
+        diff = b["activation_energy_kj"] - a["activation_energy_kj"]
+        se = float(np.hypot(a["se_kj"], b["se_kj"]))
+        out["changes"] = {"difference_kj": float(diff), "se_kj": se,
+                          "verdict": bool(abs(diff) > 1.96 * se)}
+    if len(read) == len(CHARGE_TEMPERATURE_RUNS):
+        ordered = [read[s] for s in sorted(read)]
+        if any(f["verdict"] == "met" for f in ordered):
+            out["repair"] = "a measured factor meets the gate"
+        elif any(x["difference_kj"] * y["difference_kj"] < 0
+                 for x, y in zip(ordered[:-1], ordered[1:])):
+            out["repair"] = "a factor between two measured ones may meet the gate"
+        else:
+            out["repair"] = "no factor from 0.6 to 0.8 repairs it"
+    return out
+
+
+def charge_temperature_lines(study: dict) -> List[str]:
+    """The section of the table on the activation energy at other factors on the charges."""
+    out: List[str] = []
+    w = out.append
+    w("## The temperature dependence at other factors on the charges of the ions")
+    w("")
+    w("The box of the series was run at 273, 298 and 323 K with the charges of the ions "
+      "multiplied by 0.6 and by 0.8 (20 ns each; 40 ns for 0.8 at 273 K). The factor 0.7 is "
+      "read from the boxes of the temperature pilot. Each activation energy is read as in the "
+      "pilot, and only if the three boxes of a factor are diffusive.")
+    w("")
+    w("| Factor on the charges | Temperature, K | Length, ns | Smaller exponent of the two "
+      "ions | Diffusive | Salt coefficient with the factor, m2/s | Ratio to the measured |")
+    w("|---:|---:|---:|---:|---|---:|---:|")
+    for f in study["factors"]:
+        for p in f["points"]:
+            w(f"| {f['factor']:g} | {_f(p['temperature'], 2)} | {_f(p['length_ns'], 1)} | "
+              f"{_f(p['exponent'])} | {'yes' if p['diffusive'] else 'no'} | "
+              f"{_e(p['salt_with_factor'])} | {_f(p['ratio'])} |")
+    w("")
+    w("| Factor on the charges | Activation energy, kJ/mol | Standard error | Measured over "
+      "the same boxes | Difference, 95 % interval | Gate of the pilot | Cation alone | Anion "
+      "alone | Ratio to the measured coefficient at 298 K |")
+    w("|---:|---:|---:|---:|---|---|---:|---:|---:|")
+    for f in study["factors"]:
+        ratio = _f(f["ratio_at_298"]) if f["ratio_at_298"] is not None else "not run"
+        if not f["read"]:
+            w(f"| {f['factor']:g} | not read ({f['boxes']} of "
+              f"{len(CHARGE_TEMPERATURE_KELVIN)} boxes, or a box is not diffusive) | | | | "
+              f"not read | | | {ratio} |")
+            continue
+        lo, hi = f["interval_kj"]
+        w(f"| {f['factor']:g} | {_f(f['simulated']['activation_energy_kj'], 1)} | "
+          f"{_f(f['simulated']['se_kj'], 1)} | {_f(f['measured']['activation_energy_kj'], 1)} | "
+          f"{_f(f['difference_kj'], 1)} ({_f(lo, 1)} to {_f(hi, 1)}) | {f['verdict']} | "
+          f"{_f(f['cation']['activation_energy_kj'], 1)} | "
+          f"{_f(f['anion']['activation_energy_kj'], 1)} | {ratio} |")
+    w("")
+    c = study["changes"]
+    if c is None:
+        w("Whether the factor changes the activation energy is not read: the factors 0.6 and "
+          "0.8 are not both read.")
+    else:
+        w(f"The activation energy at 0.8 minus that at 0.6: {_f(c['difference_kj'], 1)} kJ/mol "
+          f"(standard error {_f(c['se_kj'], 1)}). The factor "
+          f"{'changes' if c['verdict'] else 'does not change'} the activation energy by the "
+          "rule (more than 1.96 standard errors).")
+    w("")
+    w(f"**Whether a factor repairs the temperature dependence: {study['repair']}.**")
+    w("")
     return out
 
 
@@ -2502,9 +2663,10 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
     series_names = {n for names in CONCENTRATION_RUNS.values() for n in names}
     long_names = set(LONG_RUNS.values())
     form_names = set(FORMULATION_NAMES) | set(REST_NAMES)
-    temperature_names = set(TEMPERATURE_RUNS.values())
+    temperature_names = set(TEMPERATURE_RUNS.values()) | set(CHARGE_TEMPERATURE_NAMES)
     repaired_names = set(LONG_FORMULATION_NAMES)
     pilot = temperature_study(rows)
+    charge_factors = charge_temperature_study(rows)
     series = [r for r in rows if r["run"] in series_names]
     longs = [r for r in rows if r["run"] in long_names]
     forms = [r for r in rows if r["run"] in set(FORMULATION_NAMES)]
@@ -2534,6 +2696,8 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
             out.extend(long_lines(lengths))
         if pilot is not None:
             out.extend(temperature_lines(pilot, temperature_cell))
+        if charge_factors is not None:
+            out.extend(charge_temperature_lines(charge_factors))
         return out
     first = rows[0]
     m = first["measured"]
@@ -2705,6 +2869,8 @@ def report_lines(rows: Sequence[dict], limits: Sequence[Dict[str, float]],
                 out.extend(repaired_lines(repaired))
     if pilot is not None:
         out.extend(temperature_lines(pilot, temperature_cell))
+    if charge_factors is not None:
+        out.extend(charge_temperature_lines(charge_factors))
     return out
 
 

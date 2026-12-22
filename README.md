@@ -4416,6 +4416,12 @@ for it:
   simulation is 1.41 times the measured coefficient at 323 K and 0.57 times at 273 K. The box at
   253 K is not diffusive after 20 ns. The cold cells tolerate an error of this activation energy
   of about 0.5 to 3 kJ/mol, so it is too large.
+- Prepared and not yet run (22 December 2026): six boxes that ask whether another factor on the
+  charges of the ions repairs this activation energy. The reference electrolyte at 273, 298 and
+  323 K with the factors 0.6 and 0.8; the rule is in
+  [run_diffusion.py](benchmarks/run_diffusion.py). They run on Google Colab with the notebook
+  [cmf_transport_colab.ipynb](benchmarks/colab/cmf_transport_colab.ipynb) (`RUNS = "ctemp"`,
+  about 12 hours on a T4).
 - A route without simulation ([run_measured_route.py](benchmarks/run_measured_route.py)): the
   diffusion coefficient of one electrolyte from its measured conductivity and the ratio of
   diffusion coefficient to conductivity of another electrolyte. On two LiPF6 electrolytes in

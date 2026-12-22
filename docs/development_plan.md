@@ -6517,7 +6517,14 @@ concentration was driven, and the stage counts only discharges that ended at the
   3.2, and in the three conditions where the electrolyte is exhausted only about 0.5 to 1.3.
   So a label made at 298 K with the activation energy of this simulation cannot serve the cold
   cells, and the level at 298 K cannot be moved to the cold by a single activation energy of
-  this force field. (The 20 ns re-runs of the 18 short boxes were made on 11 December 2026;
+  this force field. *Prepared and not yet run, 22 December 2026:* six boxes that ask whether
+  another factor on the charges repairs the activation energy: the box of the series at 273,
+  298 and 323 K with the factors 0.6 and 0.8 (20 ns; 40 ns for 0.8 at 273 K), run on Colab
+  with `--runs ctemp`, about 12 T4 hours. The rule and five expectations are in
+  `run_diffusion.py`: each factor is read as in the pilot; the factor changes the activation
+  energy if 0.6 and 0.8 differ by more than 1.96 standard errors; a factor repairs it if the
+  gate of the pilot is met at one of 0.6, 0.7 and 0.8.
+  (The 20 ns re-runs of the 18 short boxes were made on 11 December 2026;
   the cold error is larger than the concentration error, and they did not change it.)
   **A route without simulation, 20 December 2026** (`benchmarks/run_measured_route.py`,
   `benchmarks/results/measured_route/`). A search found one large measured set, for the
@@ -11129,7 +11136,7 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   spread; matched widths return the error to that of the instrument itself (0.31 for corn,
   0.24 for the tablets), and the difference is found from the two mean spectra without a
   standard in every split.
-  *The two parts that were open, 24 December 2026* (`benchmarks/run_transfer_parts.py`,
+  *The two parts that were open, 22 December 2026* (`benchmarks/run_transfer_parts.py`,
   `benchmarks/results/transfer_parts/`). The cost of the centring against the number m of
   target samples follows E(m)^2 = (1 - 1/m) e^2 + s^2 (1/m + 1/n_fit) within 10 % in all 24 corn
   cells and both tablet cells. Within 5 % of the largest batch: 20 samples in half of the corn
@@ -11244,7 +11251,7 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   kernel has an error 2 % below PLS on the same rows (4.04 and 4.10 against 4.13 and 4.20 mg,
   the interval over the splits below zero), which is the expected outcome of the linear
   case. A nonlinear calibration was not looked for.
-  *The nonlinear layer on the tablets, 23 December 2026* (`benchmarks/run_tablet_nonlinear.py`,
+  *The nonlinear layer on the tablets, 22 December 2026* (`benchmarks/run_tablet_nonlinear.py`,
   `benchmarks/results/tablet_nonlinear/`). PLS, kernel ridge on the linear kernel and kernel
   ridge with a Gaussian layer, ten repeats of five folds over the 655 tablets, intervals with the
   corrected variance for repeated folds; rule and five expectations written before the first

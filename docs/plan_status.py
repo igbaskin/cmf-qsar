@@ -147,9 +147,9 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "of the cells with 8, 70 % with 16; half asked; the gain levels off "
                       "from 16 to 48 standards), by the cosine it hurts; the cost of the "
                       "centring follows a formula in the number of target samples and the "
-                      "glass standards of the corn set do not help (24 December 2026)"),
+                      "glass standards of the corn set do not help (22 December 2026)"),
     "SP6": ("partly", "half (a), synthesised mixtures, built and measured 11 November 2026; "
-                      "half (b), measured mixtures: on the tablet set (23 December 2026) a "
+                      "half (b), measured mixtures: on the tablet set (22 December 2026) a "
                       "Gaussian layer is 3.4 and 4.3 % below PLS on the two instruments and "
                       "the gate is met, but the layer adds nothing clear to the linear "
                       "kernel; a set with every composition known is still missing"),
