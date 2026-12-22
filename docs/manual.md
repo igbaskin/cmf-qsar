@@ -18888,7 +18888,7 @@ amount. No tablet was left out as an outlier. The planted control failed, so the
 of the test to a bent curve is not known.
 
 ```bash
-python benchmarks/prepare_calibration_transfer.py --fetch   # the set, once
+python benchmarks/prepare_calibration_transfer.py           # the set, once
 python benchmarks/run_tablet_nonlinear.py                   # 25 minutes
 ```
 
@@ -19326,10 +19326,86 @@ and another kind of sample.
 **What is not done.** The step of matched widths hurts on the real pair; the reason is
 read above (the fitted width is too large). A width chosen with 16 or more standards by their error helps (above); other pairs of instruments were not tried. Only moisture and C18:1 are read
 within one instrument, so the crossing of the other properties has little to say. The
-glass standards that the corn file holds for every instrument are not used. The published
-division of the tablets into three parts is not used; the splits are random. The centring
-was tried with one number of test samples per set, so its cost is measured at 20 and at 500
-samples only. A nonlinear layer on the kernel was not tried on the tablets.
+published division of the tablets into three parts is not used; the splits are random. The
+glass standards, the number of target samples for the centring and a nonlinear layer on the
+tablets were measured later (the next section, and the section on measured mixtures above).
+
+### How many target samples the centring needs, and the glass standards
+
+Two parts of plan item SP5 were open (`benchmarks/run_transfer_parts.py`,
+`benchmarks/results/transfer_parts/`). The rule and six expectations were written into the
+script before the first fit.
+
+**The cost of the centring has a simple formula.** The centring replaces the mean spectrum of a
+batch of $m$ target samples by the mean spectrum of the fit samples. This is right only if the
+two groups have the same mean property. If the model is otherwise right, the error of a sample
+is the difference of the two mean properties, plus the residual of the sample minus the mean
+residual of the batch. The expected squared error is then
+
+$$E(m)^2 = \left(1 - \frac{1}{m}\right) e^2 + s^2 \left(\frac{1}{m} + \frac{1}{n_\mathrm{fit}}\right),$$
+
+with $s$ the standard deviation of the property, $n_\mathrm{fit}$ the number of fit samples
+and $e$ the residual error of the transferred model. $e$ is taken from the measured error of
+the largest batch, and the formula is then tested on the smaller batches. Errors are divided by
+$s$ and are means over 20 splits and over the cells (an ordered pair of instruments and a
+property).
+
+| Set | Quantity | m = 2 | 5 | 10 | 20 | 40 | 80 | 160 | 320 | 500 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Corn, 40 samples to fit | measured error | 0.807 | 0.656 | 0.592 | 0.557 | 0.539 | | | | |
+| Corn, 40 samples to fit | formula | 0.809 | 0.654 | 0.592 | 0.557 | 0.539 | | | | |
+| Tablets, 155 to fit | measured error | 0.775 | 0.535 | 0.464 | 0.404 | 0.374 | 0.359 | 0.349 | 0.344 | 0.343 |
+| Tablets, 155 to fit | formula | 0.749 | 0.542 | 0.452 | 0.400 | 0.371 | 0.356 | 0.348 | 0.344 | 0.343 |
+
+The formula is within 10 % of the measured error at every smaller batch in all 24 corn cells
+and in both tablet cells. So the cost of the centring is known before any measurement: it
+depends on the spread of the property and on the two numbers of samples, and not on the
+instruments.
+
+**How many samples.** A batch is large enough when its error is within 5 % of the error of
+the largest batch. On corn this needs 20 samples in 12 of the 24 cells, 40 in 6 and 10 or
+fewer in 6. On the tablets it needs 160 and 80. The property that is read best needs the most
+samples, because its residual error $e$ is small and the term with $s^2/m$ is then the larger
+part: protein on corn ($e$ = 0.31) needs all 40.
+
+**Against transfer standards.** The reference is PLS with piecewise direct standardisation
+from 8 standards (0.584 on corn and 0.406 on the tablets on these splits). The centring
+reaches it in 19 of the 24 corn cells, in most of them with 5 to 20 target samples. It never
+reaches it for protein in four of the six pairs. On the tablets it reaches it from 80 samples
+in one direction and from 20 in the other. So a batch of a few tens of target samples without
+labels can stand in for 8 samples measured on both instruments, except for a property that
+the model reads very well.
+
+**The glass standards do not help.** The corn file holds spectra of glass standards on every
+instrument. A correction from the glass alone needs no corn sample measured on both
+instruments. Two were tried: the difference of the mean glass spectra, and a line (offset and
+gain) fitted between the two mean glass spectra.
+
+| Model | As measured | Glass difference | Glass offset and gain | Mean difference of 8 corn standards | Each instrument centred |
+|---|---|---|---|---|---|
+| Kernel ridge on the slopes | 2.109 | 1.855 | 2.114 | 0.498 | 0.531 |
+| PLS on the plain spectra | 2.404 | 2.166 | 2.429 | 0.543 | 0.567 |
+
+The glass difference has the direction of the mean difference of the corn spectra (cosine
+0.986 to 0.998). For the pairs with instrument m5 it is 1.3 to 1.4 times as large, so it
+corrects too much. It lowers the error in 13 of the 24 cells, where 16 were asked, and it is
+never within 1.1 times the error with 8 corn standards. The difference between two instruments
+depends on the sample: glass and ground corn scatter the light differently. A standard has to
+be of the same material as the samples.
+
+Of the six expectations three held (the formula; the glass does not replace corn standards;
+the offset and gain is worse than the difference). Two failed: fewer samples are needed on corn
+than expected and more on the tablets, and the glass was expected to help. One held for corn
+and failed for the tablets: the centring was not expected to reach the standards on the tablets.
+
+Limits: the batches are random samples of the same population as the fit samples. A batch
+from another harvest or another production lot has another mean property, and the formula does
+not cover that. The file does not say which glass is which, so only the mean glass was used.
+
+```bash
+python benchmarks/prepare_calibration_transfer.py   # the sets, once
+python benchmarks/run_transfer_parts.py             # 11 minutes
+```
 
 ## Spectra with two axes: fluorescence maps and peak lists
 

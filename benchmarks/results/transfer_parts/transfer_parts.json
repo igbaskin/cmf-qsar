@@ -1,0 +1,1119 @@
+{
+ "repeats": 20,
+ "draws": 20,
+ "part_a": {
+  "corn": {
+   "fit": 40,
+   "target": 40,
+   "m": [
+    2,
+    5,
+    10,
+    20,
+    40
+   ],
+   "cells": {
+    "0->1|0": {
+     "measured": [
+      0.8755082843360791,
+      0.8002866020661032,
+      0.7368816859408953,
+      0.7459010652894908,
+      0.7336669862214317
+     ],
+     "formula": [
+      0.8805642848942968,
+      0.7909674681870594,
+      0.7587543922090519,
+      0.7421236916307605,
+      0.7336669862214317
+     ],
+     "residual": 0.7076629986531786,
+     "holds": true,
+     "needed": 10,
+     "as_measured": 4.363100797652841,
+     "pds": 0.8054675461375636,
+     "reaches_pds_at": 5
+    },
+    "0->2|0": {
+     "measured": [
+      0.9122799680059501,
+      0.8430937534586735,
+      0.8313819300137044,
+      0.813213244627544,
+      0.8136098151103616
+     ],
+     "formula": [
+      0.9158745102832724,
+      0.8527143658568198,
+      0.830594373599968,
+      0.8193104572227707,
+      0.8136098151103616
+     ],
+     "residual": 0.7922450613119958,
+     "holds": true,
+     "needed": 5,
+     "as_measured": 4.938431789653535,
+     "pds": 0.8793546989257939,
+     "reaches_pds_at": 5
+    },
+    "0->1|1": {
+     "measured": [
+      0.7612424558576033,
+      0.6250787621358852,
+      0.5576993361468979,
+      0.5216446264651325,
+      0.502547293377553
+     ],
+     "formula": [
+      0.7930155953072843,
+      0.6254582120660869,
+      0.5585451834194073,
+      0.521881303900682,
+      0.502547293377553
+     ],
+     "residual": 0.45579323031516455,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 2.7206768347804524,
+     "pds": 0.6424478513246537,
+     "reaches_pds_at": 5
+    },
+    "0->2|1": {
+     "measured": [
+      0.825582034516066,
+      0.6044149644036945,
+      0.572891976463117,
+      0.5182573150541673,
+      0.4942905764345592
+     ],
+     "formula": [
+      0.7903498653880944,
+      0.620036011494789,
+      0.5517021275055608,
+      0.5141405726706072,
+      0.4942905764345592
+     ],
+     "residual": 0.4464368034089011,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 2.3405551558448208,
+     "pds": 0.628714940629701,
+     "reaches_pds_at": 5
+    },
+    "0->1|2": {
+     "measured": [
+      0.7158631677001839,
+      0.5506415080850564,
+      0.46207773527263984,
+      0.41877105091421063,
+      0.3859500877413547
+     ],
+     "formula": [
+      0.7587802189234493,
+      0.5533496842027004,
+      0.4651293982679785,
+      0.41402910428626094,
+      0.3859500877413547
+     ],
+     "residual": 0.3185825501483647,
+     "holds": true,
+     "needed": 40,
+     "as_measured": 1.8675535468500104,
+     "pds": 0.3372022248798516,
+     "reaches_pds_at": null
+    },
+    "0->2|2": {
+     "measured": [
+      0.7324548172354496,
+      0.56770475347229,
+      0.45885166199416505,
+      0.4156614255157918,
+      0.38479423706978233
+     ],
+     "formula": [
+      0.7584791141529299,
+      0.5526887972176939,
+      0.4642445690486684,
+      0.4129795110557002,
+      0.3847942370697823
+     ],
+     "residual": 0.31714528723035834,
+     "holds": true,
+     "needed": 40,
+     "as_measured": 2.1285424490706437,
+     "pds": 0.35763842926796563,
+     "reaches_pds_at": null
+    },
+    "0->1|3": {
+     "measured": [
+      0.8085004209023804,
+      0.6354596168743225,
+      0.5634068771054245,
+      0.5318988874460253,
+      0.5125292423017381
+     ],
+     "formula": [
+      0.7962850360087674,
+      0.6320694374152055,
+      0.5668560182521406,
+      0.5312558058843401,
+      0.5125292423017382
+     ],
+     "residual": 0.46705429785300984,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 2.468767696872649,
+     "pds": 0.5469659216180597,
+     "reaches_pds_at": 20
+    },
+    "0->2|3": {
+     "measured": [
+      0.8249809824105924,
+      0.6494033968155171,
+      0.5801154104296448,
+      0.5378748791644632,
+      0.5212064215445682
+     ],
+     "formula": [
+      0.7991682002154086,
+      0.637864954027776,
+      0.5741129349038948,
+      0.5394188013478186,
+      0.5212064215445682
+     ],
+     "residual": 0.47680145183406364,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 2.704888261883532,
+     "pds": 0.5449030450490602,
+     "reaches_pds_at": 20
+    },
+    "1->0|0": {
+     "measured": [
+      0.8906766225636256,
+      0.7683586516334682,
+      0.722227425507098,
+      0.7029990585972183,
+      0.697319177709316
+     ],
+     "formula": [
+      0.8652860904100007,
+      0.7635129528771849,
+      0.7264268943690363,
+      0.7071548873396446,
+      0.697319177709316
+     ],
+     "residual": 0.6689095876978053,
+     "holds": true,
+     "needed": 10,
+     "as_measured": 4.336704533496591,
+     "pds": 0.7591853063283971,
+     "reaches_pds_at": 10
+    },
+    "1->2|0": {
+     "measured": [
+      0.8287217615816788,
+      0.6287844104066178,
+      0.5806729019452588,
+      0.5371429536499834,
+      0.5195487879275623
+     ],
+     "formula": [
+      0.7986144870920718,
+      0.6367543940871807,
+      0.5727243474726731,
+      0.5378584275507194,
+      0.5195487879275623
+     ],
+     "residual": 0.4749423101668936,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 1.8952555615068931,
+     "pds": 0.5715439571637081,
+     "reaches_pds_at": 20
+    },
+    "1->0|1": {
+     "measured": [
+      0.8492350749872589,
+      0.7118011399136888,
+      0.667766020046576,
+      0.6358117288743641,
+      0.6279049843300394
+     ],
+     "formula": [
+      0.8375834192964066,
+      0.7123717953768355,
+      0.6654192450661973,
+      0.6406538614044982,
+      0.6279049843300394
+     ],
+     "residual": 0.5942154226882032,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 1.748563240620332,
+     "pds": 0.7166931636691248,
+     "reaches_pds_at": 5
+    },
+    "1->2|1": {
+     "measured": [
+      0.8587090301721272,
+      0.7145727429517835,
+      0.6838460682809386,
+      0.6426206487388295,
+      0.6340886707122271
+     ],
+     "formula": [
+      0.8399689989168249,
+      0.7168519168043932,
+      0.6708101478469144,
+      0.6465609378616469,
+      0.6340886707122271
+     ],
+     "residual": 0.6009125046815599,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 0.9491474547895924,
+     "pds": 0.7277691077481789,
+     "reaches_pds_at": 5
+    },
+    "1->0|2": {
+     "measured": [
+      0.7514508227843033,
+      0.5752568904969514,
+      0.47412235033134476,
+      0.4274283050156595,
+      0.40227820196543984
+     ],
+     "formula": [
+      0.7631170061095572,
+      0.5628108954362756,
+      0.47772964846710647,
+      0.42890601945632156,
+      0.4022782019654398
+     ],
+     "residual": 0.3386666945940033,
+     "holds": true,
+     "needed": 40,
+     "as_measured": 1.0873163260946181,
+     "pds": 0.41528302316524296,
+     "reaches_pds_at": 40
+    },
+    "1->2|2": {
+     "measured": [
+      0.7355171421124858,
+      0.542005201796556,
+      0.46728593979806765,
+      0.40143945552099025,
+      0.37759248389418076
+     ],
+     "formula": [
+      0.7566207205840431,
+      0.5485980894128109,
+      0.4587535794637571,
+      0.40645090497195524,
+      0.37759248389418076
+     ],
+     "residual": 0.3081393023199621,
+     "holds": true,
+     "needed": 40,
+     "as_measured": 0.39661233957034725,
+     "pds": 0.39199886473712353,
+     "reaches_pds_at": 40
+    },
+    "1->0|3": {
+     "measured": [
+      0.7729266214346678,
+      0.6065350967647105,
+      0.5592049738658765,
+      0.5085710918589628,
+      0.48832729038354417
+     ],
+     "formula": [
+      0.7884465552781083,
+      0.6161466975062546,
+      0.5467781514964245,
+      0.5085579062474975,
+      0.4883272903835441
+     ],
+     "residual": 0.43965434270552817,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 1.7267910973850118,
+     "pds": 0.5256383730931037,
+     "reaches_pds_at": 20
+    },
+    "1->2|3": {
+     "measured": [
+      0.7913138417994652,
+      0.6536611438533148,
+      0.6016081562011768,
+      0.5663451857900774,
+      0.5472868963327661
+     ],
+     "formula": [
+      0.8080597042227066,
+      0.6555431160050276,
+      0.5960946854814918,
+      0.5640256400360957,
+      0.5472868963327661
+     ],
+     "residual": 0.5058863223857473,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 0.5715082105668695,
+     "pds": 0.5588919931057229,
+     "reaches_pds_at": 40
+    },
+    "2->0|0": {
+     "measured": [
+      0.8543899871635506,
+      0.7389757299351327,
+      0.6848576539415596,
+      0.6602831541793199,
+      0.6510442094225138
+     ],
+     "formula": [
+      0.8465945545575251,
+      0.7292158416342359,
+      0.6856385430032489,
+      0.6627763164388596,
+      0.6510442094225138
+     ],
+     "residual": 0.6192291010707659,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 3.471877812975175,
+     "pds": 0.8465982979998022,
+     "reaches_pds_at": 5
+    },
+    "2->1|0": {
+     "measured": [
+      0.7472992645288364,
+      0.6202919846362489,
+      0.5470324219858245,
+      0.5088377171997042,
+      0.4894326122866498
+     ],
+     "formula": [
+      0.788797943634436,
+      0.6168658795970676,
+      0.5476896498816158,
+      0.5095921625924386,
+      0.48943261228664986
+     ],
+     "residual": 0.4409131340341653,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 0.9764269448680623,
+     "pds": 0.48713419901319177,
+     "reaches_pds_at": null
+    },
+    "2->0|1": {
+     "measured": [
+      0.8655869046668487,
+      0.7339478535647432,
+      0.6887176395185093,
+      0.6682282239368516,
+      0.6597183933664795
+     ],
+     "formula": [
+      0.8500311784767599,
+      0.7355846701856578,
+      0.6932498884880262,
+      0.671081744891723,
+      0.6597183933664795
+     ],
+     "residual": 0.6285745848864545,
+     "holds": true,
+     "needed": 10,
+     "as_measured": 1.707003841030008,
+     "pds": 0.6884140904736311,
+     "reaches_pds_at": 20
+    },
+    "2->1|1": {
+     "measured": [
+      0.8414015608744038,
+      0.738297849934243,
+      0.6694501169563187,
+      0.6595479293444436,
+      0.6456944129467788
+     ],
+     "formula": [
+      0.8444908266905296,
+      0.7253024267042861,
+      0.6809526866501205,
+      0.6576572337414549,
+      0.6456944129467788
+     ],
+     "residual": 0.6134570178332855,
+     "holds": true,
+     "needed": 10,
+     "as_measured": 1.2304559378592574,
+     "pds": 0.6968494092326599,
+     "reaches_pds_at": 10
+    },
+    "2->0|2": {
+     "measured": [
+      0.7737771089313985,
+      0.5388525614247076,
+      0.464312581325477,
+      0.4045782788803532,
+      0.3816080018309379
+     ],
+     "formula": [
+      0.757653146763556,
+      0.5508731843910626,
+      0.46181048433453015,
+      0.41008871298947647,
+      0.3816080018309379
+     ],
+     "residual": 0.31317180843977166,
+     "holds": true,
+     "needed": 40,
+     "as_measured": 2.1184640021505543,
+     "pds": 0.37520960604124204,
+     "reaches_pds_at": null
+    },
+    "2->1|2": {
+     "measured": [
+      0.7280990998882024,
+      0.5437159157959028,
+      0.44505546252308503,
+      0.42005846509561817,
+      0.3779728662791259
+     ],
+     "formula": [
+      0.7567181122158482,
+      0.5488129755835107,
+      0.45904263684317,
+      0.4067952465005978,
+      0.37797286627912585
+     ],
+     "residual": 0.3086172430552671,
+     "holds": true,
+     "needed": 40,
+     "as_measured": 0.50997187831188,
+     "pds": 0.34559905460257473,
+     "reaches_pds_at": null
+    },
+    "2->0|3": {
+     "measured": [
+      0.7989561455954548,
+      0.6647611314751141,
+      0.5718435249382452,
+      0.5424089356785841,
+      0.5180380401577307
+     ],
+     "formula": [
+      0.798111042672719,
+      0.6357436419641297,
+      0.5714597322515755,
+      0.5364367150267176,
+      0.5180380401577307
+     ],
+     "residual": 0.4732467357227827,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 2.6994614527320944,
+     "pds": 0.5829201409862053,
+     "reaches_pds_at": 10
+    },
+    "2->1|3": {
+     "measured": [
+      0.8318772064587627,
+      0.6881329152620379,
+      0.6098692087762262,
+      0.576429452866629,
+      0.5677687776014432
+     ],
+     "formula": [
+      0.8152744967404559,
+      0.6696835133528716,
+      0.6135230305895016,
+      0.5834190257158802,
+      0.5677687776014432
+     ],
+     "residual": 0.5285309925357332,
+     "holds": true,
+     "needed": 20,
+     "as_measured": 0.7331017762431824,
+     "pds": 0.594073577743997,
+     "reaches_pds_at": 20
+    }
+   },
+   "instruments": [
+    "m5",
+    "mp5",
+    "mp6"
+   ],
+   "properties": [
+    "moisture",
+    "oil",
+    "protein",
+    "starch"
+   ],
+   "formula_holds_share": 1.0,
+   "formula_holds": true
+  },
+  "tablets": {
+   "fit": 155,
+   "target": 500,
+   "m": [
+    2,
+    5,
+    10,
+    20,
+    40,
+    80,
+    160,
+    320,
+    500
+   ],
+   "cells": {
+    "0->1|0": {
+     "measured": [
+      0.7487097234118264,
+      0.5414620190717334,
+      0.47598676667314016,
+      0.4084356156535035,
+      0.382812957599356,
+      0.3734771681872688,
+      0.3605134645359183,
+      0.3568683035139314,
+      0.3553703388239914
+     ],
+     "formula": [
+      0.7519893070513601,
+      0.5485523684475351,
+      0.4612124910848275,
+      0.41063437804731834,
+      0.38284776045463015,
+      0.36816886792684533,
+      0.36060542026325587,
+      0.3567635716123377,
+      0.3553703388239913
+     ],
+     "residual": 0.34361695248156493,
+     "holds": true,
+     "needed": 160,
+     "as_measured": 1.0653542823314732,
+     "pds": 0.37924691609699984,
+     "reaches_pds_at": 80
+    },
+    "1->0|0": {
+     "measured": [
+      0.8018602429717466,
+      0.5286713056516819,
+      0.45223175922550574,
+      0.3998405702214211,
+      0.3657234199517986,
+      0.3453484670493562,
+      0.3373255087501389,
+      0.3318739702641657,
+      0.329632209093795
+     ],
+     "formula": [
+      0.7460930971944431,
+      0.5355155345533675,
+      0.4436412369286393,
+      0.3896637996804042,
+      0.3596498875577034,
+      0.34366135080878385,
+      0.33538137284208647,
+      0.33116375987463503,
+      0.3296322090937949
+     ],
+     "residual": 0.3168699947232957,
+     "holds": true,
+     "needed": 80,
+     "as_measured": 1.6915149848361353,
+     "pds": 0.4322516349088462,
+     "reaches_pds_at": 20
+    }
+   },
+   "instruments": [
+    "1",
+    "2"
+   ],
+   "properties": [
+    "assay"
+   ],
+   "formula_holds_share": 1.0,
+   "formula_holds": true
+  }
+ },
+ "part_b": {
+  "fit": 60,
+  "target": 20,
+  "instruments": [
+   "m5",
+   "mp5",
+   "mp6"
+  ],
+  "properties": [
+   "moisture",
+   "oil",
+   "protein",
+   "starch"
+  ],
+  "glass": {
+   "0->1": {
+    "c0": 0.06359066800175515,
+    "c1": 1.0102668728408302,
+    "cosine_with_the_corn_difference": 0.9971199919238685,
+    "rms_glass_difference": 0.06424114032767177,
+    "rms_corn_difference": 0.04435976478816247
+   },
+   "0->2": {
+    "c0": 0.07498148046074905,
+    "c1": 0.9997432579101394,
+    "cosine_with_the_corn_difference": 0.9979198040553827,
+    "rms_glass_difference": 0.07511084338123945,
+    "rms_corn_difference": 0.05605653616348212
+   },
+   "1->0": {
+    "c0": -0.0624626431628566,
+    "c1": 0.9855863656082248,
+    "cosine_with_the_corn_difference": 0.9971199919238685,
+    "rms_glass_difference": 0.06424114032767177,
+    "rms_corn_difference": 0.04435976478816247
+   },
+   "1->2": {
+    "c0": 0.011284586764809455,
+    "c1": 0.9893347933093414,
+    "cosine_with_the_corn_difference": 0.9859301351626891,
+    "rms_glass_difference": 0.01111275305227761,
+    "rms_corn_difference": 0.011901203825663776
+   },
+   "2->0": {
+    "c0": -0.07444096873474279,
+    "c1": 0.9953175922180595,
+    "cosine_with_the_corn_difference": 0.9979198040553827,
+    "rms_glass_difference": 0.07511084338123945,
+    "rms_corn_difference": 0.05605653616348212
+   },
+   "2->1": {
+    "c0": -0.011349110439173124,
+    "c1": 1.0096199058610507,
+    "cosine_with_the_corn_difference": 0.9859301351626891,
+    "rms_glass_difference": 0.01111275305227761,
+    "rms_corn_difference": 0.011901203825663776
+   }
+  },
+  "cells": {
+   "0->1|0": {
+    "kernel": {
+     "as measured": 4.418900309352024,
+     "glass difference": 2.2478972204484053,
+     "glass offset and gain": 4.694630342266622,
+     "mean difference of 8 corn standards": 0.7381140879326117,
+     "each instrument centred": 0.7218352970777124
+    },
+    "pls": {
+     "as measured": 4.153685367107702,
+     "glass difference": 2.4959465852181673,
+     "glass offset and gain": 4.883321401685783,
+     "mean difference of 8 corn standards": 0.7337851947594501,
+     "each instrument centred": 0.7170078309901017
+    }
+   },
+   "0->2|0": {
+    "kernel": {
+     "as measured": 5.015024761008304,
+     "glass difference": 2.099691367892966,
+     "glass offset and gain": 5.007975522175175,
+     "mean difference of 8 corn standards": 0.8473353173946319,
+     "each instrument centred": 0.7993321177323771
+    },
+    "pls": {
+     "as measured": 4.7192479444458115,
+     "glass difference": 2.587442026137852,
+     "glass offset and gain": 5.2476929460325605,
+     "mean difference of 8 corn standards": 0.8458713717179366,
+     "each instrument centred": 0.7980953421938226
+    }
+   },
+   "0->1|1": {
+    "kernel": {
+     "as measured": 2.899988138256374,
+     "glass difference": 2.480072239341645,
+     "glass offset and gain": 2.7940732283570915,
+     "mean difference of 8 corn standards": 0.4623101261430887,
+     "each instrument centred": 0.5064192846616989
+    },
+    "pls": {
+     "as measured": 4.095163885475513,
+     "glass difference": 1.2990952370575681,
+     "glass offset and gain": 3.9696588332412177,
+     "mean difference of 8 corn standards": 0.4633943639006247,
+     "each instrument centred": 0.5178356959148313
+    }
+   },
+   "0->2|1": {
+    "kernel": {
+     "as measured": 2.4185956319707946,
+     "glass difference": 3.1391814964847797,
+     "glass offset and gain": 2.4213542734378324,
+     "mean difference of 8 corn standards": 0.46029969707673446,
+     "each instrument centred": 0.5005122563509989
+    },
+    "pls": {
+     "as measured": 3.38127220441931,
+     "glass difference": 3.61531430784866,
+     "glass offset and gain": 3.337202244457225,
+     "mean difference of 8 corn standards": 0.4891509942877651,
+     "each instrument centred": 0.5262275938068119
+    }
+   },
+   "0->1|2": {
+    "kernel": {
+     "as measured": 1.2365225986048196,
+     "glass difference": 0.8504586799967946,
+     "glass offset and gain": 1.3107194707627223,
+     "mean difference of 8 corn standards": 0.30637999502402374,
+     "each instrument centred": 0.3755951371825669
+    },
+    "pls": {
+     "as measured": 1.4796984089500531,
+     "glass difference": 0.8912938861935686,
+     "glass offset and gain": 1.4918273683468515,
+     "mean difference of 8 corn standards": 0.3310210259072247,
+     "each instrument centred": 0.3941347899815836
+    }
+   },
+   "0->2|2": {
+    "kernel": {
+     "as measured": 0.7351989132374025,
+     "glass difference": 1.2185511998805285,
+     "glass offset and gain": 0.7344243524321789,
+     "mean difference of 8 corn standards": 0.29742141905207076,
+     "each instrument centred": 0.3727554132778524
+    },
+    "pls": {
+     "as measured": 1.33820332909221,
+     "glass difference": 1.8810486936565147,
+     "glass offset and gain": 1.3163555706369925,
+     "mean difference of 8 corn standards": 0.31341923827673096,
+     "each instrument centred": 0.3862060653898064
+    }
+   },
+   "0->1|3": {
+    "kernel": {
+     "as measured": 2.420935743862946,
+     "glass difference": 1.330120000458002,
+     "glass offset and gain": 2.4671301034987345,
+     "mean difference of 8 corn standards": 0.4638503865466087,
+     "each instrument centred": 0.5154299810729286
+    },
+    "pls": {
+     "as measured": 1.2024401341516568,
+     "glass difference": 2.6882357642933004,
+     "glass offset and gain": 1.7859713235294805,
+     "mean difference of 8 corn standards": 0.4847081179182921,
+     "each instrument centred": 0.5286371385079087
+    }
+   },
+   "0->2|3": {
+    "kernel": {
+     "as measured": 2.4594274817999566,
+     "glass difference": 1.438929745359716,
+     "glass offset and gain": 2.4582638530954553,
+     "mean difference of 8 corn standards": 0.46767258656347543,
+     "each instrument centred": 0.5155020041222886
+    },
+    "pls": {
+     "as measured": 1.2807492349015883,
+     "glass difference": 3.5833220731580058,
+     "glass offset and gain": 1.974178091558457,
+     "mean difference of 8 corn standards": 0.49366037903560744,
+     "each instrument centred": 0.5354904378763108
+    }
+   },
+   "1->0|0": {
+    "kernel": {
+     "as measured": 4.699461042903681,
+     "glass difference": 3.000700368528248,
+     "glass offset and gain": 4.93062973635792,
+     "mean difference of 8 corn standards": 0.771920827528249,
+     "each instrument centred": 0.7050705998004927
+    },
+    "pls": {
+     "as measured": 5.724338692533115,
+     "glass difference": 4.938932111530336,
+     "glass offset and gain": 6.0737869094509165,
+     "mean difference of 8 corn standards": 0.9187874751325508,
+     "each instrument centred": 0.8420705989934552
+    }
+   },
+   "1->2|0": {
+    "kernel": {
+     "as measured": 2.3750907318881183,
+     "glass difference": 2.775520872366889,
+     "glass offset and gain": 2.133211859487544,
+     "mean difference of 8 corn standards": 0.5047952223334996,
+     "each instrument centred": 0.5120222338383565
+    },
+    "pls": {
+     "as measured": 3.14906137423541,
+     "glass difference": 3.5201183087797583,
+     "glass offset and gain": 2.904707792067954,
+     "mean difference of 8 corn standards": 0.5382074520512299,
+     "each instrument centred": 0.541774785110389
+    }
+   },
+   "1->0|1": {
+    "kernel": {
+     "as measured": 2.277927863115212,
+     "glass difference": 1.9629539968656442,
+     "glass offset and gain": 2.0839179740103155,
+     "mean difference of 8 corn standards": 0.5530936718864481,
+     "each instrument centred": 0.5861074191516422
+    },
+    "pls": {
+     "as measured": 1.888671617637598,
+     "glass difference": 1.1341769203060987,
+     "glass offset and gain": 2.711459280127482,
+     "mean difference of 8 corn standards": 0.6762068567396531,
+     "each instrument centred": 0.6846677360062482
+    }
+   },
+   "1->2|1": {
+    "kernel": {
+     "as measured": 0.749433569985513,
+     "glass difference": 1.9294521677713294,
+     "glass offset and gain": 0.7832809479861409,
+     "mean difference of 8 corn standards": 0.5642751467644885,
+     "each instrument centred": 0.617766361366061
+    },
+    "pls": {
+     "as measured": 1.1907268554448762,
+     "glass difference": 1.0804183411956403,
+     "glass offset and gain": 1.4955036684759893,
+     "mean difference of 8 corn standards": 0.6548812877708285,
+     "each instrument centred": 0.6815428122793313
+    }
+   },
+   "1->0|2": {
+    "kernel": {
+     "as measured": 1.7114636259029248,
+     "glass difference": 0.5346719977366117,
+     "glass offset and gain": 1.811627420307655,
+     "mean difference of 8 corn standards": 0.2880687318582237,
+     "each instrument centred": 0.37156786103609657
+    },
+    "pls": {
+     "as measured": 3.6759830785995136,
+     "glass difference": 1.949414833361637,
+     "glass offset and gain": 2.1259804012927956,
+     "mean difference of 8 corn standards": 0.35401933895636223,
+     "each instrument centred": 0.41587771011222346
+    }
+   },
+   "1->2|2": {
+    "kernel": {
+     "as measured": 0.43485214198595035,
+     "glass difference": 0.642491343380282,
+     "glass offset and gain": 0.38179901898314184,
+     "mean difference of 8 corn standards": 0.28778973552008597,
+     "each instrument centred": 0.3701650653895456
+    },
+    "pls": {
+     "as measured": 0.6182470070300236,
+     "glass difference": 0.7153870501742187,
+     "glass offset and gain": 0.5767351681904692,
+     "mean difference of 8 corn standards": 0.3351120975882138,
+     "each instrument centred": 0.40531206810708403
+    }
+   },
+   "1->0|3": {
+    "kernel": {
+     "as measured": 1.6812213392068927,
+     "glass difference": 1.5933389501629522,
+     "glass offset and gain": 1.726762444212855,
+     "mean difference of 8 corn standards": 0.43750774804995907,
+     "each instrument centred": 0.49556298685394073
+    },
+    "pls": {
+     "as measured": 3.056016548574532,
+     "glass difference": 2.5127449573869134,
+     "glass offset and gain": 1.4102997765889396,
+     "mean difference of 8 corn standards": 0.5514909999345808,
+     "each instrument centred": 0.5874779518915118
+    }
+   },
+   "1->2|3": {
+    "kernel": {
+     "as measured": 0.5975321652371283,
+     "glass difference": 0.7424486126729762,
+     "glass offset and gain": 0.605007788299555,
+     "mean difference of 8 corn standards": 0.49496710742358196,
+     "each instrument centred": 0.5401938847207567
+    },
+    "pls": {
+     "as measured": 1.1491198961858538,
+     "glass difference": 0.762961879371779,
+     "glass offset and gain": 1.2828964553116173,
+     "mean difference of 8 corn standards": 0.543708488150562,
+     "each instrument centred": 0.5853776939346671
+    }
+   },
+   "2->0|0": {
+    "kernel": {
+     "as measured": 3.4216021414951063,
+     "glass difference": 2.1658574138153437,
+     "glass offset and gain": 3.510759924173152,
+     "mean difference of 8 corn standards": 0.6602900802046869,
+     "each instrument centred": 0.5989127470413613
+    },
+    "pls": {
+     "as measured": 2.9548741624011803,
+     "glass difference": 6.483125706960419,
+     "glass offset and gain": 4.5120393442991595,
+     "mean difference of 8 corn standards": 0.8876446767072889,
+     "each instrument centred": 0.8049676586172649
+    }
+   },
+   "2->1|0": {
+    "kernel": {
+     "as measured": 0.8160811604075647,
+     "glass difference": 2.2023350375884414,
+     "glass offset and gain": 0.736252215314017,
+     "mean difference of 8 corn standards": 0.3869477371716207,
+     "each instrument centred": 0.42264098756588775
+    },
+    "pls": {
+     "as measured": 1.2676780848634912,
+     "glass difference": 0.8611922450451461,
+     "glass offset and gain": 1.28445759042665,
+     "mean difference of 8 corn standards": 0.454751604885533,
+     "each instrument centred": 0.4718707681443653
+    }
+   },
+   "2->0|1": {
+    "kernel": {
+     "as measured": 1.4315390982322422,
+     "glass difference": 2.7139292717222583,
+     "glass offset and gain": 1.4304310219776462,
+     "mean difference of 8 corn standards": 0.6047085892837092,
+     "each instrument centred": 0.6298515992425663
+    },
+    "pls": {
+     "as measured": 2.526461128655499,
+     "glass difference": 3.0142833964239535,
+     "glass offset and gain": 3.8947143146998817,
+     "mean difference of 8 corn standards": 0.6929484368707947,
+     "each instrument centred": 0.6898823269230555
+    }
+   },
+   "2->1|1": {
+    "kernel": {
+     "as measured": 1.4905701344025084,
+     "glass difference": 1.664473493613063,
+     "glass offset and gain": 1.4148977664321067,
+     "mean difference of 8 corn standards": 0.6139446953800373,
+     "each instrument centred": 0.6422233885582703
+    },
+    "pls": {
+     "as measured": 1.5764944451452698,
+     "glass difference": 1.468080272203974,
+     "glass offset and gain": 1.6458726999568434,
+     "mean difference of 8 corn standards": 0.6685685331676716,
+     "each instrument centred": 0.6881615710020683
+    }
+   },
+   "2->0|2": {
+    "kernel": {
+     "as measured": 2.42713278979454,
+     "glass difference": 0.7682942204688821,
+     "glass offset and gain": 2.4563375212350946,
+     "mean difference of 8 corn standards": 0.2655004977344585,
+     "each instrument centred": 0.35944930279856313
+    },
+    "pls": {
+     "as measured": 2.1768512211062276,
+     "glass difference": 1.09140656924615,
+     "glass offset and gain": 1.539396975271817,
+     "mean difference of 8 corn standards": 0.2857018251405806,
+     "each instrument centred": 0.3679033931263451
+    }
+   },
+   "2->1|2": {
+    "kernel": {
+     "as measured": 0.5968364260194297,
+     "glass difference": 1.0810370279195092,
+     "glass offset and gain": 0.533119351242316,
+     "mean difference of 8 corn standards": 0.2972388762424619,
+     "each instrument centred": 0.37968801861838125
+    },
+    "pls": {
+     "as measured": 0.44702744070574096,
+     "glass difference": 0.4775017496217161,
+     "glass offset and gain": 0.5262114264096561,
+     "mean difference of 8 corn standards": 0.28613838894086285,
+     "each instrument centred": 0.37363218353140104
+    }
+   },
+   "2->0|3": {
+    "kernel": {
+     "as measured": 3.3376700663015946,
+     "glass difference": 3.1772668282428884,
+     "glass offset and gain": 3.3558789125997825,
+     "mean difference of 8 corn standards": 0.548060695826414,
+     "each instrument centred": 0.5838624748015036
+    },
+    "pls": {
+     "as measured": 3.9535961716697954,
+     "glass difference": 2.3326901140044347,
+     "glass offset and gain": 1.2693123171921568,
+     "mean difference of 8 corn standards": 0.5103537875612429,
+     "each instrument centred": 0.5199803880325968
+    }
+   },
+   "2->1|3": {
+    "kernel": {
+     "as measured": 0.9726431397442985,
+     "glass difference": 2.7644198231019512,
+     "glass offset and gain": 0.9576048755465223,
+     "mean difference of 8 corn standards": 0.6404855042316602,
+     "each instrument centred": 0.6328580662087919
+    },
+    "pls": {
+     "as measured": 0.701514294833486,
+     "glass difference": 0.6111096535677494,
+     "glass offset and gain": 1.0292118351735398,
+     "mean difference of 8 corn standards": 0.5110578451837219,
+     "each instrument centred": 0.5483608500435078
+    }
+   }
+  },
+  "counts": {
+   "kernel": {
+    "cells": 24,
+    "glass_helps": 13,
+    "glass_replaces": 0,
+    "gain_worse_than_difference": 13,
+    "mean": {
+     "as measured": 2.1094021256131383,
+     "glass difference": 1.8551705573258375,
+     "glass offset and gain": 2.1141704135079826,
+     "mean difference of 8 corn standards": 0.4984574367988679,
+     "each instrument centred": 0.5314718536862767
+    }
+   },
+   "pls": {
+    "cells": 24,
+    "glass_helps": 15,
+    "glass_replaces": 0,
+    "gain_worse_than_difference": 15,
+    "mean": {
+     "as measured": 2.404463438673561,
+     "glass difference": 2.1664684451143152,
+     "glass offset and gain": 2.428699738934352,
+     "mean difference of 8 corn standards": 0.5426912408577211,
+     "each instrument centred": 0.5671873079381955
+    }
+   }
+  }
+ }
+}

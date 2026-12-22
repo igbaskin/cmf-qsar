@@ -11129,8 +11129,16 @@ what divides the intensity scale (concentration, path length, sample mass) out o
   spread; matched widths return the error to that of the instrument itself (0.31 for corn,
   0.24 for the tablets), and the difference is found from the two mean spectra without a
   standard in every split.
-  *Open:* the cost of the centring against the number of test samples; the glass standards of the
-  corn file.
+  *The two parts that were open, 24 December 2026* (`benchmarks/run_transfer_parts.py`,
+  `benchmarks/results/transfer_parts/`). The cost of the centring against the number m of
+  target samples follows E(m)^2 = (1 - 1/m) e^2 + s^2 (1/m + 1/n_fit) within 10 % in all 24 corn
+  cells and both tablet cells. Within 5 % of the largest batch: 20 samples in half of the corn
+  cells, 160 and 80 on the tablets. The centring reaches PLS with PDS from 8 standards in 19 of
+  24 corn cells (mostly from 5 to 20 samples; never for protein in four pairs) and on the
+  tablets from 80 and 20 samples. The glass standards do not help: their difference has the
+  direction of the corn difference (cosine 0.99) but is 1.3 to 1.4 times too large; error 1.855
+  against 2.109 as measured and 0.498 with 8 corn standards; lower in 13 of 24 cells (16
+  asked). Expectations 1, 5 and 6 held, 2 and 4 failed, 3 held for corn only.
   **A real pair that differs in resolution, 18 December 2026**
   (`benchmarks/run_butter_transfer.py`, `benchmarks/results/butter_transfer/`). The Padua butter
   set (99 butters, a benchtop and three handheld near-infrared instruments, CC BY 4.0) differs

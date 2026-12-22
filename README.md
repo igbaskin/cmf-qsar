@@ -3815,7 +3815,7 @@ amount of the active ingredient.
 - A planted bend of the spectra (stray light) lowered the errors and did not work as a control.
 
 ```bash
-python benchmarks/run_tablet_nonlinear.py     # 25 minutes; needs prepare_calibration_transfer.py --fetch
+python benchmarks/run_tablet_nonlinear.py     # 25 minutes; needs prepare_calibration_transfer.py
 ```
 
 ### Two instruments: a model fitted on one reads the spectra of another
@@ -3901,6 +3901,17 @@ PDS with 8 standards the centring is +0.011 [-0.002, +0.024] (PLS) and +0.020 [+
 The eighteenth tutorial, `docs/tutorials/18_another_instrument.ipynb`, takes the difference
 between two corn instruments apart, reads one split live with each treatment, reads the
 twenty splits of the stage, and simulates a difference in resolution.
+
+Two parts that were open ([run_transfer_parts.py](benchmarks/run_transfer_parts.py), 11 minutes):
+
+- *The cost of the centring* follows a formula in every cell of both sets: the squared error of a
+  batch of m target samples is (1 - 1/m) e^2 + s^2 (1/m + 1/n_fit), with s the spread of the
+  property and e the residual error of the model. About 20 target samples are enough on corn and 80
+  to 160 on the tablets. A batch of 5 to 20 corn samples without labels reaches PLS with 8
+  transfer standards in 19 of 24 cells.
+- *The glass standards of the corn file do not help*: their difference has the direction of the
+  corn difference but is 1.3 to 1.4 times too large; the error stays near 1.9 against 0.5 with 8
+  corn standards.
 
 ```bash
 python benchmarks/prepare_calibration_transfer.py   # once: downloads 6.5 MB

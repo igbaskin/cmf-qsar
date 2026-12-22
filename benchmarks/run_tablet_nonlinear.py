@@ -97,7 +97,7 @@ and 5.46, 5.11, 4.48 mg on instrument 2.
 
 Usage
 -----
-    python benchmarks/prepare_calibration_transfer.py --fetch     # the set, once
+    python benchmarks/prepare_calibration_transfer.py             # the set, once
     python benchmarks/run_tablet_nonlinear.py
     python benchmarks/run_tablet_nonlinear.py --report
 """
@@ -305,7 +305,7 @@ def summarise(splits: List[dict], prop: str) -> dict:
 def load(path: str = TABLETS) -> dict:
     if not os.path.exists(path):
         raise SystemExit("the tablet set is not prepared: run "
-                         "python benchmarks/prepare_calibration_transfer.py --fetch")
+                         "python benchmarks/prepare_calibration_transfer.py")
     z = np.load(path, allow_pickle=False)
     names = [str(n) for n in z["property_names"]]
     Y = np.column_stack([z["properties"][:, names.index(p)] for p in PROPERTIES])

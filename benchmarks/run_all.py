@@ -1942,6 +1942,18 @@ def registry() -> List[Benchmark]:
                   minutes="36",
                   report=lambda: _mod("run_calibration_transfer").report(),
                   tables=["calibration_transfer/table.md"]),
+        Benchmark("transfer_parts",
+                  "two open parts of calibration transfer on the corn and tablet sets: the "
+                  "error of a centred batch against the number of target samples, with a "
+                  "formula for it and PLS with transfer standards as the reference; and "
+                  "corrections from the glass standards of the corn set against corn "
+                  "standards (the sets are not in the repository: "
+                  "prepare_calibration_transfer.py downloads 6.5 MB into benchmarks/cache)",
+                  "run_transfer_parts.py", "transfer_parts", compute=[[]],
+                  prepare=["prepare_calibration_transfer.py"],
+                  minutes="11",
+                  report=lambda: _mod("run_transfer_parts").report(),
+                  tables=["transfer_parts/table.md"]),
         Benchmark("butter_transfer",
                   "calibration transfer on a real pair that differs in resolution: 99 "
                   "butters on a benchtop and three handheld near-infrared instruments, "
