@@ -1,6 +1,6 @@
 {
- "commit": "83bffa294377b0083520127569a17b28001ae904",
- "created": "2026-12-22T22:16:00",
+ "commit": "66753206db081cb5cbfdb8a6c1ecc3af784897b3",
+ "created": "2026-12-22T22:53:01",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -6562,6 +6562,8 @@
   "benchmarks/results/surrogate/reference_THR.json": "9861a126bfddb447e5adb5d4bb81fb1974825a168b1615e0396e679ad161f3c8",
   "benchmarks/results/surrogate/table.md": "1e698a867e0c0c2a1af9c02be34f966b98a1c58c10f7cf232df745a3b5df5f5a",
   "benchmarks/results/table.md": "0412a5f8dfee7da0c635bfe37ff03adbcbdbe022e1ba255587dcfaa9cf3abfd7",
+  "benchmarks/results/tablet_nonlinear/table.md": "c9d4e197f08f54eb749d243b205a0bbe06b1d3f2cd7d6c13654a7c1a87b9b22a",
+  "benchmarks/results/tablet_nonlinear/tablet_nonlinear.json": "ddac9ee97a125ad705027c6106e4f4c411fb4d1257eddd70359f2f021f4887d3",
   "benchmarks/results/tasks/cold.json": "75a888cae2484d320185a07f3345237cf078a68acc69a5f6b1af4e7c52a0583a",
   "benchmarks/results/tasks/share.json": "e92ea52780763d2c4250caad713852de3e3a5105f9f490834a567a879ebd8ff8",
   "benchmarks/results/tasks/table.md": "0c886c1739a6a5c96bd611cba68bd7ebbd7fefac2b2908a55d32dc8c0bef607f",
