@@ -1,6 +1,6 @@
 {
- "commit": "73c05076278551ecbce4746b3b7a9de5b943a7d7",
- "created": "2026-12-22T19:46:23",
+ "commit": "83bffa294377b0083520127569a17b28001ae904",
+ "created": "2026-12-22T22:16:00",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -6732,6 +6732,8 @@
   "benchmarks/results/two_endpoints/beta_alpha.json": "a186c8e706011669cae3d00d7df211f472bb60f004fb39fbcc8ef4b38e2a6901",
   "benchmarks/results/two_endpoints/beta_gamma.json": "f8729fb11067924dbbd21a865b7415250af656127e130eaa6436197bbc13057a",
   "benchmarks/results/two_endpoints/table.md": "aaaf425a64a2c86a28d184da20215b6d9362e447928dc8c34b9482da8e0572d9",
+  "benchmarks/results/umabox/table.md": "d3ad3754d7897042fb54ab1848f9843fa0d74b26b71bdee1e5743a6403d073a9",
+  "benchmarks/results/umabox/umabox.json": "ef20293e87d5d17c6ece12aaec6d36b2c49946cdc79e3c6ad0b4fc9c31a49de4",
   "benchmarks/results/vapour/table.md": "200571334bb4e0a25a594818c85cab5ee2bdcdf542f1d12b7156c23a5a77e68c",
   "benchmarks/results/vapour/vapour.json": "857638bbb41b57e8c0acbad44a8ad397ae5ee7797599c131b7eadc9455a7ab1f",
   "benchmarks/results/warped/ACE.json": "949aed3ea29f711c3363975256fd0ec6ade2ff34eb1e5893fd5eb4fde697122b",
