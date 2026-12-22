@@ -78,7 +78,11 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                       "measured one at 298 K on two electrolytes, and fails at 263 K; a model "
                       "of the conductivity on CALiSol-23 (21 December 2026) is not precise "
                       "enough to replace a measured conductivity (a factor 1.37 for a new "
-                      "composition, 1.6 for a new solvent; fields equal counts)"),
+                      "composition, 1.6 for a new solvent; fields equal counts); a small box "
+                      "on the potential UMA (22 December 2026) is 3,300 times slower than "
+                      "the force field, and its energy test of the charge factor is not "
+                      "readable (the factor of equal ion-pair energy is 0.62, interval 0.53 "
+                      "to 0.75)"),
     "BT13": ("partly", "part (a) measured (22 November 2026) and gate (a) not met: on the "
                        "potentials of 2,106 reductions and 2,486 oxidations from the LIBE set, "
                        "with whole families held out the fields are behind the orbital energy "

@@ -23831,6 +23831,85 @@ python benchmarks/run_msa_transport.py           # needs pybamm
 python benchmarks/run_msa_solvent.py             # needs pybamm and the result of the line above
 ```
 
+### A small box on the machine-learned potential UMA
+
+The fixed-charge force field of the transport boxes multiplies the charges of the ions by 0.7.
+This factor was chosen against one measured diffusion coefficient. A machine-learned
+interatomic potential is a model that was trained on quantum-chemical energies and forces. It
+has no such factor. The question of this test: can the potential UMA (model `uma-s-1p2p1`, task
+`omol`) check or replace the factor?
+
+**Speed.** The box is LiPF6 in EC:EMC 3:7 by weight at 1.11 mol/kg and 298.15 K: 1,034 atoms.
+On the GPU of this machine (8 GB) one UMA step takes 0.46 s, which is 7.9 ps per hour. The
+fixed-charge force field runs the same box about 3,300 times faster. A self-diffusion
+coefficient needs tens of nanoseconds, so it cannot be measured with UMA here. The test
+therefore compares energies of single frames.
+
+**The test.** For every stored frame of a fixed-charge run, UMA gives the energy U_UMA and the
+force field gives U_FF(s) for six factors s on the ion charges. Two counts describe a frame:
+the number of Li-P distances below 4.5 angstrom (ion pairs in contact) and the number of Li-O
+distances below 2.7 angstrom. A linear regression of U_UMA - U_FF(s) on the two counts gives
+the slope b(s) in eV per contact ion pair. A slope above zero means that the force field binds
+an ion pair more strongly than UMA. The intervals are from a bootstrap over blocks of 250
+frames. The rule was written into the script before the first UMA energy: the test is readable
+if the half-width of the interval of b(0.7) is at most 0.10 eV and the interval of the factor
+with b = 0 is at most 0.2 wide.
+
+The first reading had 5,001 frames and was not readable (half-width 0.149 eV). The test was
+then extended, by a rule written before any new frame, with a second independent run of 15 ns.
+The extended test has 20,002 frames in 80 blocks and was read once.
+
+| Factor on the ion charges | Slope b, eV per contact ion pair | 95 % interval |
+|---|---|---|
+| 0.5 | -0.010 | -0.079 to +0.059 |
+| 0.6 | -0.006 | -0.075 to +0.064 |
+| 0.7 | +0.034 | -0.034 to +0.104 |
+| 0.8 | +0.111 | +0.043 to +0.182 |
+| 0.9 | +0.225 | +0.156 to +0.298 |
+| 1.0 | +0.377 | +0.304 to +0.451 |
+
+**Reading.** The extended test is not readable either. The half-width of b(0.7) is 0.069 eV,
+inside its limit. The factor with b = 0 is 0.62 with an interval from 0.53 to 0.75. This
+interval is 0.22 wide, and the crossing exists in 62 % of the bootstrap samples only. The reason
+is the shape of the curve: the slope is flat and near zero from 0.5 to 0.7, so its crossing is
+poorly defined, and more frames do not repair that. The rule therefore allows no statement
+that UMA supports the factor 0.7, and UMA cannot replace the measurement that fixed it.
+
+As a description: with the factors 0.8, 0.9 and 1.0 the force field binds an ion pair more
+strongly than UMA, and the intervals are above zero. With 0.7 and below, the two agree within
+the interval. Of the five expectations, the first failed (readable). The second held (b at
+full charges is above zero). The third held in the point values (b falls with the factor and
+crosses zero). The last two concern the factor with b = 0, and the rule allows no conclusion.
+
+**Short UMA runs (described only).** Three runs of 5 ps at constant volume started from frames
+of the fixed-charge run. The plan was six runs of 10 ps; it was shortened before any run had
+finished, because a step with the energy and the stress stored takes 0.65 to 1.1 s.
+
+| Start of the run, ps | Temperature, K | Pressure, bar | First Li-O peak, angstrom | Contact ion pairs: at the start, UMA, force field | Li-O contacts: at the start, UMA, force field |
+|---|---|---|---|---|---|
+| 0 | 294 | -2,108 | 1.95 | 2, 1.2, 2.0 | 31, 29.2, 30.5 |
+| 2000 | 291 | -2,904 | 1.97 | 2, 2.0, 2.0 | 29, 30.0, 30.2 |
+| 4000 | 292 | -1,921 | 1.93 | 1, 1.0, 0.0 | 32, 31.4, 33.0 |
+
+The first Li-O peak is at 2.01 angstrom with the force field and 0.04 to 0.08 angstrom shorter
+with UMA. The pressure is negative at the volume of the force field (density 1.183 g/cm3), so
+UMA would make the box denser. The stress of the `omol` task was not trained on liquids, so
+this is a weak indication. The counts of contacts stay within about one contact of the force
+field. Five picoseconds are too short for a shell to exchange molecules.
+
+Limits: one electrolyte, one model, one box size. The energies are of force-field frames and
+not of frames that UMA would visit. The two counts are a coarse description of a frame; their
+correlation is -0.87. The inference setting with the highest speed stops with a driver error
+on this machine, so the setting `multigpu` was used.
+
+```bash
+python benchmarks/run_umabox.py --stage classical      # WSL environment md, and the same with --part extension
+python benchmarks/run_umabox.py --stage ff_energy      # WSL environment md, and the same with --part extension
+python benchmarks/run_umabox.py --stage uma_energy     # WSL environment with fairchem and a GPU
+python benchmarks/run_umabox.py --stage uma_md
+python benchmarks/run_umabox.py --stage analyse
+```
+
 ### A pilot for the thermodynamic factor
 
 Item BT11 needs the thermodynamic factor of the salt: how far the salt is from an ideal

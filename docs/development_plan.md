@@ -6541,6 +6541,20 @@ concentration was driven, and the stage counts only discharges that ended at the
   failed. So the route needs a measured conductivity of the electrolyte itself. Not done: unit
   conversion, tuning, a kernel model.
 
+  **A small box on the potential UMA, 22 December 2026** (`benchmarks/run_umabox.py`,
+  `benchmarks/results/umabox/`). Question: can a machine-learned potential check or replace the
+  factor 0.7 on the ion charges? One box of 1,034 atoms (LiPF6 in EC:EMC 3:7, 1.11 mol/kg). UMA
+  needs 0.46 s per step and is about 3,300 times slower than the force field, so no diffusion
+  coefficient can be measured with it here. The test compares energies of single frames: the
+  slope b(s) of U_UMA - U_FF(s) on the number of contact ion pairs, for six factors s. First
+  reading (5,001 frames): not readable. Extended test (20,002 frames, read once): not readable;
+  b(0.7) = +0.034 eV (-0.034 to +0.104); the factor with b = 0 is 0.62 (0.53 to 0.75, 0.22 wide
+  against the limit 0.2). Described only: b is above zero for 0.8 to 1.0; three UMA runs of 5 ps
+  give a first Li-O peak 0.04 to 0.08 angstrom shorter and a pressure of about -2,000 to -2,900
+  bar. Expectation 1 failed; 2 and 3 held; 4 and 5 without conclusion. So UMA does not replace
+  the measured coefficient that fixed the factor. Not done: a smaller or faster model, other
+  electrolytes, energies of frames from UMA itself.
+
 * **BT10. The cation transference number.** Two different quantities carry this name. The cell
   model reads the one counted against the motion of the solvent, which includes the correlated
   motion of the ions: a cation and an anion that move together carry no current. The ratio of

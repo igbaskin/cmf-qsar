@@ -794,6 +794,24 @@ def registry() -> List[Benchmark]:
                   minutes="3",
                   report=lambda: _mod("run_calisol").report(),
                   tables=["calisol/table.md"]),
+        Benchmark("umabox",
+                  "a small box of one LiPF6 electrolyte on the machine-learned potential UMA: "
+                  "the energies of 20,002 frames of a fixed-charge run against the force field "
+                  "with six factors on the ion charges, and three short UMA runs (the frames "
+                  "and the energies are made by the prepare steps in two WSL environments, one "
+                  "with a GPU, and are not in the repository; the analysis reads them from "
+                  "benchmarks/cache/umabox)",
+                  "run_umabox.py", "umabox", compute=[["--stage", "analyse"]],
+                  prepare=["run_umabox.py --stage classical",
+                           "run_umabox.py --stage ff_energy",
+                           "run_umabox.py --stage uma_energy",
+                           "run_umabox.py --stage classical --part extension",
+                           "run_umabox.py --stage ff_energy --part extension",
+                           "run_umabox.py --stage uma_energy --part extension",
+                           "run_umabox.py --stage uma_md"],
+                  minutes="1",
+                  report=lambda: _mod("run_umabox").report(),
+                  tables=["umabox/table.md"]),
         Benchmark("msa_transport",
                   "the electrolyte properties from a theory of ionic solutions, the mean "
                   "spherical approximation with ion pairs: the salt diffusion coefficient, the "

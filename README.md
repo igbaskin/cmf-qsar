@@ -4403,6 +4403,12 @@ for it:
   route (a factor 1.22 was asked): the best error is a factor 1.37 for a new composition and 1.6 for
   a new solvent. Counts of the solvent molecules are better than the solvent shares; the molecular
   fields equal the counts. So the route needs a measured conductivity of the electrolyte itself.
+- A small box of one electrolyte on the machine-learned potential UMA
+  ([run_umabox.py](benchmarks/run_umabox.py)). UMA is about 3,300 times slower than the fixed-charge
+  force field here, so the test compares energies of 20,002 single frames. By its rule the test is
+  not readable: the charge factor at which the two agree on the energy of an ion pair is 0.62, with
+  an interval from 0.53 to 0.75. With the factors 0.8 to 1.0 the force field binds an ion pair more
+  strongly than UMA. UMA cannot replace the measurement that fixed the factor 0.7.
 - A theory of ionic solutions for item BT14 ([msa.py](cmfqsar/msa.py),
   [run_msa_transport.py](benchmarks/run_msa_transport.py)): the mean spherical approximation, which
   treats the ions as charged hard spheres, with ion pairs and a viscosity factor. It computes the
