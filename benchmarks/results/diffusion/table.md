@@ -560,3 +560,29 @@ Temperatures used: t273, t298, t323. Difference of the two activation energies (
 | 253.15 | 1C | 3.788 | -1.3 to 1.1 |
 | 253.15 | 1.5C | 2.409 | -0.5 to 0.5 |
 
+## The temperature dependence at other factors on the charges of the ions
+
+The box of the series was run at 273, 298 and 323 K with the charges of the ions multiplied by 0.6 and by 0.8 (20 ns each; 40 ns for 0.8 at 273 K). The factor 0.7 is read from the boxes of the temperature pilot. Each activation energy is read as in the pilot, and only if the three boxes of a factor are diffusive.
+
+| Factor on the charges | Temperature, K | Length, ns | Smaller exponent of the two ions | Diffusive | Salt coefficient with the factor, m2/s | Ratio to the measured |
+|---:|---:|---:|---:|---|---:|---:|
+| 0.6 | 273.15 | 20.0 | 0.91 | yes | 1.17e-10 | 0.85 |
+| 0.6 | 298.15 | 20.0 | 0.95 | yes | 3.88e-10 | 1.44 |
+| 0.6 | 323.15 | 20.0 | 0.97 | yes | 8.95e-10 | 1.91 |
+| 0.7 | 273.15 | 20.0 | 0.88 | yes | 7.82e-11 | 0.57 |
+| 0.7 | 298.15 | 20.0 | 0.94 | yes | 2.87e-10 | 1.07 |
+| 0.7 | 323.15 | 20.0 | 0.95 | yes | 6.61e-10 | 1.41 |
+| 0.8 | 273.15 | 40.0 | 0.88 | yes | 4.35e-11 | 0.32 |
+| 0.8 | 298.15 | 20.0 | 0.90 | yes | 1.82e-10 | 0.68 |
+| 0.8 | 323.15 | 20.0 | 0.92 | yes | 4.46e-10 | 0.96 |
+
+| Factor on the charges | Activation energy, kJ/mol | Standard error | Measured over the same boxes | Difference, 95 % interval | Gate of the pilot | Cation alone | Anion alone | Ratio to the measured coefficient at 298 K |
+|---:|---:|---:|---:|---|---|---:|---:|---:|
+| 0.6 | 31.0 | 2.0 | 18.0 | 13.0 (9.1 to 16.9) | not met | 23.5 | 23.0 | 1.44 |
+| 0.7 | 31.6 | 2.1 | 18.0 | 13.6 (9.5 to 17.6) | not met | 24.4 | 24.8 | 1.07 |
+| 0.8 | 34.8 | 2.2 | 18.1 | 16.8 (12.5 to 21.0) | not met | 27.9 | 27.4 | 0.68 |
+
+The activation energy at 0.8 minus that at 0.6: 3.8 kJ/mol (standard error 2.9). The factor does not change the activation energy by the rule (more than 1.96 standard errors).
+
+**Whether a factor repairs the temperature dependence: no factor from 0.6 to 0.8 repairs it.**
+

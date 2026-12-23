@@ -137,6 +137,19 @@ activation energy is still more than 2.6 kJ/mol above the measured one. (5) At 2
 to the measured coefficient is above 1.2 at 0.6 and below 0.8 at 0.8, so a factor that lowered
 the activation energy enough would be wrong at room temperature.
 
+Result of the run (23 December 2026; the six boxes ran on a Colab T4 at 324 to 340 ns/day, 10.3
+hours in all). All six boxes are diffusive (smaller exponent 0.88 to 0.97). The activation
+energy is 31.0 +/- 2.0 kJ/mol at the factor 0.6, 31.6 +/- 2.1 at 0.7 and 34.8 +/- 2.2 at 0.8,
+against 18.0 measured. The differences to the measured one are 13.0 (9.1 to 16.9), 13.6 (9.5 to
+17.6) and 16.8 (12.5 to 21.0) kJ/mol, and the gate of the pilot is met at no factor. The value
+at 0.8 minus that at 0.6 is 3.8 kJ/mol with a standard error of 2.9, which is 1.3 standard
+errors: by the rule the factor does not change the activation energy. No difference changes
+its sign. **No factor from 0.6 to 0.8 repairs the temperature dependence.** The ratio to the
+measured coefficient at 298 K is 1.44, 1.07 and 0.68, so the factor moves the level and leaves
+the temperature dependence almost as it was. The ions alone have 23.5 and 23.0 kJ/mol at 0.6,
+24.4 and 24.8 at 0.7, and 27.9 and 27.4 at 0.8 (cation, anion). Expectations 1, 2, 4 and 5
+held; expectation 3 failed, because the rise with the factor is smaller than its error.
+
 The 20 ns re-runs of the 18 short boxes (11 December 2026; the rule was fixed before any of the
 18 boxes was analysed)
 --------------------------------------------------------------------------------------------

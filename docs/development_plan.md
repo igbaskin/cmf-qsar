@@ -6517,13 +6517,19 @@ concentration was driven, and the stage counts only discharges that ended at the
   3.2, and in the three conditions where the electrolyte is exhausted only about 0.5 to 1.3.
   So a label made at 298 K with the activation energy of this simulation cannot serve the cold
   cells, and the level at 298 K cannot be moved to the cold by a single activation energy of
-  this force field. *Prepared and not yet run, 22 December 2026:* six boxes that ask whether
-  another factor on the charges repairs the activation energy: the box of the series at 273,
-  298 and 323 K with the factors 0.6 and 0.8 (20 ns; 40 ns for 0.8 at 273 K), run on Colab
-  with `--runs ctemp`, about 12 T4 hours. The rule and five expectations are in
-  `run_diffusion.py`: each factor is read as in the pilot; the factor changes the activation
-  energy if 0.6 and 0.8 differ by more than 1.96 standard errors; a factor repairs it if the
-  gate of the pilot is met at one of 0.6, 0.7 and 0.8.
+  this force field. *Other factors on the charges, measured 23 December 2026:* six boxes ask whether
+  another factor repairs the activation energy: the box of the series at 273, 298 and 323 K
+  with the factors 0.6 and 0.8 (20 ns; 40 ns for 0.8 at 273 K), run on Colab with
+  `--runs ctemp` in 10.3 T4 hours. The rule and five expectations were written into
+  `run_diffusion.py` before any box was simulated. The activation energy is 31.0 +/- 2.0
+  kJ/mol at 0.6, 31.6 +/- 2.1 at 0.7 and 34.8 +/- 2.2 at 0.8, against 18.0 measured. The gate
+  of the pilot is met at no factor and no difference changes its sign, so *no factor from 0.6
+  to 0.8 repairs the temperature dependence*. The value at 0.8 minus that at 0.6 is 3.8 +/-
+  2.9 kJ/mol, so by the rule the factor does not change the activation energy (the one
+  expectation of five that failed). The ratio to the measured coefficient at 298 K is 1.44,
+  1.07 and 0.68: the factor moves the level and not the temperature dependence. The label
+  for the cold cells therefore needs another force field (polarisable, or a machine-learned
+  potential) or the measured route.
   (The 20 ns re-runs of the 18 short boxes were made on 11 December 2026;
   the cold error is larger than the concentration error, and they did not change it.)
   **A route without simulation, 20 December 2026** (`benchmarks/run_measured_route.py`,

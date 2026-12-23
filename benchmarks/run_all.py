@@ -760,7 +760,9 @@ def registry() -> List[Benchmark]:
                   "of the measured study from two starts each, two runs of 20 ns, and the "
                   "reference cell discharged with the simulated coefficient; and the "
                   "temperature pilot, three boxes of 20 ns at 253, 273 and 323 K for the "
-                  "activation energy, with what an error of it costs the cold cells (the boxes are "
+                  "activation energy, with what an error of it costs the cold cells; and six "
+                  "boxes at 273, 298 and 323 K with the factors 0.6 and 0.8 on the charges, for "
+                  "the activation energy at other factors (the boxes are "
                   "simulated by the prepare step and are not in the repository; the analysis "
                   "reads their stored centres from benchmarks/cache/transport and needs pybamm "
                   "for the measured functions and for the cell)",

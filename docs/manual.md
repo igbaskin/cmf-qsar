@@ -23602,7 +23602,7 @@ hours and 1.7 compute units, so the 18 boxes take about 27 hours and 31 units, i
 of at most 10 hours. The table of `run_diffusion.py` does not yet compare these runs with the 4 ns
 boxes; the box folders can be analysed with `--stage analyse`. The option `--runs ctemp` selects
 the six boxes of the reference electrolyte at 273, 298 and 323 K with the charge factors 0.6 and
-0.8 (22 December 2026; the notebook uses this option by default now). The runner takes the list
+0.8 (run on 23 December 2026; the notebook uses this option by default now). The runner takes the list
 from the end: the three boxes of the factor 0.6 come first and the box of 40 ns comes last.
 
 ```bash
@@ -24383,24 +24383,39 @@ python benchmarks/run_onsager.py --stage report    # the table
   1.3. The search of that stage stops at 6 kJ/mol, so 273 K at 1C is not decided. A label
   made at 298 K therefore cannot be carried to the cold cells with the activation energy of
   this simulation.
-* **Prepared and not yet run: the temperature dependence at other factors on the charges
-  (22 December 2026).** The factor 0.7 on the charges of the ions was chosen at 298 K. Six new
-  boxes ask whether another factor repairs the activation energy: the box of the series at
-  273, 298 and 323 K with the factors 0.6 and 0.8, 20 ns each, and 40 ns for the factor 0.8
-  at 273 K, which is the slowest box. The factor 0.7 is read from the boxes of the pilot. The
-  rule was written into `run_diffusion.py` before any of the six boxes was simulated. Each
-  activation energy is read as in the pilot, and only if the three boxes of a factor are
-  diffusive. *The factor changes the activation energy* if the values at 0.6 and at 0.8 differ
-  by more than 1.96 standard errors of their difference. *A factor repairs the temperature
+* **The temperature dependence at other factors on the charges, measured 23 December
+  2026.** The factor 0.7 on the charges of the ions was chosen at 298 K. Six more boxes ask
+  whether another factor repairs the activation energy: the box of the series at 273, 298
+  and 323 K with the factors 0.6 and 0.8, 20 ns each, and 40 ns for the factor 0.8 at 273 K,
+  which is the slowest box. The factor 0.7 is read from the boxes of the pilot. The rule was
+  written into `run_diffusion.py` before any of the six boxes was simulated. Each activation
+  energy is read as in the pilot, and only if the three boxes of a factor are diffusive.
+  *The factor changes the activation energy* if the values at 0.6 and at 0.8 differ by more
+  than 1.96 standard errors of their difference. *A factor repairs the temperature
   dependence* if the gate of the pilot is met at one of the three factors. If it is met at
   none and the difference to the measured activation energy changes its sign between two
-  neighbouring factors, a factor between them may repair it, and that needs a run of its own.
-  Otherwise no factor from 0.6 to 0.8 repairs it. The expectations: all six boxes are
-  diffusive; the activation energy rises with the factor; the factor changes it by the rule;
-  no factor repairs it; and at 298 K the ratio to the measured coefficient is above 1.2 at 0.6
-  and below 0.8 at 0.8. The boxes are run on Google Colab with `--runs ctemp` (see *Boxes on
-  another machine* above): about 12 hours on a T4 and 14 compute units. The table of
-  `run_diffusion.py` gains the section when the box folders are in the cache.
+  neighbouring factors, a factor between them may repair it. Otherwise no factor from 0.6 to
+  0.8 repairs it.
+
+  | Factor on the charges | Activation energy, kJ/mol | Difference to the measured 18.0 kJ/mol, with 95 % interval | Gate of the pilot | Cation alone, kJ/mol | Anion alone, kJ/mol | Ratio to the measured coefficient at 273 K | at 298 K | at 323 K |
+  |---:|---:|---|---|---:|---:|---:|---:|---:|
+  | 0.6 | 31.0 +/- 2.0 | 13.0 (9.1 to 16.9) | not met | 23.5 | 23.0 | 0.85 | 1.44 | 1.91 |
+  | 0.7 | 31.6 +/- 2.1 | 13.6 (9.5 to 17.6) | not met | 24.4 | 24.8 | 0.57 | 1.07 | 1.41 |
+  | 0.8 | 34.8 +/- 2.2 | 16.8 (12.5 to 21.0) | not met | 27.9 | 27.4 | 0.32 | 0.68 | 0.96 |
+
+  **No factor from 0.6 to 0.8 repairs the temperature dependence.** All six boxes are
+  diffusive (smaller exponent 0.88 to 0.97). The gate is met at no factor, and no difference
+  changes its sign. The activation energy at 0.8 minus that at 0.6 is 3.8 kJ/mol with a
+  standard error of 2.9. That is 1.3 standard errors, so by the rule the factor does not
+  change the activation energy. The factor moves the level: the ratio to the measured
+  coefficient at 298 K goes from 1.44 to 0.68. It leaves the temperature dependence almost
+  as it was: at every factor the coefficient at 323 K is 2.2 to 3.0 times too large relative
+  to the one at 273 K. So the too high activation energy is not a consequence of the choice
+  of the factor. It belongs to the force field with fixed, scaled charges. Of the five
+  expectations, four held. The one that failed said that the factor changes the activation
+  energy by the rule; the rise is there in the three values, but it is smaller than its
+  error. The boxes ran on a Colab T4 (`--runs ctemp`, see *Boxes on another machine* above)
+  at 324 to 340 ns/day, 10.3 hours in all.
 
 ```bash
 python benchmarks/run_diffusion.py --stage simulate   # in the simulation environment; hours
