@@ -55,7 +55,7 @@ OVERRIDES: Dict[str, Tuple[str, str]] = {
                     "the weighted distance over the columns on three"),
     "PBH1": ("done", "the title records it: done on COMPAS-1x"),
     "PBH2": ("done", "the title records it: replaced by a geometric field and calibrated"),
-    "G5": ("partly", "Windows and Linux (Ubuntu 24.04 in WSL2) tested and the faults found repaired on 7 December 2026; macOS tested without a window, and its window was not seen"),
+    "G5": ("partly", "Windows and Linux (Ubuntu 24.04 in WSL2) tested and the faults found repaired on 7 December 2026; the continuous integration repaired again on 23 December 2026 (an f-string that Python 3.10 refuses, a test that needs pybamm) and a test now guards against such f-strings; macOS tested without a window, and its window was not seen"),
     "SP1": ("partly", "half (a), a calculated spectrum as the sample, built and measured "
                       "10 November 2026; of half (b), measured spectra find each other "
                       "(11 November 2026) and, on 131 polymers with a glass transition "

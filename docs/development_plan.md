@@ -2826,6 +2826,20 @@ fingerprint along the trajectory. Both are reported, not measured, under rule 5.
   scaled screen; the frame of a molecule with a three-fold axis is still chosen by rounding
   between two mirror images, so it can differ between machines (the test was relaxed, the code
   not changed, because a change could move the stored results of the COMPAS benchmarks).
+  **Second repair, 23 December 2026.** The continuous integration was red again on all three
+  systems, for two causes. (1) `benchmarks/run_cellmodel_solid.py` had a quotation mark inside
+  an f-string. Python 3.12 and later accept it, so Python 3.13 on this machine did not show
+  it; Python 3.10 stopped at the collection of the tests, and no test ran there. (2) One test
+  in `tests/test_cell_cheap.py` needs `pybamm`, which is not a requirement, and failed with
+  Python 3.13 on every system. The line is rewritten (the stored table is unchanged) and the
+  test skips without `pybamm`. Because the first fault had come back, a guard was added:
+  `tests/test_python310_syntax.py` reads every Python file with the tokenizer of Python 3.12 or
+  later and reports each f-string that Python 3.10 refuses (two tests; its eight examples
+  agree with a real Python 3.10). Checked with Python 3.10.22 in WSL: all 787 Python files
+  compile, and the whole suite gives 3,946 passed and 225 skipped. **Not known yet:** the
+  steps after the tests in the job with fixed versions (the manual build and the table check)
+  were skipped in every failed run, so their result on GitHub is seen only after the next
+  push.
 
 * **G6. One documented command per stored result (5 and 6 November 2026).** Rule 6 says that one command
   rebuilds every table. For a script that is run once this holds by construction; for a script run

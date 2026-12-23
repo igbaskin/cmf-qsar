@@ -109,6 +109,7 @@ def test_stated_levels_have_one_for_the_exchange_current_at_room_temperature():
 
 
 def test_the_scan_made_here_gives_the_stored_reading_a_for_one_input():
+    pytest.importorskip("pybamm")      # the cell model; not a requirement of the package
     from cmfqsar import cellmodel as CM
 
     p = CM.published_parameters(RC.BASE)

@@ -1679,10 +1679,13 @@ def table_lines(res: dict) -> List[str]:
     w("|---:|---:|---:|---|---:|---:|---:|")
     for b in lit["balance"]:
         for which, q in b["interfaces"].items():
+            # three significant digits; written without a quote inside a quote, which
+            # Python 3.10 and 3.11 do not accept in an f-string
+            used = float(format(q["used_up_at"], ".3g"))
+            shares = [float(format(q["thresholds"][format(s, "g")][0], ".3g"))
+                      for s in (LIMIT_SHARE, END_SHARE)]
             w(f"| {b['rate']:g}C | {_n(b['capacity'])} | {_n(b['reserve'])} | {which} | "
-              f"{float(f'{q['used_up_at']:.3g}'):g} | "
-              + " | ".join(f"{float(f'{q['thresholds'][f'{s:g}'][0]:.3g}'):g}"
-                           for s in (LIMIT_SHARE, END_SHARE)) + " |")
+              f"{used:g} | " + " | ".join(f"{v:g}" for v in shares) + " |")
     w("")
     w(f"**Discharges of the cycled cell, {names[lit['first']]}, {FOCUS:g}C, no lithium foil, "
       "the layer on the particles grows.**")

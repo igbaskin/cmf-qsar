@@ -792,6 +792,26 @@ things that the repository does not hold, or newer versions of libraries:
   the set of points to 1e-4 Å. The frame itself is not changed. A molecule with a three-fold axis
   can therefore be placed as its mirror image on another machine; this is not yet resolved.
 
+**The second repair, 23 December 2026.** The continuous integration was failing again on all
+three systems, for two causes that both came from later work on the cell model:
+
+- A second benchmark script (`benchmarks/run_cellmodel_solid.py`) had a quotation mark inside an
+  f-string. Python 3.12 and later accept this, and the program is developed with Python 3.13, so
+  nothing showed it here. Python 3.10 stopped while it collected the tests, so on Python 3.10 no
+  test ran at all. The line is rewritten and the stored table is unchanged.
+- One test of the cell model needs the `pybamm` package, which the package does not require. It
+  failed on every system with Python 3.13. It now skips when `pybamm` is not installed.
+
+The same fault had come back after the first repair, so a test now guards against it.
+`tests/test_python310_syntax.py` reads every Python file of the repository with the tokenizer of
+Python 3.12 or later and reports each f-string that Python 3.10 refuses: the same quotation mark,
+a backslash, a comment or a line break inside a field. Its eight examples were compared with a
+real Python 3.10, which agrees on all of them. A real Python 3.10 (3.10.22, in WSL) then compiled
+all 787 Python files without a syntax error, and the whole test suite passed there: 3,946 tests
+passed and 225 were skipped. The check of the stored tables and the build of this manual, which
+the continuous integration runs after the tests on Linux, had not been reached by any run before
+this repair, so their result on GitHub is known only after the next push.
+
 
 ## A first model in five minutes
 
