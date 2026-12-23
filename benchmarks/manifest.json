@@ -1,6 +1,6 @@
 {
- "commit": "0a13d18e748b66bba3185db1b100c8370313a4f3",
- "created": "2026-12-23T13:01:25",
+ "commit": "d26d938a6353a9f794816d97d1dbecd1e47e8bfd",
+ "created": "2026-12-23T13:07:54",
  "data": {
   "examples/_matched_decoys.py": {
    "bytes": 4852,
@@ -4235,6 +4235,12 @@
   "benchmarks/results/diffusion/run_conc_c3p0.json": "0bc26ea1bc052f3300ca232dba50a32135b8f83021f6dfa9e431c6aa7b1cbf26",
   "benchmarks/results/diffusion/run_conc_c3p0_long.json": "85ba5021292f744589e481804ac3e6d15543500a5615157dff2573477dc13da8",
   "benchmarks/results/diffusion/run_conc_c3p0_seed2.json": "867f14469a3d6609be6a088066edfbd23a960fa83cc5b7205ed56de85d59de31",
+  "benchmarks/results/diffusion/run_ctemp_s0p6_t273.json": "154d08f4363b969f3a5e823f237232e2215a90a92d1f7a4f17cc47b9b914fcb3",
+  "benchmarks/results/diffusion/run_ctemp_s0p6_t298.json": "b0ae66991afa0d3710863a1bcb02933c1ae66c0b0c778c7d4504fee953335a9e",
+  "benchmarks/results/diffusion/run_ctemp_s0p6_t323.json": "4ce424398d1c1e6c40492d1370a949db41cb85444ac857eed1f6424d492a8412",
+  "benchmarks/results/diffusion/run_ctemp_s0p8_t273.json": "f3633a15de6c32464a70b430d77dbed90a01896f28bff403fe4877549fa15ef0",
+  "benchmarks/results/diffusion/run_ctemp_s0p8_t298.json": "ff80feac2a76c841eebe4d86be9a165db5187697ae0e5feb954dd119a372e333",
+  "benchmarks/results/diffusion/run_ctemp_s0p8_t323.json": "52530af8de1038a36c80b1b14d22bffc73f1a8f9a9bed91d3c37885d069aeaeb",
   "benchmarks/results/diffusion/run_form_DEC20_PC80.json": "6c29db2269fb2bd359a03de7a0993e4f4039460ca7ad8d8bd81efad8b5ac41f6",
   "benchmarks/results/diffusion/run_form_DEC20_PC80_m0p282.json": "481d9a43f4889f8fe8dbf42128da9d6d581c13cd70907d866df915bb06d10c80",
   "benchmarks/results/diffusion/run_form_DEC20_PC80_m2p373.json": "506e165d0a952966893485ff24e0653949a76b62fc3de4b650224b8ef72f717a",
