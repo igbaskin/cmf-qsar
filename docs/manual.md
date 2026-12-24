@@ -808,9 +808,10 @@ Python 3.12 or later and reports each f-string that Python 3.10 refuses: the sam
 a backslash, a comment or a line break inside a field. Its eight examples were compared with a
 real Python 3.10, which agrees on all of them. A real Python 3.10 (3.10.22, in WSL) then compiled
 all 787 Python files without a syntax error, and the whole test suite passed there: 3,946 tests
-passed and 225 were skipped. The check of the stored tables and the build of this manual, which
-the continuous integration runs after the tests on Linux, had not been reached by any run before
-this repair, so their result on GitHub is known only after the next push.
+passed and 225 were skipped. The first run on GitHub after the repair then passed on all three
+systems with Python 3.10 and 3.13. It also passed the build of this manual and the check of the
+stored tables, which the continuous integration runs after the tests on Linux and which no run
+had reached before.
 
 
 ## A first model in five minutes

@@ -2836,10 +2836,10 @@ fingerprint along the trajectory. Both are reported, not measured, under rule 5.
   `tests/test_python310_syntax.py` reads every Python file with the tokenizer of Python 3.12 or
   later and reports each f-string that Python 3.10 refuses (two tests; its eight examples
   agree with a real Python 3.10). Checked with Python 3.10.22 in WSL: all 787 Python files
-  compile, and the whole suite gives 3,946 passed and 225 skipped. **Not known yet:** the
-  steps after the tests in the job with fixed versions (the manual build and the table check)
-  were skipped in every failed run, so their result on GitHub is seen only after the next
-  push.
+  compile, and the whole suite gives 3,946 passed and 225 skipped. The first run on GitHub
+  after the repair (commit 78b81017) passed in all seven jobs. This includes the steps after
+  the tests in the job with fixed versions (the manual build and the table check), which
+  every failed run had skipped.
 
 * **G6. One documented command per stored result (5 and 6 November 2026).** Rule 6 says that one command
   rebuilds every table. For a script that is run once this holds by construction; for a script run
