@@ -667,8 +667,8 @@ by one, are the same fact.
 
 ## Where the program lives
 
-The repository is [github.com/igbaskin/cmf-qsar](https://github.com/igbaskin/cmf-qsar) — private,
-so the link asks for a GitHub account with access:
+The repository is [github.com/igbaskin/cmf-qsar](https://github.com/igbaskin/cmf-qsar), and it is
+public, so the clone needs no account:
 
 ```
 git clone https://github.com/igbaskin/cmf-qsar.git
@@ -679,6 +679,14 @@ Everything this manual describes is in that checkout: the `cmfqsar` package with
 command-line tool inside it (`cmfqsar/cli.py`), the two launchers (`cmf_app.py`, `cmf_cli.py`),
 the example data under `examples/`, the benchmark scripts under `benchmarks/` with their recorded
 results, the tests, and this manual with the script that typesets it.
+
+The web site [igbaskin.github.io/cmf-qsar](https://igbaskin.github.io/cmf-qsar/) is the short form
+of this manual, for a reader who has not installed anything: the method in one page, with a map of
+a fitted model that the page computes in the browser; the program; the tutorials; what the
+benchmarks measured; and the data and the papers. Its pages are the folder `website/` of the same
+checkout, served by GitHub Pages on every push that changes them, and
+`docs/make_website_data.py` writes the model the front page draws, checking its own arithmetic
+against `CMFModel.predict` before it writes.
 
 ## Requirements
 
