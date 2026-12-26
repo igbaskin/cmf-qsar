@@ -2,6 +2,11 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24043660.svg)](https://doi.org/10.5281/zenodo.24043660)
 
+**Web site: [igbaskin.github.io/cmf-qsar](https://igbaskin.github.io/cmf-qsar/)** — the method in
+one page with a map of a fitted model that the page computes in the browser, the program, the
+tutorials, what the benchmarks measured, and the data and papers. Its source is under `website/`,
+and `docs/make_website_data.py` writes the model the front page uses.
+
 A Python/Qt desktop application (plus a library and a command-line tool) that implements the
 **Continuous Molecular Fields (CMF)** approach to 3D-QSAR. The approach is described in the following
 publications; the three the program follows most closely are the 2013, 2015 and 2019 papers, which the
