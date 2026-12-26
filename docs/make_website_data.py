@@ -11,7 +11,7 @@ with the closed-form overlap integrals, so the page shows the method itself and 
 Before the file is written, the same arithmetic is done here from the rounded numbers and compared
 with ``CMFModel.predict``.  The script stops if any prediction differs by more than 0.01.
 
-Usage:  python website/make_demo_data.py
+Usage:  python docs/make_website_data.py
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "docs"))
+sys.path.insert(0, HERE)        # make_figures, for the frame of the steroid series
 
 ALPHAS = [0.3, 0.5, 1.0, 2.0, 3.0]
 LAMBDAS = [1e-3, 1e-2, 0.1, 1.0, 10.0]
@@ -96,9 +96,9 @@ def main():
     data = {"fields": [{"name": s.name, "label": s.label, "steric": s.kind == "steric"}
                        for s in fs.specs],
             "molecules": out_mols, "models": models}
-    path = os.path.join(HERE, "static", "demo-data.js")
+    path = os.path.join(ROOT, "website", "static", "demo-data.js")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("// Written by website/make_demo_data.py; do not edit by hand.\n")
+        fh.write("// Written by docs/make_website_data.py; do not edit by hand.\n")
         fh.write("window.CMF_DEMO=" + json.dumps(data, separators=(",", ":")) + ";\n")
     print(f"{path}: {os.path.getsize(path) / 1024:.0f} kB")
 

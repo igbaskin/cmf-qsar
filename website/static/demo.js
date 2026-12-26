@@ -5,7 +5,7 @@
  * and field for each attenuation factor.  The formulas are the ones of the manual: a field is a sum
  * of Gaussians on the atoms, the kernel of two molecules is the overlap integral of their fields in
  * closed form, and the co-field is the weighted sum of the fields of the training molecules.
- * website/make_demo_data.py checks that the predictions this file computes agree with the program.
+ * docs/make_website_data.py checks that the predictions this file computes agree with the program.
  */
 {
 const D = window.CMF_DEMO;
