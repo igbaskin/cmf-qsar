@@ -1,0 +1,55 @@
+# Publish the web site under website/ on GitHub Pages.
+#
+# The site is static: six HTML pages, one stylesheet, two scripts and the figures, with no build
+# step. This workflow therefore only packs the folder and hands it to Pages. The pages link each
+# other by relative paths, so the site works at the address of a project site,
+# https://<owner>.github.io/<repository>/, as well as at the root of a domain.
+#
+# Before the first run, Pages has to be turned on for the repository: Settings -> Pages ->
+# Build and deployment -> Source: GitHub Actions. Without that step the deploy job fails with
+# "Get Pages site failed", which is a setting that is missing and not a fault of this file.
+#
+# The deployment follows every push to main that touches the site, and can be started by hand
+# from the Actions tab.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# what the deploy job needs: to read the checkout, to write a Pages deployment, and a token with
+# which Pages can verify the job that made it
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one deployment at a time; a push while an older run is still going lets that run finish, because
+# a half-deployed site is worse than a late one
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Pack the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
