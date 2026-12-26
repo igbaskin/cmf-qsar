@@ -19,6 +19,7 @@ date-released: "2026-11-07"
 doi: 10.5281/zenodo.24043660
 license: MIT
 repository-code: "https://github.com/igbaskin/cmf-qsar"
+url: "https://igbaskin.github.io/cmf-qsar/"
 keywords:
   - 3D-QSAR
   - continuous molecular fields
