@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The program</title>
+<meta name="claude:search" content="A documentation page for the CMF 3D-QSAR program: how to install it, a first model in five minutes, the panels of the desktop application, the periodic-structures and pocket windows, every subcommand of the command-line tool, and the Python library. Like a software manual's overview chapter.">
+<meta name="description" content="Installing and using the CMF 3D-QSAR program: the desktop application and its panels, the periodic-structures and pocket windows, the command-line tool with its subcommands, and the Python library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Continuous Molecular Fields</strong>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="method.html">The method</a>
+      <a href="program.html" aria-current="page">The program</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="results.html">What was measured</a>
+      <a href="data.html">Data and papers</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1>A desktop application, a command-line tool and a library</h1>
+    <p class="lead narrow" style="margin-left:0">The three share one implementation. The library
+    holds the fields, the kernels, the learners, the validation and the interpretation; the
+    application is a window over it; the command-line tool is the same work without a window, which
+    is what makes a benchmark or a cluster run possible. Everything the application does is available
+    without it.</p>
+    <div class="scroll"><nav class="sections">
+      <a href="#install">Installation</a>
+      <a href="#first">A first model</a>
+      <a href="#window">The window</a>
+      <a href="#periodic">Crystals and surfaces</a>
+      <a href="#pockets">Protein pockets</a>
+      <a href="#cli">Command line</a>
+      <a href="#library">Library</a>
+      <a href="#platforms">Platforms</a>
+    </nav></div>
+
+    <figure>
+      <img src="static/figures/screenshot.png" alt="The application window: a molecule list on the left, a 3D view with red and blue isosurfaces in the centre, model settings on the right and a statistics table below.">
+      <figcaption>The HIF-2α series of the Merck free-energy benchmark, 38 ligands: a kernel ridge
+      model with q² = 0.62, its electrostatic co-field drawn as plus and minus isosurfaces, and the
+      binding site of the reference crystal structure drawn behind the ligands. The 3D view is in the
+      centre; the data set is on the left, the model settings on the right, the results below.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band tint" id="install">
+  <div class="wrap">
+    <h2 style="margin-top:0">Installation</h2>
+    <div class="cards">
+      <div>
+        <h3>Requirements</h3>
+        <p>Python 3.10 or newer. The program is pure Python and needs no compilation step. The
+        library needs NumPy, SciPy, scikit-learn, scikit-image, RDKit and joblib; the application
+        adds PySide6, pyqtgraph and PyOpenGL.</p>
+      </div>
+      <div>
+        <h3>From the repository</h3>
+<pre><code>git clone https://github.com/igbaskin/cmf-qsar.git
+cd cmf-qsar
+pip install -e ".[gui]"</code></pre>
+        <p>This puts the commands <code>cmf-app</code> and <code>cmf</code> on the path.
+        <code>pip install -e .</code> alone installs the library, which needs no Qt — enough for a
+        server or a notebook.</p>
+      </div>
+      <div>
+        <h3>Reproducing the published tables</h3>
+<pre><code>pip install -r requirements-lock.txt
+pip install --no-deps -e .</code></pre>
+        <p><code>requirements-lock.txt</code> pins the exact versions every benchmark table was
+        produced with, so that a change in a dependency and a change in the program are told apart
+        when a number moves.</p>
+      </div>
+      <div>
+        <h3>Further extras</h3>
+        <p><code>docs</code> typesets the manual, <code>tutorials</code> runs the notebooks,
+        <code>dev</code> is the test suite, <code>crystals</code> adds ASE and pymatgen,
+        <code>fast</code> adds the compiled kernel, <code>md</code> reads trajectories,
+        <code>fieldae</code> adds the optional neural parts. ORCA, VASP and xtb are programs rather
+        than packages, and are needed only for quantum-chemical per-atom properties.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="first">
+  <div class="wrap">
+    <h2 style="margin-top:0">A first model in five minutes</h2>
+    <div class="narrow">
+      <ol>
+        <li><em>File → Open training set…</em> and choose
+        <code>examples/benzamides_synthetic.sdf</code>. It holds 109 aligned N-phenylbenzamides with
+        a <em>synthetic</em> activity, so the answer the model should find is known. Pick
+        <code>pActivity</code> as the activity property.</li>
+        <li>In the data-set table, press <em>Random split</em> and set a quarter of the molecules
+        aside as a test set.</li>
+        <li>In the Model panel leave the five physico-chemical fields ticked, leave the method at
+        kernel ridge regression, and press <strong>Build model</strong>.</li>
+        <li>Read the <em>Statistics</em> tab: q² should be about 0.87 and R²pred about 0.84. The
+        noise ceiling of that set is 0.94, so the model has recovered nearly all of the signal that
+        was put into it.</li>
+        <li>Press <strong>Compute co-field</strong>, choose <em>Electrostatic</em>, and move the
+        <em>iso level</em> slider. The red and blue lobes that appear are the pseudo-receptor zones
+        the activity was generated from.</li>
+      </ol>
+      <p>Nothing in that sequence is specific to the example: it is the working cycle of the
+      program. The same run on the command line is one line:</p>
+<pre><code>cmf build examples/benzamides_synthetic.sdf --activity pActivity \
+    --test-fraction 0.25 --save model.cmf</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="window">
+  <div class="wrap">
+    <h2 style="margin-top:0">The window</h2>
+    <p class="narrow" style="margin-left:0">A 3D view with three dockable panels around it. Every
+    long task — a grid search, a co-field, an alignment, a conformer generation — runs in a worker
+    thread, so the window stays responsive and <em>Cancel</em> stops the work rather than the
+    application. The layout is remembered between sessions.</p>
+    <table class="stack">
+      <thead><tr><th>Part</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Part"><b>Data set</b> panel</td>
+          <td data-l="Holds">One row per molecule: whether it is drawn, its name, its activity, its subset, its predictions from the fit, from the cross-validation and as a test molecule, and its similarity to the training set. Sorting never disturbs the view, and the selected molecule drives every decomposition on screen.</td></tr>
+        <tr><td data-l="Part"><b>Model</b> panel</td>
+          <td data-l="Holds">Everything that defines a model, in the order one works down it: which fields, which charges and increments, the kernel conventions, the conformations, then the task, the learner, the nonlinear layer, the grids for α and λ, the folds, and the validation extras. A table at the foot lists the fields that will actually be built, with their α and mixing coefficient editable per field.</td></tr>
+        <tr><td data-l="Part"><b>3D view</b></td>
+          <td data-l="Holds">Drag to orbit, wheel to zoom. Five rows of controls: how the molecules are drawn; which map (co-field, molecular field, their overlap, a Shapley field, atom contributions, a difference map, a pharmacophore, a vector co-field); the iso level and opacity; the protein site; and a patch of a metal surface behind the molecules.</td></tr>
+        <tr><td data-l="Part"><b>Results</b> panel</td>
+          <td data-l="Holds">Fourteen tabs: statistics, scatter plot, ROC, scores, enrichment, chemical-space map, the whole hyper-parameter grid, contributions, the co-pattern of a kernel that has no co-field, surface poses, Shapley values, complementarity, chemotypes, and a log of everything the program did.</td></tr>
+      </tbody>
+    </table>
+    <p class="note"><strong>The iso level is a percentage, not a number.</strong> It is set as a
+    share of the largest absolute value of the map, so surfaces stay comparable when the field
+    changes. Co-field colours are fixed per field type, so maps made in different sessions can be
+    compared at a glance.</p>
+  </div>
+</section>
+
+<section class="band" id="periodic">
+  <div class="wrap">
+    <h2 style="margin-top:0">Crystals, layers and surfaces</h2>
+    <div class="narrow">
+      <p>A second window holds everything periodic. It reads CIF, POSCAR, extended XYZ and the other
+      formats ASE reads, and offers two kernels. The <strong>periodic autocorrelation kernel</strong>
+      needs no common cell, so a set of unrelated structures can be modelled together. The
+      <strong>periodic overlap kernel</strong> applies to a series on one lattice and keeps the
+      co-field, drawn inside the cell, with every site coloured by its contribution. Periodicity in
+      fewer than three directions — a layer, a chain, a slab with vacuum above it — is declared
+      rather than guessed, and partial occupancy of a site becomes the mean field of the disordered
+      site.</p>
+      <p>A metal surface can also stand behind ordinary molecules: an adsorbed molecule's height and
+      tilt above the slab are physics rather than an arbitrary pose, which is why a surface frame
+      exists and why the program can place molecules in it.</p>
+    </div>
+    <figure>
+      <img src="static/figures/crystal_window.png" alt="The periodic-structures window: a unit cell drawn in 3D with its atoms, beside a list of structures and the model settings.">
+      <figcaption>The window for periodic structures. The same working cycle as for molecules — load
+      the structures, choose a kernel, fit, read the model — with the cell drawn in the view and the
+      co-field evaluated inside it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band tint" id="pockets">
+  <div class="wrap">
+    <h2 style="margin-top:0">Protein pockets</h2>
+    <div class="narrow">
+      <p>A binding site is fetched from the PDB or read from a local file and drawn behind the
+      molecules and their fields, with atom codes on the molecule and residue names on the alpha
+      carbons. Beyond the picture, the program scores <strong>field complementarity</strong> between
+      the molecules, or the co-field, and the pocket: as one number, as a coloured surface, and
+      resolved by receptor residue into an interaction profile that can be compared with a reference
+      ligand's. A small rigid-body docking places conformations in the site, and a macrocyclic host
+      or a porous framework can be read as a pocket in the same way.</p>
+    </div>
+    <figure>
+      <img src="static/figures/pocket_window.png" alt="A ligand inside a protein binding site, the residues drawn as lines around it, with a complementarity profile beside it.">
+      <figcaption>A pocket drawn behind the ligands of a series. The complementarity of the model's
+      co-field with the pocket is a check on whether the model has learned the chemistry of the site
+      or something about the series.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="cli">
+  <div class="wrap">
+    <h2 style="margin-top:0">The command-line tool</h2>
+    <div class="narrow">
+      <p>The general form is <code>cmf &lt;subcommand&gt; &lt;dataset&gt; [options]</code>, and
+      <code>cmf &lt;subcommand&gt; --help</code> prints the full option list. The subcommands:</p>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Subcommand</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Subcommand"><code>build</code></td><td data-l="Does">build, cross-validate, test and save a model</td></tr>
+        <tr><td data-l="Subcommand"><code>build-crystals</code></td><td data-l="Does">the same on periodic structures</td></tr>
+        <tr><td data-l="Subcommand"><code>diagnose</code></td><td data-l="Does">ask a data set what it can support, before modelling it</td></tr>
+        <tr><td data-l="Subcommand"><code>align</code></td><td data-l="Does">put a set in one frame: by substructure, by field similarity, by prediction confidence or in a pocket</td></tr>
+        <tr><td data-l="Subcommand"><code>predict</code></td><td data-l="Does">predict with a saved model, optionally aligning by confidence first</td></tr>
+        <tr><td data-l="Subcommand"><code>screen</code></td><td data-l="Does">score a library against a saved model, reading it in blocks, so its size does not matter</td></tr>
+        <tr><td data-l="Subcommand"><code>report</code></td><td data-l="Does">one self-contained HTML page describing a saved model</td></tr>
+        <tr><td data-l="Subcommand"><code>cofield</code></td><td data-l="Does">the co-fields of a saved model as cube files and as numbers</td></tr>
+        <tr><td data-l="Subcommand"><code>benchmark</code></td><td data-l="Does">run, list or check the benchmarks of the checkout</td></tr>
+        <tr><td data-l="Subcommand"><code>suggest</code></td><td data-l="Does">which posed candidate to make next</td></tr>
+        <tr><td data-l="Subcommand"><code>design</code></td><td data-l="Does">what to put at a position of a parent, ranked by the model</td></tr>
+        <tr><td data-l="Subcommand"><code>transfer</code></td><td data-l="Does">compare two models by their co-fields: do they ask the same question?</td></tr>
+        <tr><td data-l="Subcommand"><code>mixing</code></td><td data-l="Does">the posterior over the field weights: which fields the series needs</td></tr>
+        <tr><td data-l="Subcommand"><code>hetero</code></td><td data-l="Does">the workflow for a series of several scaffolds: cluster, align, place, leave one chemotype out</td></tr>
+        <tr><td data-l="Subcommand"><code>topomer</code></td><td data-l="Does">model a series by its substituents, posed by rule</td></tr>
+        <tr><td data-l="Subcommand"><code>map</code></td><td data-l="Does">chemical-space map and activity landscape</td></tr>
+        <tr><td data-l="Subcommand"><code>explain</code></td><td data-l="Does">Shapley decomposition of one prediction, for any kernel</td></tr>
+        <tr><td data-l="Subcommand"><code>mil</code></td><td data-l="Does">multi-instance learning over conformations</td></tr>
+        <tr><td data-l="Subcommand"><code>pharmacophore</code></td><td data-l="Does">read a pharmacophore out of a fitted model's co-fields</td></tr>
+        <tr><td data-l="Subcommand"><code>difference</code></td><td data-l="Does">what one molecule's fields have that another's do not</td></tr>
+        <tr><td data-l="Subcommand"><code>complement</code></td><td data-l="Does">field complementarity with a protein pocket</td></tr>
+        <tr><td data-l="Subcommand"><code>compare</code></td><td data-l="Does">are two sets the same population?</td></tr>
+        <tr><td data-l="Subcommand"><code>cluster</code></td><td data-l="Does">cluster a set by its field kernel</td></tr>
+        <tr><td data-l="Subcommand"><code>pick</code></td><td data-l="Does">a few molecules that stand for a library</td></tr>
+        <tr><td data-l="Subcommand"><code>dependence</code></td><td data-l="Does">does the activity depend on the fields, and beyond a count of atoms?</td></tr>
+        <tr><td data-l="Subcommand"><code>expected</code></td><td data-l="Does">the expected field at an activity, and how the field moves with the activity</td></tr>
+        <tr><td data-l="Subcommand"><code>atoms</code>, <code>local</code></td><td data-l="Does">a target that belongs to the atoms, and a model over atoms</td></tr>
+        <tr><td data-l="Subcommand"><code>lowrank</code></td><td data-l="Does">fit in the space of a few hundred landmarks, for a set too large for the exact kernel</td></tr>
+        <tr><td data-l="Subcommand"><code>isosteres</code></td><td data-l="Does">which groups are interchangeable at a position, by the co-field</td></tr>
+        <tr><td data-l="Subcommand"><code>restriction</code></td><td data-l="Does">score a ring closure: how much of the field that matters stops moving</td></tr>
+        <tr><td data-l="Subcommand"><code>unalign</code></td><td data-l="Does">give every molecule a random pose: the control experiment</td></tr>
+      </tbody>
+    </table>
+    <div class="narrow">
+      <h3>Worked examples</h3>
+<pre><code># indicator fields, a test split and nested cross-validation
+cmf build examples/benzamides_synthetic.sdf --activity pActivity --cif \
+    --alphas 0.3,0.5,0.8,1.2 --lams 1e-3,1e-2,0.1,1 --test-fraction 0.25 \
+    --nested --save model.cmf
+
+# the published protocol of the 2013 paper on a literature set
+cmf build examples/sutherland/THR.sdf --charges file --param tripos-legacy \
+    --raw-scale --cv-no-shuffle --lam-search brent --nested --nested-on all
+
+# a frame-free model: the rotation-invariant autocorrelation kernel
+cmf build series.sdf --kernel autocorrelation --ac-sigma 0.75 --ac-dmax 12
+
+# one-class screening against a property-matched background
+cmf build actives.sdf --task oneclass --method ockpca \
+    --decoys background.sdf --align-decoys --decoy-conformers 5
+
+# score a library of any size, in blocks
+cmf screen model.cmf library.sdf --out scores.csv --top 25</code></pre>
+      <p>A <code>.cmf</code> file is for the program. For a colleague, a reviewer or a supervisor,
+      <code>cmf report model.cmf</code> writes one self-contained HTML page that describes the model:
+      its settings, its statistics, its figures and the molecules its predictions rest on.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="library">
+  <div class="wrap">
+    <h2 style="margin-top:0">The library</h2>
+    <div class="narrow">
+      <p>About 150 modules, of which nine names are the <strong>supported interface</strong>:
+      <code>load_dataset</code>, <code>Dataset</code>, <code>FieldSet</code>, <code>FieldSpec</code>,
+      <code>build_fields</code>, <code>MoleculeFields</code>, <code>AtomTable</code>,
+      <code>CMFModel</code> and <code>ModelStats</code>. Within a major version those are not removed
+      or renamed, and a recorded argument keeps its name, its position and its default; a test
+      enforces that promise. Everything else is internal, documented in the generated API reference,
+      and may change in any release.</p>
+<pre><code>from cmfqsar import FieldSet, CMFModel, load_dataset
+from cmfqsar.fields import AtomTable, build_fields
+from cmfqsar.model import grid_search
+
+ds = load_dataset("aligned.sdf", activity_prop="pIC50")
+fs = FieldSet.create()
+mf = [build_fields(m, fs, n) for m, n in zip(ds.mols, ds.names)]
+train = AtomTable.from_molecules(mf)
+model = CMFModel(fieldset=fs, method="krr")
+grid_search(train, ds.activity, model, alphas=[0.3, 0.5, 1.0], lams=[1e-3, 1e-2, 0.1, 1])
+model.fit(train, ds.activity, cv_folds=10, reuse_kernels=True)
+print(model.stats.summary())</code></pre>
+      <p>Decomposing one prediction, which works for the nonlinear kernels as well:</p>
+<pre><code>from cmfqsar.shapley import atom_shapley, field_shapley, scaffold_decomposition
+
+atom_shapley(model, mf[0])                       # one value per atom
+field_shapley(model, mf[0], interactions=True)   # one value per field type
+scaffold_decomposition(model, mf[0], ds.mols[0], ds.mols[1:20])   # per substituent</code></pre>
+      <p>A fitted model also leaves the program: it can be used as an ASE calculator, asked for a
+      barrier per migration path, or written as a field on a grid for another program to read. The
+      API reference lists every public class, method and function with its signature, generated from
+      the docstrings of the source — 156 modules, 300 classes, 1,610 public functions.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="platforms">
+  <div class="wrap">
+    <h2 style="margin-top:0">Windows, Linux and macOS</h2>
+    <div class="narrow">
+      <p>The test suite runs on all three systems on every push, with Python 3.10 and 3.13, and it
+      also starts the application without a screen, builds a model and computes the co-fields.</p>
+      <ul>
+        <li><strong>Windows</strong> is where the program is developed, and where the window, the
+        tests and the benchmarks are used daily.</li>
+        <li><strong>Linux</strong> was checked on Ubuntu 24.04 under WSL2 from a clean checkout. Two
+        things are needed: the Qt libraries for the X window system
+        (<code>libxcb-cursor0</code> and its relatives), and, under WSL, the EGL interface for the
+        3D view — which the program now sets for itself when it detects WSL.</li>
+        <li><strong>macOS</strong> runs the whole test suite on a GitHub runner, including the
+        application without a screen, but nobody has yet seen the window itself. Two RDKit releases
+        give an empty ring framework on Apple silicon and are therefore excluded; the check takes
+        about ten minutes for anyone with a Mac.</li>
+      </ul>
+      <p class="note"><strong>If the 3D view stays black</strong>, the OpenGL driver is the usual
+      cause. The manual's chapter <em>When something goes wrong</em> collects this and the other
+      faults with their remedies.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot band">
+  <div class="wrap">
+    <p>The manual (<code>docs/manual.md</code>, typeset as <code>docs/CMF_manual.pdf</code>) describes
+    every panel, option and subcommand in full, and is the source of this page. Source code:
+    <a href="https://github.com/igbaskin/cmf-qsar">github.com/igbaskin/cmf-qsar</a>, MIT licence.</p>
+  </div>
+</footer>
+</body>
+</html>

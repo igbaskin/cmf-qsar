@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorials</title>
+<meta name="claude:search" content="An index of forty worked Jupyter notebooks for the CMF 3D-QSAR library, each with a short description and links to open it in Google Colab or on GitHub. Arranged as the working cycle first, then one kind of sample per notebook. Like a course outline or a tutorial index.">
+<meta name="description" content="Forty worked notebooks for the CMF 3D-QSAR library, from a first model on an aligned series to spectra, crystals, surfaces, proteins and a battery cell. Each runs on the repository's own data, locally or in Google Colab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Continuous Molecular Fields</strong>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="method.html">The method</a>
+      <a href="program.html">The program</a>
+      <a href="tutorials.html" aria-current="page">Tutorials</a>
+      <a href="results.html">What was measured</a>
+      <a href="data.html">Data and papers</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1>Forty notebooks, each on real data</h1>
+    <p class="lead narrow" style="margin-left:0">Every notebook under <code>docs/tutorials/</code>
+    runs on the example data of the repository, locally or in Google Colab from the link at its top.
+    <code>python docs/tutorials/run_tutorials.py</code> executes them all, so the outputs stored in
+    the files come from the current code. Each one ends with the same command written for the
+    command-line tool, and with a comparison against a method that needs no fields — because a field
+    model that does not beat a count of atoms has not earned its place.</p>
+    <p class="caption">The first eight notebooks are the working cycle, in order. The rest are
+    independent: each takes one kind of sample — a catalyst, a spectrum, a crystal, a surface site, a
+    protein variant, a mixture, a cell — and asks what a field adds for it.</p>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2 style="margin-top:0">The working cycle</h2>
+    <table class="stack">
+      <thead><tr><th>Notebook</th><th>What it does</th><th>Open</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Notebook"><b>1. A first model on an aligned series</b></td>
+          <td data-l="Does">Fits a model to the 31 steroids, checks it by cross-validation, draws the co-field, and splits one prediction over the atoms of a molecule.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/01_first_model.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/01_first_model.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>2. A series with no alignment</b></td>
+          <td data-l="Does">292 guests of gamma-cyclodextrin, which share no scaffold: the rotation-invariant autocorrelation kernel, which needs no frame at all.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/02_no_alignment.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/02_no_alignment.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>3. Trusting a prediction</b></td>
+          <td data-l="Does">Could the fit be chance? How uncertain is q² itself? How wide is the interval around one prediction, and what happens to it when the library is unlike the training set?</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/03_trusting_a_prediction.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/03_trusting_a_prediction.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>4. Two endpoints and selectivity</b></td>
+          <td data-l="Does">Two activities on one kernel, tied by a correlation, so that the selectivity is a model of its own rather than a ratio of two noisy numbers.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/04_two_endpoints.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/04_two_endpoints.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>5. Screening a library</b></td>
+          <td data-l="Does">Scoring molecules that have not been made: reading a library in blocks, and why a screening score must push an unknown molecule down rather than up.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/05_screening.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/05_screening.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>6. Before you model: what a data set can support</b></td>
+          <td data-l="Does">The checks that decide whether a model is worth building: related samples held out together, counts as a baseline, and whether a frame adds anything.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/06_before_you_model.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/06_before_you_model.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>7. The model as a fast level</b></td>
+          <td data-l="Does">When a calculation is too expensive for every structure: a standard deviation in the units of the activity, and a rule that sends the doubtful structures back to the fine level.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/07_the_model_as_a_fast_level.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/07_the_model_as_a_fast_level.ipynb">GitHub</a></td></tr>
+        <tr><td data-l="Notebook"><b>8. Recovering a pose</b></td>
+          <td data-l="Does">How to judge an alignment without letting the model mark its own work: crystal poses of the free-energy benchmark sets as the judge.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/08_recovering_a_pose.ipynb">Colab</a> · <a href="https://github.com/igbaskin/cmf-qsar/blob/main/docs/tutorials/08_recovering_a_pose.ipynb">GitHub</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 style="margin-top:0">One kind of sample at a time</h2>
+    <table class="stack">
+      <thead><tr><th>Notebook</th><th>The sample, and what it is compared with</th><th>Open</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Notebook">9. A substituent constant</td>
+          <td data-l="Sample">The Hammett constant of a substituent, read from co-fields in the plane of the ring and compared with the charge of one ring carbon.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/09_a_substituent_constant.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">10. A catalyst series</td>
+          <td data-l="Sample">An enantioselectivity as the activity: chiral catalysts in the frame of their reaction centre.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/10_a_catalyst_series.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">11. A reaction yield</td>
+          <td data-l="Sample">A sample made of four molecules — catalyst, base, reagent, substrate — compared with the names of its parts.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/11_a_reaction_yield.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">12. A metal complex</td>
+          <td data-l="Sample">A redox potential, and the three things a metal atom in the centre breaks; compared with the composition of the complex.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/12_a_metal_complex.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">13. Enantiomer pairs</td>
+          <td data-l="Sample">Which mirror image is the more active one, read from the handedness of the fields and compared with a rule that needs no field.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/13_enantiomer_pairs.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">14. An ensemble of structures</td>
+          <td data-l="Sample">A set of structures as one sample with weights: what an experiment measures is an average over very many of them.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/14_an_ensemble_of_structures.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">15. An ion and its solvent</td>
+          <td data-l="Sample">The binding energy of a cation to 1,050 ethers, read with an ion probe field and compared with the oxygens that touch the ion.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/15_an_ion_and_its_solvent.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">16. A spectrum as the sample</td>
+          <td data-l="Sample">An infrared spectrum is a field on a line: the kernel and the co-spectrum, compared with the position of one band.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/16_a_spectrum_as_the_sample.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">17. A mixture</td>
+          <td data-l="Sample">How much of each component, from one spectrum: the spectrum of a mixture as a sum of fields, against partial least squares.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/17_a_mixture.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">18. Another instrument</td>
+          <td data-l="Sample">A model calibrated on one near-infrared spectrometer reading the spectra of another, against correcting every spectrum by itself.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/18_another_instrument.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">19. Molecules on a metal surface</td>
+          <td data-l="Sample">Corrosion inhibitors adsorbed on iron: the surface kernel, where height and tilt are physics rather than an arbitrary pose.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/19_on_a_surface.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">20. A hop in a crystal</td>
+          <td data-l="Sample">The barrier of a lithium ion, read from the field around its migration path.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/20_a_hop_in_a_crystal.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">21. Defects on one lattice</td>
+          <td data-l="Sample">The formation energy of 11,866 defect arrangements on two host lattices, against a pair expansion.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/21_defects_on_a_lattice.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">22. A design loop</td>
+          <td data-l="Sample">Finding the best structure with few calculations, against the same loop on element names and defect counts.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/22_a_design_loop.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">23. A field computed by DFT</td>
+          <td data-l="Sample">Electron density and the electron localisation function on a grid, as fields; against the total energy of the same calculation.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/23_a_field_from_dft.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">24. Metal particles</td>
+          <td data-l="Sample">Particles of thousands of atoms, which have neither a cell nor a frame, against the numbers of their neighbours.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/24_metal_particles.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">25. Point mutants</td>
+          <td data-l="Sample">A protein as the sample: the change of folding stability of a point mutant, against a count of the atoms around the site.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/25_point_mutants.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">26. A microstructure</td>
+          <td data-l="Sample">Two-phase microstructures on a voxel grid, against the phase fraction and the correlation lengths of the grains.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/26_a_microstructure.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">27. Which atom reacts</td>
+          <td data-l="Sample">One atom as the sample: the position of a drug that a cytochrome P450 attacks, against counts of the atom types around it.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/27_which_atom_reacts.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">28. Interchangeable groups</td>
+          <td data-l="Sample">Which groups can replace each other at a position, so that one can be chosen for what the model does not describe.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/28_interchangeable_groups.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">29. A carbon NMR shift</td>
+          <td data-l="Sample">The shift of one carbon, against a HOSE-code lookup and against element channels in place of the fields.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/29_carbon_shifts.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">30. From a spectrum to a structure</td>
+          <td data-l="Sample">Which acid gave this infrared spectrum: a library search by field overlap, against binned spectra and a peak-table search.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/30_spectrum_to_structure.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">31. Four physical properties</td>
+          <td data-l="Sample">logP, water solubility, boiling point and vapour pressure of diverse compounds, against clogP, ESOL and Joback's groups.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/31_physical_properties.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">32. Sites on a particle</td>
+          <td data-l="Sample">One surface site as the sample: where OH binds on 48 metal particles, against neighbour counts.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/32_sites_on_a_particle.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">33. Micelle concentrations</td>
+          <td data-l="Sample">The critical micelle concentration of 1,343 surfactants, and what a new head group needs.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/33_micelle_concentrations.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">34. Methane uptake of frameworks</td>
+          <td data-l="Sample">2,500 metal-organic frameworks: what fields add to pore geometry.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/34_methane_uptake.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">35. Aromatic hydrocarbon gaps</td>
+          <td data-l="Sample">The HOMO-LUMO gap of 8,678 polybenzenoid hydrocarbons: a cheap quantum method, and a correction fitted on top of it.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/35_aromatic_hydrocarbon_gaps.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">36. Keep the row length or divide it out?</td>
+          <td data-l="Sample">What the normalisation of an invariant kernel throws away, and when the division helps.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/36_the_row_length.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">37. A kernel layer</td>
+          <td data-l="Sample">When a nonlinear layer on top of the field kernel helps, and what it costs: the co-field is lost.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/37_the_kernel_layer.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">38. Which molecule to make next</td>
+          <td data-l="Sample">Acquisition rules against picking at random: is a model needed at all?</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/38_active_learning.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">39. A model of guests</td>
+          <td data-l="Sample">Guests of a cyclodextrin: what the field model adds to size and a few descriptors.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/39_guest_models.ipynb">Colab</a></td></tr>
+        <tr><td data-l="Notebook">40. A battery cell</td>
+          <td data-l="Sample">Which inputs of a cell model limit it, and what measured discharge curves can say about them.</td>
+          <td data-l="Open"><a href="https://colab.research.google.com/github/igbaskin/cmf-qsar/blob/main/docs/tutorials/40_cell_inputs.ipynb">Colab</a></td></tr>
+      </tbody>
+    </table>
+    <p class="note"><strong>Before you start.</strong> Notebook 18 downloads 6.5 MB of near-infrared
+    spectra on its first run, 21 downloads 5 MB of defect data, 22 and 23 download 4 MB of
+    perovskites, and 25 needs OpenMM and PDBFixer. Everything else runs on the data already in the
+    repository. The notebooks need <code>pip install -e ".[tutorials]"</code>, which adds Jupyter,
+    matplotlib and py3Dmol for the 3D views.</p>
+  </div>
+</section>
+
+<footer class="foot band">
+  <div class="wrap">
+    <p>All notebooks live under <code>docs/tutorials/</code> in
+    <a href="https://github.com/igbaskin/cmf-qsar/tree/main/docs/tutorials">the repository</a>.
+    <a href="results.html">What was measured</a> collects the outcomes of these comparisons, the
+    negative ones included.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuous Molecular Fields</title>
+<meta name="claude:search" content="The front page of a scientific web site about the Continuous Molecular Fields (CMF) approach to 3D-QSAR. It explains the method in one page and shows a live map of a fitted steroid model that is computed in the browser, with controls for the field, the molecule and the attenuation factor. Like a research group's project site or a software landing page.">
+<meta name="description" content="The Continuous Molecular Fields (CMF) approach to 3D-QSAR, and the program that implements it: molecular fields as sums of atom-centred Gaussians, kernels as exact overlap integrals, and co-fields as readable maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Continuous Molecular Fields</strong>
+    <nav>
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="method.html">The method</a>
+      <a href="program.html">The program</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="results.html">What was measured</a>
+      <a href="data.html">Data and papers</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1>A molecule is a function of space, and so is the model</h1>
+    <div class="hero">
+      <div>
+        <p class="lead">The <strong>Continuous Molecular Fields</strong> (CMF) approach describes a
+        molecule by continuous fields rather than by values on a lattice. Each field is a sum of
+        Gaussian functions centred on the atoms. Two molecules are compared by the overlap integral
+        of their fields, which has a closed form, so no grid is ever evaluated and nothing is
+        discretised. Because the prediction is linear in the field, the fitted model is itself a
+        field in space — the <strong>co-field</strong> — and a prediction can be split exactly into
+        the contributions of training molecules, field types or single atoms.</p>
+
+        <div class="demo">
+          <canvas id="map" width="700" height="460" role="img"
+                  aria-label="A map of the co-field of the steroid model in the mean plane of the series"></canvas>
+          <div class="controls">
+            <label>Map
+              <select id="kind">
+                <option value="cofield">co-field of the model</option>
+                <option value="molfield">field of one molecule</option>
+                <option value="overlap">their product</option>
+              </select>
+            </label>
+            <label>Field<select id="field"></select></label>
+            <label>Molecule<select id="molecule"></select></label>
+            <label>Attenuation α<select id="alpha"></select></label>
+            <label>Hide below <span id="isotext"></span>
+              <input id="iso" type="range" min="0" max="60" step="5" value="0"></label>
+          </div>
+        </div>
+        <p class="caption" id="readout"></p>
+        <p class="caption">The 31 steroids of the classic CoMFA benchmark, cut in the mean plane of
+        the series. Red marks a region where more of that field raises the predicted affinity, blue
+        where it lowers it. Every number here is computed in your browser from the atoms and the
+        fitted coefficients, with the formulas of
+        <a href="method.html">The method</a>; nothing is a stored picture.</p>
+      </div>
+
+      <aside class="figs">
+        <dl>
+          <div>
+            <dt>Published numbers reproduced</dt>
+            <dd>47 of 48<br><small>values of Table 2 of the 2013 paper, to the printed precision</small></dd>
+          </div>
+          <div>
+            <dt>Worked notebooks</dt>
+            <dd>40<br><small>each on the repository's own data, each with a Colab link</small></dd>
+          </div>
+          <div>
+            <dt>Manual</dt>
+            <dd>27,700 lines<br><small>every formula the program evaluates, with its measurement</small></dd>
+          </div>
+          <div>
+            <dt>Tests</dt>
+            <dd>3,946<br><small>on Windows, Linux and macOS, Python 3.10 and 3.13</small></dd>
+          </div>
+          <div>
+            <dt>Licence</dt>
+            <dd>MIT<br><small>Python 3.10 or newer; no compilation step</small></dd>
+          </div>
+        </dl>
+        <svg id="scatter" viewBox="0 0 300 300" role="img" style="width:100%;height:auto;margin-top:18px"
+             aria-label="Observed against predicted affinity for the 31 steroids under the model shown on the left"></svg>
+        <p class="caption">Measured against predicted affinity for all 31 steroids under the model
+        on the left, recomputed whenever you change the attenuation factor. Filled points are
+        training molecules, open ones the ten molecules held out; the line is a perfect
+        prediction.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2>The idea in one page</h2>
+    <div class="narrow">
+      <p>Each field is a sum of Gaussians centred on the atoms,</p>
+      <p>$$X_f(\mathbf{r}) = \sum_l w_{lf}\, \exp\!\left(-\frac{\alpha_f}{2}\,|\mathbf{r}-\mathbf{r}_l|^2\right)$$</p>
+      <p>where $w_{lf}$ is the weight of atom $l$ in field $f$ — its partial charge for the
+      electrostatic field, its Crippen logP contribution for the hydrophobic field, 1 for an
+      indicator field of a given atom type, or any number the file carries per atom — and
+      $\alpha_f$ is the attenuation factor that sets how far the field reaches.</p>
+
+      <p>Two molecules are compared by the overlap integral of their fields, which for Gaussians is
+      a sum over atom pairs:</p>
+      <p>$$K_f(A,B) = \int X_{fA}(\mathbf{r})\, X_{fB}(\mathbf{r})\, \mathrm{d}\mathbf{r}
+      = \left(\frac{\pi}{\alpha}\right)^{3/2} \sum_l \sum_m w_{lf} w_{mf}\,
+      \exp\!\left(-\frac{\alpha}{4}\,|\mathbf{r}_l-\mathbf{r}_m|^2\right)$$</p>
+
+      <p>The kernels of the individual fields are mixed into one kernel, and that kernel goes into a
+      kernel method: ridge regression, a support vector machine, a Gaussian process. Three
+      consequences follow, and they are what separates the approach from CoMFA.</p>
+    </div>
+
+    <div class="cards">
+      <div>
+        <h3>Nothing is discretised</h3>
+        <p>There is no lattice spacing to choose, no alignment of grids, no variable selection among
+        tens of thousands of columns, and no truncation at a cut-off distance. The kernel is an
+        exact sum over atom pairs.</p>
+      </div>
+      <div>
+        <h3>The model is a function of space</h3>
+        <p>A kernel ridge model predicts $y(X) = \sum_j a_j K(X, X_j) + b$, and because the kernel
+        is an integral of a product, the whole sum is the overlap of the molecule's field with one
+        function: the co-field $C_f(\mathbf{r}) = \sum_j a_j X_{fj}(\mathbf{r})$. It plays the role
+        of CoMFA's coefficient contour, but it <em>is</em> the model rather than a projection
+        of it.</p>
+      </div>
+      <div>
+        <h3>The decomposition is exact</h3>
+        <p>Because the prediction is bilinear in the fields, it splits without approximation into
+        contributions of training molecules, of field types, of regions of space, or of individual
+        atoms. Those splits are what the program draws.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What you can do with it</h2>
+    <table class="stack">
+      <thead><tr><th>Task</th><th>How it is done</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Task">Fit a 3D-QSAR model on an aligned congeneric series</td>
+            <td data-l="How">The Model panel of the application, or <code>cmf build</code></td></tr>
+        <tr><td data-l="Task">Work without an alignment</td>
+            <td data-l="How">Topomer fields, the rotation-invariant autocorrelation kernel, or the pose-free count kernel</td></tr>
+        <tr><td data-l="Task">Classify actives against inactives, or screen with actives alone</td>
+            <td data-l="How">Binary learners (SVC, ν-SVC, Laplace Gaussian process, kernel Fisher discriminant analysis) and one-class learners (1-SVM, centroid, k-nearest neighbour, Gaussian process, kernel PCA)</td></tr>
+        <tr><td data-l="Task">See what the model says about space</td>
+            <td data-l="How">Co-fields as isosurfaces, molecular fields, overlap maps, export as Gaussian cube files</td></tr>
+        <tr><td data-l="Task">See what the model says about one molecule</td>
+            <td data-l="How">Contributions of training molecules, contributions of atoms, Shapley values and interaction indices</td></tr>
+        <tr><td data-l="Task">Turn a model into design instructions</td>
+            <td data-l="How">A pharmacophore read out of the co-field lobes, field-difference maps against a reference ligand, a table of interchangeable groups</td></tr>
+        <tr><td data-l="Task">Use the protein</td>
+            <td data-l="How">Fetch or load a binding site, draw it behind the fields, score field complementarity by residue, dock conformations into it</td></tr>
+        <tr><td data-l="Task">Average over conformations</td>
+            <td data-l="How">Conformational ensembles (the fourth dimension) and multi-instance learning</td></tr>
+        <tr><td data-l="Task">Map a data set</td>
+            <td data-l="How">Kernel chemical-space maps with activity, class and density landscapes</td></tr>
+        <tr><td data-l="Task">Model crystals, surfaces and layers</td>
+            <td data-l="How">The periodic window: an autocorrelation kernel for any cells, an overlap kernel with its co-field inside the cell for a series on one lattice</td></tr>
+        <tr><td data-l="Task">Model a spectrum, a mixture or a microstructure</td>
+            <td data-l="How">The same kernel on a field over one axis, over two axes, or on a voxel grid</td></tr>
+      </tbody>
+    </table>
+    <p class="note"><strong>One program, three faces.</strong> A desktop application with a 3D view, a
+    command-line tool for scripts and cluster runs, and a Python library of about 150 modules that
+    both are built on. The <a href="program.html">program</a> page describes all three, and
+    <a href="results.html">what was measured</a> reports where the approach helps and where it does
+    not.</p>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2 style="margin-top:0">What a field can be</h2>
+    <p class="narrow" style="margin-left:0">Anything that can be written as a weighted sum of
+    Gaussians over a space has this kernel, and a co-field to read it by. The sample does not have to
+    be a drug molecule.</p>
+    <div class="cards">
+      <figure style="margin:0">
+        <img src="static/figures/hop.png" alt="A map of the field around the path of a lithium ion through a crystal.">
+        <figcaption>The environment of the path a lithium ion takes from one site of a crystal to
+        the next, as a field: the sample is a migration path and the target is its energy
+        barrier.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <img src="static/figures/shells.png" alt="Solvation shells cut out of a simulated electrolyte box, drawn as a set of structures.">
+        <figcaption>The shells around an ion in a simulated electrolyte: a whole sample of
+        structures, with weights, is one field — the mean embedding of a distribution.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <img src="static/figures/phasefield.png" alt="A two-phase microstructure on a voxel grid, with the field it defines.">
+        <figcaption>A two-phase microstructure on a voxel grid has no atoms, but the indicator of
+        each phase is a field and the same overlap kernel applies to it.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <img src="static/figures/chemspace.png" alt="A chemical-space map with an activity landscape over it.">
+        <figcaption>A whole data set as a map: the kernel laid out in two dimensions, with the
+        activity, the classes and the density drawn as landscapes over it.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band ink">
+  <div class="wrap">
+    <h2 style="margin-top:0">Start here</h2>
+    <div class="cards">
+      <div>
+        <h3>Install and fit a first model</h3>
+        <p>Five minutes from a clean checkout to a co-field on screen.</p>
+        <p><a href="program.html#install">Installation and first run →</a></p>
+      </div>
+      <div>
+        <h3>Follow one prediction</h3>
+        <p>From the atoms to the number, with every formula the program evaluates.</p>
+        <p><a href="method.html">How a prediction is made →</a></p>
+      </div>
+      <div>
+        <h3>Run a notebook</h3>
+        <p>Forty worked notebooks, from a first model to a battery cell, each with a Colab link.</p>
+        <p><a href="tutorials.html">The tutorials →</a></p>
+      </div>
+      <div>
+        <h3>Read the papers</h3>
+        <p>The method's own publications, the example data sets and how to cite the software.</p>
+        <p><a href="data.html">Data and papers →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot band">
+  <div class="wrap">
+    <p>CMF 3D-QSAR, version 1.0.0 — an implementation of the Continuous Molecular Fields approach by
+    Igor Baskin and co-workers. Source code:
+    <a href="https://github.com/igbaskin/cmf-qsar">github.com/igbaskin/cmf-qsar</a>, MIT licence.
+    Archived at <a href="https://doi.org/10.5281/zenodo.24043660">doi:10.5281/zenodo.24043660</a>.
+    The figures and the numbers on these pages come from the repository's own manual and benchmark
+    scripts.</p>
+  </div>
+</footer>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script defer src="static/demo-data.js"></script>
+<script defer src="static/demo.js"></script>
+<script>
+{
+  const iso = document.getElementById('iso'), out = document.getElementById('isotext');
+  const show = () => { out.textContent = iso.value + ' % of the peak'; };
+  iso.addEventListener('input', show);
+  show();
+}
+</script>
+</body>
+</html>

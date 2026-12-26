@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What was measured</title>
+<meta name="claude:search" content="A results page reporting what the CMF benchmarks measured: published models reproduced, the quality of the molecular alignment as the dominant effect shown in bars, where kernel options help, and the comparisons where fields gained nothing. Like the results section of a report.">
+<meta name="description" content="What the CMF benchmarks show: the published models reproduced to the printed precision, the quality of the alignment as the dominant effect, where a nonlinear kernel layer and field mixing help, and the comparisons where fields gained nothing over simpler methods.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Continuous Molecular Fields</strong>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="method.html">The method</a>
+      <a href="program.html">The program</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="results.html" aria-current="page">What was measured</a>
+      <a href="data.html">Data and papers</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1>The alignment decides, by a factor of three</h1>
+    <p class="lead narrow" style="margin-left:0">Five sets of the automatically aligned Mittal
+    collection hold exactly the same molecules with exactly the same activities as their counterparts
+    in the curated Sutherland collection, and differ only in the three-dimensional coordinates. Under
+    one protocol they measure what an alignment is worth, with everything else held fixed.</p>
+
+    <div class="bars">
+      <div class="row head"><span>Mean q²ex over the five sets</span><span></span><span class="val"></span></div>
+      <div class="row"><span>Curated alignment</span>
+        <span class="track"><span class="fill" style="width:89%"></span></span><span class="val">0.534</span></div>
+      <div class="row"><span>Automatic alignment</span>
+        <span class="track"><span class="fill alt" style="width:23%"></span></span><span class="val">0.137</span></div>
+      <div class="row head" style="margin-top:14px"><span>Options, over 86 sets</span><span></span><span class="val"></span></div>
+      <div class="row"><span>A Gaussian kernel layer</span>
+        <span class="track"><span class="fill" style="width:4.3%"></span></span><span class="val">+0.026</span></div>
+      <div class="row"><span>Per-field kernel alignment</span>
+        <span class="track"><span class="fill" style="width:1.3%"></span></span><span class="val">+0.008</span></div>
+    </div>
+    <p class="caption">All bars on the same scale of q²ex. Choosing between options of the kernel
+    moves a model by a few hundredths — and the third option measured, the joint alignment solution
+    for the field weights, <em>loses</em> 0.015, so it is not drawn here. Choosing between a curated
+    and an automatic frame moves a model by four tenths. The measured resolution of a single set is about ±0.1 in q²ex, so per-set differences
+    below that carry no information — only means and win counts over many sets do.</p>
+    <div class="scroll"><nav class="sections">
+      <a href="#reproduce">Published models</a>
+      <a href="#alignment">The alignment</a>
+      <a href="#options">Options of the kernel</a>
+      <a href="#negative">What gained nothing</a>
+      <a href="#diagnose">Advice before modelling</a>
+      <a href="#speed">Speed</a>
+      <a href="#how">How the numbers are kept</a>
+    </nav></div>
+  </div>
+</section>
+
+<section class="band tint" id="reproduce">
+  <div class="wrap">
+    <h2 style="margin-top:0">The published models, reproduced</h2>
+    <div class="narrow">
+      <p>The first duty of an implementation is to give the published numbers back. Two benchmarks do
+      that, both against the original authors' own scripts and stored results.</p>
+      <p><strong>The 2013 paper, eight literature data sets.</strong> With the protocol of the paper
+      the program reproduces <strong>47 of the 48 numbers of Table 2 to the printed precision</strong>.
+      Against the unrounded values of the original R runs the agreement is to four decimals. The
+      analytic kernels, the ridge solver, the cross-validation and the nested cross-validation are
+      therefore checked against the original code rather than against an expectation. Reproducing the
+      paper needed three additions, which are now options: the in-house field increments, unshuffled
+      interleaved folds, and a continuous minimisation over the ridge parameter.</p>
+      <p>The one exception, and the reasons for every remaining deviation, are written out in
+      <code>docs/benchmark.md</code>. One of them is worth knowing: the original scripts count
+      attached hydrogens from the wrong atom of a bond, so in practice every atom received the
+      increment for "no attached hydrogen". The published hydrophobic and hydrogen-bond fields are
+      therefore not what the parameterisation intended. <code>--param tripos-legacy</code> reproduces
+      that behaviour, and <code>--param tripos</code> counts correctly; the correction moves most sets
+      by a few hundredths, up on one and down on another.</p>
+      <p><strong>The 2015 paper, continuous indicator fields.</strong> The per-type kernels agree with
+      the Gram matrices stored by the original scripts to about $10^{-11}$ relative, for every atom
+      type and attenuation factor of the three sets, and the port of the Nelder-Mead search
+      reproduces R's sequence of function evaluations exactly. The stored training models of two of
+      the three sets come out exactly, and the external cross-validation within the uncertainty of
+      its own reshuffling.</p>
+    </div>
+    <figure>
+      <img src="static/figures/scatter.svg" alt="Observed against predicted affinity for the steroid model, with cross-validated training points and test points, and the line of a perfect prediction.">
+      <figcaption>Observed against predicted for the steroid model: the cross-validated predictions of
+      the training molecules and the predictions of the ten test molecules. The two values of R²pred
+      are the two conventions, against the variance of the test set and against the training mean;
+      the test affinities span a narrow range, so the first is negative while the second is not. The
+      molecule named is the only one with a fluorine, an atom the training set does not
+      contain.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="alignment">
+  <div class="wrap">
+    <h2 style="margin-top:0">An alignment that is not trustworthy is actively harmful</h2>
+    <div class="narrow">
+      <p>Measured on the nine targets that occur in both the curated and the automatically aligned
+      collection — same compounds, same activities, same fields and grids — the curated superposition
+      gives a mean q² of <strong>+0.597</strong> and the automatic one <strong>+0.295</strong>. The
+      gain over a baseline with no geometry at all, the counts of atom types, is +0.25 on the curated
+      files and <strong>−0.06</strong> on the automatic ones: on five of the nine targets, fields in
+      an automatic frame predict <em>worse</em> than counts.</p>
+      <p>That result sets the shape of everything else. The program therefore carries three
+      frame-free routes — the pose-free count kernel, which is the exact limit of an indicator field
+      as the attenuation goes to zero; the rotation-invariant autocorrelation kernel, which compares
+      the distance distributions inside each molecule; and topomer fields, which pose the substituents
+      by rule — and a workflow for a series of several scaffolds that holds out whole scaffolds
+      rather than single molecules.</p>
+      <p>It also sets how an alignment method must be judged. Not by q²: realigning changes the
+      geometry that q² is computed on, so a method can be rewarded for making the data look like the
+      model. The judge has to come from outside. The free-energy benchmark sets supply it, because
+      every ligand of a set was crystallised in the same protein, so the pose a method should find is
+      known. From a destroyed pose, alignment by prediction confidence recovers a median 0.11 Å on
+      four such sets, and docking into the pocket 1.12 Å, with 74 % of molecules within 2 Å of the
+      crystal pose.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="options">
+  <div class="wrap">
+    <h2 style="margin-top:0">Options of the kernel: small, real, and not demonstrable on one series</h2>
+    <div class="narrow">
+      <p>Four collections, 86 congeneric series, 4,549 molecules, one protocol. The conclusions are
+      averages over sets, and each is reported with the number of sets on which it wins.</p>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Option</th><th class="num">Mean change in q²ex</th><th class="num">Sets won</th><th>What it means in practice</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Option">A Gaussian layer on top of the field kernel</td>
+          <td data-l="Change" class="num">+0.026</td><td data-l="Won" class="num">53 of 86</td>
+          <td data-l="Means">A reliable average improvement and a matter of chance on any one set. It concentrates where the linear model is failing: +0.040 over the 42 sets with a linear q²ex below 0.2, +0.013 over the 44 above it. It costs the co-field, which is why it is not the default.</td></tr>
+        <tr><td data-l="Option">Per-field kernel alignment for the mixing coefficients</td>
+          <td data-l="Change" class="num">+0.008</td><td data-l="Won" class="num">52 of 86</td>
+          <td data-l="Means">The most consistent of the options in cross-validation — only one set in 86 loses more than 0.05 — but most of that gain does not reach external validation.</td></tr>
+        <tr><td data-l="Option">The joint alignment solution</td>
+          <td data-l="Change" class="num">−0.015</td><td data-l="Won" class="num">40 of 86</td>
+          <td data-l="Means">The only option that is worse than doing nothing, and the only one with a heavy tail: its worst set loses 0.654. It can concentrate the weight on a few indicator fields and throw away the physico-chemical fields the model relied on.</td></tr>
+        <tr><td data-l="Option">Adding the continuous indicator fields</td>
+          <td data-l="Change" class="num">+0.005</td><td data-l="Won" class="num">—</td>
+          <td data-l="Means">Nothing on average, but the average hides a split by size: over the 33 sets with at least 40 molecules they raise q²ex from 0.220 to 0.248, and over the 53 smaller sets they lower it from 0.222 to 0.212. Twelve to eighteen extra field types need enough molecules to pay for themselves.</td></tr>
+      </tbody>
+    </table>
+    <p class="note"><strong>On more than half of the 86 sets every one of these differences is inside
+    ±0.05</strong>, which is well inside the noise of a single set. They are not improvements that can
+    be demonstrated on one's own series; they are average improvements over many. That is also the
+    reason the defaults are the plain ones.</p>
+  </div>
+</section>
+
+<section class="band" id="negative">
+  <div class="wrap">
+    <h2 style="margin-top:0">What gained nothing, and why it is here anyway</h2>
+    <div class="narrow">
+      <p>Each route in the program was measured against something simpler that needs no fields: a
+      count of atoms, a fingerprint, a published rule, a linear regression on the same numbers. Many
+      of those comparisons ended with no gain, and they are reported in the manual beside the methods
+      they judge. The honest summary is that the field view earns its place where the geometry
+      carries the answer and a trustworthy frame exists, and not otherwise.</p>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Route</th><th>Measured against</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Route">Conformational ensembles: averaging, placement, windowing, selection, docked ensembles</td>
+          <td data-l="Against">One well-chosen conformation</td>
+          <td data-l="Outcome">Five routes, one answer: none beats the single conformation on an aligned series. Given five conformations and free choice, the model re-selects the pose the authors published for 97 % of the molecules. The mode stays because it is exact and costs nothing when unused.</td></tr>
+        <tr><td data-l="Route">The variance of an ensemble as a flexibility field</td>
+          <td data-l="Against">The mean field alone</td>
+          <td data-l="Outcome">At or below the mean alone on all three sets. It stays as a map, not as a block of the kernel.</td></tr>
+        <tr><td data-l="Route">Scoring a ring closure by how much relevant field stops moving</td>
+          <td data-l="Against">Counting the rotatable bonds it removes</td>
+          <td data-l="Outcome">+0.04 against +0.24 on 439 pairs. What does track the gain is how much of the activity-relevant field the restricted analogue still places.</td></tr>
+        <tr><td data-l="Route">A spectrum as a field, for mixtures</td>
+          <td data-l="Against">Partial least squares</td>
+          <td data-l="Outcome">Equal on the component amounts. A nonlinear layer helps on one measured tablet set and adds nothing clear elsewhere.</td></tr>
+        <tr><td data-l="Route">Handedness channels for enantiomer pairs</td>
+          <td data-l="Against">The potency model without them</td>
+          <td data-l="Outcome">The eutomer of a pair is named in 59 % of cases; no handedness block improves the potency itself, at any size.</td></tr>
+        <tr><td data-l="Route">A field model of a battery electrolyte's transport coefficients</td>
+          <td data-l="Against">Measured conductivity and a ratio from a similar electrolyte</td>
+          <td data-l="Outcome">The gate was not met at low temperature. What a label costs — in simulation time, in box size, in repeats — is written out in full, because that cost is the result.</td></tr>
+        <tr><td data-l="Route">A polymer's infrared spectrum for the glass transition</td>
+          <td data-l="Against">Counts of elements</td>
+          <td data-l="Outcome">Equal. On 127 polymers the spectrum carries no more than the composition.</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Each row is a section of the manual with its own protocol, interval and data.
+    A negative result is kept because the next person otherwise pays to find it again.</p>
+  </div>
+</section>
+
+<section class="band tint" id="diagnose">
+  <div class="wrap">
+    <h2 style="margin-top:0">Advice before a model is built, and whether it is good advice</h2>
+    <div class="narrow">
+      <p><code>cmf diagnose</code> asks what a data set can support before anything is fitted: it
+      holds related samples out together, compares the set against counts of atoms and against one
+      number, asks whether a frame adds anything, gives every baseline a search of its own settings,
+      and recommends a route.</p>
+      <p>Whether the recommendation is good advice was measured by following it: hold out 30 % of a
+      set, run the diagnosis on the rest alone, build what it recommends, and score that model
+      against every other route, for thirteen sets with three splits each. The advice named the best
+      of five routes on <strong>16 of 39 splits</strong> and fell 0.117 in R² short of the best
+      available; always taking the aligned model, which is the default this command exists to
+      question, names the best route on 12 splits and costs 0.175. Per set, following the advice is
+      <strong>0.058 better than always aligning</strong>, with a 95 % interval from −0.048 to
+      +0.225.</p>
+      <p>The shape of that distribution matters more than its mean. The advice is
+      <strong>insurance, not an advantage</strong>: where it loses it loses a little, on well-aligned
+      series where the aligned model was right from the start; where it gains much it gains on one
+      set, a corrosion table whose automatic frame sends the aligned model to R² −1.26.</p>
+    </div>
+    <figure>
+      <img src="static/figures/diagnose.svg" alt="A diagram of the checks the diagnosis runs on a data set and the routes it can recommend.">
+      <figcaption>What the diagnosis asks of a data set, and the routes it can recommend. The last
+      line is a prompt rather than a verdict: it says which route to take and which question the set
+      has not answered, never that a model is good.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="speed">
+  <div class="wrap">
+    <h2 style="margin-top:0">Speed, without changing a number</h2>
+    <div class="narrow">
+      <p>Three shortcuts in the kernel are exact: computing each training kernel once rather than
+      twice, writing the radius-scaled prefactor as a square root instead of a general power, and
+      sharing the squared distances across the grid of attenuation factors. Together they make a grid
+      search <strong>3.4 times faster</strong>, choosing the same attenuation factor and the same
+      cross-validated q² to six decimal places. What differs is round-off from summing the atom pairs
+      in another order, about $10^{-15}$ relative.</p>
+      <p>Two further settings are approximations, or depend on an optional package, and are therefore
+      off by default: a distance cut-off, which is worth up to a factor of two on long molecules at a
+      strong attenuation and nothing on a congeneric series; and a compiled, threaded kernel, which on
+      32 cores is 5.6 to 16.6 times faster than the single-threaded NumPy path. Per core the compiled
+      loop is <em>slower</em> — all of its advantage is the threads. Every table in the manual was
+      produced with the exact NumPy path.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="how">
+  <div class="wrap narrow">
+    <h2 style="margin-top:0">How the numbers on these pages are kept</h2>
+    <p>Every table in the manual and on this site is produced by a script under
+    <code>benchmarks/</code> that writes a result file beside its table.
+    <code>cmf benchmark --check</code>, which the continuous integration runs on every push, fails if
+    a table and its result file disagree, or if a data file is not the one the manifest was made
+    from. The manual records the hash of its own source, so a reader can ask whether the typeset PDF
+    is older than the text. Where a number was later measured again under a stated protocol, the
+    earlier value and the reason it should not be quoted are kept in the text rather than
+    removed.</p>
+    <p>That is also why the comparisons above are reported with intervals and win counts rather than
+    with single best cases. A q² chosen as the best of many runs is not a measurement.</p>
+  </div>
+</section>
+
+<footer class="foot band">
+  <div class="wrap">
+    <p>Sources: <code>docs/benchmark.md</code> for the reproduction of the published models and the
+    collections, and the measurement sections of <code>docs/manual.md</code> for everything else. The
+    scripts that produced them are under <code>benchmarks/</code> in
+    <a href="https://github.com/igbaskin/cmf-qsar">the repository</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

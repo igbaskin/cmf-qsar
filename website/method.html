@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a prediction is made</title>
+<meta name="claude:search" content="An explainer of how a Continuous Molecular Fields prediction is computed, from the atoms to the number: fields of Gaussians, overlap integrals, normalisation, mixing, the fit, the co-field and three exact decomposition rules. Equations and computed figures throughout, in the style of a textbook chapter.">
+<meta name="description" content="The Continuous Molecular Fields method step by step: fields as sums of atom-centred Gaussians, the overlap integral, normalisation and mixing, the fit, the prediction, the co-field, and the three exact decomposition rules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Continuous Molecular Fields</strong>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="method.html" aria-current="page">The method</a>
+      <a href="program.html">The program</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="results.html">What was measured</a>
+      <a href="data.html">Data and papers</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1>How a prediction is made</h1>
+    <p class="lead narrow" style="margin-left:0">This page follows one number — the activity
+    predicted for one molecule — from the atoms it starts in to the value that appears in the table.
+    Nothing here is a sketch: every formula is the one the program evaluates.</p>
+    <div class="scroll"><nav class="sections">
+      <a href="#chain">The chain</a>
+      <a href="#fields">Fields</a>
+      <a href="#overlap">Overlap integral</a>
+      <a href="#scaling">Normalisation</a>
+      <a href="#mixing">Mixing</a>
+      <a href="#fit">Fitting</a>
+      <a href="#predict">Predicting</a>
+      <a href="#cofield">The co-field</a>
+      <a href="#rules">Three rules</a>
+      <a href="#theory">Why a kernel is enough</a>
+      <a href="#other">Other tasks</a>
+    </nav></div>
+
+    <figure>
+      <img src="static/figures/idea.png" alt="Six panels: the aligned training molecules, one molecular field, the kernel matrix, the fitted coefficients, the co-field, and observed against predicted activity.">
+      <figcaption>The method in six steps, each computed from the steroid model.
+      (1) The training molecules in one frame, one of them in red. (2) A field of that molecule, the
+      electrostatic one, in the mean plane of the series: a Gaussian on every atom, red where the
+      field is positive and blue where it is negative. (3) The kernel matrix: the overlap of the
+      fields of every pair of training molecules, with the five field types mixed. (4) The fit gives
+      one coefficient for every training molecule. (5) The co-field: the fields of all training
+      molecules, each multiplied by its coefficient, summed. (6) The prediction of a molecule is the
+      overlap of its field with the co-field, plus a constant.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band tint" id="chain">
+  <div class="wrap narrow">
+    <h2 style="margin-top:0">The chain has six links</h2>
+    <ol>
+      <li>each molecule becomes a set of <strong>fields</strong>, one per field type, each a sum of
+      Gaussians on its atoms;</li>
+      <li>every pair of molecules gets a <strong>field kernel</strong> per field type, the overlap
+      integral of those two fields, computed in closed form;</li>
+      <li>each field kernel is <strong>normalised</strong> and <strong>scaled</strong>;</li>
+      <li>the field kernels are <strong>mixed</strong> into one kernel matrix;</li>
+      <li>the learner turns that matrix and the activities into <strong>dual coefficients</strong>;</li>
+      <li>a new molecule is pushed through steps 1 to 4 against the training set, and its prediction
+      is the <strong>weighted sum of its kernel values</strong> with those coefficients.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="fields">The fields</h2>
+    <div class="narrow">
+      <p>Atom <em>l</em> of a molecule carries a weight $w_{lf}$ in field <em>f</em>: its partial
+      charge in the electrostatic field, its Crippen logP contribution in the hydrophobic field, an
+      Abraham-type increment in the hydrogen-bond fields, the Tripos van der Waals well depth in the
+      steric field, 1 in an indicator field for atoms of that type and 0 elsewhere, or a number read
+      from the file in a <code>prop:</code> field.</p>
+      <p>The field itself is the sum of Gaussians those weights define,</p>
+      <p>$$X_f(\mathbf{r}) = \sum_l w_{lf}\,\exp\!\left(-\frac{b_{lf}}{2}|\mathbf{r}-\mathbf{r}_l|^2\right)$$</p>
+      <p>with width $b_{lf} = \alpha_f$ for every field except the steric one, where it is scaled by
+      the atom's van der Waals radius, $b_{lf} = \alpha_f/R_l^2$, so that a large atom spreads its
+      bulk over a correspondingly larger region.</p>
+      <p><strong>There is no grid.</strong> The field is never evaluated anywhere in order to make a
+      prediction; it is evaluated only when a map has to be drawn.</p>
+    </div>
+    <figure>
+      <img src="static/figures/fields.png" alt="Three maps: the electrostatic field of cortisol at two attenuation factors and its steric field.">
+      <figcaption>The electrostatic field of cortisol in the mean plane of the steroid series at
+      α = 0.3 and at α = 3, and its steric field at α = 1; red is positive, blue negative, and the
+      skeleton of the molecule is drawn over the map. A small attenuation spreads the Gaussian of
+      every atom over its neighbours, a large one keeps each atom's contribution to itself.</figcaption>
+    </figure>
+
+    <h2 id="overlap">The overlap integral</h2>
+    <div class="narrow">
+      <p>Two Gaussians have an overlap integral in closed form, so the inner product of two whole
+      fields is a double sum over atom pairs:</p>
+      <p>$$K_f(A,B) = \int X_{fA}(\mathbf{r})X_{fB}(\mathbf{r})\,\mathrm{d}\mathbf{r}
+      = \sum_{l \in A} \sum_{m \in B} w_{lf}w_{mf}
+      \left(\frac{2\pi}{b_{lf}+b_{mf}}\right)^{3/2}
+      \exp\!\left(-\frac{b_{lf}b_{mf}}{2(b_{lf}+b_{mf})}|\mathbf{r}_l-\mathbf{r}_m|^2\right)$$</p>
+      <p>This is the only place where the geometry enters, and it enters as distances between atoms
+      of the two molecules. A 200-molecule congeneric series costs under a second per attenuation
+      factor. The sum is exact: there is no cut-off unless one is asked for, and the program's
+      three speed-ups — computing each training kernel once rather than twice, writing the
+      radius-scaled prefactor as a square root, and sharing the distances across the grid of
+      attenuation factors — change the result by round-off only, about $10^{-15}$ relative.</p>
+    </div>
+
+    <h2 id="scaling">Normalisation and scaling</h2>
+    <div class="narrow">
+      <p><strong>Cosine normalisation</strong> divides each field kernel by the norms of the two
+      fields,</p>
+      <p>$$\hat{K}_f(A,B) = \frac{K_f(A,B)}{\sqrt{K_f(A,A)\,K_f(B,B)}}$$</p>
+      <p>so that every molecule has unit self-similarity in every field, and a large molecule cannot
+      look important merely for being large. <strong>Field scaling</strong> then multiplies each
+      field kernel by a constant $c_f$ chosen so that its mean diagonal over the training set is 1.
+      It equalises the fields before they are mixed, which matters when one field's raw magnitudes
+      dwarf another's: an electrostatic kernel built from partial charges and a steric kernel built
+      from well depths are not naturally on the same scale.</p>
+      <p>The scaling constants are computed <strong>on the training set and then stored</strong>. A
+      prediction must not rescale anything according to the molecules being predicted, or two test
+      molecules would be scored on different scales.</p>
+    </div>
+
+    <h2 id="mixing">Mixing the fields</h2>
+    <div class="narrow">
+      <p>The joint kernel is a weighted sum over field types,</p>
+      <p>$$K(A,B) = \sum_f h_f\,c_f\,\hat{K}_f(A,B)$$</p>
+      <p>with the mixing coefficients $h_f$ left at 1 by default, edited by hand, chosen by
+      coordinate descent on the cross-validated error, or set by centred kernel alignment. Other
+      blocks join the same sum: a block of descriptors that are not fields, a block of water fields,
+      a block of counts.</p>
+    </div>
+    <figure>
+      <img src="static/figures/blocks.png" alt="Six panels: the normalised kernel of each of five fields over all pairs of training molecules, and their sum.">
+      <figcaption>The joint kernel as a sum of blocks, for the 21 training steroids in the order of
+      their activity. Each of the first five panels is the normalised kernel of one field type, times
+      its mixing coefficient and its scale, on one colour scale. The last panel is their sum, the
+      kernel the learner is given, on a scale of its own. The steric kernel is close to one
+      everywhere, because the molecules of a congeneric series have nearly the same shape.</figcaption>
+    </figure>
+
+    <h2 id="fit">Fitting: what is learned from the training set</h2>
+    <div class="narrow">
+      <p>Kernel ridge regression with a bias term solves one linear system:</p>
+      <p>$$(\mathbf{K} + \lambda\mathbf{I})\,\mathbf{a} + b\,\mathbf{1} = \mathbf{y},
+      \qquad \mathbf{1}^{\mathrm{T}}\mathbf{a} = 0$$</p>
+      <p>The outcome is one <strong>dual coefficient</strong> $a_j$ per training molecule and one
+      bias $b$. The constraint $\sum_j a_j = 0$ is what makes the bias meaningful: the coefficients
+      describe only departures from a constant level, and $b$ carries the level itself. The ridge
+      parameter $\lambda$ keeps the system solvable when molecules are nearly identical, as they are
+      in a congeneric series where the off-diagonal kernel values run above 0.97.</p>
+      <p>The other learners differ only in how $\mathbf{a}$ and $b$ are obtained, never in what they
+      are: ε-SVR and ν-SVR get them from a quadratic program in which most $a_j$ come out exactly
+      zero, C-SVC and ν-SVC the same for class labels, and the Laplace Gaussian-process classifier
+      from the posterior mode of a latent function. In every case the fitted model is the pair
+      $(\mathbf{a}, b)$ over the training molecules.</p>
+    </div>
+
+    <h2 id="predict">Predicting a new molecule</h2>
+    <div class="narrow">
+      <p>For a molecule the model has never seen, the program builds its fields with the same field
+      set — the same α, the same charge model, the same atom typing — computes the per-field overlap
+      integrals against every training molecule, normalises that row with the molecule's own
+      self-kernels and the <em>stored</em> training self-kernels, mixes the fields, and returns</p>
+      <p>$$\hat{y}(x) = \sum_j a_j\, k_j(x) + b$$</p>
+      <p>That is the whole prediction: a similarity-weighted combination of the training activities,
+      where similarity is the overlap of molecular fields and the weights were fixed when the model
+      was fitted. Molecules with $a_j = 0$ — most of them, after a support-vector fit — contribute
+      nothing, which is why the program can list the handful that actually make a given
+      prediction.</p>
+      <p class="note"><strong>What has to match.</strong> A saved model records how its training set
+      was prepared: the field set, the charge model, the typing scheme, the alignment, the
+      normalisation and the stored scales. <code>cmf predict</code> checks a new file against that
+      record and refuses rather than quietly predicting on another convention.</p>
+    </div>
+
+    <h2 id="cofield">The same prediction, as a field</h2>
+    <div class="narrow">
+      <p>Because the kernel is an integral of a product and the prediction is linear in it, the sum
+      over training molecules can be moved inside the integral. Writing $s_j$ for the normalisation
+      of training molecule <em>j</em>, the <strong>co-field</strong> is</p>
+      <p>$$C_f(\mathbf{r}) = \sum_j a_j\, s_j X_{fj}(\mathbf{r})$$</p>
+      <p>and the prediction becomes</p>
+      <p>$$\hat{y}(x) = \sum_f \frac{h_f c_f}{\sqrt{K_f(x,x)}}
+      \int X_{fx}(\mathbf{r})\,C_f(\mathbf{r})\,\mathrm{d}\mathbf{r} + b$$</p>
+      <p>The model is therefore a function of space, one per field type, and a molecule is scored by
+      how much of its own field lies in the positive regions of that function and how much in the
+      negative ones. This identity is why the pictures <em>are</em> the model rather than an
+      illustration of it. It also says what a co-field cannot survive: a nonlinear kernel layer,
+      which is not an integral of a product, and the autocorrelation kernel, which has no frame to
+      draw in.</p>
+      <p><strong>What the lobes mean.</strong> A positive co-field lobe is a region where more of
+      that field raises the predicted activity: positive charge for the electrostatic field, bulk
+      for the steric field, lipophilicity for the hydrophobic field, and for an indicator field an
+      atom of that type at that position.</p>
+    </div>
+    <figure>
+      <img src="static/figures/isosurface.png" alt="The same co-field drawn twice: as two closed isosurfaces around a molecule, and as a coloured cut through one plane.">
+      <figcaption>One co-field drawn two ways. Left: the isosurfaces at plus and minus 30 per cent of
+      the largest absolute value, red positive and blue negative, with corticosterone inside them —
+      the way the application draws it, and the way the papers draw it. Right: the cut of the mean
+      plane through the same function, coloured by value, with the dashed lines where the two
+      isosurfaces meet the plane. The map shows the whole plane; the surfaces show the whole space
+      above one level. A weak but wide lobe that the map shows may fall below the iso level in the
+      3D view.</figcaption>
+    </figure>
+
+    <h2 id="rules">The three decomposition rules</h2>
+    <div class="narrow">
+      <p>Every model the program fits is a sum of kernel values with the training molecules, and
+      three rules follow from that one fact. The program keeps all three for every model that is
+      still such a sum, and says so when a model is not: a nonlinear kernel layer keeps rule 2 and
+      loses rules 1 and 3.</p>
+    </div>
+
+    <h3>Rule 1 — the co-field is a weighted sum of the fields of the training molecules</h3>
+    <div class="narrow">
+      <p>$$C_f(\mathbf{r}) = \sum_j a_j\, s_j\, X_{fj}(\mathbf{r})$$</p>
+      <p>Every lobe therefore comes from named molecules: a positive lobe is where the fields of the
+      molecules with a positive weight are strong and the fields of those with a negative weight are
+      weak. The sign of the weight, not the activity itself, decides whether a molecule's field is
+      added or subtracted.</p>
+    </div>
+    <figure>
+      <img src="static/figures/rule1.png" alt="Four maps: the weighted fields of the three training molecules with the largest weights, and the co-field they add up to.">
+      <figcaption>Rule 1 for the electrostatic co-field of the steroid model: the three training
+      molecules of the largest weight, each field drawn times its weight with the skeleton of the
+      molecule over it, and the co-field that all 21 terms add up to, on one colour scale.</figcaption>
+    </figure>
+
+    <h3>Rule 2 — a prediction is the bias plus one contribution per training molecule</h3>
+    <div class="narrow">
+      <p>$$\hat{y} = b + \sum_j a_j\, K(X, X_j)$$</p>
+      <p>The contribution of a training molecule is its similarity to the molecule times its weight.
+      The rule holds for every kernel, a nonlinear layer included, because the layer changes the
+      kernel and not the form of the sum. It is the first thing to read when a prediction surprises
+      you: a prediction resting on one or two training molecules is a warning.</p>
+    </div>
+    <figure>
+      <img src="static/figures/rule2.svg" alt="A sorted bar chart of the contribution of each of 21 training molecules to one prediction.">
+      <figcaption>Rule 2 for one test molecule of the steroid set: the contribution of each of the 21
+      training molecules, sorted, with the observed affinity of the training molecule in brackets.
+      The bars are not an activity ranking of the training set, because the similarity to the test
+      molecule is a factor in every term.</figcaption>
+    </figure>
+
+    <h3>Rule 3 — a prediction is a sum over the atoms of the molecule</h3>
+    <div class="narrow">
+      <p>$$\hat{y} = b + \sum_k y_k, \qquad
+      y_k = \sum_f \frac{h_f c_f}{\sqrt{K_f(x,x)}}
+      \int X_{fk}(\mathbf{r})\, C_f(\mathbf{r})\, \mathrm{d}\mathbf{r}$$</p>
+      <p>The field of a molecule is a sum of Gaussians centred on its atoms, so the contribution of
+      every training molecule splits further into one term per atom: the overlap of that atom's own
+      Gaussians with the co-field. The contribution of a substituent is the sum over its atoms, and
+      the predicted effect of exchanging one group for another at a position is the difference of two
+      such sums, with no refit. This is the rule for design.</p>
+      <p>One caution: the contributions describe the molecule as it is posed in the model's frame.
+      Taking a group away changes the normalisation of the field and may change the conformation,
+      the alignment and the charges of what is left. The map says where to act; the prediction for
+      the edited molecule says whether the action worked.</p>
+      <p>The two sums are the same number — the contributions of the training molecules and the
+      contributions of the atoms both add up to the prediction minus the bias — and a test asserts
+      it.</p>
+    </div>
+    <figure>
+      <img src="static/figures/rule3.svg" alt="Two molecules drawn with one red or blue circle per atom, the area proportional to that atom's contribution.">
+      <figcaption>Rule 3 for the two test molecules of the steroid set that the model predicts
+      highest and lowest: one circle per atom, hydrogens included, red for a positive contribution
+      and blue for a negative one, with an area proportional to the magnitude. The largest
+      contributions sit on oxygen atoms, where the electrostatic co-field has its lobes.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap narrow">
+    <h2 id="theory" style="margin-top:0">Why a kernel is enough</h2>
+    <p>A field is a point in the space of square-integrable functions, and the overlap integral is
+    the inner product of that space. A kernel method never needs the coordinates of a point, only
+    the inner products, so a model can be fitted in a space of functions as easily as in a space of
+    descriptor columns. That is the kernel trick, and here the feature space is not an abstraction:
+    it is the space the fields live in, and the co-field is an element of it.</p>
+    <p>Two further readings are worth knowing, because they say what the method can be extended
+    to.</p>
+    <p><strong>A field is a kernel mean embedding.</strong> A molecule's field is, up to a constant,
+    the mean of a Gaussian kernel over the positions of its atoms, weighted by the field weights. A
+    conformational ensemble, a sampled solvation shell or a whole simulation box is then the mean
+    embedding of a distribution, and its kernel is the mean-map kernel, positive definite by
+    construction. This is why averaging over conformations needs no new mathematics: the mean field
+    of an ensemble is itself a field, whose atoms are the atoms of every conformation with their
+    weights multiplied by that conformation's weight.</p>
+    <p><strong>The same kernel applies to things that are not molecules.</strong> Anything that can
+    be written as a weighted sum of Gaussians over a space has this kernel: a spectrum, as a field
+    over one axis; a fluorescence map, as a field over two; a microstructure, as an indicator field
+    on a voxel grid; a crystal, through the periodic form of the same sum; one atom and its
+    surroundings, through the local form. Each of those is a chapter of the manual and a notebook,
+    and <a href="results.html">what was measured</a> reports where the field view earned its place
+    and where a count of atoms did as well.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2 id="other" style="margin-top:0">What changes for the other tasks</h2>
+    <table class="stack">
+      <thead><tr><th>Task</th><th>What is different</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Task">Binary classification</td>
+            <td data-l="Different">The coefficients carry the sign of the class, $a_j = \alpha_j y_j$, and the three rules read the same way with the active class in place of the higher activity. Only kernel Fisher discriminant analysis gives a classifier a co-field, because only its score is linear in the field.</td></tr>
+        <tr><td data-l="Task">One-class screening</td>
+            <td data-l="Different">There are no inactives. The model describes the actives alone — as a centroid, a k-nearest-neighbour distance, a one-class support-vector boundary, a Gaussian process or a principal subspace — and a library is ranked by distance from that description.</td></tr>
+        <tr><td data-l="Task">Several endpoints</td>
+            <td data-l="Different">One kernel, several activities, tied by a task covariance. A selectivity becomes a model of its own, and its co-field is the difference of two co-fields rather than a ratio of two noisy numbers.</td></tr>
+        <tr><td data-l="Task">No alignment</td>
+            <td data-l="Different">The overlap kernel needs one frame. Where there is none, the rotation-invariant autocorrelation kernel compares the distance distributions inside each molecule, the count kernel is the limit α → 0 of an indicator field, and topomer fields pose the substituents by rule.</td></tr>
+        <tr><td data-l="Task">A library too large for memory</td>
+            <td data-l="Different">Predicting needs only the rows of the kernel against the training set, so a library is read in blocks and nothing about it is kept after its score is written. Fitting a very large <em>training</em> set instead uses a few hundred landmarks, or random Fourier features.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="foot band">
+  <div class="wrap">
+    <p>This page condenses the chapters <em>How a prediction is made</em> and <em>Reading the
+    model</em> of the manual, which carry the worked arithmetic of a complete prediction and the
+    measurement behind every statement. The manual ships with the program as
+    <code>docs/CMF_manual.pdf</code>. Source code:
+    <a href="https://github.com/igbaskin/cmf-qsar">github.com/igbaskin/cmf-qsar</a>.</p>
+  </div>
+</footer>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</body>
+</html>

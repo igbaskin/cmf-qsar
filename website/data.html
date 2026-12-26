@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and papers</title>
+<meta name="claude:search" content="A references page for the Continuous Molecular Fields approach: the publications that define it, the example data sets shipped with the program and the terms they come under, how to cite the software, and which documents the repository holds. Like a bibliography and data statement.">
+<meta name="description" content="The publications that define the Continuous Molecular Fields approach, the example data sets shipped with the program and the terms they come under, and how to cite the software.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Continuous Molecular Fields</strong>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="method.html">The method</a>
+      <a href="program.html">The program</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="results.html">What was measured</a>
+      <a href="data.html" aria-current="page">Data and papers</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1>The papers, the data and how to cite</h1>
+    <p class="lead narrow" style="margin-left:0">The approach was introduced by Zhokhova, Baskin and
+    co-workers in 2009, set out in full in 2013, extended with continuous indicator fields in 2015 and
+    with molecular co-fields in 2019. The program follows those papers closely enough that their
+    published statistics can be reproduced from the same data.</p>
+    <div class="scroll"><nav class="sections">
+      <a href="#method-papers">The method</a>
+      <a href="#oneclass">Screening</a>
+      <a href="#examples">Example data sets</a>
+      <a href="#terms">Terms of the data</a>
+      <a href="#cite">How to cite</a>
+      <a href="#docs">Documents</a>
+    </nav></div>
+  </div>
+</section>
+
+<section class="band tint" id="method-papers">
+  <div class="wrap narrow">
+    <h2 style="margin-top:0">The method</h2>
+    <ul class="kv">
+      <li>Zhokhova N. I., Baskin I. I., Bakhronov D. K., Palyulin V. A., Zefirov N. S.
+      <em>Method of continuous molecular fields in the search for quantitative structure–activity
+      relationships.</em> Dokl. Chem. <b>429</b> (2009) 273–276.
+      <a href="https://doi.org/10.1134/S0012500809110056">doi:10.1134/S0012500809110056</a></li>
+
+      <li>Baskin I. I., Zhokhova N. I. <em>The continuous molecular fields approach to building
+      3D-QSAR models.</em> J. Comput.-Aided Mol. Des. <b>27</b> (2013) 427–442.
+      <a href="https://doi.org/10.1007/s10822-013-9656-4">doi:10.1007/s10822-013-9656-4</a>
+      — the paper the program follows most closely, and the one the main benchmark reproduces.</li>
+
+      <li>Baskin I. I., Zhokhova N. I. <em>Continuous molecular fields approach applied to
+      structure–activity modeling.</em> In: Gorb L., Kuz'min V., Muratov E. (eds), <em>Application of
+      Computational Techniques in Pharmacy and Medicine.</em> Springer, Dordrecht (2014) 433–459.
+      <a href="https://doi.org/10.1007/978-94-017-9257-8_13">doi:10.1007/978-94-017-9257-8_13</a>
+      (<a href="https://arxiv.org/abs/1311.1495">arXiv:1311.1495</a>)</li>
+
+      <li>Sitnikov G. V., Zhokhova N. I., Ustynyuk Y. A., Varnek A., Baskin I. I. <em>Continuous
+      indicator fields: a novel universal type of molecular fields.</em> J. Comput.-Aided Mol. Des.
+      <b>29</b> (2015) 233–247.
+      <a href="https://doi.org/10.1007/s10822-014-9818-z">doi:10.1007/s10822-014-9818-z</a></li>
+
+      <li>Baskin I. I., Zhokhova N. I. <em>Descriptors based on continuous indicator fields for
+      3D-QSAR studies.</em> Proceedings of MOL2NET 2016, 2nd edition (2017).
+      <a href="https://doi.org/10.3390/mol2net-02-03854">doi:10.3390/mol2net-02-03854</a></li>
+
+      <li>Baskin I. I., Zhokhova N. I. <em>Continuous molecular fields and the concept of molecular
+      co-fields in structure–activity studies.</em> Future Med. Chem. <b>11</b> (2019) 2701–2713.
+      <a href="https://doi.org/10.4155/fmc-2018-0360">doi:10.4155/fmc-2018-0360</a>
+      — the three decomposition rules the program implements.</li>
+    </ul>
+
+    <h2 id="oneclass">One-class classification and virtual screening</h2>
+    <ul class="kv">
+      <li>Karpov P. V., Baskin I. I., Zhokhova N. I., Zefirov N. S. <em>Method of continuous
+      molecular fields in the one-class classification task.</em> Dokl. Chem. <b>440</b> (2011)
+      263–265. <a href="https://doi.org/10.1134/S0012500811100016">doi:10.1134/S0012500811100016</a></li>
+
+      <li>Karpov P. V., Baskin I. I., Zhokhova N. I., Nawrozkij M. B., Zefirov A. N., Yablokov A. S.,
+      Novakov I. A., Zefirov N. S. <em>One-class approach: models for virtual screening of
+      non-nucleoside HIV-1 reverse transcriptase inhibitors based on the concept of continuous
+      molecular fields.</em> Russ. Chem. Bull. <b>60</b> (2011) 2418–2424.
+      <a href="https://doi.org/10.1007/s11172-011-0372-8">doi:10.1007/s11172-011-0372-8</a></li>
+    </ul>
+    <p class="caption">An earlier related line of work, the selectivity fields of Baskin, Tikhonova,
+    Palyulin and Zefirov (2003), is the origin of the selectivity co-field; its data set of 57
+    AMPA / glycine-NMDA antagonists is one of the examples below.</p>
+  </div>
+</section>
+
+<section class="band" id="examples">
+  <div class="wrap">
+    <h2 style="margin-top:0">Example data sets</h2>
+    <p class="narrow" style="margin-left:0">The sets below ship with the program and are what the
+    manual's worked examples, the notebooks and the benchmarks run on. The tests use none of them:
+    they build their molecules themselves.</p>
+    <table class="stack">
+      <thead><tr><th>Set</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Set"><code>benzamides_synthetic.sdf</code></td>
+          <td data-l="Holds">109 aligned N-phenylbenzamides with a <em>synthetic</em> activity: the overlap of their fields with a hidden pseudo-receptor co-field, plus noise. A model has to recover those zones, and q² ≈ 0.87 against a noise ceiling of 0.94. The set to learn the program on, because the right answer is known.</td></tr>
+        <tr><td data-l="Set"><code>steroids_cbg.sdf</code></td>
+          <td data-l="Holds">The classic CoMFA benchmark: 31 steroids with corticosteroid-binding-globulin affinities, re-superimposed on the steroid skeleton of testosterone. The customary split is 1–21 / 22–31. This is the set the map on the <a href="index.html">front page</a> is computed from.</td></tr>
+        <tr><td data-l="Set"><code>sutherland/*.sdf</code></td>
+          <td data-l="Holds">The eight literature sets of the 2013 paper — ACE, AChE, BZR, COX-2, DHFR, GPB, THER, THR — with the aligned conformations as distributed, the published split, and the original atom types and quantum-chemical charges as per-atom properties.</td></tr>
+        <tr><td data-l="Set"><code>selectivity/ampa_glycine.sdf</code></td>
+          <td data-l="Holds">The 57 AMPA / glycine-NMDA antagonists of the 2003 selectivity-fields paper, with both affinities, their difference and the published split; also docked in the two receptor models. The set for the selectivity co-field.</td></tr>
+        <tr><td data-l="Set"><code>mittal/*.sdf</code></td>
+          <td data-l="Holds">38 of the 40 benchmark sets of Mittal, McKinnon and Sorich, built here from their two-dimensional data by conformer generation and a common-substructure superposition, each molecule's fit quality recorded. The collection for the question of how a method behaves on an <em>automatic</em> alignment.</td></tr>
+        <tr><td data-l="Set"><code>openff/*.sdf</code>, <code>pockets/*.pdb</code></td>
+          <td data-l="Holds">21 congeneric series, 513 ligands, from the Open Force Field protein–ligand benchmark, each posed in its target's crystal structure, with the trimmed binding sites already in the ligands' frame.</td></tr>
+        <tr><td data-l="Set">Beyond molecules</td>
+          <td data-l="Holds">Crystals and lithium migration paths, metal particles and surface sites, defect arrangements on two host lattices, metal-organic frameworks, polymers and copolymers, surfactants, solvation shells of electrolytes, infrared and near-infrared spectra, fluorescence maps, microstructures, protein variants, reaction yields and catalyst series — one folder each under <code>examples/</code>, with the script that built it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band tint" id="terms">
+  <div class="wrap narrow">
+    <h2 style="margin-top:0">Terms of the data, in three words</h2>
+    <p>For every folder under <code>examples/</code>, the data statement
+    (<code>docs/public_3dqsar_datasets.md</code>) says what it is, where it came from, under what
+    terms, which script produced it and from what, which benchmark uses it, and its status:</p>
+    <ul>
+      <li><strong>free</strong> — an explicit open licence, or produced by this work, so the copy may
+      be redistributed with the program. Where the licence is share-alike, the obligation is named in
+      that set's own row.</li>
+      <li><strong>derived</strong> — the structures or the properties were produced here, from a
+      published table whose distributor states no licence. The facts are the paper's; the files are
+      ours.</li>
+      <li><strong>unclear</strong> — a converted copy of a file whose distributor states no licence.
+      Redistribution is customary in the field but not explicitly permitted.</li>
+    </ul>
+    <p>Where redistribution is not clear, no copy is kept. Instead the repository holds the script
+    that fetches the original and builds the set from it, so the data can be obtained but is not
+    passed on from here. Several benchmarks therefore need one download before they run, and each
+    says so.</p>
+  </div>
+</section>
+
+<section class="band" id="cite">
+  <div class="wrap">
+    <h2 style="margin-top:0">How to cite</h2>
+    <div class="narrow">
+      <p>Cite the software together with the paper that describes the method.
+      <code>CITATION.cff</code> in the repository holds both in machine-readable form, and GitHub and
+      Zenodo render it.</p>
+<pre><code>Baskin, I. (2026). cmfqsar: Continuous Molecular Fields for 3D-QSAR
+(version 1.0.0). doi:10.5281/zenodo.24043660
+
+Baskin, I. I.; Zhokhova, N. I. The continuous molecular fields approach to
+building 3D-QSAR models. J. Comput.-Aided Mol. Des. 2013, 27, 427-442.
+doi:10.1007/s10822-013-9656-4</code></pre>
+      <p>The software is released under the MIT licence. The example data keep the terms of their own
+      sources, as the data statement sets out above.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="docs">
+  <div class="wrap">
+    <h2 style="margin-top:0">The documents</h2>
+    <div class="cards">
+      <div>
+        <h3>The manual</h3>
+        <p><code>docs/manual.md</code>, typeset as <code>docs/CMF_manual.pdf</code>: every formula the
+        program evaluates, every panel and option, and the measurement behind each statement. The
+        build records the hash of its source, so it can be asked whether the PDF is older than the
+        text.</p>
+      </div>
+      <div>
+        <h3>The benchmark notes</h3>
+        <p><code>docs/benchmark.md</code>: the comparison with the published tables, set by set, with
+        every deviation and its cause.</p>
+      </div>
+      <div>
+        <h3>The API reference</h3>
+        <p><code>docs/api.md</code>, generated from the docstrings: 156 modules, 300 classes and 1,610
+        public functions, each with its signature. Nine names are the supported interface; everything
+        else is internal.</p>
+      </div>
+      <div>
+        <h3>The data statement</h3>
+        <p><code>docs/public_3dqsar_datasets.md</code>: one row per example folder, with its origin,
+        its terms and the script that produced it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot band">
+  <div class="wrap">
+    <p>CMF 3D-QSAR, version 1.0.0, by Igor Baskin. Source code:
+    <a href="https://github.com/igbaskin/cmf-qsar">github.com/igbaskin/cmf-qsar</a>, MIT licence.
+    Archived at <a href="https://doi.org/10.5281/zenodo.24043660">doi:10.5281/zenodo.24043660</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
